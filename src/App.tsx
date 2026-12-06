@@ -335,6 +335,13 @@ export default function App() {
     return () => cancelAnimationFrame(id);
   }, [leftOpen, rightOpen, zenMode, config.aspectRatio, workspaceMode]);
 
+  // Pause WebGL2 GPU passes when the viewport is hidden behind Paint Pro or a fullscreen modal
+  useEffect(() => {
+    const hiddenOrCovered =
+      workspaceMode === 'paint' || templatesOpen || assetLibraryOpen || exportOpen;
+    engineRef.current?.setPausedOffscreen(hiddenOrCovered);
+  }, [workspaceMode, templatesOpen, assetLibraryOpen, exportOpen]);
+
   // Persist presets
   useEffect(() => {
     try {

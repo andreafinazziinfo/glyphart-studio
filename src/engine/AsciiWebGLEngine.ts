@@ -179,6 +179,7 @@ export class AsciiWebGLEngine {
   private telemetryFrameMsAcc = 0;
   private lastPassCount = 0;
   private pausedOffscreen = false;
+  private dirtyWhilePaused = true;
 
   private onFps?: (fps: number) => void;
   private onAudioLevel?: (level: number) => void;
@@ -432,6 +433,7 @@ export class AsciiWebGLEngine {
       return { ok: false, error: 'WebGL context is not initialized.', line: null };
     }
 
+    this.dirtyWhilePaused = true;
     const { transformedCode, defaults } = this.transformCustomShaderSliders(code);
 
     // Zero-recompile fast path when only @slider numeric defaults changed
@@ -791,6 +793,7 @@ export class AsciiWebGLEngine {
 
   public syncSceneObjects3D(objects: SceneObject3D[]) {
     this.sceneObjects3D = objects;
+    this.dirtyWhilePaused = true;
     if (this.threeRenderer) {
       this.threeRenderer.syncSceneObjects(objects);
     }
@@ -805,6 +808,7 @@ export class AsciiWebGLEngine {
     this.mediaWidth = Math.max(1, width);
     this.mediaHeight = Math.max(1, height);
     this.hasUploadedMedia = Boolean(el);
+    this.dirtyWhilePaused = true;
     if (
       !this.contextLost &&
       (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) &&
@@ -847,6 +851,7 @@ export class AsciiWebGLEngine {
       });
     } else {
       const now = performance.now();
+      this.dirtyWhilePaused = true;
       this.lastTs = now;
       this.fpsFrames = 0;
       this.fpsTimer = now;
@@ -858,6 +863,7 @@ export class AsciiWebGLEngine {
 
   public setSimTime(t: number): void {
     this.simTime = Number.isFinite(t) ? t : 0;
+    this.dirtyWhilePaused = true;
   }
 
   public getSimTime(): number {
@@ -878,6 +884,7 @@ export class AsciiWebGLEngine {
   public updateConfig(next: StudioConfig) {
     const prevSculpture = this.config.builtInSculpture;
     this.config = { ...next };
+    this.dirtyWhilePaused = true;
     this.syncAtlases();
 
     const activeLayers = this.getActiveOverlayLayers(next);
@@ -916,11 +923,13 @@ export class AsciiWebGLEngine {
   public setPointer(normX: number, normY: number) {
     this.mouse.x = Math.min(1, Math.max(0, normX));
     this.mouse.y = Math.min(1, Math.max(0, normY));
+    this.dirtyWhilePaused = true;
   }
 
   public addOrbitDelta(deltaYaw: number, deltaPitch: number) {
     this.orbit.yaw += deltaYaw;
     this.orbit.pitch = Math.max(-0.85, Math.min(0.85, this.orbit.pitch + deltaPitch));
+    this.dirtyWhilePaused = true;
   }
 
   public getOrbit(): { yaw: number; pitch: number } {
@@ -932,11 +941,13 @@ export class AsciiWebGLEngine {
     this.orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
     this.orbit.syaw = yaw;
     this.orbit.spitch = this.orbit.pitch;
+    this.dirtyWhilePaused = true;
   }
 
   public resetOrbit() {
     this.orbit.yaw = 0;
     this.orbit.pitch = 0;
+    this.dirtyWhilePaused = true;
   }
 
   public resize() {
@@ -948,6 +959,7 @@ export class AsciiWebGLEngine {
 
     if (this.canvas.width === w && this.canvas.height === h && this.sceneFBO) return;
 
+    this.dirtyWhilePaused = true;
     this.canvas.width = w;
     this.canvas.height = h;
 
@@ -1170,18 +1182,34 @@ export class AsciiWebGLEngine {
       return;
     }
 
+    const tx = this.config.interactive ? this.mouse.x : 0.5;
+    const ty = this.config.interactive ? this.mouse.y : 0.5;
+
+    // Zero idle GPU burn when user paused playback and orbit/pointer damping has settled
+    if (
+      trackFps &&
+      !this.config.playing &&
+      !this.dirtyWhilePaused &&
+      Math.abs(this.orbit.syaw - this.orbit.yaw) < 1e-4 &&
+      Math.abs(this.orbit.spitch - this.orbit.pitch) < 1e-4 &&
+      Math.abs(this.mouse.sx - tx) < 1e-4 &&
+      Math.abs(this.mouse.sy - ty) < 1e-4
+    ) {
+      return;
+    }
+
     const frameStart = performance.now();
     let passes = 0;
 
     if (this.config.playing || !trackFps) {
       this.simTime += dt * this.config.speed;
+    } else {
+      this.dirtyWhilePaused = false;
     }
 
     const effectiveTime = this.getEffectiveTime();
 
     const damp = 1 - Math.exp(-dt * 6.5);
-    const tx = this.config.interactive ? this.mouse.x : 0.5;
-    const ty = this.config.interactive ? this.mouse.y : 0.5;
     const prevSx = this.mouse.sx;
     const prevSy = this.mouse.sy;
     this.mouse.sx += (tx - this.mouse.sx) * damp;

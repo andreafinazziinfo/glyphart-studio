@@ -765,7 +765,7 @@ const NodeCardShell: React.FC<NodeCardShellProps> = ({
 
   return (
     <div
-      className={`w-[262px] rounded-2xl bg-[#0a0d16]/95 backdrop-blur-xl border transition-all duration-200 select-none ${accentRing}`}
+      className={`w-[262px] rounded-2xl bg-[#0b0f1b] border transition-all duration-200 select-none ${accentRing}`}
     >
       <div
         className={`px-3 py-2.5 rounded-t-2xl bg-gradient-to-r border-b flex items-center justify-between gap-2 ${headerBg}`}

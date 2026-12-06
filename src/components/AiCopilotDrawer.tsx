@@ -1108,10 +1108,10 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/55 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/65"
       role="dialog"
       aria-modal="true"
-      aria-label="GlyphForge AI Copilot"
+      aria-label="GlyphArt Studio AI Copilot"
       onClick={onClose}
     >
       <aside

@@ -263,7 +263,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && busyKind === null) onClose();
       }}
@@ -274,7 +274,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div>
             <h2 className="text-sm font-semibold text-white flex items-center gap-2">
               <Download className="w-4 h-4 text-sky-400" />
-              <span>Broadcast & Pro Export Center — Hub v5.0</span>
+              <span>Broadcast & Pro Export Center — GlyphArt Studio v6.0</span>
             </h2>
             <p className="text-[11px] font-mono text-white/45 mt-0.5">
               MP4 H.264, GIF, PNG Sequence ZIP, Progetto .glyph, ANSI 24-Bit (.ans/.sh) e &lt;glyph-embed&gt;.
