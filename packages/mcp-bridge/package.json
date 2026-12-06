@@ -4,6 +4,16 @@
   "description": "Zero-dependency local MCP (Model Context Protocol) JSON-RPC 2.0 stdio bridge, Two-Way Live WebSocket Relay & Headless CLI Batch Renderer for GlyphArt Studio — lets Cursor, Claude Desktop, and Antigravity list scenes, craft live #preset URLs, lint WebGL1 GLSL shaders, control open Studio tabs, and generate <glyph-player> embed snippets.",
   "type": "module",
   "license": "MIT",
+  "author": "andreafinazziinfo (https://github.com/andreafinazziinfo)",
+  "homepage": "https://github.com/andreafinazziinfo/glyphart-studio/tree/main/packages/mcp-bridge#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/andreafinazziinfo/glyphart-studio.git",
+    "directory": "packages/mcp-bridge"
+  },
+  "bugs": {
+    "url": "https://github.com/andreafinazziinfo/glyphart-studio/issues"
+  },
   "bin": {
     "glyphart-mcp": "./server.mjs",
     "glyphart-relay": "./live-relay.mjs",
@@ -13,7 +23,8 @@
     "server.mjs",
     "live-relay.mjs",
     "cli-render.mjs",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "keywords": [
     "mcp",
@@ -27,5 +38,9 @@
   ],
   "engines": {
     "node": ">=20.0.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
