@@ -1,0 +1,170 @@
+name: CI — Quality, Build & WebGL E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-build:
+    name: Quality & Build (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript strict typecheck
+        run: npm run typecheck
+
+      - name: ESLint static analysis
+        run: npm run lint
+
+      - name: Run Vitest suite (unit, shader, ZIP CRC-32, assets & MCP stdio)
+        run: npm test
+
+      - name: Build & budget-check standalone @glyphart/player (ESM + CJS + d.ts < 30 kB gzip)
+        run: |
+          npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck packages/player/index.ts
+          node packages/player/build.mjs
+
+      - name: Verify MCP Bridge (12 tools), Live Relay & CLI Renderer syntax
+        run: node --check packages/mcp-bridge/server.mjs packages/mcp-bridge/live-relay.mjs packages/mcp-bridge/cli-render.mjs
+
+      - name: Production code-split build
+        run: npm run build
+
+      - name: Bundle budget telemetry & main chunk guard (< 750 kB)
+        shell: bash
+        run: |
+          node --input-type=module <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+
+          const assetsDir = path.resolve('dist/assets');
+          const MAX_MAIN_KB = 750;
+          const MAX_MAIN_BYTES = MAX_MAIN_KB * 1000;
+
+          if (!fs.existsSync(assetsDir)) {
+            console.error(`Missing build output directory: ${assetsDir}`);
+            process.exit(1);
+          }
+
+          const files = fs
+            .readdirSync(assetsDir)
+            .map((name) => {
+              const fullPath = path.join(assetsDir, name);
+              const stat = fs.statSync(fullPath);
+              return { name, bytes: stat.size, isFile: stat.isFile() };
+            })
+            .filter((entry) => entry.isFile)
+            .sort((a, b) => b.bytes - a.bytes);
+
+          const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
+          console.log('=== Production Bundle Telemetry (uncompressed) ===');
+          for (const file of files) {
+            const kb = (file.bytes / 1000).toFixed(2).padStart(8);
+            console.log(`  ${kb} kB  dist/assets/${file.name}`);
+          }
+          console.log('  --------');
+          console.log(`  ${(totalBytes / 1000).toFixed(2).padStart(8)} kB  TOTAL (${files.length} assets)`);
+
+          const mainChunks = files.filter((f) => /^index-.*\.js$/.test(f.name));
+          if (mainChunks.length === 0) {
+            console.error('ERROR: No main entry chunk matching dist/assets/index-*.js found.');
+            process.exit(1);
+          }
+
+          let failed = false;
+          for (const chunk of mainChunks) {
+            const kb = (chunk.bytes / 1000).toFixed(2);
+            if (chunk.bytes >= MAX_MAIN_BYTES) {
+              console.error(
+                `FAIL: Main chunk dist/assets/${chunk.name} is ${kb} kB (>= ${MAX_MAIN_KB} kB uncompressed budget)!`
+              );
+              failed = true;
+            } else {
+              console.log(
+                `PASS: Main chunk dist/assets/${chunk.name} is ${kb} kB (< ${MAX_MAIN_KB} kB uncompressed budget).`
+              );
+            }
+          }
+
+          if (failed) {
+            process.exit(1);
+          }
+          EOF
+
+      - name: Standalone single-file HTML build
+        run: npm run build:single
+
+      - name: Upload standalone single-file HTML artifact
+        if: matrix.node-version == 22
+        uses: actions/upload-artifact@v4
+        with:
+          name: glyphart-studio-standalone-html
+          path: dist/index.html
+          retention-days: 7
+          if-no-files-found: error
+
+  e2e-webgl:
+    name: E2E WebGL Smoke Suite (Chromium SwiftShader)
+    needs: quality-and-build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle for preview server
+        run: npm run build
+
+      - name: Install Playwright & Chromium transiently (no lockfile mutation)
+        run: |
+          npm install --no-save --no-audit --no-fund @playwright/test
+          npx --yes playwright install chromium --with-deps
+
+      - name: Run Playwright WebGL E2E smoke tests
+        run: npx playwright test
+
+      - name: Upload Playwright report & traces on failure
+        if: ${{ !cancelled() && failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore

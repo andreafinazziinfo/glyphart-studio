@@ -1,0 +1,651 @@
+# AI Agent Automation & Integration Guide — GlyphArt Studio (v6.0)
+
+This guide is the technical reference for AI agents (**Antigravity, Claude Desktop, Cursor, Windsurf**, Playwright browser agents, and automated creative pipelines) controlling **GlyphArt Studio**.
+
+GlyphArt Studio exposes **five complementary control planes**, so an agent can operate headless (via MCP / CLI / `.glyph` JSON files) or interactively inside a live browser viewport (via Two-Way WebSocket Relay / `window.__GLYPHART__` / `postMessage` RPC / Optional In-App AI Copilot):
+
+| Integration Path | Best For | Requirements |
+| :--- | :--- | :--- |
+| **Path 1 — Local MCP Server (12 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status` & `live_studio_call`** | Node.js `>= 20` (zero npm dependencies) |
+| **Path 2 — Two-Way Live WebSocket Relay** (`npm run mcp:relay`) | Controlling the user's open browser tab live from Cursor, Claude Code, or Antigravity over `ws://127.0.0.1:4179` (connected with 1 click in the `AI Copilot` drawer) | `node packages/mcp-bridge/live-relay.mjs` |
+| **Path 3 — Direct Browser Control** (`window.__GLYPHART__` & `postMessage`) | Live WebGL rendering, compiling custom shaders in GPU, loading sculptures / extruding SVGs, setting N-Layers & Timeline, capturing PNG / SVG / TXT / ANSI (`window.__GLYPHFORGE__` alias retained) | Any browser or Playwright session |
+| **Path 4 — Headless CLI Batch Renderer** (`npm run cli:render`) | Rendering `.glyph` files in CI/scripts directly to `ansi`, `svg`, `html`, `url`, or `json` | `node packages/mcp-bridge/cli-render.mjs` |
+| **Path 5 — Direct `.glyph` JSON & In-App AI Copilot** | Zero-runtime project creation, Git-tracked motion templates, offline NL prompt-to-animation, or BYOK/Ollama local LLM control inside the Studio | Valid `GlyphProjectFile` JSON |
+
+> **Machine-Readable Discovery Index:** Static deployments also expose [`/llms.txt`](../public/llms.txt) for instant LLM context ingestion.
+
+---
+
+## Path 1: Local MCP Server (`packages/mcp-bridge/server.mjs`)
+
+`@glyphart/mcp-bridge` is a **zero-dependency JSON-RPC 2.0 stdio MCP server** (supports both newline-delimited JSON-RPC and `Content-Length` framing).
+
+### Client Setup JSON
+
+#### Claude Desktop (`claude_desktop_config.json`)
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/absolute/path/to/glyphart-studio/packages/mcp-bridge/server.mjs"]
+    }
+  }
+}
+```
+
+#### Cursor (`.cursor/mcp.json` or `~/.cursor/mcp.json`)
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["./packages/mcp-bridge/server.mjs"]
+    }
+  }
+}
+```
+
+#### Antigravity (`mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/absolute/path/to/glyphart-studio/packages/mcp-bridge/server.mjs"],
+      "transport": "stdio"
+    }
+  }
+}
+```
+
+#### Windsurf (`~/.codeium/windsurf/mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/absolute/path/to/glyphart-studio/packages/mcp-bridge/server.mjs"]
+    }
+  }
+}
+```
+
+> **Quick Stdio Smoke Test:**
+> ```bash
+> printf '%s\n%s\n' \
+>   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"agent","version":"1.0.0"}}}' \
+>   '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+>   | node packages/mcp-bridge/server.mjs
+> ```
+
+---
+
+### Complete Reference of All 12 MCP Tools
+
+| # | Tool Name | Key Arguments | Returns |
+| :-: | :--- | :--- | :--- |
+| 1 | **`list_scenes`** | *(none)* — Lists all 9 GPU scenes, 5 render styles, 5 blend modes, and 6 built-in 4-stop palettes. | `{ scenes, renderStyles, blendModes, palettes }` |
+| 2 | **`list_sculptures_and_assets`** | Optional: `sculptureCategory`, `svgCategory`, `onlineCategory` — Lists the 16 offline 3D sculptures, 16 `SVG → 3D` emblems, and 12 CC0/Open online `.glb`/`.gltf` models. | `{ counts, catalogTotals, sculptures, svgIcons, onlineModels }` |
+| 3 | **`list_templates`** | Optional: `category`, `renderStyle`, `scene`, `search` — Searches and filters all 60 curated live-preview templates across 8 categories. | `{ total, matched, categories, templates }` |
+| 4 | **`compose_glyph_project`** | Optional: `name`, `scene`, `builtInSculpture`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `scale`, `kineticText`, `bloom`, `trails`, `glitch`, `rgbSplit`, `scanlines`, `seamlessLoop`, `loopDuration`, `layers` (up to 5), `sceneObjects`, `keyframes`, `timelineDuration`, `customShaderCode`, `baseUrl` — Composes a validated `.glyph` v5.0 project + live share URL. | `{ project, projectJson, hash, url, validation }` |
+| 5 | **`create_preset_url`** | Optional: `scene`, `renderStyle`, `colors`, `bloom`, `glitch`, `kineticText`, `seamlessLoop`, `loopDuration`, `overlay`, `baseUrl` — Encodes a `#preset=<base64>` shareable URL hash and normalized `StudioConfig`. | `{ hash, url, config }` |
+| 6 | **`validate_glsl_shader`** | **Required:** `code` — Runs static WebGL1 GLSL ES 1.00 & Shadertoy `mainImage()` lint checks (forbidden ES 3.00 calls, `void main()` collisions, balanced delimiters, uniform detection). | `{ valid, errors, warnings, lineCount, uniformsUsed, supportedUniforms }` |
+| 7 | **`generate_embed_tag`** | Optional: `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `width`, `height`, `cdnUrl` — Generates a `<glyph-player>` HTML snippet + `@glyphart/player` ESM loader. | `{ tag, htmlSnippet }` |
+| 8 | **`generate_ansi_banner`** | Optional: `text`, `pattern`, `colors`, `paletteId`, `width`, `height`, `includeBg`, `ramp` — Renders a 24-bit TrueColor ANSI terminal banner + plain-text fallback. | `{ ansi, plainText, cols, rows, pattern, colors, includeBg, byteLength }` |
+| 9 | **`inspect_glyph_project`** | **Required:** `rawJson` — Parses and validates an existing `.glyph` (or legacy `StudioConfig`) JSON string with detailed structural summary. | `{ valid, format, version, name, errors, warnings, summary }` |
+| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 12 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
+| 11 | **`live_studio_status`** | Optional: `relayPort` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
+| 12 | **`live_studio_call`** | **Required:** `method` (one of the 18 allowlisted API methods); Optional: `args`, `relayPort`, `timeoutMs` — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures). | `{ ok, method, result, error }` |
+
+---
+
+## Path 2: Two-Way Live WebSocket Relay (`npm run mcp:relay`)
+
+To let external MCP clients (**Claude Desktop, Cursor, Windsurf, Antigravity**) drive a live open **GlyphArt Studio** browser viewport in real time:
+
+```bash
+# 1. Start the zero-dependency RFC 6455 WebSocket + HTTP relay on 127.0.0.1:4179
+npm run mcp:relay
+
+# 2. In GlyphArt Studio, click "AI Copilot" in the top toolbar and toggle "Live MCP Relay" ON.
+# 3. Your MCP client can now call `live_studio_status` and `live_studio_call` directly!
+```
+
+The relay (`packages/mcp-bridge/live-relay.mjs`) also exposes local HTTP endpoints on `http://127.0.0.1:4179`:
+- `GET /status` — Returns active browser connection count and relay metadata.
+- `POST /rpc` — Accepts `{ "method": "...", "args": [...] }` and forwards the call to the connected browser tab over `ws://127.0.0.1:4179`.
+
+---
+
+## Path 3: Direct Browser Control (`window.__GLYPHART__` & `postMessage` RPC)
+
+When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` installs:
+1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
+2. **`window.postMessage` Structured RPC** supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
+
+### 2.1 Complete `window.__GLYPHFORGE__` API Reference
+
+```ts
+export interface GlyphForgePublicApi {
+  readonly version: '5.5.0';
+
+  // Discovery & State
+  listCapabilities(): GlyphForgeCapabilities;
+  getState(): GlyphForgeAutomationState;
+
+  // Configuration & Workspace
+  setConfig(patch: Partial<StudioConfig>): void;
+  setWorkspace(mode: 'studio' | 'nodes' | 'paint' | 'glsl'): void;
+  applyTemplate(templateId: string): boolean;
+
+  // 3D Sculptures, Objects & SVG Extrusion
+  selectSculpture(sculptureId: BuiltInSculptureId): boolean;
+  add3DObject(obj: Partial<SceneObject3D>): SceneObject3D;
+  clear3DObjects(): void;
+  extrudeSvg(name: string, svgMarkup: string, color?: string): boolean;
+
+  // Live GLSL Lab, N-Layer Stack & Timeline
+  setGlslShader(code: string, enable?: boolean): {
+    ok: boolean;
+    error: string | null;
+    line: number | null;
+  };
+  setLayers(layers: CompositorLayer[]): void; // max 5 layers
+  setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
+
+  // .glyph Project Import / Export
+  loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
+  exportGlyphProject(): GlyphProjectFile;
+
+  // Frame & Text Capture
+  capturePng(): string | null; // Data URL "data:image/png;base64,..."
+  captureSvg(): string | null; // Multi-style vector SVG string
+  captureTxt(): string | null; // Plain-text ASCII frame
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null; // 24-bit ANSI string
+}
+```
+
+#### Method Details & Validation Behavior
+
+| Method | Arguments | Return Value & Notes |
+| :--- | :--- | :--- |
+| `listCapabilities()` | — | Returns `{ version, scenes, renderStyles, blendModes, palettes, sculptures, svgIcons, onlineModels, templates, templateCategories, methods }`. Always call first to discover valid IDs. |
+| `getState()` | — | Returns `{ workspace, config, sceneObjects, keyframes, timelineDuration, gpuTelemetry }`. |
+| `setConfig(patch)` | `Partial<StudioConfig>` | Shallow/deep merges valid fields into active studio config (e.g. `{ renderStyle: 'braille_dots', bloom: 0.7, seamlessLoop: true }`). |
+| `setWorkspace(mode)` | `'studio' \| 'nodes' \| 'paint' \| 'glsl'` | Switches active UI workspace; throws on invalid mode. |
+| `applyTemplate(id)` | `string` (one of 60 template IDs) | Applies template config; returns `false` if ID does not exist. |
+| `selectSculpture(id)` | `BuiltInSculptureId` (one of 16 IDs) | Activates `model_3d` scene with the chosen offline procedural sculpture; returns `false` if ID is invalid. |
+| `add3DObject(obj)` | `Partial<SceneObject3D>` | Spawns a primitive (`sphere`, `capsule`, `torus`, `box`, `octahedron`, `ring`, `text3d`, `svg3d`) and returns the created `SceneObject3D`. |
+| `clear3DObjects()` | — | Removes all custom 3D scene objects. |
+| `extrudeSvg(name, svgMarkup, color?)` | `string, string, string?` | Validates `<svg...>` markup and extrudes it into a 3D mesh; returns `false` if markup is invalid. |
+| `setGlslShader(code, enable?)` | `string, boolean?` | Compiles Shadertoy `mainImage` GLSL ES 1.00 code on the GPU and returns `{ ok, error, line }`. |
+| `setLayers(layers)` | `CompositorLayer[]` | Sets the N-Layer stack (automatically capped at 5 layers). |
+| `setKeyframes(kfs, duration?)` | `TimelineKeyframe[], number?` | Replaces timeline keyframes and optionally updates timeline duration (`> 0`). |
+| `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` v5.0 JSON (or legacy `StudioConfig` JSON). |
+| `exportGlyphProject()` | — | Returns the full live `GlyphProjectFile` object. |
+| `capturePng()` | — | Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). |
+| `captureSvg()` | — | Captures the current frame as a multi-style vector `<svg>` document string. |
+| `captureTxt()` | — | Captures the current frame as plain-text ASCII art. |
+| `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | Captures a 24-bit TrueColor ANSI frame (`\x1b[38;2;R;G;Bm...`). |
+
+---
+
+### 2.2 Structured `window.postMessage` RPC Protocol
+
+When embedding GlyphForge inside an `<iframe>` or driving it from a parent orchestrator window, send structured messages matching this exact envelope:
+
+**Request (`parent → glyphforgeWindow`):**
+```json
+{
+  "type": "glyphforge:call",
+  "id": "req-001",
+  "method": "selectSculpture",
+  "args": ["wolf_lowpoly"]
+}
+```
+
+**Response (`glyphforgeWindow → event.source`):**
+```json
+{
+  "type": "glyphforge:result",
+  "id": "req-001",
+  "ok": true,
+  "result": true
+}
+```
+
+**Error Response (e.g., non-allowlisted method or invalid arguments):**
+```json
+{
+  "type": "glyphforge:result",
+  "id": "req-002",
+  "ok": false,
+  "error": "Method \"eval\" is not allowed."
+}
+```
+
+Only the **18 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`) can be invoked over `postMessage`.
+
+#### Minimal Parent-Frame RPC Helper
+```ts
+function callGlyphForge(targetWin: Window, method: string, args: unknown[] = []): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === 'glyphforge:result' && e.data?.id === id) {
+        window.removeEventListener('message', onMessage);
+        if (e.data.ok) resolve(e.data.result);
+        else reject(new Error(e.data.error || 'RPC call failed'));
+      }
+    };
+    window.addEventListener('message', onMessage);
+    targetWin.postMessage({ type: 'glyphforge:call', id, method, args }, '*');
+  });
+}
+```
+
+---
+
+### 2.3 Runnable Playwright / Browser-Agent Automation Script
+
+This complete script opens GlyphForge, loads the `wolf_lowpoly` sculpture, extrudes a custom SVG emblem, adds an N-Layer aurora backdrop + 2 timeline keyframes, tests a custom WebGL1 GLSL shader, and saves **PNG**, **SVG**, **24-bit ANSI `.ans`**, and **`.glyph`** artifacts to disk:
+
+```mjs
+// save as automate-glyphforge.mjs — run with: node automate-glyphforge.mjs
+import fs from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const HUB_URL = process.env.GLYPHFORGE_URL || 'http://localhost:5173/';
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  await page.goto(HUB_URL, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => Boolean(window.__GLYPHFORGE__));
+
+  // 1. Inspect available capabilities
+  const caps = await page.evaluate(() => window.__GLYPHFORGE__.listCapabilities());
+  console.log(`Connected to GlyphForge API v${caps.version} (${caps.sculptures.length} sculptures, ${caps.templates.length} templates)`);
+
+  // 2. Load 3D Cyber Wolf + N-Layer Aurora + Seamless Loop + Timeline Keyframes
+  await page.evaluate(() => {
+    const gf = window.__GLYPHFORGE__;
+    gf.selectSculpture('wolf_lowpoly');
+    gf.setConfig({
+      renderStyle: 'ascii',
+      cellSize: 8,
+      colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
+      bloom: 0.65,
+      trails: 0.3,
+      edgeDetection: true,
+      seamlessLoop: true,
+      loopDuration: 6,
+    });
+    gf.setLayers([
+      {
+        id: 'layer-aurora',
+        name: 'Aurora Backdrop',
+        enabled: true,
+        scene: 'curl_aurora',
+        opacity: 0.45,
+        blendMode: 'screen',
+        scale: 1.15,
+        speed: 0.8,
+      },
+    ]);
+    gf.setKeyframes(
+      [
+        {
+          id: 'kf-start',
+          time: 0,
+          easing: 'easeInOut',
+          label: 'Intro',
+          values: {
+            speed: 1.0, intensity: 1.0, scale: 1.0, cellSize: 8,
+            bloom: 0.55, trails: 0.25, glitch: 0.0, rgbSplit: 0.1,
+            kaleidoscope: 0, waveWarp: 0.0, orbitYaw: -0.4, orbitPitch: 0.05,
+            colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
+          },
+        },
+        {
+          id: 'kf-peak',
+          time: 3,
+          easing: 'elastic',
+          label: 'Pulse',
+          values: {
+            speed: 1.25, intensity: 1.35, scale: 1.12, cellSize: 7,
+            bloom: 0.8, trails: 0.38, glitch: 0.12, rgbSplit: 0.22,
+            kaleidoscope: 0, waveWarp: 0.08, orbitYaw: 0.5, orbitPitch: -0.05,
+            colors: ['#2e1065', '#7c3aed', '#38bdf8', '#f5f3ff'],
+          },
+        },
+      ],
+      6
+    );
+  });
+
+  // Let a few WebGL frames render
+  await page.waitForTimeout(350);
+
+  // 3. Capture PNG, SVG, 24-bit ANSI, and full .glyph project
+  const outputs = await page.evaluate(() => {
+    const gf = window.__GLYPHFORGE__;
+    return {
+      png: gf.capturePng(),
+      svg: gf.captureSvg(),
+      ansi: gf.captureAnsi(90, 34, true),
+      project: gf.exportGlyphProject(),
+    };
+  });
+
+  if (outputs.png?.startsWith('data:image/png;base64,')) {
+    const pngBuf = Buffer.from(outputs.png.split(',')[1], 'base64');
+    await fs.writeFile('wolf-ascii.png', pngBuf);
+  }
+  if (outputs.svg) await fs.writeFile('wolf-ascii.svg', outputs.svg, 'utf8');
+  if (outputs.ansi) await fs.writeFile('wolf-ascii.ans', outputs.ansi, 'utf8');
+  await fs.writeFile('wolf-aurora.glyph', JSON.stringify(outputs.project, null, 2), 'utf8');
+
+  // 4. Bonus: Extrude a custom SVG logo & test a custom WebGL1 GLSL shader
+  const svgOk = await page.evaluate(() =>
+    window.__GLYPHFORGE__.extrudeSvg(
+      'BrandStar',
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#38bdf8" d="M50 8 L61 36 L91 38 L68 57 L75 87 L50 71 L25 87 L32 57 L9 38 L39 36 Z"/></svg>',
+      '#38bdf8'
+    )
+  );
+  const glslRes = await page.evaluate(() =>
+    window.__GLYPHFORGE__.setGlslShader(
+      `#define FREQ 14.0 // @slider 4.0 32.0
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+  vec2 uv = (fragCoord - 0.5 * iResolution.xy) / max(min(iResolution.x, iResolution.y), 1.0);
+  float r = length(uv);
+  float w = 0.5 + 0.5 * sin(r * FREQ - iTime * 3.0 + u_audio.x * 4.0);
+  vec3 col = mix(vec3(0.08, 0.22, 0.72), vec3(0.22, 0.75, 0.98), w);
+  fragColor = vec4(col * exp(-r * 0.9), 1.0);
+}`,
+      true
+    )
+  );
+
+  console.log({ svgOk, glslRes, saved: ['wolf-ascii.png', 'wolf-ascii.svg', 'wolf-ascii.ans', 'wolf-aurora.glyph'] });
+} finally {
+  await browser.close();
+}
+```
+
+---
+
+## Path 3: Generating `.glyph` Files Directly (Schema & Ready-to-Use Recipes)
+
+A `.glyph` file is a UTF-8 JSON document parsed by `parseGlyphProject()` (`src/utils/projectCodec.ts`). Any omitted fields inside `config` are automatically merged with `DEFAULT_CONFIG`, making hand-crafted or AI-generated `.glyph` files resilient and concise.
+
+### 3.1 `.glyph` JSON Schema Summary
+
+```ts
+interface GlyphProjectFile {
+  format: 'glyphforge-project'; // Required magic identifier
+  version: '5.0';               // Schema version (supports v5.0 & v5.5 fields)
+  name: string;                 // Human-readable project name
+  savedAt: number;              // Unix epoch ms
+  config: Partial<StudioConfig>;// Merged with DEFAULT_CONFIG on load
+  timeline: {
+    duration: number;           // Seconds (e.g. 4, 6, 8, 12, 16, 24, 30)
+    keyframes: TimelineKeyframe[];
+  };
+  sceneObjects: SceneObject3D[];// Custom 3D primitives, text3d, svg3d
+  paint: { frames: unknown[]; fps: number; activeFrameIdx: number } | null;
+  nodeGraph: { nodes: unknown[]; edges: unknown[] } | null;
+}
+```
+
+**Valid Enumeration Values (Verified Against `src/types/studio.ts`):**
+- **`scene`:** `'humanoid_3d' | 'model_3d' | 'ribbons' | 'sdf_torus' | 'fluid_swirl' | 'curl_aurora' | 'topo_waves' | 'kinetic_text' | 'media_upload'`
+- **`renderStyle`:** `'ascii' | 'halftone' | 'pixel' | 'atkinson' | 'braille_dots'`
+- **`rampId`:** `'full_ascii_64' | 'detailed' | 'letters_digits' | 'symbols_only' | 'binary_hex' | 'tech' | 'blocks' | 'braille' | 'custom'`
+- **`fontId`:** `'mono' | 'condensed' | 'slab' | 'retro'`
+- **`blendMode`:** `'normal' | 'add' | 'screen' | 'difference' | 'mask'`
+- **`builtInSculpture`:** `'cyber_humanoid' | 'wolf_lowpoly' | 'butterfly_wings' | 'jellyfish_bio' | 'shark_mech' | 'cyber_skull' | 'saturn_planet' | 'dna_helix' | 'space_rocket' | 'floating_crystal' | 'cyber_eye' | 'pulsing_heart' | 'ancient_bust' | 'bonsai_tree' | 'dragon_coil' | 'mech_drone'`
+- **`audioRouting` targets:** `'none' | 'intensity' | 'bloom' | 'glitch' | 'rgbSplit' | 'scale' | 'kaleidoscope'`
+- **`easing`:** `'linear' | 'easeInOut' | 'elastic' | 'spring'`
+
+---
+
+### 3.2 Recipe 1 — Cyber Wolf 3D + N-Layer Aurora
+
+Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphForge window (or load via `window.__GLYPHFORGE__.loadGlyphProject()`):
+
+```json
+{
+  "format": "glyphforge-project",
+  "version": "5.0",
+  "name": "Cyber Wolf 3D + N-Layer Aurora",
+  "savedAt": 1765000000000,
+  "config": {
+    "scene": "model_3d",
+    "builtInSculpture": "wolf_lowpoly",
+    "playing": true,
+    "speed": 1.0,
+    "intensity": 1.15,
+    "scale": 1.05,
+    "renderStyle": "ascii",
+    "cellSize": 8,
+    "rampId": "full_ascii_64",
+    "fontId": "mono",
+    "edgeDetection": true,
+    "edgeThreshold": 0.26,
+    "colorMode": "palette",
+    "paletteId": "plety_cosmic",
+    "colors": ["#1638b8", "#38bdf8", "#a855f7", "#ffffff"],
+    "contrast": 1.18,
+    "bloom": 0.68,
+    "trails": 0.28,
+    "rgbSplit": 0.14,
+    "particles": 0.4,
+    "vignette": 0.24,
+    "pbrEnvironment": true,
+    "seamlessLoop": true,
+    "loopDuration": 6,
+    "layers": [
+      {
+        "id": "layer_aurora",
+        "name": "Aurora Plasma",
+        "enabled": true,
+        "scene": "curl_aurora",
+        "opacity": 0.42,
+        "blendMode": "screen",
+        "scale": 1.1,
+        "speed": 0.75
+      },
+      {
+        "id": "layer_ridges",
+        "name": "Topo Horizon",
+        "enabled": true,
+        "scene": "topo_waves",
+        "opacity": 0.25,
+        "blendMode": "add",
+        "scale": 1.35,
+        "speed": 0.5
+      }
+    ]
+  },
+  "timeline": {
+    "duration": 6,
+    "keyframes": [
+      {
+        "id": "kf_0",
+        "time": 0,
+        "easing": "easeInOut",
+        "label": "Alpha Start",
+        "values": {
+          "speed": 1.0, "intensity": 1.1, "scale": 1.0, "cellSize": 8,
+          "bloom": 0.58, "trails": 0.25, "glitch": 0.0, "rgbSplit": 0.1,
+          "kaleidoscope": 0, "waveWarp": 0.0, "orbitYaw": -0.35, "orbitPitch": 0.06,
+          "colors": ["#1638b8", "#38bdf8", "#a855f7", "#ffffff"]
+        }
+      },
+      {
+        "id": "kf_1",
+        "time": 3,
+        "easing": "spring",
+        "label": "Apex Glow",
+        "values": {
+          "speed": 1.15, "intensity": 1.35, "scale": 1.12, "cellSize": 7,
+          "bloom": 0.82, "trails": 0.36, "glitch": 0.08, "rgbSplit": 0.22,
+          "kaleidoscope": 0, "waveWarp": 0.06, "orbitYaw": 0.35, "orbitPitch": -0.04,
+          "colors": ["#0f296b", "#0284c7", "#7dd3fc", "#ffffff"]
+        }
+      }
+    ]
+  },
+  "sceneObjects": [],
+  "paint": null,
+  "nodeGraph": null
+}
+```
+
+---
+
+### 3.3 Recipe 2 — Custom Shadertoy GLSL + Audio Reactive
+
+Save as `audio-plasma-glsl.glyph` — includes live `@slider` uniforms, `u_audio` bass/mid/treble reactivity, and WebGL1-safe math:
+
+```json
+{
+  "format": "glyphforge-project",
+  "version": "5.0",
+  "name": "Audio-Reactive Cyber Vortex GLSL",
+  "savedAt": 1765000000000,
+  "config": {
+    "scene": "ribbons",
+    "playing": true,
+    "speed": 1.0,
+    "intensity": 1.2,
+    "renderStyle": "ascii",
+    "cellSize": 7,
+    "rampId": "tech",
+    "edgeDetection": true,
+    "ansiBg": true,
+    "audioReactive": true,
+    "audioGain": 1.5,
+    "audioRouting": {
+      "bass": "intensity",
+      "mid": "bloom",
+      "treble": "rgbSplit"
+    },
+    "colors": ["#064e3b", "#10b981", "#38bdf8", "#ffffff"],
+    "bloom": 0.72,
+    "trails": 0.35,
+    "rgbSplit": 0.18,
+    "scanlines": 0.18,
+    "customShader": {
+      "enabled": true,
+      "code": "#define RING_DENSITY 16.0 // @slider 4.0 36.0\n#define TWIST_AMT 2.4 // @slider 0.0 6.0\n#define AUDIO_BOOST 1.6 // @slider 0.0 3.0\n\nvoid mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  vec2 uv = (fragCoord - 0.5 * iResolution.xy) / max(min(iResolution.x, iResolution.y), 1.0);\n  float r = length(uv);\n  float ang = atan(uv.y, uv.x);\n  float bass = u_audio.x * AUDIO_BOOST;\n  float mid = u_audio.y * AUDIO_BOOST;\n  float treble = u_audio.z * AUDIO_BOOST;\n\n  float spiral = sin(r * RING_DENSITY - iTime * 3.2 + ang * TWIST_AMT + bass * 3.0) * 0.5 + 0.5;\n  float rings = cos(r * (RING_DENSITY * 0.65) + iTime * 2.1 - mid * 2.5) * 0.5 + 0.5;\n  float core = exp(-r * 1.45) * (0.7 + bass * 0.8);\n  float energy = clamp(spiral * 0.55 + rings * 0.45 + core, 0.0, 1.5);\n\n  vec3 cA = vec3(0.04, 0.30, 0.24);\n  vec3 cB = vec3(0.06, 0.76, 0.58);\n  vec3 cC = vec3(0.22, 0.75, 0.98);\n  vec3 col = mix(cA, cB, spiral);\n  col = mix(col, cC, rings * 0.65 + treble * 0.25);\n  col += vec3(1.0) * pow(max(energy - 0.55, 0.0), 2.5) * 0.85;\n  fragColor = vec4(col * (0.25 + energy), 1.0);\n}"
+    }
+  },
+  "timeline": { "duration": 8, "keyframes": [] },
+  "sceneObjects": [],
+  "paint": null,
+  "nodeGraph": null
+}
+```
+
+---
+
+### 3.4 Recipe 3 — Brand Logo `SVG → 3D` + Seamless Loop
+
+Save as `brand-logo-svg3d-loop.glyph` — extrudes a geometric emblem into a PBR 3D mesh with continuous 6-second seamless looping ready for GIF/MP4/Web Embed export:
+
+```json
+{
+  "format": "glyphforge-project",
+  "version": "5.0",
+  "name": "Brand Logo SVG-to-3D Seamless Loop",
+  "savedAt": 1765000000000,
+  "config": {
+    "scene": "model_3d",
+    "builtInSculpture": "floating_crystal",
+    "playing": true,
+    "speed": 1.0,
+    "intensity": 1.1,
+    "scale": 1.0,
+    "renderStyle": "ascii",
+    "cellSize": 8,
+    "rampId": "full_ascii_64",
+    "edgeDetection": true,
+    "edgeThreshold": 0.24,
+    "colors": ["#0f296b", "#0284c7", "#7dd3fc", "#ffffff"],
+    "bloom": 0.55,
+    "trails": 0.2,
+    "rgbSplit": 0.08,
+    "pbrEnvironment": true,
+    "seamlessLoop": true,
+    "loopDuration": 6,
+    "embedAutoPause": true,
+    "embedScrollReactive": true,
+    "embedHoverBoost": true,
+    "layers": []
+  },
+  "timeline": { "duration": 6, "keyframes": [] },
+  "sceneObjects": [
+    {
+      "id": "brand_emblem_svg3d",
+      "name": "Brand Shield Emblem",
+      "kind": "svg3d",
+      "position": [0, 0, 0.25],
+      "rotation": [0, 0, 0],
+      "scale": [1.35, 1.35, 1.35],
+      "color": "#38bdf8",
+      "emissive": true,
+      "svgMarkup": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 100\"><path fill=\"#38bdf8\" d=\"M50 10 L84 22 L80 54 C76 74 64 84 50 92 C36 84 24 74 20 54 L16 22 Z\"/><path fill=\"#0a0a0f\" d=\"M50 26 L68 34 L65 54 C62 66 56 72 50 78 L50 26 Z\"/></svg>",
+      "extrudeDepth": 0.28,
+      "roughness": 0.22,
+      "metalness": 0.78,
+      "wireframe": false,
+      "visible": true,
+      "autoSpin": 1.0472
+    }
+  ],
+  "paint": null,
+  "nodeGraph": null
+}
+```
+
+---
+
+## WebGL1 GLSL ES 1.00 Safety Rules (Zero-Failure Shader Authoring)
+
+GlyphForge's Live GLSL Lab wraps user shaders inside `buildCustomGlslFragmentShader()` (`src/engine/shaders.ts`), targeting **strict WebGL1 GLSL ES 1.00** so shaders run identically across WebGL1 and WebGL2 GPUs without driver rejections or NaN blackouts.
+
+### Pre-Bound Wrapper Header (Do NOT Redeclare)
+```glsl
+precision highp float;
+uniform float iTime;        // Continuous time in seconds
+uniform vec2 iResolution;   // Canvas resolution in pixels
+uniform vec4 iMouse;        // Cursor coordinates in pixels
+uniform vec3 u_audio;       // Audio FFT bands: (bass, mid, treble) in 0..1+
+uniform float iFrame;       // Frame counter
+varying vec2 vUv;           // Normalized UV (0..1)
+```
+
+### Mandatory Checklist for AI-Generated Shaders
+1. **Required Entry Point:** Always define `void mainImage(out vec4 fragColor, in vec2 fragCoord)` and write the final color to `fragColor` (never define `void main()` and avoid writing `gl_FragColor` directly).
+2. **Never Use GLSL ES 3.00 Features:**
+   - No `#version 300 es`, no `layout(...)`, no `in`/`out` globals (use `vUv` instead).
+   - Use `texture2D(...)`, NEVER `texture(...)`, `texelFetch(...)`, `textureLod(...)`, or `textureGrad(...)`.
+   - No `uint`, `uvec2/3/4`, `flat`, `noperspective`, or `switch`.
+   - No ES 3.00 math built-ins: `round()`, `trunc()`, `sinh()`, `cosh()`, `tanh()`, `asinh()`, `acosh()`, `atanh()`, `inverse()`, `determinant()`, `transpose()`.
+   - No `while` or `do { ... } while (...)` loops — always use **constant-bounded `for` loops** (e.g. `for (int i = 0; i < 32; i++)`).
+3. **NaN / Undefined Behavior Prevention:**
+   - **`pow(x, y)` is undefined in GLSL for `x <= 0.0`!** Always write `pow(max(x, 0.0001), y)` — and for integer squaring/cubing, **never write `pow(x, 2.0)`**; use `x * x` instead!
+   - Guard all square roots and divisions: `sqrt(max(v, 0.0))` and `denom = max(val, 1e-4)`.
+   - Use explicit float literals (`0.0`, `1.0`, `2.0`), never mix `int` and `float` arithmetic (`uv * 2` fails in WebGL1 — write `uv * 2.0`).
+4. **Balanced Delimiters & Live Sliders:**
+   - Ensure all `{}`, `()`, and `[]` are balanced.
+   - Expose tunable constants with `#define MY_PARAM 1.5 // @slider 0.1 5.0` so humans and agents get instant UI sliders.
+5. **Pre-Flight Validation:** Always pass generated GLSL through MCP `validate_glsl_shader` (or `window.__GLYPHFORGE__.setGlslShader(code, true)`) and check `valid === true` / `ok === true` before delivering to the user.

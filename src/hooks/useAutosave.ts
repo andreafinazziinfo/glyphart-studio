@@ -1,0 +1,94 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { GlyphProjectFile } from '../types/project';
+import {
+  AutosaveEntry,
+  clearAutosaveProject,
+  loadAutosaveProject,
+  saveAutosaveProject,
+} from '../utils/autosaveDb';
+
+export interface UseAutosaveOptions {
+  buildProject: () => GlyphProjectFile;
+  /** Change signal serialized/bumped when state edits occur (e.g. config/keyframes/sceneObjects). */
+  changeKey: unknown;
+  /** Debounce delay in ms before writing to IndexedDB. Defaults to 1800ms. */
+  debounceMs?: number;
+}
+
+export interface UseAutosaveResult {
+  recoverableEntry: AutosaveEntry | null;
+  dismissRecovery: () => void;
+  consumeRecovery: () => GlyphProjectFile | null;
+  lastSavedAt: number | null;
+}
+
+/**
+ * Crash-recovery IndexedDB autosave hook.
+ * Checks for an existing recovery snapshot once on mount and debounces saves on subsequent edits.
+ */
+export function useAutosave({
+  buildProject,
+  changeKey,
+  debounceMs = 1800,
+}: UseAutosaveOptions): UseAutosaveResult {
+  const [recoverableEntry, setRecoverableEntry] = useState<AutosaveEntry | null>(null);
+  const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
+  const buildProjectRef = useRef(buildProject);
+  const hydratedRef = useRef(false);
+  const firstChangeSkippedRef = useRef(false);
+
+  useEffect(() => {
+    buildProjectRef.current = buildProject;
+  }, [buildProject]);
+
+  // Check for an existing autosave once on mount
+  useEffect(() => {
+    let active = true;
+    void loadAutosaveProject().then((entry) => {
+      if (!active) return;
+      hydratedRef.current = true;
+      if (entry && entry.project) {
+        setRecoverableEntry(entry);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Debounced autosave on changes (skip initial mount snapshot so we never overwrite a crash recovery entry)
+  useEffect(() => {
+    if (!firstChangeSkippedRef.current) {
+      firstChangeSkippedRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (!hydratedRef.current) return;
+      const proj = buildProjectRef.current();
+      void saveAutosaveProject(proj).then((ok) => {
+        if (ok) setLastSavedAt(Date.now());
+      });
+    }, debounceMs);
+
+    return () => window.clearTimeout(timer);
+  }, [changeKey, debounceMs]);
+
+  const dismissRecovery = useCallback(() => {
+    setRecoverableEntry(null);
+    void clearAutosaveProject();
+  }, []);
+
+  const consumeRecovery = useCallback((): GlyphProjectFile | null => {
+    if (!recoverableEntry) return null;
+    const proj = recoverableEntry.project;
+    setRecoverableEntry(null);
+    return proj;
+  }, [recoverableEntry]);
+
+  return {
+    recoverableEntry,
+    dismissRecovery,
+    consumeRecovery,
+    lastSavedAt,
+  };
+}

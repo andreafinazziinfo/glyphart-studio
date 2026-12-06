@@ -1,0 +1,632 @@
+import React, { useRef, useState } from 'react';
+import {
+  Activity,
+  Camera,
+  Film,
+  Image as ImageIcon,
+  Mic,
+  Music,
+  Pause,
+  Play,
+  Radio,
+  RefreshCw,
+  Sliders,
+  Sparkles,
+  Trash2,
+  Type,
+  Upload,
+  Volume2,
+  X,
+} from 'lucide-react';
+import { SCENES } from '../data/presets';
+import {
+  AudioTelemetry,
+  HumanoidPoseState,
+  MidiMapping,
+  MidiTargetParam,
+  SceneId,
+  SceneObject3D,
+  StudioConfig,
+  WebcamVisionMode,
+} from '../types/studio';
+import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
+
+interface LeftSidebarProps {
+  config: StudioConfig;
+  onChange: (patch: Partial<StudioConfig>) => void;
+  onMediaFile: (file: File) => void;
+  onToggleWebcam: () => void;
+  webcamActive: boolean;
+  webcamVisionMode?: WebcamVisionMode;
+  onChangeWebcamVisionMode?: (mode: WebcamVisionMode) => void;
+  onRecalibrateWebcamBg?: () => void;
+  webcamSensitivity?: number;
+  onChangeWebcamSensitivity?: (v: number) => void;
+  mediaLabel: string | null;
+  onClearMedia: () => void;
+  videoInfo?: { duration: number; currentTime: number; paused: boolean } | null;
+  onVideoTogglePlay?: () => void;
+  onVideoSeek?: (sec: number) => void;
+  onModelFile: (file: File) => void;
+  modelLabel: string;
+  onResetModel: () => void;
+  animationClips: string[];
+  activeClipIndex: number;
+  onSelectClip: (idx: number) => void;
+  sceneObjects: SceneObject3D[];
+  onSceneObjectsChange: (objs: SceneObject3D[]) => void;
+  audioMode: 'off' | 'mic' | 'file';
+  audioLabel: string | null;
+  audioLevel: number;
+  audioTelemetry?: AudioTelemetry | null;
+  onToggleAudioMic: () => void;
+  onAudioFile: (file: File) => void;
+  onStopAudio: () => void;
+  onAudioTogglePlay?: () => void;
+  onAudioSeek?: (sec: number) => void;
+  onAudioVolume?: (vol: number) => void;
+  onAudioTapTempo?: () => void;
+  // WebMIDI Live VJ
+  midiConnected?: boolean;
+  midiInputs?: string[];
+  midiMappings?: MidiMapping[];
+  midiLearningTarget?: MidiTargetParam | null;
+  onConnectMidi?: () => void;
+  onStartMidiLearn?: (target: MidiTargetParam) => void;
+  onCancelMidiLearn?: () => void;
+  onRemoveMidiMapping?: (id: string) => void;
+}
+
+const MIDI_TARGETS: { id: MidiTargetParam; label: string }[] = [
+  { id: 'bloom', label: 'Unreal Bloom' },
+  { id: 'glitch', label: 'ASCII Glitch' },
+  { id: 'rgbSplit', label: 'RGB Split' },
+  { id: 'trails', label: 'Motion Trails' },
+  { id: 'intensity', label: 'Ampiezza' },
+  { id: 'speed', label: 'Velocità' },
+  { id: 'scale', label: 'Scala / Zoom' },
+  { id: 'cellSize', label: 'Dimensione Glifi' },
+  { id: 'waveWarp', label: 'Wave Warp' },
+  { id: 'kaleidoscope', label: 'Caleidoscopio' },
+  { id: 'overlayOpacity', label: 'Opacità Layer 2' },
+];
+
+export const LeftSidebar: React.FC<LeftSidebarProps> = ({
+  config,
+  onChange,
+  onMediaFile,
+  onToggleWebcam,
+  webcamActive,
+  webcamVisionMode = 'off',
+  onChangeWebcamVisionMode,
+  onRecalibrateWebcamBg,
+  webcamSensitivity = 0.45,
+  onChangeWebcamSensitivity,
+  mediaLabel,
+  onClearMedia,
+  videoInfo,
+  onVideoTogglePlay,
+  onVideoSeek,
+  onModelFile,
+  modelLabel,
+  onResetModel,
+  animationClips,
+  activeClipIndex,
+  onSelectClip,
+  sceneObjects,
+  onSceneObjectsChange,
+  audioMode,
+  audioLabel,
+  audioLevel,
+  audioTelemetry,
+  onToggleAudioMic,
+  onAudioFile,
+  onStopAudio,
+  onAudioTogglePlay,
+  onAudioSeek,
+  onAudioVolume,
+  onAudioTapTempo,
+  midiConnected = false,
+  midiInputs = [],
+  midiMappings = [],
+  midiLearningTarget = null,
+  onConnectMidi,
+  onStartMidiLearn,
+  onCancelMidiLearn,
+  onRemoveMidiMapping,
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  const [selectedMidiTarget, setSelectedMidiTarget] = useState<MidiTargetParam>('bloom');
+
+  const handleSelectScene = (id: SceneId) => {
+    onChange({ scene: id });
+  };
+
+  const handlePoseChange = (patch: Partial<HumanoidPoseState>) => {
+    onChange({ pose: { ...config.pose, ...patch } });
+  };
+
+  return (
+    <aside className="w-68 shrink-0 border-r border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+      <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+          <span className="font-mono text-[11px] uppercase tracking-widest text-white/80">
+            Sorgenti & 3D
+          </span>
+        </div>
+        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">
+          {SCENES.length}
+        </span>
+      </div>
+
+      <div className="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
+        {SCENES.map((scene) => {
+          const active = config.scene === scene.id;
+          return (
+            <button
+              key={scene.id}
+              type="button"
+              onClick={() => handleSelectScene(scene.id)}
+              className={`w-full text-left p-2.5 rounded-xl border transition-all group ${
+                active
+                  ? 'bg-white/[0.08] border-sky-400/50 shadow-[0_0_24px_rgba(56,189,248,0.14)]'
+                  : 'bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`w-2 h-2 rounded-full bg-gradient-to-r ${scene.accent} shrink-0 ${
+                      active ? 'scale-125' : 'opacity-70 group-hover:opacity-100'
+                    }`}
+                  />
+                  <span className="text-xs font-semibold text-white truncate">
+                    {scene.name}
+                  </span>
+                </div>
+                <span
+                  className={`font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
+                    active
+                      ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40'
+                      : 'bg-white/5 text-white/45'
+                  }`}
+                >
+                  {scene.tag}
+                </span>
+              </div>
+              <p className="text-[10.5px] leading-snug text-white/50 group-hover:text-white/65">
+                {scene.description}
+              </p>
+            </button>
+          );
+        })}
+
+        {/* Contextual Panel: 3D Humanoid Pose & No-Code 3D Scene Builder Pro */}
+        {(config.scene === 'humanoid_3d' || config.scene === 'model_3d') && (
+          <div className="mt-2">
+            <SceneBuilder3DPanel
+              modelLabel={modelLabel}
+              onModelFile={onModelFile}
+              onResetModel={onResetModel}
+              animationClips={animationClips}
+              activeClipIndex={activeClipIndex}
+              onSelectClip={onSelectClip}
+              pose={config.pose}
+              onPoseChange={handlePoseChange}
+              sceneObjects={sceneObjects}
+              onSceneObjectsChange={onSceneObjectsChange}
+              pbrEnvironment={config.pbrEnvironment}
+              vrmLipSync={config.vrmLipSync}
+              onTogglePbr={(pbrEnvironment) => onChange({ pbrEnvironment })}
+              onToggleLipSync={(vrmLipSync) => onChange({ vrmLipSync })}
+            />
+          </div>
+        )}
+
+        {/* Contextual Panel: Kinetic Typography */}
+        {config.scene === 'kinetic_text' && (
+          <div className="mt-2 p-3 rounded-xl bg-sky-500/[0.07] border border-sky-400/25 space-y-2">
+            <label className="flex items-center gap-1.5 text-[11px] font-mono text-sky-300">
+              <Type className="w-3.5 h-3.5" />
+              <span>Testo Animato</span>
+            </label>
+            <input
+              type="text"
+              maxLength={24}
+              value={config.kineticText}
+              onChange={(e) => onChange({ kineticText: e.target.value })}
+              placeholder="Scrivi parola..."
+              className="w-full px-2.5 py-1.5 rounded-lg bg-black/80 border border-white/15 focus:border-sky-400 text-xs font-mono text-white focus:outline-none"
+            />
+          </div>
+        )}
+
+        {/* Contextual Panel: Media Upload + Webcam Vision (Silhouette / 3D MoCap) + Video Scrub */}
+        {(config.scene === 'media_upload' || webcamActive) && (
+          <div className="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
+            <span className="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
+              <Film className="w-3.5 h-3.5" />
+              Media & Webcam Vision (Locale)
+            </span>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) onMediaFile(file);
+                e.target.value = '';
+              }}
+            />
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white flex items-center justify-center gap-2"
+            >
+              <Upload className="w-3.5 h-3.5 text-sky-400" />
+              <span>Carica Video o Foto</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onToggleWebcam}
+              className={`w-full py-2 px-3 rounded-lg border text-xs font-medium flex items-center justify-center gap-2 ${
+                webcamActive
+                  ? 'bg-red-500/20 border-red-400/50 text-red-200'
+                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/80'
+              }`}
+            >
+              <Camera className="w-3.5 h-3.5" />
+              <span>{webcamActive ? 'Ferma Webcam' : 'Attiva Webcam Live'}</span>
+            </button>
+
+            {/* v5.0 Webcam Vision Mode: Silhouette & 3D Pose MoCap */}
+            {webcamActive && onChangeWebcamVisionMode && (
+              <div className="pt-1.5 border-t border-white/10 space-y-2">
+                <div className="text-[10px] font-mono text-sky-300 uppercase">
+                  AI Vision / MoCap Webcam
+                </div>
+                <div className="grid grid-cols-3 gap-1">
+                  {(
+                    [
+                      { id: 'off', label: 'Raw' },
+                      { id: 'silhouette', label: 'Silhouette' },
+                      { id: 'mocap', label: '3D MoCap' },
+                    ] as { id: WebcamVisionMode; label: string }[]
+                  ).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => onChangeWebcamVisionMode(m.id)}
+                      className={`py-1 px-1.5 rounded-md border text-[10px] font-mono transition-colors ${
+                        webcamVisionMode === m.id
+                          ? 'bg-sky-500/25 border-sky-400/60 text-white'
+                          : 'bg-black/50 border-white/10 text-white/60 hover:text-white'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                {webcamVisionMode !== 'off' && (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-white/60">
+                      <span>Sensibilità Maschera</span>
+                      <span className="text-sky-300">{Math.round(webcamSensitivity * 100)}%</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.1}
+                      max={0.95}
+                      step={0.05}
+                      value={webcamSensitivity}
+                      onChange={(e) => onChangeWebcamSensitivity?.(Number(e.target.value))}
+                      className="studio-slider"
+                    />
+                    {onRecalibrateWebcamBg && (
+                      <button
+                        type="button"
+                        onClick={onRecalibrateWebcamBg}
+                        className="w-full py-1 px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-white/75 flex items-center justify-center gap-1.5"
+                      >
+                        <RefreshCw className="w-3 h-3 text-sky-300" />
+                        <span>Ricalibra Sfondo</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {mediaLabel && (
+              <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/70 border border-white/10 text-[10px] font-mono text-sky-200">
+                <span className="flex items-center gap-1.5 truncate">
+                  <ImageIcon className="w-3 h-3 shrink-0 text-purple-300" />
+                  <span className="truncate">{mediaLabel}</span>
+                </span>
+                <button type="button" onClick={onClearMedia} className="text-white/50 hover:text-white shrink-0">
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+
+            {videoInfo && videoInfo.duration > 0 && (
+              <div className="pt-1.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={onVideoTogglePlay}
+                    className="px-2 py-1 rounded bg-white/10 hover:bg-white/15 text-[10px] font-mono text-white flex items-center gap-1"
+                  >
+                    {videoInfo.paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                    <span>{videoInfo.paused ? 'Play' : 'Pausa'}</span>
+                  </button>
+                  <span className="font-mono text-[10px] text-sky-300 tabular-nums">
+                    {videoInfo.currentTime.toFixed(1)}s / {videoInfo.duration.toFixed(1)}s
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={videoInfo.duration}
+                  step={0.05}
+                  value={videoInfo.currentTime}
+                  onChange={(e) => onVideoSeek?.(Number(e.target.value))}
+                  className="studio-slider"
+                />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* v5.0 Audio-Reactive FFT 2048 + Auto-BPM + Transport */}
+        <div className="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-mono text-purple-300 flex items-center gap-1.5">
+              <Music className="w-3.5 h-3.5" />
+              Audio FFT 2048 & BPM
+            </span>
+            {audioMode !== 'off' && (
+              <button
+                type="button"
+                onClick={onStopAudio}
+                className="text-[10px] font-mono text-red-300 hover:text-red-200"
+              >
+                [Off]
+              </button>
+            )}
+          </div>
+
+          <input
+            ref={audioInputRef}
+            type="file"
+            accept="audio/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onAudioFile(file);
+              e.target.value = '';
+            }}
+          />
+
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={onToggleAudioMic}
+              className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                audioMode === 'mic'
+                  ? 'bg-purple-500/25 border-purple-400/50 text-white'
+                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/75'
+              }`}
+            >
+              <Mic className="w-3 h-3" />
+              <span>Mic</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => audioInputRef.current?.click()}
+              className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors ${
+                audioMode === 'file'
+                  ? 'bg-sky-500/25 border-sky-400/50 text-white'
+                  : 'bg-white/5 hover:bg-white/10 border-white/10 text-white/75'
+              }`}
+            >
+              <Upload className="w-3 h-3" />
+              <span>MP3/WAV</span>
+            </button>
+          </div>
+
+          {audioMode !== 'off' && (
+            <div className="space-y-2 pt-1">
+              {/* Auto-BPM + Beat Pulse + Tap Tempo */}
+              <div className="flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg bg-black/70 border border-white/10 font-mono text-[10px]">
+                <span className="flex items-center gap-1.5 text-sky-200">
+                  <span
+                    className={`w-2 h-2 rounded-full transition-transform ${
+                      audioTelemetry && audioTelemetry.beatPulse > 0.35
+                        ? 'bg-purple-400 scale-125 shadow-[0_0_8px_#a855f7]'
+                        : 'bg-sky-400/50'
+                    }`}
+                  />
+                  <span>{audioTelemetry && audioTelemetry.bpm > 0 ? `${Math.round(audioTelemetry.bpm)} BPM` : 'AUTO BPM'}</span>
+                </span>
+                {onAudioTapTempo && (
+                  <button
+                    type="button"
+                    onClick={onAudioTapTempo}
+                    className="px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/35 text-[9px] text-purple-200"
+                  >
+                    TAP
+                  </button>
+                )}
+              </div>
+
+              {/* 16-bar live spectrum */}
+              {audioTelemetry && audioTelemetry.spectrum.length > 0 ? (
+                <div className="h-8 flex items-end gap-[2px] px-1 py-1 rounded-lg bg-black/80 border border-white/10">
+                  {audioTelemetry.spectrum.slice(0, 16).map((v, idx) => (
+                    <div
+                      key={idx}
+                      className="flex-1 rounded-t bg-gradient-to-t from-blue-600 via-sky-400 to-purple-400 transition-all duration-75"
+                      style={{ height: `${Math.max(10, Math.round(v * 100))}%` }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="h-1.5 w-full rounded-full bg-black overflow-hidden border border-white/10">
+                  <div
+                    className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-75"
+                    style={{ width: `${Math.round(audioLevel * 100)}%` }}
+                  />
+                </div>
+              )}
+
+              {/* File transport controls */}
+              {audioMode === 'file' && audioTelemetry && audioTelemetry.duration > 0 && (
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={onAudioTogglePlay}
+                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15 text-[10px] font-mono text-white flex items-center gap-1"
+                    >
+                      {audioTelemetry.paused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
+                      <span>{audioTelemetry.paused ? 'Play' : 'Pausa'}</span>
+                    </button>
+                    <span className="font-mono text-[9.5px] text-sky-300 tabular-nums">
+                      {audioTelemetry.currentTime.toFixed(0)}s / {audioTelemetry.duration.toFixed(0)}s
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={audioTelemetry.duration}
+                    step={0.1}
+                    value={audioTelemetry.currentTime}
+                    onChange={(e) => onAudioSeek?.(Number(e.target.value))}
+                    className="studio-slider"
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <Volume2 className="w-3 h-3 text-white/50 shrink-0" />
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.05}
+                      value={audioTelemetry.volume}
+                      onChange={(e) => onAudioVolume?.(Number(e.target.value))}
+                      className="studio-slider"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {audioLabel && (
+                <div className="text-[10px] font-mono text-sky-300/80 truncate">
+                  :: {audioLabel}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* v5.0 WebMIDI Live VJ Controller Deck */}
+        {onConnectMidi && (
+          <div className="mt-2 p-3 rounded-xl bg-white/[0.025] border border-white/10 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono text-sky-300 flex items-center gap-1.5">
+                <Sliders className="w-3.5 h-3.5" />
+                WebMIDI Live VJ
+              </span>
+              <span
+                className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
+                  midiConnected
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
+                    : 'bg-white/5 text-white/45'
+                }`}
+              >
+                {midiConnected ? `${midiInputs.length} DEV` : 'OFF'}
+              </span>
+            </div>
+
+            {!midiConnected ? (
+              <button
+                type="button"
+                onClick={onConnectMidi}
+                className="w-full py-1.5 px-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/80 flex items-center justify-center gap-1.5"
+              >
+                <Radio className="w-3 h-3 text-sky-400" />
+                <span>Connetti Controller MIDI</span>
+              </button>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={selectedMidiTarget}
+                    onChange={(e) => setSelectedMidiTarget(e.target.value as MidiTargetParam)}
+                    className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[10px] font-mono text-sky-200 focus:outline-none"
+                  >
+                    {MIDI_TARGETS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      midiLearningTarget
+                        ? onCancelMidiLearn?.()
+                        : onStartMidiLearn?.(selectedMidiTarget)
+                    }
+                    className={`px-2 py-1 rounded-lg border text-[10px] font-mono shrink-0 ${
+                      midiLearningTarget
+                        ? 'bg-amber-500/25 border-amber-400/60 text-amber-200 animate-pulse'
+                        : 'bg-sky-500/20 border-sky-400/40 text-sky-100 hover:bg-sky-500/30'
+                    }`}
+                  >
+                    {midiLearningTarget ? 'Muovi Knob...' : 'Learn'}
+                  </button>
+                </div>
+
+                {midiMappings.length > 0 && (
+                  <div className="space-y-1 max-h-24 overflow-y-auto studio-scroll">
+                    {midiMappings.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between px-2 py-1 rounded bg-black/60 border border-white/10 font-mono text-[9.5px] text-white/75"
+                      >
+                        <span className="truncate">
+                          <span className="text-sky-300">CC{m.cc}</span> → {m.target}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onRemoveMidiMapping?.(m.id)}
+                          className="text-white/40 hover:text-red-300 shrink-0"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {midiInputs.length > 0 && (
+                  <div className="text-[9.5px] font-mono text-emerald-300/75 truncate flex items-center gap-1">
+                    <Activity className="w-2.5 h-2.5 shrink-0" />
+                    <span className="truncate">{midiInputs.join(', ')}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </aside>
+  );
+};

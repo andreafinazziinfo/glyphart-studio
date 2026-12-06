@@ -1,0 +1,573 @@
+import {
+  CC0_ONLINE_MODELS,
+  SCULPTURE_CATALOG,
+  SVG_3D_ICONS,
+} from '../data/assetLibrary';
+import {
+  BLEND_MODES,
+  PALETTE_PRESETS,
+  RENDER_STYLES,
+  SCENES,
+} from '../data/presets';
+import { TEMPLATES } from '../data/templates';
+import type { GlyphProjectFile } from '../types/project';
+import type {
+  BlendModeId,
+  BuiltInSculptureId,
+  CompositorLayer,
+  GpuTelemetry,
+  RenderStyleId,
+  SceneId,
+  SceneObject3D,
+  StudioConfig,
+  TemplateCategory,
+  TimelineKeyframe,
+  WorkspaceMode,
+} from '../types/studio';
+
+export const GLYPHFORGE_API_VERSION = '5.5.0' as const;
+
+export const ALLOWED_RPC_METHODS = [
+  'listCapabilities',
+  'getState',
+  'setConfig',
+  'setWorkspace',
+  'applyTemplate',
+  'selectSculpture',
+  'add3DObject',
+  'clear3DObjects',
+  'extrudeSvg',
+  'setGlslShader',
+  'setLayers',
+  'setKeyframes',
+  'loadGlyphProject',
+  'exportGlyphProject',
+  'capturePng',
+  'captureSvg',
+  'captureTxt',
+  'captureAnsi',
+] as const;
+
+export type GlyphForgeRpcMethod = (typeof ALLOWED_RPC_METHODS)[number];
+
+const ALLOWED_RPC_METHOD_SET: ReadonlySet<string> = new Set<string>(ALLOWED_RPC_METHODS);
+
+const VALID_WORKSPACES: ReadonlySet<WorkspaceMode> = new Set<WorkspaceMode>([
+  'studio',
+  'nodes',
+  'paint',
+  'glsl',
+]);
+
+const VALID_TEMPLATE_IDS: ReadonlySet<string> = new Set(TEMPLATES.map((t) => t.id));
+const VALID_SCULPTURE_IDS: ReadonlySet<string> = new Set(SCULPTURE_CATALOG.map((s) => s.id));
+const MAX_COMPOSITOR_LAYERS = 5;
+
+export interface GlyphForgeAutomationState {
+  workspace: WorkspaceMode;
+  config: StudioConfig;
+  sceneObjects: SceneObject3D[];
+  keyframes: TimelineKeyframe[];
+  timelineDuration: number;
+  gpuTelemetry?: GpuTelemetry | null;
+}
+
+export interface GlyphForgeGlslResult {
+  ok: boolean;
+  error: string | null;
+  line: number | null;
+}
+
+export interface GlyphForgeCapabilities {
+  version: typeof GLYPHFORGE_API_VERSION;
+  scenes: {
+    id: SceneId;
+    name: string;
+    category: string;
+    tag: string;
+    description: string;
+  }[];
+  renderStyles: {
+    id: RenderStyleId;
+    name: string;
+    tag: string;
+    desc: string;
+  }[];
+  blendModes: {
+    id: BlendModeId;
+    name: string;
+  }[];
+  palettes: {
+    id: string;
+    name: string;
+    colors: [string, string, string, string];
+  }[];
+  sculptures: {
+    id: BuiltInSculptureId;
+    name: string;
+    category: string;
+    tag: string;
+    description: string;
+  }[];
+  svgIcons: {
+    id: string;
+    name: string;
+    category: string;
+    color: string;
+    description: string;
+  }[];
+  onlineModels: {
+    id: string;
+    name: string;
+    category: string;
+    format: 'GLB' | 'GLTF';
+    license: string;
+    url: string;
+  }[];
+  templates: {
+    id: string;
+    name: string;
+    category: TemplateCategory;
+    badge: string;
+    scene?: SceneId;
+    renderStyle?: RenderStyleId;
+  }[];
+  templateCategories: TemplateCategory[];
+  methods: readonly GlyphForgeRpcMethod[];
+}
+
+export interface GlyphForgeAutomationHooks {
+  getState: () => GlyphForgeAutomationState;
+  setConfig: (patch: Partial<StudioConfig>) => void;
+  setWorkspace: (mode: WorkspaceMode) => void;
+  applyTemplate: (templateId: string) => boolean;
+  selectSculpture: (sculptureId: BuiltInSculptureId) => boolean;
+  add3DObject: (obj: Partial<SceneObject3D>) => SceneObject3D;
+  setSceneObjects: (objects: SceneObject3D[]) => void;
+  extrudeSvg: (name: string, svgMarkup: string, color?: string) => boolean;
+  setGlslShader: (code: string, enable?: boolean) => GlyphForgeGlslResult;
+  setLayers: (layers: CompositorLayer[]) => void;
+  setKeyframes: (keyframes: TimelineKeyframe[], duration?: number) => void;
+  loadGlyphProject: (rawJson: string) => { ok: boolean; error?: string };
+  exportGlyphProject: () => GlyphProjectFile;
+  capturePng: () => string | null;
+  captureSvg: () => string | null;
+  captureTxt: () => string | null;
+  captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => string | null;
+}
+
+export interface GlyphForgePublicApi {
+  readonly version: typeof GLYPHFORGE_API_VERSION;
+  listCapabilities(): GlyphForgeCapabilities;
+  getState(): GlyphForgeAutomationState;
+  setConfig(patch: Partial<StudioConfig>): void;
+  setWorkspace(mode: WorkspaceMode): void;
+  applyTemplate(templateId: string): boolean;
+  selectSculpture(sculptureId: BuiltInSculptureId): boolean;
+  add3DObject(obj: Partial<SceneObject3D>): SceneObject3D;
+  clear3DObjects(): void;
+  extrudeSvg(name: string, svgMarkup: string, color?: string): boolean;
+  setGlslShader(code: string, enable?: boolean): GlyphForgeGlslResult;
+  setLayers(layers: CompositorLayer[]): void;
+  setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
+  loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
+  exportGlyphProject(): GlyphProjectFile;
+  capturePng(): string | null;
+  captureSvg(): string | null;
+  captureTxt(): string | null;
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null;
+}
+
+export interface GlyphForgeRpcRequest {
+  type: 'glyphart:call' | 'glyphforge:call';
+  id: string;
+  method: string;
+  args?: unknown[];
+}
+
+export interface GlyphForgeRpcResponse {
+  type: 'glyphart:result' | 'glyphforge:result';
+  id: string;
+  ok: boolean;
+  result?: unknown;
+  error?: string;
+}
+
+declare global {
+  interface Window {
+    __GLYPHART__?: GlyphForgePublicApi;
+    __GLYPHFORGE__?: GlyphForgePublicApi;
+  }
+}
+
+function buildCapabilities(): GlyphForgeCapabilities {
+  const categorySet = new Set<TemplateCategory>();
+  const templates = TEMPLATES.map((t) => {
+    categorySet.add(t.category);
+    return {
+      id: t.id,
+      name: t.name,
+      category: t.category,
+      badge: t.badge,
+      scene: t.config.scene,
+      renderStyle: t.config.renderStyle,
+    };
+  });
+
+  return {
+    version: GLYPHFORGE_API_VERSION,
+    scenes: SCENES.map((s) => ({
+      id: s.id,
+      name: s.name,
+      category: s.category,
+      tag: s.tag,
+      description: s.description,
+    })),
+    renderStyles: RENDER_STYLES.map((r) => ({
+      id: r.id,
+      name: r.name,
+      tag: r.tag,
+      desc: r.desc,
+    })),
+    blendModes: BLEND_MODES.map((b) => ({
+      id: b.id,
+      name: b.name,
+    })),
+    palettes: PALETTE_PRESETS.map((p) => ({
+      id: p.id,
+      name: p.name,
+      colors: [...p.colors] as [string, string, string, string],
+    })),
+    sculptures: SCULPTURE_CATALOG.map((s) => ({
+      id: s.id,
+      name: s.name,
+      category: s.category,
+      tag: s.tag,
+      description: s.description,
+    })),
+    svgIcons: SVG_3D_ICONS.map((icon) => ({
+      id: icon.id,
+      name: icon.name,
+      category: icon.category,
+      color: icon.color,
+      description: icon.description,
+    })),
+    onlineModels: CC0_ONLINE_MODELS.map((m) => ({
+      id: m.id,
+      name: m.name,
+      category: m.category,
+      format: m.format,
+      license: m.license,
+      url: m.url,
+    })),
+    templates,
+    templateCategories: Array.from(categorySet),
+    methods: ALLOWED_RPC_METHODS,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isRpcRequest(data: unknown): data is GlyphForgeRpcRequest {
+  if (!isRecord(data)) return false;
+  return (
+    (data.type === 'glyphart:call' || data.type === 'glyphforge:call') &&
+    typeof data.id === 'string' &&
+    data.id.length > 0 &&
+    typeof data.method === 'string'
+  );
+}
+
+function dispatchRpcMethod(
+  api: GlyphForgePublicApi,
+  method: GlyphForgeRpcMethod,
+  args: unknown[]
+): unknown {
+  switch (method) {
+    case 'listCapabilities':
+      return api.listCapabilities();
+    case 'getState':
+      return api.getState();
+    case 'setConfig': {
+      const patch = args[0];
+      if (!isRecord(patch)) {
+        throw new Error('setConfig requires a partial StudioConfig object.');
+      }
+      api.setConfig(patch as Partial<StudioConfig>);
+      return true;
+    }
+    case 'setWorkspace': {
+      const mode = args[0];
+      if (typeof mode !== 'string' || !VALID_WORKSPACES.has(mode as WorkspaceMode)) {
+        throw new Error(`Invalid workspace mode: ${String(mode)}`);
+      }
+      api.setWorkspace(mode as WorkspaceMode);
+      return true;
+    }
+    case 'applyTemplate': {
+      const templateId = args[0];
+      if (typeof templateId !== 'string') {
+        throw new Error('applyTemplate requires a string templateId.');
+      }
+      return api.applyTemplate(templateId);
+    }
+    case 'selectSculpture': {
+      const sculptureId = args[0];
+      if (typeof sculptureId !== 'string') {
+        throw new Error('selectSculpture requires a string sculptureId.');
+      }
+      return api.selectSculpture(sculptureId as BuiltInSculptureId);
+    }
+    case 'add3DObject': {
+      const obj = args[0];
+      if (obj !== undefined && !isRecord(obj)) {
+        throw new Error('add3DObject requires an object payload.');
+      }
+      return api.add3DObject((obj ?? {}) as Partial<SceneObject3D>);
+    }
+    case 'clear3DObjects':
+      api.clear3DObjects();
+      return true;
+    case 'extrudeSvg': {
+      const name = args[0];
+      const svgMarkup = args[1];
+      const color = args[2];
+      if (typeof name !== 'string' || typeof svgMarkup !== 'string') {
+        throw new Error('extrudeSvg requires (name: string, svgMarkup: string, color?: string).');
+      }
+      return api.extrudeSvg(name, svgMarkup, typeof color === 'string' ? color : undefined);
+    }
+    case 'setGlslShader': {
+      const code = args[0];
+      const enable = args[1];
+      if (typeof code !== 'string') {
+        throw new Error('setGlslShader requires a GLSL code string.');
+      }
+      return api.setGlslShader(code, typeof enable === 'boolean' ? enable : undefined);
+    }
+    case 'setLayers': {
+      const layers = args[0];
+      if (!Array.isArray(layers)) {
+        throw new Error('setLayers requires an array of CompositorLayer objects.');
+      }
+      api.setLayers(layers as CompositorLayer[]);
+      return true;
+    }
+    case 'setKeyframes': {
+      const keyframes = args[0];
+      const duration = args[1];
+      if (!Array.isArray(keyframes)) {
+        throw new Error('setKeyframes requires an array of TimelineKeyframe objects.');
+      }
+      api.setKeyframes(
+        keyframes as TimelineKeyframe[],
+        typeof duration === 'number' ? duration : undefined
+      );
+      return true;
+    }
+    case 'loadGlyphProject': {
+      const rawJson = args[0];
+      if (typeof rawJson !== 'string') {
+        throw new Error('loadGlyphProject requires a JSON string.');
+      }
+      return api.loadGlyphProject(rawJson);
+    }
+    case 'exportGlyphProject':
+      return api.exportGlyphProject();
+    case 'capturePng':
+      return api.capturePng();
+    case 'captureSvg':
+      return api.captureSvg();
+    case 'captureTxt':
+      return api.captureTxt();
+    case 'captureAnsi': {
+      const cols = typeof args[0] === 'number' ? args[0] : undefined;
+      const rows = typeof args[1] === 'number' ? args[1] : undefined;
+      const includeBg = typeof args[2] === 'boolean' ? args[2] : undefined;
+      return api.captureAnsi(cols, rows, includeBg);
+    }
+  }
+}
+
+interface PostMessageTarget {
+  postMessage(message: unknown, targetOrigin: string): void;
+}
+
+function isPostMessageTarget(source: unknown): source is PostMessageTarget {
+  return (
+    typeof source === 'object' &&
+    source !== null &&
+    'postMessage' in source &&
+    typeof (source as PostMessageTarget).postMessage === 'function'
+  );
+}
+
+/**
+ * Creates a validated `GlyphForgePublicApi` facade backed by the given Studio hooks.
+ */
+export function createGlyphForgeApi(hooks: GlyphForgeAutomationHooks): GlyphForgePublicApi {
+  return {
+    version: GLYPHFORGE_API_VERSION,
+    listCapabilities(): GlyphForgeCapabilities {
+      return buildCapabilities();
+    },
+    getState(): GlyphForgeAutomationState {
+      return hooks.getState();
+    },
+    setConfig(patch: Partial<StudioConfig>): void {
+      if (!isRecord(patch)) return;
+      hooks.setConfig(patch);
+    },
+    setWorkspace(mode: WorkspaceMode): void {
+      if (!VALID_WORKSPACES.has(mode)) {
+        throw new Error(`Invalid workspace mode: ${String(mode)}`);
+      }
+      hooks.setWorkspace(mode);
+    },
+    applyTemplate(templateId: string): boolean {
+      if (typeof templateId !== 'string' || !VALID_TEMPLATE_IDS.has(templateId)) {
+        return false;
+      }
+      return hooks.applyTemplate(templateId);
+    },
+    selectSculpture(sculptureId: BuiltInSculptureId): boolean {
+      if (typeof sculptureId !== 'string' || !VALID_SCULPTURE_IDS.has(sculptureId)) {
+        return false;
+      }
+      return hooks.selectSculpture(sculptureId);
+    },
+    add3DObject(obj: Partial<SceneObject3D>): SceneObject3D {
+      return hooks.add3DObject(isRecord(obj) ? obj : {});
+    },
+    clear3DObjects(): void {
+      hooks.setSceneObjects([]);
+    },
+    extrudeSvg(name: string, svgMarkup: string, color?: string): boolean {
+      if (typeof svgMarkup !== 'string' || !/<svg[\s>]/i.test(svgMarkup)) {
+        return false;
+      }
+      const cleanName = typeof name === 'string' && name.trim().length > 0 ? name.trim() : 'SVG 3D';
+      return hooks.extrudeSvg(cleanName, svgMarkup, color);
+    },
+    setGlslShader(code: string, enable?: boolean): GlyphForgeGlslResult {
+      if (typeof code !== 'string' || code.trim().length === 0) {
+        return { ok: false, error: 'GLSL shader source cannot be empty.', line: 1 };
+      }
+      return hooks.setGlslShader(code, enable);
+    },
+    setLayers(layers: CompositorLayer[]): void {
+      if (!Array.isArray(layers)) return;
+      hooks.setLayers(layers.slice(0, MAX_COMPOSITOR_LAYERS));
+    },
+    setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void {
+      if (!Array.isArray(keyframes)) return;
+      const safeDuration =
+        typeof duration === 'number' && Number.isFinite(duration) && duration > 0
+          ? duration
+          : undefined;
+      hooks.setKeyframes(keyframes, safeDuration);
+    },
+    loadGlyphProject(rawJson: string): { ok: boolean; error?: string } {
+      if (typeof rawJson !== 'string' || rawJson.trim().length === 0) {
+        return { ok: false, error: 'Project JSON must be a non-empty string.' };
+      }
+      return hooks.loadGlyphProject(rawJson);
+    },
+    exportGlyphProject(): GlyphProjectFile {
+      return hooks.exportGlyphProject();
+    },
+    capturePng(): string | null {
+      return hooks.capturePng();
+    },
+    captureSvg(): string | null {
+      return hooks.captureSvg();
+    },
+    captureTxt(): string | null {
+      return hooks.captureTxt();
+    },
+    captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null {
+      return hooks.captureAnsi(cols, rows, includeBg);
+    },
+  };
+}
+
+/**
+ * Installs `window.__GLYPHART__` (with `window.__GLYPHFORGE__` alias) and the allowlisted `postMessage` structured RPC bridge.
+ * Returns a clean uninstall function that detaches listeners and removes both globals.
+ */
+export function installGlyphForgeAiApi(hooks: GlyphForgeAutomationHooks): () => void {
+  const api = createGlyphForgeApi(hooks);
+
+  if (typeof window === 'undefined') {
+    return () => {
+      // No-op in non-browser environments
+    };
+  }
+
+  window.__GLYPHART__ = api;
+  window.__GLYPHFORGE__ = api;
+
+  const handleMessage = (event: MessageEvent): void => {
+    if (!isRpcRequest(event.data)) return;
+
+    const { type, id, method, args } = event.data;
+    const resultType: GlyphForgeRpcResponse['type'] =
+      type === 'glyphart:call' ? 'glyphart:result' : 'glyphforge:result';
+    const reply = (payload: GlyphForgeRpcResponse): void => {
+      if (isPostMessageTarget(event.source)) {
+        event.source.postMessage(payload, '*');
+      }
+    };
+
+    if (!ALLOWED_RPC_METHOD_SET.has(method)) {
+      reply({
+        type: resultType,
+        id,
+        ok: false,
+        error: `Method "${method}" is not allowed.`,
+      });
+      return;
+    }
+
+    if (args !== undefined && !Array.isArray(args)) {
+      reply({
+        type: resultType,
+        id,
+        ok: false,
+        error: 'RPC "args" must be an array.',
+      });
+      return;
+    }
+
+    try {
+      const result = dispatchRpcMethod(api, method as GlyphForgeRpcMethod, args ?? []);
+      reply({
+        type: resultType,
+        id,
+        ok: true,
+        result,
+      });
+    } catch (err) {
+      reply({
+        type: resultType,
+        id,
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
+
+  window.addEventListener('message', handleMessage);
+
+  return () => {
+    window.removeEventListener('message', handleMessage);
+    if (window.__GLYPHART__ === api) {
+      delete window.__GLYPHART__;
+    }
+    if (window.__GLYPHFORGE__ === api) {
+      delete window.__GLYPHFORGE__;
+    }
+  };
+}

@@ -1,0 +1,252 @@
+# `@glyphart/mcp-bridge` (v6.0.0)
+
+Zero-dependency local **Model Context Protocol (MCP)** stdio server (`JSON-RPC 2.0`), **Two-Way Live WebSocket Relay**, and **Headless CLI Batch Renderer** for **GlyphArt Studio**.  
+Connects **Antigravity**, **Claude Code**, **Claude Desktop**, **Cursor**, CI pipelines, and browser automation agents directly to every GlyphArt Studio capability — including live real-time control of an open Studio tab.
+
+Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
+
+---
+
+## Exposed MCP Tools (12 Tools)
+
+| # | Tool | Description |
+| --- | --- | --- |
+| 1 | `list_scenes` | Lists all 9 GlyphArt Studio scenes, 5 render styles (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`), 5 blend modes, and 6 color palettes |
+| 2 | `create_preset_url` | Builds a live `#preset=<base64>` hash + shareable URL + normalized `StudioConfig` JSON payload |
+| 3 | `validate_glsl_shader` | Runs WebGL1 GLSL ES 1.00 static safety & Shadertoy `mainImage()` lint checks for Live GLSL Lab |
+| 4 | `generate_embed_tag` | Produces a ready-to-paste `<glyph-player>` HTML snippet with `@glyphart/player` ESM loader for React, Webflow, Framer, or vanilla HTML |
+| 5 | `list_sculptures_and_assets` | Lists all **16 offline procedural 3D sculptures**, **16 SVG-to-3D extrudable icons**, and **12 CC0/Khronos online `.glb`/`.gltf` models** (filterable by category) |
+| 6 | `list_templates` | Lists & filters GlyphArt Studio’s **60 curated templates** across 8 categories by `category`, `renderStyle`, `scene`, or `search` |
+| 7 | `compose_glyph_project` | Composes a complete, validated `.glyph` v5.0/v5.5 project JSON (scene, sculpture, render style, colors, bloom/trails/glitch, seamless loop, up to 5 N-Layer compositor layers, 3D scene objects, timeline keyframes, optional validated GLSL shader) + `#preset=` URL |
+| 8 | `generate_ansi_banner` | Generates a 24-bit TrueColor ANSI terminal string (`.ans`) from headline text (`5×7` bitmap font) and/or procedural patterns (`banner`, `waves`, `plasma`, `diamond`, `matrix`) with optional background color sequences |
+| 9 | `inspect_glyph_project` | Validates and summarizes any `.glyph` v5.0/v5.5 or legacy `StudioConfig` JSON string (scenes, N-Layer stack, keyframes, 3D objects, paint frames, node graph, custom GLSL status) |
+| 10 | `get_ai_automation_guide` | Returns a machine-readable cheat sheet of `window.__GLYPHART__` (plus `window.__GLYPHFORGE__` alias), `postMessage` RPC, Live Relay, `.glyph` schema, MCP tools, and workflow recipes |
+| 11 | `live_studio_status` | Queries the local Live WebSocket Relay (`http://127.0.0.1:<port>/status`, default `4179`), returning connected browser tab count & setup instructions if offline |
+| 12 | `live_studio_call` | Forwards any of the **18 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, or confirmation) |
+
+---
+
+## Live Two-Way MCP WebSocket Relay (`live-relay.mjs`)
+
+Drive a live open GlyphArt Studio browser tab directly from **Cursor**, **Claude**, or **Antigravity** using a pure Node.js (zero-dependency) loopback RFC 6455 WebSocket + HTTP JSON bridge.
+
+### 1. Start the Local Relay
+
+```bash
+node packages/mcp-bridge/live-relay.mjs
+# Or via npm script / global bin:
+npm run mcp:relay
+glyphart-relay --port 4179
+```
+
+Endpoints exposed on `127.0.0.1:4179` (loopback only):
+
+- **WebSocket (Browser Studio tab):** `ws://127.0.0.1:4179`
+- **HTTP Status:** `GET http://127.0.0.1:4179/status`
+- **HTTP RPC Bridge:** `POST http://127.0.0.1:4179/rpc`
+
+### 2. Connect from GlyphArt Studio
+
+Open **GlyphArt Studio** → click **AI Copilot** → open the **Live MCP** tab → click **Connect** (`ws://127.0.0.1:4179`).
+
+### 3. Wire Protocol
+
+Both `glyphart:*` and legacy `glyphforge:*` message types are supported for 100% backward compatibility:
+
+- **Relay → Browser Tab:**
+  ```json
+  { "type": "glyphart:call", "id": "ga_123", "method": "selectSculpture", "args": ["wolf_lowpoly"] }
+  ```
+- **Browser Tab → Relay:**
+  ```json
+  { "type": "glyphart:result", "id": "ga_123", "ok": true, "result": true }
+  ```
+
+### 4. Programmatic Usage
+
+```js
+import { startLiveRelay } from './packages/mcp-bridge/live-relay.mjs';
+
+const relay = await startLiveRelay({ port: 4179, host: '127.0.0.1' });
+console.log(relay.getStatus());
+await relay.close();
+```
+
+---
+
+## Headless CLI Batch Renderer (`cli-render.mjs`)
+
+Render any `.glyph` (v5.0/v5.5) or legacy `StudioConfig` JSON file headlessly in CI, scripts, or terminals with zero external dependencies:
+
+```bash
+node packages/mcp-bridge/cli-render.mjs <input.glyph> \
+  [--format ansi|svg|html|url|json] \
+  [--out <file>] \
+  [--cols 80] \
+  [--rows 28]
+# Or via global bin:
+glyphart-render <input.glyph> --format svg --out hero.svg
+```
+
+### Supported Formats
+
+| Format | Description | Example |
+| --- | --- | --- |
+| `ansi` | 24-bit TrueColor ANSI terminal preview matching scene, sculpture, text, and palette | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format ansi --cols 80 --rows 28` |
+| `svg` | Crisp vector SVG preview card matching the `.glyph` palette & metadata | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format svg --out hero.svg` |
+| `html` | Standalone `<glyph-player>` (`@glyphart/player`) embeddable HTML5 page preconfigured from `.glyph` | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format html --out embed.html` |
+| `url` | Shareable `https://glyphart.studio/#preset=<base64>` URL | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format url` |
+| `json` | Validated normalized project summary JSON | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format json` |
+
+### Programmatic API
+
+```js
+import { renderGlyphCli } from './packages/mcp-bridge/cli-render.mjs';
+
+const res = renderGlyphCli(['./my-scene.glyph', '--format', 'svg', '--cols', '64', '--rows', '22']);
+console.log(res.output);
+```
+
+---
+
+## Exposed MCP Resources (`resources/list` & `resources/read`)
+
+| URI | MIME Type | Contents |
+| --- | --- | --- |
+| `glyphart://catalog/scenes` | `application/json` | All 9 scenes, 5 render styles, 5 blend modes, and 6 palettes |
+| `glyphart://catalog/assets` | `application/json` | 16 offline 3D sculptures, 16 SVG-to-3D icons, and 12 CC0 online models |
+| `glyphart://catalog/templates` | `application/json` | Full 60-template catalog spanning 8 categories |
+| `glyphart://docs/ai-automation-guide` | `application/json` | Complete AI control, Live Relay & automation cheat sheet |
+
+> Legacy `glyphforge://...` resource URIs remain supported as aliases in `resources/read`.
+
+---
+
+## Browser Automation API (`window.__GLYPHART__`)
+
+When GlyphArt Studio is running in a browser tab (or embedded iframe), AI browser agents and scripts can control every capability programmatically via `window.__GLYPHART__` (with `window.__GLYPHFORGE__` preserved as a backward-compatible alias):
+
+```js
+// Inspect all capabilities (9 scenes, 5 styles, 16 sculptures, 16 SVG icons, 60 templates)
+const caps = window.__GLYPHART__.listCapabilities();
+
+// Apply a curated template or switch offline 3D sculpture
+window.__GLYPHART__.applyTemplate('nat_wolf_alpha');
+window.__GLYPHART__.selectSculpture('cyber_skull');
+
+// Patch StudioConfig, extrude custom SVG into 3D, or set up to 5 compositor layers
+window.__GLYPHART__.setConfig({ renderStyle: 'braille_dots', bloom: 0.75, seamlessLoop: true });
+window.__GLYPHART__.extrudeSvg('Logo', '<svg viewBox="0 0 100 100"><path d="M50 8 L90 90 L10 90 Z"/></svg>', '#38bdf8');
+
+// Import/export full .glyph projects & capture outputs
+window.__GLYPHART__.loadGlyphProject(projectJson);
+const pngDataUrl = window.__GLYPHART__.capturePng();
+const svgMarkup  = window.__GLYPHART__.captureSvg();
+const plainAscii = window.__GLYPHART__.captureTxt();
+const ansi24Bit  = window.__GLYPHART__.captureAnsi(80, 28, true);
+```
+
+### Allowlisted 18-Method Reference (`window.__GLYPHART__`)
+
+- `listCapabilities()`
+- `getState()`
+- `setConfig(patch)`
+- `setWorkspace(mode)` (`'studio' | 'nodes' | 'paint' | 'glsl'`)
+- `applyTemplate(templateId)`
+- `selectSculpture(sculptureId)`
+- `add3DObject(obj)` / `clear3DObjects()`
+- `extrudeSvg(name, svgMarkup, color?)`
+- `setGlslShader(code, enable?)`
+- `setLayers(layers)` (up to 5 layers)
+- `setKeyframes(keyframes, duration?)`
+- `loadGlyphProject(rawJson)` / `exportGlyphProject()`
+- `capturePng()` / `captureSvg()` / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)`
+
+---
+
+## Structured `postMessage` RPC Bridge
+
+External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 18-method allowlist (no `eval`, no prototype traversal). Both `glyphart:call` (`-> glyphart:result`) and legacy `glyphforge:call` (`-> glyphforge:result`) are supported:
+
+```js
+targetWindow.postMessage(
+  {
+    type: 'glyphart:call',
+    id: 'job-42',
+    method: 'applyTemplate',
+    args: ['saas_quantum_stack'],
+  },
+  '*'
+);
+
+window.addEventListener('message', (event) => {
+  if (event.data?.type === 'glyphart:result' && event.data.id === 'job-42') {
+    console.log(event.data); // { type: 'glyphart:result', id: 'job-42', ok: true, result: true }
+  }
+});
+```
+
+---
+
+## Client Configuration
+
+### Claude Desktop
+
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS) or `%APPDATA%\Claude\claude_desktop_config.json` (Windows):
+
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/absolute/path/to/ascii-hub/packages/mcp-bridge/server.mjs"]
+    }
+  }
+}
+```
+
+### Cursor & Claude Code
+
+Add to `.cursor/mcp.json` or `.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["./packages/mcp-bridge/server.mjs"]
+    }
+  }
+}
+```
+
+### Antigravity
+
+Add to your Antigravity MCP settings (`mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/absolute/path/to/ascii-hub/packages/mcp-bridge/server.mjs"],
+      "transport": "stdio"
+    }
+  }
+}
+```
+
+> If installed globally (`npm i -g @glyphart/mcp-bridge`), you can replace `"command": "node", "args": [...]` with `"command": "glyphart-mcp", "args": []` (plus `glyphart-relay` and `glyphart-render`).
+
+---
+
+## Quick Smoke Test
+
+```bash
+printf '%s\n%s\n%s\n%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"smoke-test","version":"1.0.0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+  '{"jsonrpc":"2.0","id":3,"method":"resources/list","params":{}}' \
+  '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"live_studio_status","arguments":{}}}' \
+  | node packages/mcp-bridge/server.mjs
+```

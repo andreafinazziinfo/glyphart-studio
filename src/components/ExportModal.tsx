@@ -1,0 +1,791 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Archive,
+  Box,
+  Check,
+  Code2,
+  Copy,
+  Download,
+  FileCode,
+  FileJson,
+  FileText,
+  Film,
+  FolderOpen,
+  Image as ImageIcon,
+  Layers,
+  Link2,
+  Loader2,
+  Save,
+  Sparkles,
+  Terminal,
+  Upload,
+  X,
+} from 'lucide-react';
+import { encodeConfigToHash } from '../data/presets';
+import { StudioConfig } from '../types/studio';
+import {
+  generateHtmlExport,
+  generateReactExport,
+  generateWebComponentEmbed,
+} from '../utils/codeExporter';
+
+interface ExportModalProps {
+  open: boolean;
+  onClose: () => void;
+  config: StudioConfig;
+  timelineKeyframesCount?: number;
+  timelineDuration?: number;
+  onUpdateConfig?: (patch: Partial<StudioConfig>) => void;
+  onImportJson: (rawOrPartial: string | Partial<StudioConfig>) => string | null;
+  onSaveGlyphProject?: () => void;
+  onLoadGlyphFile?: (file: File) => Promise<string | null>;
+  onDownloadPng: () => void;
+  onDownloadSvg: () => void;
+  onDownloadTxt: () => void;
+  onExportMp4: (
+    durationSec: number,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal
+  ) => Promise<void>;
+  onExportGif: (
+    durationSec: number,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal
+  ) => Promise<void>;
+  onExportPngZip?: (
+    durationSec: number,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal
+  ) => Promise<void>;
+  onDownloadAnsiFrame?: (cols: number, rows: number, includeBg: boolean) => void;
+  onDownloadAnsiScript?: (
+    durationSec: number,
+    fps: number,
+    cols: number,
+    rows: number,
+    includeBg: boolean,
+    onProgress?: (pct: number) => void,
+    signal?: AbortSignal
+  ) => Promise<void> | void;
+  recording: boolean;
+  recordSeconds: number;
+  onToggleRecord: () => void;
+}
+
+type ExportTab = 'media' | 'terminal' | 'embed' | 'react' | 'html' | 'json';
+
+function triggerDownload(content: string, filename: string, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export const ExportModal: React.FC<ExportModalProps> = ({
+  open,
+  onClose,
+  config,
+  timelineKeyframesCount = 0,
+  timelineDuration = 8,
+  onUpdateConfig,
+  onImportJson,
+  onSaveGlyphProject,
+  onLoadGlyphFile,
+  onDownloadPng,
+  onDownloadSvg,
+  onDownloadTxt,
+  onExportMp4,
+  onExportGif,
+  onExportPngZip,
+  onDownloadAnsiFrame,
+  onDownloadAnsiScript,
+  recording,
+  recordSeconds,
+  onToggleRecord,
+}) => {
+  const [tab, setTab] = useState<ExportTab>('media');
+  const [copied, setCopied] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [jsonInput, setJsonInput] = useState('');
+  const [jsonError, setJsonError] = useState<string | null>(null);
+
+  const [exportDuration, setExportDuration] = useState<number>(4);
+  const [exportFps, setExportFps] = useState<number>(30);
+  const [busyKind, setBusyKind] = useState<'mp4' | 'gif' | 'zip' | 'ansi' | null>(null);
+  const [progress, setProgress] = useState<number>(0);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // ANSI Terminal export settings
+  const [ansiCols, setAnsiCols] = useState<number>(100);
+  const [ansiRows, setAnsiRows] = useState<number>(40);
+  const [ansiBgOverride, setAnsiBgOverride] = useState<boolean | null>(null);
+  const ansiIncludeBg = ansiBgOverride ?? config.ansiBg;
+  const [ansiDuration, setAnsiDuration] = useState<number>(3);
+  const [ansiFps, setAnsiFps] = useState<number>(15);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && busyKind === null) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, busyKind, onClose]);
+
+  const reactCode = useMemo(
+    () => (open && tab === 'react' ? generateReactExport(config) : ''),
+    [open, tab, config]
+  );
+  const htmlCode = useMemo(
+    () => (open && tab === 'html' ? generateHtmlExport(config) : ''),
+    [open, tab, config]
+  );
+  const embedCode = useMemo(
+    () => (open && tab === 'embed' ? generateWebComponentEmbed(config) : ''),
+    [open, tab, config]
+  );
+  const jsonCode = useMemo(() => JSON.stringify(config, null, 2), [config]);
+
+  if (!open) return null;
+
+  const activeCode =
+    tab === 'react'
+      ? reactCode
+      : tab === 'html'
+      ? htmlCode
+      : tab === 'embed'
+      ? embedCode
+      : jsonCode;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(activeCode);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = activeCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  const handleCopyShareLink = async () => {
+    const hash = encodeConfigToHash(config);
+    const shareUrl = `${window.location.origin}${window.location.pathname}#preset=${hash}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {}
+    window.history.replaceState(null, '', `#preset=${hash}`);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleDownloadCode = () => {
+    if (tab === 'react') {
+      triggerDownload(reactCode, `GlyphArt_${config.scene}.jsx`, 'text/javascript;charset=utf-8');
+    } else if (tab === 'html') {
+      triggerDownload(htmlCode, `glyphart_${config.scene}.html`, 'text/html;charset=utf-8');
+    } else if (tab === 'embed') {
+      triggerDownload(
+        embedCode,
+        `glyphart_embed_${config.scene}.html`,
+        'text/html;charset=utf-8'
+      );
+    } else if (tab === 'json') {
+      triggerDownload(jsonCode, `glyphart_preset_${config.scene}.json`, 'application/json;charset=utf-8');
+    }
+  };
+
+  const handleApplyJson = () => {
+    const errMsg = onImportJson(jsonInput);
+    if (errMsg) {
+      setJsonError(errMsg);
+    } else {
+      setJsonError(null);
+      setJsonInput('');
+      onClose();
+    }
+  };
+
+  const runOfflineExport = async (kind: 'mp4' | 'gif' | 'zip' | 'ansi') => {
+    setExportError(null);
+    setBusyKind(kind);
+    setProgress(0);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      if (kind === 'mp4') {
+        await onExportMp4(exportDuration, exportFps, setProgress, controller.signal);
+      } else if (kind === 'gif') {
+        await onExportGif(exportDuration, Math.min(exportFps, 24), setProgress, controller.signal);
+      } else if (kind === 'zip' && onExportPngZip) {
+        await onExportPngZip(exportDuration, Math.min(exportFps, 30), setProgress, controller.signal);
+      } else if (kind === 'ansi' && onDownloadAnsiScript) {
+        await onDownloadAnsiScript(
+          ansiDuration,
+          ansiFps,
+          ansiCols,
+          ansiRows,
+          ansiIncludeBg,
+          setProgress,
+          controller.signal
+        );
+      }
+    } catch (err) {
+      if ((err as Error)?.name !== 'AbortError') {
+        setExportError(err instanceof Error ? err.message : 'Errore durante la esportazione');
+      }
+    } finally {
+      setBusyKind(null);
+      setProgress(0);
+      abortRef.current = null;
+    }
+  };
+
+  const isCodeEmbedTab = tab === 'embed' || tab === 'react' || tab === 'html';
+  const durationOptions = Array.from(
+    new Set([2, 4, 6, 8, 12, Math.round(timelineDuration)])
+  ).sort((a, b) => a - b);
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && busyKind === null) onClose();
+      }}
+    >
+      <div className="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+              <Download className="w-4 h-4 text-sky-400" />
+              <span>Broadcast & Pro Export Center — Hub v5.0</span>
+            </h2>
+            <p className="text-[11px] font-mono text-white/45 mt-0.5">
+              MP4 H.264, GIF, PNG Sequence ZIP, Progetto .glyph, ANSI 24-Bit (.ans/.sh) e &lt;glyph-embed&gt;.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {onSaveGlyphProject && (
+              <button
+                type="button"
+                onClick={onSaveGlyphProject}
+                className="px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 flex items-center gap-1.5"
+                title="Salva intero progetto (.glyph) inclusi Timeline, 3D, Paint e Nodi"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Salva .glyph</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleCopyShareLink}
+              className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 flex items-center gap-1.5"
+            >
+              {copiedLink ? <Check className="w-3.5 h-3.5 text-sky-300" /> : <Link2 className="w-3.5 h-3.5" />}
+              <span>{copiedLink ? 'Link Copiato!' : 'Copia Link'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={busyKind !== null}
+              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-white/10 pb-3">
+          {[
+            { id: 'media' as ExportTab, label: 'MP4 / GIF / ZIP / PNG', icon: <Film className="w-3.5 h-3.5" /> },
+            { id: 'terminal' as ExportTab, label: 'ANSI 24-Bit (.ans / .sh)', icon: <Terminal className="w-3.5 h-3.5" /> },
+            { id: 'embed' as ExportTab, label: '<glyph-embed>', icon: <Box className="w-3.5 h-3.5" /> },
+            { id: 'react' as ExportTab, label: 'React (.jsx)', icon: <Code2 className="w-3.5 h-3.5" /> },
+            { id: 'html' as ExportTab, label: 'HTML', icon: <FileCode className="w-3.5 h-3.5" /> },
+            { id: 'json' as ExportTab, label: 'Progetto .glyph / JSON', icon: <FileJson className="w-3.5 h-3.5" /> },
+          ].map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors ${
+                tab === item.id
+                  ? 'bg-sky-500/20 border-sky-400/50 text-white'
+                  : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto studio-scroll p-5">
+          {tab === 'media' ? (
+            <div className="space-y-4">
+              {/* Broadcast Offline MP4 / GIF / PNG Sequence ZIP Section */}
+              <div className="p-4 rounded-xl bg-gradient-to-br from-blue-950/35 via-[#0b0d16] to-purple-950/35 border border-sky-400/30 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-white flex flex-wrap items-center gap-2">
+                      <span className="flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                        <span>Render Offline Frame-Accurate (Zero Frame Drop)</span>
+                      </span>
+                      {timelineKeyframesCount >= 2 && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 font-mono text-[10px] text-emerald-200">
+                          ✓ Timeline Baked ({timelineKeyframesCount} KF)
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-white/55 mt-0.5">
+                      Esporta ogni fotogramma deterministicamente (includendo i keyframe Timeline): MP4 H.264, GIF o PNG Sequence .zip.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 font-mono text-[11px]">
+                    <select
+                      value={exportDuration}
+                      onChange={(e) => setExportDuration(Number(e.target.value))}
+                      disabled={busyKind !== null}
+                      className="bg-black border border-white/15 rounded-lg px-2 py-1 text-white"
+                    >
+                      {durationOptions.map((sec) => (
+                        <option key={sec} value={sec}>
+                          {sec} sec{timelineKeyframesCount >= 2 && sec === Math.round(timelineDuration) ? ' (Timeline)' : ''}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={exportFps}
+                      onChange={(e) => setExportFps(Number(e.target.value))}
+                      disabled={busyKind !== null}
+                      className="bg-black border border-white/15 rounded-lg px-2 py-1 text-white"
+                    >
+                      <option value={24}>24 FPS</option>
+                      <option value={30}>30 FPS</option>
+                      <option value={60}>60 FPS</option>
+                    </select>
+                  </div>
+                </div>
+
+                {busyKind ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-mono text-sky-200">
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
+                        <span>
+                          Rendering {busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind.toUpperCase()}...{' '}
+                          {Math.round(progress)}%
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => abortRef.current?.abort()}
+                        className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
+                      >
+                        Annulla
+                      </button>
+                    </div>
+                    <div className="h-2 rounded-full bg-black border border-white/10 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-100"
+                        style={{ width: `${Math.round(progress)}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => runOfflineExport('mp4')}
+                      className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]"
+                    >
+                      MP4 H.264 ({exportDuration}s · {exportFps}fps)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => runOfflineExport('gif')}
+                      className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
+                    >
+                      GIF ({exportDuration}s · {Math.min(exportFps, 24)}fps)
+                    </button>
+                    {onExportPngZip && (
+                      <button
+                        type="button"
+                        onClick={() => runOfflineExport('zip')}
+                        className="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5"
+                      >
+                        <Archive className="w-3.5 h-3.5" />
+                        <span>PNG Seq .ZIP</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {exportError && (
+                  <p className="text-[11px] font-mono text-red-300 bg-red-500/10 border border-red-400/30 rounded-lg px-3 py-2">
+                    {exportError}
+                  </p>
+                )}
+              </div>
+
+              {/* Instant Exports Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
+                      <Film className="w-4 h-4 text-purple-400" />
+                      <span>Registrazione Live WebM (60 FPS)</span>
+                    </div>
+                    <p className="text-[11px] text-white/55">Registra in tempo reale mentre muovi camera e mouse.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onToggleRecord}
+                    className={`w-full py-2 px-3 rounded-lg text-xs font-mono font-medium ${
+                      recording
+                        ? 'bg-red-500/25 border border-red-400/60 text-red-200'
+                        : 'bg-white/10 hover:bg-white/15 border border-white/15 text-white'
+                    }`}
+                  >
+                    {recording ? `[■] Ferma & Scarica (${recordSeconds}s)` : '[●] Avvia REC Live'}
+                  </button>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
+                      <ImageIcon className="w-4 h-4 text-sky-400" />
+                      <span>Snapshot PNG Alta Risoluzione</span>
+                    </div>
+                    <p className="text-[11px] text-white/55">Fotogramma nitido con Bloom, RGB Split e tutti i VFX.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onDownloadPng}
+                    className="w-full py-2 px-3 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-semibold"
+                  >
+                    Scarica PNG
+                  </button>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
+                      <Layers className="w-4 h-4 text-sky-300" />
+                      <span>Frame Vettoriale SVG</span>
+                    </div>
+                    <p className="text-[11px] text-white/55">SVG scalabile con caratteri &lt;text&gt; colorati per stampa/web.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onDownloadSvg}
+                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
+                  >
+                    Scarica SVG
+                  </button>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
+                      <FileText className="w-4 h-4 text-blue-300" />
+                      <span>Testo ASCII Puro (.txt)</span>
+                    </div>
+                    <p className="text-[11px] text-white/55">Pronto per README, terminale o banner CLI.</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onDownloadTxt}
+                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
+                  >
+                    Scarica .TXT
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : tab === 'terminal' ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-950/30 via-[#0a0d12] to-sky-950/30 border border-emerald-400/25 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-white flex items-center gap-2">
+                      <Terminal className="w-4 h-4 text-emerald-400" />
+                      <span>Export Terminale ANSI 24-Bit TrueColor</span>
+                    </div>
+                    <p className="text-[11px] text-white/55 mt-0.5">
+                      Genera codici escape RGB <code className="text-emerald-300">\x1b[38;2;R;G;Bm</code> riproducibili su macOS, Linux, iTerm2, Kitty, Warp e Windows Terminal.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-mono">
+                  <label className="space-y-1">
+                    <span className="text-white/55 block">Colonne</span>
+                    <input
+                      type="number"
+                      min={40}
+                      max={200}
+                      value={ansiCols}
+                      onChange={(e) => setAnsiCols(Math.max(40, Math.min(200, Number(e.target.value) || 100)))}
+                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-white/55 block">Righe</span>
+                    <input
+                      type="number"
+                      min={16}
+                      max={80}
+                      value={ansiRows}
+                      onChange={(e) => setAnsiRows(Math.max(16, Math.min(80, Number(e.target.value) || 40)))}
+                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-white/55 block">Durata .sh</span>
+                    <select
+                      value={ansiDuration}
+                      onChange={(e) => setAnsiDuration(Number(e.target.value))}
+                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
+                    >
+                      <option value={2}>2 sec</option>
+                      <option value={3}>3 sec</option>
+                      <option value={5}>5 sec</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1">
+                    <span className="text-white/55 block">FPS .sh</span>
+                    <select
+                      value={ansiFps}
+                      onChange={(e) => setAnsiFps(Number(e.target.value))}
+                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
+                    >
+                      <option value={10}>10 FPS</option>
+                      <option value={15}>15 FPS</option>
+                      <option value={24}>24 FPS</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ansiIncludeBg}
+                    onChange={(e) => setAnsiBgOverride(e.target.checked)}
+                    className="rounded border-white/20 bg-black"
+                  />
+                  <span>Includi colori di sfondo cella TrueColor (\x1b[48;2;...m)</span>
+                </label>
+
+                {busyKind === 'ansi' ? (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex items-center justify-between text-xs font-mono text-emerald-200">
+                      <span className="flex items-center gap-2">
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
+                        <span>Generazione script ANSI .SH... {Math.round(progress)}%</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => abortRef.current?.abort()}
+                        className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
+                      >
+                        Annulla
+                      </button>
+                    </div>
+                    <div className="h-2 rounded-full bg-black border border-white/10 overflow-hidden">
+                      <div
+                        className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-100"
+                        style={{ width: `${Math.round(progress)}%` }}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onDownloadAnsiFrame?.(ansiCols, ansiRows, ansiIncludeBg)}
+                      className="py-2.5 px-4 rounded-xl bg-white text-black hover:bg-emerald-100 text-xs font-semibold flex items-center justify-center gap-2"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Scarica Frame .ANS (cat frame.ans)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => runOfflineExport('ansi')}
+                      className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-2"
+                    >
+                      <Terminal className="w-3.5 h-3.5" />
+                      <span>Scarica Animazione .SH ({ansiDuration}s · {ansiFps}fps)</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-white/65 space-y-1.5">
+                <div className="text-emerald-300 font-semibold"># Come riprodurre nel tuo terminale:</div>
+                <div>$ cat glyphart_{config.scene}.ans</div>
+                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-white/40"># Ctrl+C per uscire</span></div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* v4.0 Web Embed Pro Interactive Trigger Toggles */}
+              {isCodeEmbedTab && onUpdateConfig && (
+                <div className="p-3 rounded-xl bg-sky-500/[0.06] border border-sky-400/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span className="font-mono text-sky-200 uppercase text-[10px]">
+                    Web Embed Pro Triggers:
+                  </span>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.embedAutoPause}
+                        onChange={(e) => onUpdateConfig({ embedAutoPause: e.target.checked })}
+                      />
+                      <span>Auto-Pause Offscreen</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.embedScrollReactive}
+                        onChange={(e) => onUpdateConfig({ embedScrollReactive: e.target.checked })}
+                      />
+                      <span>Scroll Reactive</span>
+                    </label>
+                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.embedHoverBoost}
+                        onChange={(e) => onUpdateConfig({ embedHoverBoost: e.target.checked })}
+                      />
+                      <span>Hover Boost</span>
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-white/65">
+                  {tab === 'embed' &&
+                    'Custom Element <glyph-embed> zero-dipendenze per Webflow, Framer, WordPress e siti statici (con variabili CSS/JS runtime).'}
+                  {tab === 'react' &&
+                    'Componente React single-file autonomo (include Multi-Style, Bloom, Trails, Auto-Pause, Scroll e Hover props).'}
+                  {tab === 'html' &&
+                    'File HTML singolo pronto da aprire in qualsiasi browser senza dipendenze.'}
+                  {tab === 'json' &&
+                    'Salva/carica un file di progetto completo (.glyph: Scene + Timeline + 3D + Paint + Nodi) o preset JSON.'}
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopy}
+                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white flex items-center gap-1.5"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-sky-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copiato!' : 'Copia'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadCode}
+                    className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-medium flex items-center gap-1.5"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Scarica</span>
+                  </button>
+                </div>
+              </div>
+
+              <pre className="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">
+                {activeCode}
+              </pre>
+
+              {tab === 'json' && (
+                <div className="pt-3 border-t border-white/10 space-y-3">
+                  {onLoadGlyphFile && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".glyph,.json"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          if (!file) return;
+                          const err = await onLoadGlyphFile(file);
+                          if (err) setJsonError(err);
+                          else {
+                            setJsonError(null);
+                            onClose();
+                          }
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-mono text-sky-100 flex items-center gap-2"
+                      >
+                        <FolderOpen className="w-3.5 h-3.5 text-sky-300" />
+                        <span>Carica File Progetto (.glyph / .json)</span>
+                      </button>
+                      {onSaveGlyphProject && (
+                        <button
+                          type="button"
+                          onClick={onSaveGlyphProject}
+                          className="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-xs font-mono text-purple-100 flex items-center gap-2"
+                        >
+                          <Save className="w-3.5 h-3.5 text-purple-300" />
+                          <span>Scarica Progetto Completo (.glyph)</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <label className="text-xs text-white/75 flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Oppure incolla JSON / .glyph</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={jsonInput}
+                    onChange={(e) => setJsonInput(e.target.value)}
+                    placeholder="Incolla qui un file .glyph o un preset JSON..."
+                    className="w-full p-2.5 rounded-lg bg-black border border-white/15 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
+                  />
+                  {jsonError && <p className="text-xs text-red-400 font-mono">{jsonError}</p>}
+                  <button
+                    type="button"
+                    onClick={handleApplyJson}
+                    disabled={!jsonInput.trim()}
+                    className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-xs font-medium text-white"
+                  >
+                    Applica Progetto / Preset
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -1,0 +1,58 @@
+# GlyphArt Studio (v6.0)
+
+> 100% client-side, AI-native GPU-accelerated ASCII, Halftone, Pixel, Atkinson & Braille 3D Animation Studio built with React 19, TypeScript, Vite 8, WebGL2 HDR (with WebGL1 fallback), Three.js (local Draco + PCFSoftShadowMap + per-axis XYZ Gizmo), and WebCodecs. Designed for both human creators and AI agents.
+
+## Core Capabilities
+
+- **4 Creative Workspaces**:
+  - `studio` — 3D Studio with 9 GPU scenes (`humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`), 3D Scene Builder (PBR RoomEnvironment IBL + ACES Filmic + PCFSoftShadowMap, local DRACO/Meshopt `.glb`/`.gltf`/`.obj`/`.vrm`, VRM Audio Lip-Sync), and per-axis raycasted 3D Viewport Gizmo (`translate`/`rotate`/`scale`).
+  - `nodes` — `@xyflow/react` Visual Node Graph with 6 pipeline stages, up to 3 modular LFO nodes (`sine`, `triangle`, `saw`, `square`), and real-time audio/LFO signal meters.
+  - `paint` — Multi-frame, Multi-Layer ASCII Paint Pro Animator (`20x12` to `120x60`, FG+BG dual-color, Smart Box-Draw single/double, Colored Prev/Next Onion-Skinning, Frame Copy/Paste, GIF/Spritesheet/`.ans`/`.sh`/`.txt` export, and Send-to-GPU).
+  - `glsl` — Shadertoy-compatible (`void mainImage(out vec4 fragColor, in vec2 fragCoord)`) WebGL1 GLSL ES 1.00 Live Lab with syntax highlighting, zero-recompile live WebGL uniform `#define NAME val // @slider min max` sliders, `u_audio`, and `iFrame`.
+- **5 GPU Render Styles**: `ascii` (64-level 8x8 atlas + Sobel directional edges + custom `.ttf`/`.otf`/`.woff`/`.woff2` fonts), `halftone`, `pixel`, `atkinson`, `braille_dots`.
+- **N-Layer 5x Compositor Stack**: Up to 5 stacked scene layers with `normal`, `add`, `screen`, `difference`, `mask` blend modes, Solo (`S`) isolation, true `visibilitychange` offscreen pause, and Harmonic Seamless Loop (`2..16s`).
+- **Independent-Track Bezier Timeline**: Separate `camera`, `motion`, `vfx`, and `palette` tracks (`trackMask`) with interactive SVG Cubic Bézier curve handles (`cubic-bezier(x1, y1, x2, y2)`), baked alongside offline FFT audio bands into offline exports.
+- **3D Asset Catalog**:
+  - **16 Offline Procedural 3D Sculptures**: `wolf_lowpoly`, `butterfly_wings`, `jellyfish_bio`, `shark_mech`, `dragon_coil`, `cyber_humanoid`, `cyber_skull`, `space_rocket`, `cyber_eye`, `mech_drone`, `bonsai_tree`, `saturn_planet`, `floating_crystal`, `ancient_bust`, `pulsing_heart`, `dna_helix`.
+  - **SVG -> 3D Extruder**: 16 built-in vector emblems + arbitrary `<svg>` markup extrusion.
+  - **12 CC0/Open Online `.glb`/`.gltf` Models** (Khronos Sample Assets) + direct URL loader.
+  - **60 Live-Preview Templates** across 8 categories (`SaaS Hero`, `Cyber Humanoid`, `Animali & Natura`, `Oggetti & Sci-Fi`, `Audio & VFX`, `Retro CRT`, `3D Showcase`, `Typography`).
+- **Live Inputs & Resilience**: Audio FFT 2048 + Auto-BPM (`60..190`) + Tap-Tempo + offline FFT baking; WebMIDI Live VJ (CC & Note On, 11 targets, MIDI Learn); Webcam Silhouette Isolation & 3D MoCap Pose Tracking (One-Euro filtered); IndexedDB crash-recovery autosave.
+- **Broadcast Exports**: Frame-accurate offline H.264 MP4 (with AAC/Opus audio muxing + baked offline FFT), GIF, PNG Sequence `.zip`, live 60 FPS WebM, 24-bit TrueColor ANSI (`.ans` and executable `.sh`), Multi-Style Vector SVG (with custom font, glow filter & Sobel edges), HD PNG, `.txt`, 5-layer uniform-cached `<glyph-embed>`, React `.jsx` (`GlyphArtCanvas`), Standalone HTML, `#preset=<base64>` URLs, and complete `.glyph` v5.0 JSON projects (`format: "glyphforge-project"`).
+
+## AI Agent Integration Paths
+
+### 1. Local MCP Server (`@glyphart/mcp-bridge` v6.0)
+- Entrypoint: `node packages/mcp-bridge/server.mjs` (zero dependencies, Node.js >= 20, JSON-RPC 2.0 stdio).
+- **12 MCP Tools**:
+  - `list_scenes`, `list_sculptures_and_assets`, `list_templates`, `compose_glyph_project`, `create_preset_url`, `validate_glsl_shader`, `generate_embed_tag`, `generate_ansi_banner`, `inspect_glyph_project`, `get_ai_automation_guide`
+  - `live_studio_status` — Inspect live browser Studio connection on the local WebSocket relay (`ws://127.0.0.1:4179`).
+  - `live_studio_call` — Execute any of the 18 allowlisted `window.__GLYPHART__` methods directly inside an open browser tab and receive live results/screenshots!
+
+### 2. Two-Way Live WebSocket Relay & Optional In-App AI Copilot
+- Relay: `npm run mcp:relay` (`node packages/mcp-bridge/live-relay.mjs`, zero dependencies, RFC 6455 WebSocket + HTTP `/rpc` & `/status` on `127.0.0.1:4179`).
+- In-App Copilot Drawer (`AI Copilot` button in top bar): opt-in zero-key Offline Prompt engine (IT/EN), optional BYOK/Ollama OpenAI-compatible client, and 1-click Live MCP Relay toggle.
+
+### 3. Direct Browser Control (`window.__GLYPHART__` / `window.__GLYPHFORGE__` & `window.postMessage`)
+- 18 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`.
+- Structured `postMessage` RPC: `{ type: "glyphart:call", id, method, args }` -> `{ type: "glyphart:result", id, ok, result, error }` (legacy `glyphforge:call` also supported).
+
+### 4. Headless CLI Batch Renderer
+- `npm run cli:render -- project.glyph --format ansi|svg|html|url|json [--out file]` (`packages/mcp-bridge/cli-render.mjs`).
+
+### 5. Standalone Compiled Web Runtime (`@glyphart/player`)
+- Build: `npm run build:player` -> `packages/player/dist/{index.mjs,index.cjs,index.d.ts}` (~10 KB gzip, zero dependencies).
+- Exports `mountGlyphPlayer(canvas, options)` and `registerGlyphPlayerElement()` (`<glyph-player>` custom element).
+
+## WebGL1 GLSL ES 1.00 Safety Rules (Live GLSL Lab)
+- Entry point MUST be `void mainImage(out vec4 fragColor, in vec2 fragCoord)` — never define `void main()`.
+- Available uniforms: `iTime` (float), `iResolution` (vec2), `iMouse` (vec4), `u_audio` (vec3: bass/mid/treble), `iFrame` (float), `vUv` (vec2), plus any `#define NAME VAL // @slider min max` auto-promoted to live `uniform float NAME`.
+- Never use GLSL ES 3.00 features (`#version 300 es`, `texture()`, `uint`, `switch`, `while`, `do`, `round()`, `tanh()`, `layout()`).
+- Always guard `pow(max(x, 0.0), y)` (or use `x * x`) and `max(denom, 1e-4)` to prevent GPU NaN artifacts.
+
+## Documentation Links
+- [README](../README.md)
+- [User Manual (IT)](../docs/USER_MANUAL.md)
+- [AI Agent Guide](../docs/AI_AGENT_GUIDE.md)
+- [@glyphart/player README](../packages/player/README.md)
+- [@glyphart/mcp-bridge README](../packages/mcp-bridge/README.md)

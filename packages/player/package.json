@@ -1,0 +1,42 @@
+{
+  "name": "@glyphart/player",
+  "version": "6.0.0",
+  "description": "Lightweight, zero-dependency WebGL ASCII, Halftone, Pixel, Atkinson & Braille animation runtime and <glyph-player> Web Component for GlyphArt Studio, React, Next.js, Framer, Webflow, and vanilla HTML.",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "index.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "keywords": [
+    "ascii",
+    "webgl",
+    "shader",
+    "halftone",
+    "braille",
+    "dithering",
+    "web-component",
+    "glyphart",
+    "creative-coding",
+    "animation"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
