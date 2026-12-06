@@ -1827,7 +1827,7 @@ export default function App() {
               title="Apri Galleria 60 Template con Preview Live [T]"
             >
               <LayoutGrid className="w-3.5 h-3.5 text-purple-300" />
-              <span className="hidden xl:inline">Templates (60)</span>
+              <span className="hidden 2xl:inline">Templates (60)</span>
             </button>
 
             {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
@@ -1838,7 +1838,7 @@ export default function App() {
               title="Apri Libreria Asset 3D (Animali, Oggetti, SVG → 3D, CC0) [A]"
             >
               <Boxes className="w-3.5 h-3.5 text-sky-300" />
-              <span className="hidden xl:inline">Asset 3D</span>
+              <span className="hidden 2xl:inline">Asset 3D</span>
             </button>
 
             {/* Optional AI Copilot & Live MCP Relay Drawer Button */}
@@ -1869,7 +1869,7 @@ export default function App() {
           </div>
 
           {/* Center: Undo/Redo + Playback + Aspect + Split + Telemetry */}
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 shrink-0">
             <div className="hidden sm:flex items-center gap-0.5">
               <button
                 type="button"
@@ -1899,7 +1899,7 @@ export default function App() {
               {config.playing ? <Pause className="w-3.5 h-3.5 text-sky-400" /> : <Play className="w-3.5 h-3.5 text-sky-400" />}
             </button>
 
-            <div className="hidden xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
+            <div className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
               {(['full', '16:9', '1:1', '9:16'] as AspectRatioId[]).map((ratio) => (
                 <button
                   key={ratio}

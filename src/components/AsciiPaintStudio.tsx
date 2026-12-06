@@ -726,7 +726,7 @@ function createStarterFrame(
     paintSmartBoxCell(hudGrid, 2, r, 'double', c0, hudBg);
     paintSmartBoxCell(hudGrid, cols - 3, r, 'double', c0, hudBg);
   }
-  const title = ' GLYPHFORGE PAINT PRO v4.0 ';
+  const title = ' GLYPHART PAINT PRO v6.0 ';
   const titleStart = Math.max(3, Math.floor((cols - title.length) / 2));
   for (let i = 0; i < title.length && titleStart + i < cols - 3; i++) {
     hudGrid[1][titleStart + i] = { char: title[i], color: c1, bg: '#0c1a38' };
@@ -2867,7 +2867,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               ASCII Paint Pro
             </span>
             <span className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/35">
-              v4.0
+              v6.0
             </span>
 
             {/* Resizable Canvas Grid Size Preset Dropdown */}

@@ -23,9 +23,19 @@ export default defineConfig(({ mode }) => {
                 codeSplitting: {
                   groups: [
                     {
+                      name: 'vendor-react',
+                      test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                      priority: 50,
+                    },
+                    {
                       name: 'vendor-3d',
                       test: /[\\/]node_modules[\\/](three|@pixiv[\\/]three-vrm)[\\/]/,
                       priority: 40,
+                    },
+                    {
+                      name: 'vendor-icons',
+                      test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
+                      priority: 35,
                     },
                     {
                       name: 'vendor-flow',
@@ -36,11 +46,6 @@ export default defineConfig(({ mode }) => {
                       name: 'vendor-media',
                       test: /[\\/]node_modules[\\/](mediabunny|gifenc)[\\/]/,
                       priority: 25,
-                    },
-                    {
-                      name: 'vendor-react',
-                      test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-                      priority: 20,
                     },
                   ],
                 },

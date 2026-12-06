@@ -3,6 +3,9 @@
   "version": "6.0.0",
   "description": "GlyphArt Studio — 100% client-side AI-Native GPU ASCII & 3D Textmode Animation Studio with WebGL2 HDR multi-pass VFX, VRM/GLB 3D Builder, Visual Node Graph, ASCII Paint Animator, Independent-Track Bezier Timeline, Broadcast MP4+Audio/GIF Export, MCP Bridge & Live WebSocket Relay.",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "vite",
     "typecheck": "tsc --noEmit",

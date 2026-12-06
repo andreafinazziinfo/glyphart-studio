@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-label="GlyphArt Studio v6.0 — AI-Native GPU ASCII &amp; 3D Textmode Studio">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#03050a" />
+      <stop offset="48%" stop-color="#080d1e" />
+      <stop offset="100%" stop-color="#120722" />
+    </linearGradient>
+
+    <linearGradient id="asciiGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e0f2fe">
+        <animate attributeName="stop-color" values="#e0f2fe;#38bdf8;#c084fc;#e0f2fe" dur="7s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="50%" stop-color="#38bdf8">
+        <animate attributeName="stop-color" values="#38bdf8;#a855f7;#38bdf8;#38bdf8" dur="7s" repeatCount="indefinite" />
+      </stop>
+      <stop offset="100%" stop-color="#a855f7">
+        <animate attributeName="stop-color" values="#a855f7;#34d399;#38bdf8;#a855f7" dur="7s" repeatCount="indefinite" />
+      </stop>
+    </linearGradient>
+
+    <linearGradient id="beamGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+    </linearGradient>
+
+    <radialGradient id="orbBlue" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="orbPurple" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a855f7" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="neonGlow" x="-15%" y="-30%" width="130%" height="160%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <pattern id="gridPattern" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#38bdf8" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" fill-opacity="0.22" />
+    </pattern>
+
+    <clipPath id="cardClip">
+      <rect x="6" y="6" width="1188" height="308" rx="18" ry="18" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .ascii-art {
+      font-family: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+    .bg-glyph {
+      font-family: ui-monospace, 'JetBrains Mono', monospace;
+      font-size: 13px;
+      fill: #38bdf8;
+      opacity: 0.14;
+    }
+    .subtitle {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      fill: #cbd5e1;
+      letter-spacing: 0.3px;
+    }
+    .pill-text {
+      font-family: ui-monospace, 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); opacity: 0.12; }
+      50% { transform: translateY(-9px); opacity: 0.28; }
+    }
+    @keyframes sweep {
+      0% { transform: translateY(-70px); }
+      100% { transform: translateY(340px); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .float-a { animation: floatSlow 5.5s ease-in-out infinite; }
+    .float-b { animation: floatSlow 7.2s ease-in-out infinite 1.2s; }
+    .scan-beam { animation: sweep 4.8s linear infinite; }
+    .live-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+  </style>
+
+  <!-- Main Card Frame -->
+  <g clip-path="url(#cardClip)">
+    <rect x="6" y="6" width="1188" height="308" fill="url(#bgGrad)" />
+    <rect x="6" y="6" width="1188" height="308" fill="url(#gridPattern)" />
+
+    <!-- Ambient Glow Orbs -->
+    <ellipse cx="260" cy="110" rx="280" ry="160" fill="url(#orbBlue)" />
+    <ellipse cx="940" cy="210" rx="300" ry="170" fill="url(#orbPurple)" />
+
+    <!-- Ambient Floating ASCII Matrix Columns -->
+    <g class="float-a">
+      <text x="36" y="56" class="bg-glyph">.:;+*#%@</text>
+      <text x="48" y="88" class="bg-glyph">⣾⣽⣻⢿⡿⣟</text>
+      <text x="30" y="254" class="bg-glyph">01 ░▒▓█ @#</text>
+      <text x="1068" y="66" class="bg-glyph">@#%*=+-:.</text>
+      <text x="1084" y="98" class="bg-glyph">╔══╦══╗</text>
+    </g>
+    <g class="float-b">
+      <text x="1040" y="246" class="bg-glyph">vec3(u_audio)</text>
+      <text x="44" y="286" class="bg-glyph">WebGL2 HDR · 60 FPS</text>
+      <text x="1032" y="286" class="bg-glyph">__GLYPHART__</text>
+    </g>
+
+    <!-- Animated Scanline Beam -->
+    <rect x="6" y="0" width="1188" height="58" fill="url(#beamGrad)" class="scan-beam" />
+
+    <!-- Top Live Status Pill -->
+    <g transform="translate(474, 28)">
+      <rect x="0" y="0" width="252" height="26" rx="13" fill="#0b1329" stroke="#38bdf8" stroke-opacity="0.4" stroke-width="1" />
+      <circle cx="18" cy="13" r="4" fill="#34d399" class="live-dot" />
+      <text x="31" y="17" class="pill-text" fill="#7dd3fc">RELEASE v6.0 · 100% CLIENT-SIDE</text>
+    </g>
+
+    <!-- Crisp Animated Neon ASCII Title -->
+    <g filter="url(#neonGlow)" fill="url(#asciiGrad)" text-anchor="middle" xml:space="preserve">
+      <text x="600" y="92"  class="ascii-art">   ____ _  __   ______  _   _     _    ____  _____     ____  _____ _   _ ____   ___   ___  </text>
+      <text x="600" y="111" class="ascii-art">  / ___| | \ \ / /  _ \| | | |   / \  |  _ \|_   _|   / ___||_   _| | | |  _ \ |_ _| / _ \ </text>
+      <text x="600" y="130" class="ascii-art"> | |  _| |  \ V /| |_) | |_| |  / _ \ | |_) | | |     \___ \  | | | | | | | | | | | | | | |</text>
+      <text x="600" y="149" class="ascii-art"> | |_| | |___| | |  __/|  _  | / ___ \|  _ &lt;  | |      ___) | | | | |_| | |_| | | | | |_| |</text>
+      <text x="600" y="168" class="ascii-art">  \____|_____|_| |_|   |_| |_|/_/   \_\_| \_\ |_|     |____/  |_|  \___/|____/ |___| \___/ </text>
+    </g>
+
+    <!-- Tagline -->
+    <text x="600" y="210" text-anchor="middle" class="subtitle">
+      AI-Native GPU ASCII, Halftone, Pixel, Atkinson &amp; Braille 3D Motion Studio
+    </text>
+
+    <!-- Feature Pills Row -->
+    <g transform="translate(110, 236)">
+      <rect x="0" y="0" width="166" height="30" rx="15" fill="#0c1b36" stroke="#38bdf8" stroke-opacity="0.45" />
+      <text x="83" y="19" text-anchor="middle" class="pill-text" fill="#bae6fd">WebGL2 HDR · 5x Layers</text>
+
+      <rect x="180" y="0" width="186" height="30" rx="15" fill="#1b1035" stroke="#a855f7" stroke-opacity="0.5" />
+      <text x="273" y="19" text-anchor="middle" class="pill-text" fill="#e9d5ff">16 3D Sculptures + VRM</text>
+
+      <rect x="380" y="0" width="194" height="30" rx="15" fill="#092424" stroke="#34d399" stroke-opacity="0.45" />
+      <text x="477" y="19" text-anchor="middle" class="pill-text" fill="#a7f3d0">12 MCP Tools + Live WS</text>
+
+      <rect x="588" y="0" width="186" height="30" rx="15" fill="#23132b" stroke="#f472b6" stroke-opacity="0.45" />
+      <text x="681" y="19" text-anchor="middle" class="pill-text" fill="#fbcfe8">Nodes · Paint · GLSL</text>
+
+      <rect x="788" y="0" width="192" height="30" rx="15" fill="#172038" stroke="#60a5fa" stroke-opacity="0.45" />
+      <text x="884" y="19" text-anchor="middle" class="pill-text" fill="#dbeafe">MP4+Audio · GIF · ANSI</text>
+    </g>
+
+    <!-- Subtle CRT Scanline Overlay -->
+    <rect x="6" y="6" width="1188" height="308" fill="url(#scanlines)" pointer-events="none" />
+  </g>
+
+  <!-- Crisp Outer Border -->
+  <rect x="6" y="6" width="1188" height="308" rx="18" ry="18" fill="none" stroke="url(#asciiGrad)" stroke-opacity="0.45" stroke-width="1.5" />
+</svg>
