@@ -111,7 +111,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     // 2. Templates (60) Gallery Modal
     const templatesBtn = page.locator('header').getByRole('button', { name: /Templates?/i }).first();
     await templatesBtn.click();
-    await expect(page.getByText(/60|Template|Galleria/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Galleria Template Remixabili/i)).toBeVisible({ timeout: 10_000 });
     await page.keyboard.press('Escape');
 
     // 3. Asset Library Modal (via header button if present, or Command Palette fallback)
@@ -123,14 +123,14 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
       await paletteInput.fill('Asset');
       await page.keyboard.press('Enter');
     }
-    await expect(page.getByText(/Sculture|Asset|SVG 3D|CC0/i).first()).toBeVisible({
+    await expect(page.getByText(/Sculture 3D|SVG → 3D|Modelli Online/i).first()).toBeVisible({
       timeout: 10_000,
     });
     await page.keyboard.press('Escape');
 
     // 4. Export Center Modal
     await page.locator('header').getByRole('button', { name: /Esporta/i }).click();
-    await expect(page.getByText(/Export|MP4|GIF|React|Web Component/i).first()).toBeVisible({
+    await expect(page.getByText(/Broadcast & Pro Export Center/i)).toBeVisible({
       timeout: 10_000,
     });
     await page.keyboard.press('Escape');
