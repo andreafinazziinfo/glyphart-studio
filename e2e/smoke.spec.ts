@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('GlyphForge ASCII Hub v5.5 — WebGL & Studio Smoke Suite', () => {
+test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
   test('loads cleanly with 0 uncaught errors and renders a non-blank WebGL frame', async ({
     page,
   }) => {
@@ -109,7 +109,7 @@ test.describe('GlyphForge ASCII Hub v5.5 — WebGL & Studio Smoke Suite', () => 
     await expect(paletteInput).toBeHidden();
 
     // 2. Templates (60) Gallery Modal
-    const templatesBtn = page.locator('header').getByRole('button', { name: /Templates/i });
+    const templatesBtn = page.locator('header').getByRole('button', { name: /Templates?/i }).first();
     await templatesBtn.click();
     await expect(page.getByText(/60|Template|Galleria/i).first()).toBeVisible({ timeout: 10_000 });
     await page.keyboard.press('Escape');
