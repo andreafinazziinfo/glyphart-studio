@@ -25,6 +25,18 @@ const diffPixels = (page: Page, key: string) =>
     return n;
   }, key);
 
+/** Serialised cell grids of every layer of the active Paint frame, from the project export (data, not pixels). */
+const paintGrids = (page: Page) =>
+  page.evaluate(() => {
+    const api = (window as unknown as { __GLYPHART__: { exportGlyphProject(): { paint: unknown } } }).__GLYPHART__;
+    const paint = api.exportGlyphProject().paint as {
+      activeFrameIdx: number;
+      frames: { layers: { grid: unknown }[] }[];
+    } | null;
+    if (!paint) return null;
+    return JSON.stringify(paint.frames[paint.activeFrameIdx]?.layers.map((l) => l.grid));
+  });
+
 test.describe('Paint Pro', () => {
   test('stroke, layer, frame, playback and undo', async ({ page }) => {
     const errors = trackPageErrors(page);
@@ -34,36 +46,43 @@ test.describe('Paint Pro', () => {
     const canvas = paintCanvas(page);
     await expect(canvas).toBeVisible({ timeout: 15_000 });
 
-    // Wait until the canvas has finished its first paint (grid/background can land a few frames after
-    // mount on slow CI runners), otherwise the "empty" reference is taken too early and undo never matches it.
+    // The reference must be the canvas exactly as it is right before the stroke. On CI the grid header
+    // band (top ~54 px) is redrawn once the web font finishes loading, after the first paint: wait for
+    // fonts, then for the canvas to stay identical for a full second, then take the reference.
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await snapshot(page, '__settle');
     await expect
       .poll(async () => {
         const changed = await diffPixels(page, '__settle');
         await snapshot(page, '__settle');
         return changed;
-      }, { intervals: [250, 250, 500, 500, 1000], timeout: 15_000 })
+      }, { intervals: [1000], timeout: 20_000 })
       .toBe(0);
 
-    // Stroke in an empty corner area.
-    await snapshot(page, '__empty');
+    // Stroke in an empty corner area (hovering does not draw on the canvas, so the reference can be
+    // taken with the pointer already in place).
     const box = (await canvas.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.1);
+    await snapshot(page, '__empty');
+    const gridsBefore = await paintGrids(page);
+    expect(gridsBefore).not.toBeNull();
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.12, { steps: 8 });
     await page.mouse.up();
     await expect.poll(() => diffPixels(page, '__empty')).toBeGreaterThan(50);
-    await snapshot(page, '__painted');
 
-    // Undo returns the previous drawing, redo brings the stroke back.
-    await page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)').click();
-    // The stroke touched > 50 pixels; after undo only a handful of premultiplied-alpha rounding pixels may
-    // remain, and how many depends on the Chromium build (CI installs a newer one than local runs).
-    await expect.poll(() => diffPixels(page, '__empty')).toBeLessThan(20);
-    await page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)').click();
-    // Redo restores the stored bitmap: allow a small AA/rounding difference vs the live stroke, but not an empty canvas.
-    await expect.poll(() => diffPixels(page, '__painted')).toBeLessThan(1500);
-    expect(await diffPixels(page, '__empty')).toBeGreaterThan(50);
+    // Undo / redo are checked on the Paint data (project export), not on pixels: on CI's Chromium the
+    // same grid can be drawn with slightly different pixels depending on the draw path, while the data
+    // must round-trip exactly.
+    const undoBtn = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
+    const redoBtn = page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)');
+    await expect.poll(() => paintGrids(page)).not.toBe(gridsBefore);
+    const gridsAfter = await paintGrids(page);
+    await undoBtn.click();
+    await expect.poll(() => paintGrids(page)).toBe(gridsBefore);
+    await expect(redoBtn).toBeEnabled();
+    await redoBtn.click();
+    await expect.poll(() => paintGrids(page)).toBe(gridsAfter);
 
     // New layer.
     const layerRows = page.getByTitle('Doppio clic per rinominare');
@@ -87,14 +106,17 @@ test.describe('Paint Pro', () => {
     await callApi(page, 'setWorkspace', 'paint');
     const canvas = paintCanvas(page);
     await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await snapshot(page, '__before2');
     const box = (await canvas.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.1);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.1, { steps: 6 });
     await page.mouse.up();
-    await snapshot(page, '__painted2');
+    await expect.poll(() => diffPixels(page, '__before2')).toBeGreaterThan(50);
+    const drawn = await paintGrids(page);
     await callApi(page, 'setWorkspace', 'studio');
     await callApi(page, 'setWorkspace', 'paint');
-    await expect.poll(() => diffPixels(page, '__painted2')).toBeLessThan(1500);
+    await expect(canvas).toBeVisible();
+    expect(await paintGrids(page)).toBe(drawn);
   });
 });
