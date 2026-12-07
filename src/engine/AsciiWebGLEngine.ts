@@ -1343,25 +1343,7 @@ export class AsciiWebGLEngine {
 
     // PASS 0: Fluid ping-pong step
     if (needsFluid && this.fluidFBOs[0] && this.fluidFBOs[1]) {
-      const readFBO = this.fluidFBOs[this.fluidPing]!;
-      const writeFBO = this.fluidFBOs[1 - this.fluidPing]!;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, writeFBO.framebuffer);
-      gl.viewport(0, 0, writeFBO.width, writeFBO.height);
-      gl.useProgram(this.fluidProg);
-      this.bindQuad(this.fluidProg);
-
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, readFBO.texture);
-      gl.uniform1i(this.uLoc(this.fluidProg, 'u_prev'), 0);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_resolution'), writeFBO.width, writeFBO.height);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_time'), effectiveTime);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_mouse'), this.mouse.sx, this.mouse.sy);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_mouseVel'), this.mouse.vx, this.mouse.vy);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_intensity'), effIntensity);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_scale'), effScale);
-      gl.uniform3f(this.uLoc(this.fluidProg, 'u_audio'), audio[0], audio[1], audio[2]);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      this.fluidPing = 1 - this.fluidPing;
+      this.renderFluidPass(effectiveTime);
       passes++;
     }
 
@@ -1700,6 +1682,32 @@ export class AsciiWebGLEngine {
     this.mediaHeight = this.mediaSource.videoHeight || this.mediaHeight;
     gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mediaSource);
+  }
+
+  /** PASS 0: one fluid simulation step, ping-ponging fluidFBOs (both must exist). */
+  private renderFluidPass(effectiveTime: number): void {
+    const gl = this.gl!;
+    const prog = this.fluidProg!;
+    const audio = this.frameAudio;
+    const readFBO = this.fluidFBOs[this.fluidPing]!;
+    const writeFBO = this.fluidFBOs[1 - this.fluidPing]!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, writeFBO.framebuffer);
+    gl.viewport(0, 0, writeFBO.width, writeFBO.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, readFBO.texture);
+    gl.uniform1i(this.uLoc(prog, 'u_prev'), 0);
+    gl.uniform2f(this.uLoc(prog, 'u_resolution'), writeFBO.width, writeFBO.height);
+    gl.uniform1f(this.uLoc(prog, 'u_time'), effectiveTime);
+    gl.uniform2f(this.uLoc(prog, 'u_mouse'), this.mouse.sx, this.mouse.sy);
+    gl.uniform2f(this.uLoc(prog, 'u_mouseVel'), this.mouse.vx, this.mouse.vy);
+    gl.uniform1f(this.uLoc(prog, 'u_intensity'), this.frameFx.intensity);
+    gl.uniform1f(this.uLoc(prog, 'u_scale'), this.frameFx.scale);
+    gl.uniform3f(this.uLoc(prog, 'u_audio'), audio[0], audio[1], audio[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.fluidPing = 1 - this.fluidPing;
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
