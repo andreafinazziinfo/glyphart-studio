@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Command, CornerDownLeft, Search, X } from 'lucide-react';
+import { Modal } from './ui/Modal';
 
 export interface CommandPaletteAction {
   id: string;
@@ -182,18 +183,16 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
   }, [clampedIndex, executeAction, filteredActions, onClose]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[11vh] sm:px-5 sm:pt-[14vh] bg-black/75 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Command Palette"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
+    <Modal
+      open
+      onClose={onClose}
+      label="Command Palette"
+      initialFocusRef={inputRef}
+      fallbackFocusSelector="#hdr-palette, #hdr-menu"
+      overlayClassName="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[11vh] sm:px-5 sm:pt-[14vh] bg-black/75 backdrop-blur-md"
+      panelClassName="w-full max-w-xl rounded-2xl bg-[#070910] border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,0.92),0_0_0_1px_rgba(56,189,248,0.08)] overflow-hidden flex flex-col"
     >
-      <div className="w-full max-w-xl rounded-2xl bg-[#070910] border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,0.92),0_0_0_1px_rgba(56,189,248,0.08)] overflow-hidden flex flex-col">
+      <>
         {/* Search Input Header */}
         <div className="px-4 py-3.5 bg-[#05070d] border-b border-white/10 flex items-center gap-3">
           <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/20 via-purple-500/20 to-white/5 border border-sky-400/25 flex items-center justify-center shrink-0">
@@ -210,7 +209,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
             }}
             placeholder="Cerca workspace, stile GPU, scena, template o azione..."
             aria-label="Cerca comando"
-            className="flex-1 bg-transparent text-sm text-white placeholder:text-white/35 focus:outline-none min-w-0"
+            className="flex-1 bg-transparent text-sm text-white placeholder:text-glyph-muted focus:outline-none min-w-0"
           />
 
           {query && (
@@ -222,7 +221,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                 inputRef.current?.focus();
               }}
               aria-label="Cancella ricerca"
-              className="p-1 rounded-lg text-white/40 hover:text-white hover:bg-white/10 transition-colors shrink-0"
+              className="p-1 rounded-lg text-glyph-muted hover:text-white hover:bg-white/10 transition-colors shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -231,7 +230,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Chiudi Command Palette"
+            aria-label="ESC, chiudi Command Palette"
             className="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-white/55 hover:text-white transition-colors shrink-0"
           >
             ESC
@@ -247,7 +246,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
           {filteredActions.length === 0 ? (
             <div className="py-12 px-4 text-center flex flex-col items-center gap-2.5">
               <div className="w-10 h-10 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-center">
-                <Command className="w-4 h-4 text-white/35" />
+                <Command className="w-4 h-4 text-glyph-muted" />
               </div>
               <p className="text-xs text-white/65">
                 Nessun comando trovato per{' '}
@@ -315,7 +314,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                         )}
                       </div>
                       {action.subtitle && (
-                        <p className="text-[11px] text-white/45 truncate mt-0.5">
+                        <p className="text-[11px] text-glyph-muted truncate mt-0.5">
                           {action.subtitle}
                         </p>
                       )}
@@ -346,15 +345,15 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
         </div>
 
         {/* Footer Hint */}
-        <div className="px-4 py-2.5 bg-[#05070d] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-white/45">
+        <div className="px-4 py-2.5 bg-[#05070d] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-glyph-muted">
           <span>↑↓ Naviga · ↵ Esegui · ESC Chiudi</span>
-          <span className="text-white/35">
+          <span className="text-glyph-muted">
             {filteredActions.length}{' '}
             {filteredActions.length === 1 ? 'comando' : 'comandi'}
           </span>
         </div>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 };
 

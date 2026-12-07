@@ -10,6 +10,20 @@ import {
 } from 'mediabunny';
 // @ts-expect-error gifenc does not ship TypeScript declaration files
 import { GIFEncoder as rawGIFEncoder, applyPalette as rawApplyPalette, quantize as rawQuantize } from 'gifenc';
+import { logger } from './logger';
+
+const log = logger.scope('export');
+
+/** `canEncode*` probes reject on unsupported configs: that is a normal 'no' answer, not an error. */
+const probeFailed = (err: unknown): false => {
+  log.debug('encoder capability probe rejected', err);
+  return false;
+};
+
+/** Cancelling a half-written output during cleanup may fail if it already ended: safe to ignore. */
+const cancelFailed = (err: unknown): void => {
+  log.debug('output.cancel() during cleanup failed', err);
+};
 
 type GifColor = [number, number, number] | [number, number, number, number];
 type GifPalette = GifColor[];
@@ -157,7 +171,7 @@ async function prepareMuxAudioTrack(
         numberOfChannels,
         sampleRate,
         quality: QUALITY_HIGH,
-      }).catch(() => false)
+      }).catch(probeFailed)
     ) {
       return { buffer: trimmed, codec: 'aac' };
     }
@@ -167,7 +181,7 @@ async function prepareMuxAudioTrack(
         numberOfChannels,
         sampleRate,
         quality: QUALITY_HIGH,
-      }).catch(() => false)
+      }).catch(probeFailed)
     ) {
       return { buffer: trimmed, codec: 'opus' };
     }
@@ -178,17 +192,20 @@ async function prepareMuxAudioTrack(
         numberOfChannels,
         sampleRate: 48000,
         quality: QUALITY_HIGH,
-      }).catch(() => false))
+      }).catch(probeFailed))
     ) {
       return { buffer: trimmed, codec: 'opus', resampleRate: 48000 };
     }
 
     return null;
   } catch (err) {
-    console.warn('[broadcastExporter] Audio muxing skipped (decode/probe fallback):', err);
+    log.warn('Audio muxing skipped (decode/probe fallback)', err);
     return null;
   } finally {
-    await audioCtx.close().catch(() => {});
+    await audioCtx.close().catch((closeErr: unknown) => {
+      // Decode context already closed: nothing left to release.
+      log.debug('audio decode context close failed', closeErr);
+    });
   }
 }
 
@@ -229,7 +246,9 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
       quality: QUALITY_HIGH,
       frameRate: safeFps,
     });
-  } catch {
+  } catch (err) {
+    // Feature probe only: treat as unsupported and let the user-facing MP4_UNAVAILABLE error below explain it.
+    log.debug('canEncodeVideo probe threw, treating AVC as unsupported', err);
     avcSupported = false;
   }
 
@@ -258,7 +277,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
     try {
       preparedAudio = await prepareMuxAudioTrack(audioFile, safeDuration);
     } catch (audioErr) {
-      console.warn('[broadcastExporter] Audio decode/probe failed, continuing video-only:', audioErr);
+      log.warn('Audio decode/probe failed, continuing video-only', audioErr);
       preparedAudio = null;
     }
     throwIfAborted(signal);
@@ -289,7 +308,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
       });
       output.addAudioTrack(audioSource);
     } catch (audioErr) {
-      console.warn('[broadcastExporter] Failed to attach audio track, continuing video-only:', audioErr);
+      log.warn('Failed to attach audio track, continuing video-only', audioErr);
       audioSource = null;
     }
   }
@@ -309,12 +328,9 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
         if (signal?.aborted || isAbortError(audioErr)) {
           throw createAbortError();
         }
-        console.warn(
-          '[broadcastExporter] Audio encoding failed at runtime, falling back to video-only MP4:',
-          audioErr
-        );
+        log.warn('Audio encoding failed at runtime, falling back to video-only MP4', audioErr);
         if (output.state !== 'finalized' && output.state !== 'canceled') {
-          await output.cancel().catch(() => {});
+          await output.cancel().catch(cancelFailed);
         }
         target = new BufferTarget();
         output = new Output({
@@ -367,7 +383,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
     return new Blob([target.buffer], { type: 'video/mp4' });
   } catch (err) {
     if (output.state !== 'finalized' && output.state !== 'canceled') {
-      await output.cancel().catch(() => {});
+      await output.cancel().catch(cancelFailed);
     }
 
     if (signal?.aborted || isAbortError(err)) {

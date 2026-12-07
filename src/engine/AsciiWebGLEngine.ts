@@ -30,6 +30,9 @@ import {
   VERT_SHADER,
 } from './shaders';
 import { ThreeModelRenderer } from './ThreeModelRenderer';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('engine');
 
 const SLIDER_DEFINE_RE =
   /^(\s*)#define\s+([A-Za-z_][A-Za-z0-9_]*)\s+([-+]?(?:\d+\.?\d*|\.\d+))\s*\/\/\s*@slider\b(.*)$/;
@@ -372,7 +375,7 @@ export class AsciiWebGLEngine {
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
     if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      console.error('GLSL compile error:', gl.getShaderInfoLog(sh));
+      log.error('GLSL compile error', gl.getShaderInfoLog(sh));
       gl.deleteShader(sh);
       return null;
     }
@@ -400,7 +403,7 @@ export class AsciiWebGLEngine {
     gl.deleteShader(vs);
     gl.deleteShader(fs);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      console.error('GLSL link error:', gl.getProgramInfoLog(prog));
+      log.error('GLSL link error', gl.getProgramInfoLog(prog));
       gl.deleteProgram(prog);
       return null;
     }

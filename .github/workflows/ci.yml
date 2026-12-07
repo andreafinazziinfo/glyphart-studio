@@ -6,6 +6,17 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: 'Regenerate E2E baselines with the CI Chromium and commit them to this branch (never main)'
+        required: false
+        type: choice
+        options:
+          - none
+          - golden
+          - a11y
+          - both
+        default: none
 
 permissions:
   contents: read
@@ -42,8 +53,21 @@ jobs:
       - name: ESLint static analysis
         run: npm run lint
 
-      - name: Run Vitest suite (unit, shader, ZIP CRC-32, assets & MCP stdio)
+      - name: Run Vitest suite (unit, components, App shell, shader, ZIP CRC-32, assets & MCP stdio)
         run: npm test
+
+      - name: Vitest coverage with thresholds (Node 22 only)
+        if: matrix.node-version == 22
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: ${{ !cancelled() && matrix.node-version == 22 }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vitest-coverage-report
+          path: coverage/
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Build & budget-check standalone @glyphart/player (ESM + CJS + d.ts < 30 kB gzip)
         run: |
@@ -130,9 +154,15 @@ jobs:
           if-no-files-found: error
 
   e2e-webgl:
-    name: E2E WebGL Smoke Suite (Chromium SwiftShader)
+    name: E2E WebGL Suite (Chromium SwiftShader, shard ${{ matrix.shard }}/2)
     needs: quality-and-build
+    # Skipped while regenerating baselines (the old ones are expected to differ).
+    if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.update_baselines != 'none') }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
 
     steps:
       - name: Checkout repository
@@ -150,21 +180,77 @@ jobs:
       - name: Build production bundle for preview server
         run: npm run build
 
-      - name: Install Playwright & Chromium transiently (no lockfile mutation)
-        run: |
-          npm install --no-save --no-audit --no-fund @playwright/test
-          npx --yes playwright install chromium --with-deps
+      - name: Install Chromium for Playwright (@playwright/test is a locked devDependency)
+        run: npx playwright install chromium --with-deps
 
-      - name: Run Playwright WebGL E2E smoke tests
-        run: npx playwright test
+      - name: Run Playwright E2E (smoke, sections, golden frames, export golden, axe ratchet)
+        run: npx playwright test --shard=${{ matrix.shard }}/2
 
       - name: Upload Playwright report & traces on failure
         if: ${{ !cancelled() && failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-e2e-report
+          name: playwright-e2e-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           retention-days: 7
           if-no-files-found: ignore
+
+  # Regenerates golden frames and/or the axe ratchet baseline with the SAME Chromium/SwiftShader build as
+  # CI and commits them back to the dispatched branch. 3D scenes rasterised by three.js differ slightly
+  # between Chromium builds, so baselines made on a developer machine can fail here. Use after a
+  # Playwright/Chromium bump or a deliberate visual change; review the resulting commit before merging.
+  update-baselines:
+    name: Update E2E baselines (${{ inputs.update_baselines }})
+    if: github.event_name == 'workflow_dispatch' && inputs.update_baselines != 'none' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      WHAT: ${{ inputs.update_baselines }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle for preview server
+        run: npm run build
+
+      - name: Install Chromium for Playwright
+        run: npx playwright install chromium --with-deps
+
+      - name: Regenerate golden frames
+        if: env.WHAT == 'golden' || env.WHAT == 'both'
+        run: UPDATE_GOLDEN=1 npx playwright test e2e/golden --retries=0
+
+      - name: Regenerate axe ratchet baseline
+        if: env.WHAT == 'a11y' || env.WHAT == 'both'
+        run: UPDATE_A11Y=1 npx playwright test e2e/a11y --retries=0
+
+      - name: Verify the new baselines pass as-is
+        run: npx playwright test e2e/golden e2e/a11y --retries=0
+
+      - name: Commit regenerated baselines
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add e2e/golden e2e/a11y/baseline.json
+          if git diff --cached --quiet; then
+            echo 'Baselines already up to date: nothing to commit.'
+            exit 0
+          fi
+          git diff --cached --stat
+          git commit -m "test(e2e): regenerate ${WHAT} baselines with the CI Chromium build"
+          git push origin "HEAD:${BRANCH}"

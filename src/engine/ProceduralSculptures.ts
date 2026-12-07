@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { BuiltInSculptureId, HumanoidPoseState } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('sculpture');
 
 export interface ProceduralSculptureInstance {
   group: THREE.Group;
@@ -2009,7 +2012,8 @@ export function buildSvgExtrudedGroup(
   let paths: THREE.ShapePath[];
   try {
     paths = loader.parse(markup).paths;
-  } catch {
+  } catch (err) {
+    log.warn('Invalid SVG markup, using fallback icon', err);
     paths = loader.parse(DEFAULT_FALLBACK_SVG).paths;
   }
 

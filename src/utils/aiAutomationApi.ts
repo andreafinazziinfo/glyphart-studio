@@ -10,6 +10,7 @@ import {
   SCENES,
 } from '../data/presets';
 import { TEMPLATES } from '../data/templates';
+import { getLogEntries, logger, type LogEntry } from './logger';
 import type { GlyphProjectFile } from '../types/project';
 import type {
   BlendModeId,
@@ -176,6 +177,8 @@ export interface GlyphArtPublicApi {
   captureSvg(): string | null;
   captureTxt(): string | null;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null;
+  /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
+  getLogs?(): readonly LogEntry[];
 }
 
 export interface GlyphArtRpcRequest {
@@ -504,7 +507,8 @@ export function normalizeOrigin(raw: string): string | null {
     const url = new URL(raw.trim());
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
     return url.origin;
-  } catch {
+  } catch (err) {
+    logger.scope('api').debug('normalizeOrigin: not a valid URL', err);
     return null;
   }
 }
@@ -522,7 +526,9 @@ function readStoredOrigins(): string[] {
           .filter((o): o is string => o !== null)
           .slice(0, MAX_RPC_ORIGINS)
       : [];
-  } catch {
+  } catch (err) {
+    // Corrupt stored origin list: fall back to same-origin only (the safe default).
+    logger.scope('api').warn('Could not read stored postMessage origins', err);
     return [];
   }
 }
@@ -546,8 +552,9 @@ export function setPostMessageAllowedOrigins(origins: readonly string[]): string
     if (typeof localStorage !== 'undefined') {
       localStorage.setItem(RPC_ORIGINS_STORAGE_KEY, JSON.stringify(clean));
     }
-  } catch {
+  } catch (err) {
     // storage unavailable: keep in-memory only
+    logger.scope('api').debug('Could not persist postMessage origins', err);
   }
   return clean;
 }
@@ -569,6 +576,7 @@ export function installGlyphArtAiApi(
     };
   }
 
+  api.getLogs = () => getLogEntries();
   window.__GLYPHART__ = api;
   // Deprecated alias (kept for one major version, see ADR-006): warns once on first access.
   let legacyAliasWarned = false;
@@ -578,8 +586,8 @@ export function installGlyphArtAiApi(
     get(): GlyphArtPublicApi {
       if (!legacyAliasWarned) {
         legacyAliasWarned = true;
-        console.warn(
-          '[GlyphArt Studio] window.__GLYPHFORGE__ is deprecated and will be removed in the next major version. Use window.__GLYPHART__ instead.'
+        logger.scope('api').warn(
+          'window.__GLYPHFORGE__ is deprecated and will be removed in the next major version. Use window.__GLYPHART__ instead.'
         );
       }
       return api;
@@ -646,6 +654,7 @@ export function installGlyphArtAiApi(
         result,
       });
     } catch (err) {
+      logger.scope('api').warn('RPC call failed', method, err);
       reply({
         type: resultType,
         id,

@@ -344,7 +344,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
       expect(mockWin.__GLYPHFORGE__).toBe(mockWin.__GLYPHART__);
       expect(mockWin.__GLYPHFORGE__).toBe(mockWin.__GLYPHART__);
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(String(warn.mock.calls[0]?.[0])).toContain('deprecated');
+      expect((warn.mock.calls[0] ?? []).join(' ')).toContain('deprecated');
     } finally {
       uninstall();
       warn.mockRestore();

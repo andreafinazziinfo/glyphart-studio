@@ -101,39 +101,40 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
 
     await page.goto('/', { waitUntil: 'networkidle' });
 
+    // Close a modal with Escape and wait for it to actually disappear. The Escape listener is attached in an
+    // effect right after the modal paints, so a keypress that races it is retried instead of slept on.
+    const closeWithEscape = async (isGone: () => Promise<void>) => {
+      await expect(async () => {
+        await page.keyboard.press('Escape');
+        await isGone();
+      }).toPass({ timeout: 10_000, intervals: [100, 250, 500] });
+    };
+
     // 1. Command Palette via Control+k
     await page.keyboard.press('Control+k');
-    const paletteInput = page.locator('input[placeholder*="Cerca"], input[placeholder*="azione"], input[placeholder*="Search"]').first();
+    const paletteInput = page.getByLabel('Cerca comando');
     await expect(paletteInput).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(paletteInput).toBeHidden();
+    await expect(paletteInput).toBeFocused();
+    await closeWithEscape(() => expect(paletteInput).toBeHidden({ timeout: 1_000 }));
 
     // 2. Templates (60) Gallery Modal
-    const templatesBtn = page.locator('header').getByRole('button', { name: /Templates?/i }).first();
-    await templatesBtn.click();
-    await expect(page.getByText(/Galleria Template Remixabili/i)).toBeVisible({ timeout: 10_000 });
-    await page.keyboard.press('Escape');
+    const templatesDialog = page.getByRole('dialog', { name: /Galleria Template Remixabili/i });
+    await page.locator('header').getByRole('button', { name: /Templates?/i }).first().click();
+    await expect(templatesDialog).toBeVisible({ timeout: 10_000 });
+    await closeWithEscape(() => expect(templatesDialog).toBeHidden({ timeout: 1_000 }));
 
-    // 3. Asset Library Modal (via header button if present, or Command Palette fallback)
-    const assetBtn = page.locator('header').getByRole('button', { name: /Asset|Libreria|3D Lib/i }).first();
-    if (await assetBtn.isVisible().catch(() => false)) {
-      await assetBtn.click();
-    } else {
-      await page.keyboard.press('Control+k');
-      await paletteInput.fill('Asset');
-      await page.keyboard.press('Enter');
-    }
-    await expect(page.getByText(/Sculture 3D|SVG → 3D|Modelli Online/i).first()).toBeVisible({
-      timeout: 10_000,
-    });
-    await page.keyboard.press('Escape');
+    // 3. Asset Library Modal
+    const assetDialog = page.getByRole('dialog', { name: /Libreria Asset 3D/i });
+    await page.locator('header').getByRole('button', { name: /Asset|Libreria|3D Lib/i }).first().click();
+    await expect(assetDialog).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Sculture 3D|SVG → 3D|Modelli Online/i).first()).toBeVisible();
+    await closeWithEscape(() => expect(assetDialog).toBeHidden({ timeout: 1_000 }));
 
     // 4. Export Center Modal
+    const exportTitle = page.getByText(/Broadcast & Pro Export Center/i);
     await page.locator('header').getByRole('button', { name: /Esporta/i }).click();
-    await expect(page.getByText(/Broadcast & Pro Export Center/i)).toBeVisible({
-      timeout: 10_000,
-    });
-    await page.keyboard.press('Escape');
+    await expect(exportTitle).toBeVisible({ timeout: 10_000 });
+    await closeWithEscape(() => expect(exportTitle).toBeHidden({ timeout: 1_000 }));
 
     expect(pageErrors).toEqual([]);
   });
@@ -147,7 +148,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const apiReport = await page.evaluate(() => {
-      const api = window.__GLYPHART__ ?? window.__GLYPHART__;
+      const api = window.__GLYPHART__;
       if (!api) return { present: false };
       const caps = api.listCapabilities();
       const scOk = api.selectSculpture('wolf_lowpoly');

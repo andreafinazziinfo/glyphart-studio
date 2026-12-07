@@ -122,6 +122,8 @@ const CompactSlider: React.FC<CompactSliderProps> = ({
     </div>
     <input
       type="range"
+      aria-label={label}
+      aria-valuetext={display}
       min={min}
       max={max}
       step={step}
@@ -153,6 +155,8 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
 }) => (
   <button
     type="button"
+    role="switch"
+    aria-checked={checked}
     disabled={disabled}
     onClick={onToggle}
     className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-black/70 border border-white/10 transition-colors ${
@@ -166,14 +170,14 @@ const ToggleRow: React.FC<ToggleRowProps> = ({
             ? accent === 'sky'
               ? 'text-sky-400'
               : 'text-purple-400'
-            : 'text-white/40'
+            : 'text-glyph-muted'
         }`}
       >
         {icon}
       </span>
       <span className="truncate text-[11px] text-white/85">
         {label}
-        {subtitle && <span className="ml-1 font-mono text-[9.5px] text-white/40">{subtitle}</span>}
+        {subtitle && <span className="ml-1 font-mono text-[9.5px] text-glyph-muted">{subtitle}</span>}
       </span>
     </span>
     <span
@@ -364,11 +368,12 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
         {animationClips.length > 0 && onSelectClip && (
           <div className="space-y-1 pt-0.5">
-            <label className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-purple-300">
+            <label htmlFor="sb-anim-clip" className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-purple-300">
               <Film className="w-3 h-3 text-purple-400" />
               <span>Animation Clip ({animationClips.length})</span>
             </label>
             <select
+              id="sb-anim-clip"
               value={activeClipIndex}
               onChange={(e) => onSelectClip(Number(e.target.value))}
               className="w-full px-2.5 py-1.5 rounded-lg bg-black border border-purple-400/40 text-xs font-mono text-white focus:outline-none focus:border-sky-400"
@@ -395,7 +400,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             type="button"
             onClick={handleResetPose}
             title="Reset Pose Sliders"
-            className="text-[10px] font-mono text-white/45 hover:text-sky-300 transition-colors"
+            className="text-[10px] font-mono text-glyph-muted hover:text-sky-300 transition-colors"
           >
             Default
           </button>
@@ -589,7 +594,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                       }}
                     />
                     <span className="truncate font-medium text-[11px]">{obj.name}</span>
-                    <span className="font-mono text-[9px] uppercase text-white/40 shrink-0">
+                    <span className="font-mono text-[9px] uppercase text-glyph-muted shrink-0">
                       {obj.kind === 'text3d' ? '3D TXT' : obj.kind}
                     </span>
                   </div>
@@ -601,10 +606,11 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         handleToggleVisible(obj);
                       }}
                       title={isVisible ? `Nascondi ${obj.name}` : `Mostra ${obj.name}`}
+                      aria-label={isVisible ? `Nascondi ${obj.name}` : `Mostra ${obj.name}`}
                       className={`p-1 rounded transition-colors ${
                         isVisible
-                          ? 'text-white/50 hover:text-sky-300 hover:bg-sky-500/10'
-                          : 'text-white/30 hover:text-white/80 hover:bg-white/10'
+                          ? 'text-glyph-muted hover:text-sky-300 hover:bg-sky-500/10'
+                          : 'text-glyph-muted hover:text-white/80 hover:bg-white/10'
                       }`}
                     >
                       {isVisible ? <Eye className="w-3 h-3" /> : <EyeOff className="w-3 h-3" />}
@@ -616,7 +622,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         handleDuplicateObject(obj);
                       }}
                       title={`Duplica ${obj.name}`}
-                      className="p-1 rounded text-white/45 hover:text-purple-300 hover:bg-purple-500/10 transition-colors"
+                      aria-label={`Duplica ${obj.name}`}
+                      className="p-1 rounded text-glyph-muted hover:text-purple-300 hover:bg-purple-500/10 transition-colors"
                     >
                       <Copy className="w-3 h-3" />
                     </button>
@@ -627,7 +634,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         handleDeleteObject(obj.id);
                       }}
                       title={`Elimina ${obj.name}`}
-                      className="p-1 rounded text-white/45 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                      aria-label={`Elimina ${obj.name}`}
+                      className="p-1 rounded text-glyph-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
@@ -637,7 +645,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             })}
           </div>
         ) : (
-          <div className="py-2.5 px-3 rounded-lg bg-white/[0.02] border border-dashed border-white/10 text-center text-[10.5px] font-mono text-white/40">
+          <div className="py-2.5 px-3 rounded-lg bg-white/[0.02] border border-dashed border-white/10 text-center text-[10.5px] font-mono text-glyph-muted">
             Add primitives or 3D text above to build your scene
           </div>
         )}
@@ -664,6 +672,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                   type="button"
                   onClick={() => handleDuplicateObject(selectedObject)}
                   title="Duplica oggetto"
+                  aria-label="Duplica oggetto"
                   className="p-1.5 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-purple-300 transition-colors shrink-0"
                 >
                   <Copy className="w-3 h-3" />
@@ -672,6 +681,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                   type="button"
                   onClick={() => handleDeleteObject(selectedObject.id)}
                   title="Elimina oggetto"
+                  aria-label="Elimina oggetto"
                   className="p-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 transition-colors shrink-0"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -680,11 +690,12 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
               {selectedObject.kind === 'text3d' && (
                 <div className="space-y-1 pt-0.5">
-                  <label className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300">
-                    <Type className="w-3 h-3" />
+                  <label htmlFor="sb-text3d" className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300">
+                    <Type className="w-3 h-3" aria-hidden="true" />
                     <span>Testo 3D</span>
                   </label>
                   <input
+                    id="sb-text3d"
                     type="text"
                     value={selectedObject.text ?? ''}
                     maxLength={24}
@@ -698,7 +709,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
             {/* Position X / Y / Z */}
             <div className="space-y-2 pt-1 border-t border-white/10">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-white/45">
+              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
                 Posizione
               </div>
               <CompactSlider
@@ -741,7 +752,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
             {/* Rotation X / Y / Z (degrees -180..180 -> radians) */}
             <div className="space-y-2 pt-1 border-t border-white/10">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-white/45">
+              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
                 Rotazione
               </div>
               <CompactSlider
@@ -803,7 +814,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             {/* Scale X / Y / Z with Uniform Lock Toggle */}
             <div className="space-y-2 pt-1 border-t border-white/10">
               <div className="flex items-center justify-between">
-                <span className="text-[9.5px] font-mono uppercase tracking-wider text-white/45">
+                <span className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
                   Scala
                 </span>
                 <button
@@ -878,7 +889,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
             {/* PBR Material & Auto-Spin Controls */}
             <div className="pt-1 border-t border-white/10 space-y-2">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-white/45">
+              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
                 Materiale PBR
               </div>
 
@@ -891,6 +902,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                       type="button"
                       onClick={() => handleUpdateSelected({ color: swatch })}
                       title={swatch}
+                      aria-label={`Colore ${swatch}`}
                       className={`w-4 h-4 rounded-full border transition-transform ${
                         selectedObject.color.toLowerCase() === swatch
                           ? 'border-white scale-110'
@@ -899,7 +911,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                       style={{ backgroundColor: swatch }}
                     />
                   ))}
-                  <input
+                  <input aria-label="Colore oggetto selezionato"
                     type="color"
                     value={selectedObject.color}
                     onChange={(e) => handleUpdateSelected({ color: e.target.value })}
