@@ -784,6 +784,22 @@ export class AsciiWebGLEngine {
     return this.threeRequest;
   }
 
+  /**
+   * Resolves once every on-demand asset the current config needs is ready (today: the 3D engine
+   * chunk for `model_3d`, on the base scene or any active layer). Await it before any export, bake
+   * or capture so the first frames are not rendered without the 3D layer (ADR-007). Resolves
+   * immediately when nothing is needed; rejects if the chunk cannot be loaded (never continues silently).
+   */
+  public async whenAssetsReady(): Promise<void> {
+    const needs3D =
+      this.config.scene === 'model_3d' ||
+      this.getActiveOverlayLayers().some((layer) => layer.scene === 'model_3d');
+    if (!needs3D || this.threeRenderer) return;
+    this.threeLoadFailed = false; // an explicit export retries a previously failed load
+    const tr = await this.requestThreeRenderer();
+    if (!tr && !this.disposed) throw new Error('3D engine is not available: cannot render the 3D scene.');
+  }
+
   public setBuiltInSculpture(id: BuiltInSculptureId): void {
     this.config.builtInSculpture = id;
     // Without a renderer yet, the sculpture is applied from config when the renderer is created.

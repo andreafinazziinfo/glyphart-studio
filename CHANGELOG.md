@@ -19,6 +19,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - UI: "Caricamento motore 3D" status badge while the on-demand 3D chunk downloads.
 
 ### Fixed
+- Exports and captures of a `model_3d` scene wait for the on-demand 3D engine (`AsciiWebGLEngine.whenAssetsReady()`): MP4/GIF/PNG ZIP/ANSI exports, single-frame PNG/SVG/TXT/ANSI downloads and `capturePng/captureSvg/captureTxt/captureAnsi` (these now return a Promise: always `await` them; postMessage RPC and the live relay reply once the frame is ready).
 - Autosave now also tracks Paint and Node Graph edits (TD-008).
 - Microphone denied / unavailable / unsupported and undecodable audio files now show a toast (TD-009).
 - 3D shadows no longer use the removed `PCFSoftShadowMap` (now `PCFShadowMap` with `shadow.radius`); no more console warning on every 3D load (TD-007).

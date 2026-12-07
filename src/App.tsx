@@ -224,6 +224,17 @@ export default function App() {
     toastTimerRef.current = window.setTimeout(() => setToastMessage(null), durationMs);
   }, []);
 
+  /** Runs a single-frame export after the on-demand assets are ready; failures are logged and toasted. */
+  const runFrameExport = useCallback(
+    (job: () => Promise<void>) => {
+      void job().catch((err: unknown) => {
+        log.error('Frame export failed', err);
+        showToast('Esportazione non riuscita: motore 3D non disponibile. Riprova.', 6000);
+      });
+    },
+    [showToast]
+  );
+
   const switchWorkspace = useCallback((mode: WorkspaceMode) => {
     if (mode === 'nodes') setNodesMounted(true);
     if (mode === 'paint') setPaintMounted(true);
@@ -1135,6 +1146,7 @@ export default function App() {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
+      await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
       const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
@@ -1162,6 +1174,7 @@ export default function App() {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
+      await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
       const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
@@ -1195,6 +1208,7 @@ export default function App() {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
+      await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
       const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
@@ -1218,17 +1232,19 @@ export default function App() {
 
   // ANSI 24-Bit TrueColor (.ans) & Non-Blocking Async Executable Terminal Animation (.sh)
   const handleDownloadAnsiFrame = useCallback(
-    (cols: number, rows: number, includeBg: boolean) => {
-      const engine = engineRef.current;
-      if (!engine) return;
-      const grid = engine.captureAsciiGrid(cols, rows);
-      const ans = frameToAnsi24Bit(grid, includeBg);
-      downloadBlob(
-        new Blob([ans], { type: 'text/plain;charset=utf-8' }),
-        `glyphart_${config.scene}.ans`
-      );
-    },
-    [config.scene]
+    (cols: number, rows: number, includeBg: boolean) =>
+      runFrameExport(async () => {
+        const engine = engineRef.current;
+        if (!engine) return;
+        await engine.whenAssetsReady();
+        const grid = engine.captureAsciiGrid(cols, rows);
+        const ans = frameToAnsi24Bit(grid, includeBg);
+        downloadBlob(
+          new Blob([ans], { type: 'text/plain;charset=utf-8' }),
+          `glyphart_${config.scene}.ans`
+        );
+      }),
+    [config.scene, runFrameExport]
   );
 
   const handleDownloadAnsiScript = useCallback(
@@ -1243,6 +1259,7 @@ export default function App() {
     ) => {
       const engine = engineRef.current;
       if (!engine) return;
+      await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
       const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
@@ -1769,10 +1786,21 @@ export default function App() {
         return err ? { ok: false, error: err } : { ok: true };
       },
       exportGlyphProject: () => buildCurrentGlyphProject(),
-      capturePng: () => engineRef.current?.capturePNG() ?? null,
-      captureSvg: () => engineRef.current?.captureAsciiFrame('svg') ?? null,
-      captureTxt: () => engineRef.current?.captureAsciiFrame('txt') ?? null,
-      captureAnsi: (cols = 80, rows = 32, includeBg = true) => {
+      // Captures wait for the on-demand 3D chunk (ADR-007), so they return a Promise.
+      capturePng: async () => {
+        await engineRef.current?.whenAssetsReady();
+        return engineRef.current?.capturePNG() ?? null;
+      },
+      captureSvg: async () => {
+        await engineRef.current?.whenAssetsReady();
+        return engineRef.current?.captureAsciiFrame('svg') ?? null;
+      },
+      captureTxt: async () => {
+        await engineRef.current?.whenAssetsReady();
+        return engineRef.current?.captureAsciiFrame('txt') ?? null;
+      },
+      captureAnsi: async (cols = 80, rows = 32, includeBg = true) => {
+        await engineRef.current?.whenAssetsReady();
         const grid = engineRef.current?.captureAsciiGrid(cols, rows);
         return grid ? frameToAnsi24Bit(grid, includeBg) : null;
       },
@@ -2660,22 +2688,31 @@ export default function App() {
         onImportJson={handleLoadGlyphRaw}
         onSaveGlyphProject={handleSaveGlyphProject}
         onLoadGlyphFile={handleLoadGlyphFile}
-        onDownloadPng={() => {
-          const dataUrl = engineRef.current?.capturePNG();
-          if (!dataUrl) return;
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = `glyphart_${config.scene}.png`;
-          a.click();
-        }}
-        onDownloadSvg={() => {
-          const svg = engineRef.current?.captureAsciiFrame('svg');
-          if (svg) downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `glyphart_${config.scene}.svg`);
-        }}
-        onDownloadTxt={() => {
-          const txt = engineRef.current?.captureAsciiFrame('txt');
-          if (txt) downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `glyphart_${config.scene}.txt`);
-        }}
+        onDownloadPng={() =>
+          runFrameExport(async () => {
+            await engineRef.current?.whenAssetsReady();
+            const dataUrl = engineRef.current?.capturePNG();
+            if (!dataUrl) return;
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `glyphart_${config.scene}.png`;
+            a.click();
+          })
+        }
+        onDownloadSvg={() =>
+          runFrameExport(async () => {
+            await engineRef.current?.whenAssetsReady();
+            const svg = engineRef.current?.captureAsciiFrame('svg');
+            if (svg) downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `glyphart_${config.scene}.svg`);
+          })
+        }
+        onDownloadTxt={() =>
+          runFrameExport(async () => {
+            await engineRef.current?.whenAssetsReady();
+            const txt = engineRef.current?.captureAsciiFrame('txt');
+            if (txt) downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `glyphart_${config.scene}.txt`);
+          })
+        }
         onExportMp4={handleExportMp4}
         onExportGif={handleExportGif}
         onExportPngZip={handleExportPngZip}

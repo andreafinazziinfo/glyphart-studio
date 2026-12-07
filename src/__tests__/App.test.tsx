@@ -228,9 +228,9 @@ describe('automation API <-> project codec (mergeStudioConfig / buildCurrentGlyp
 
   it('capture helpers delegate to the engine', async () => {
     await mountApp();
-    expect(api().capturePng()).toMatch(/^data:image\/png/);
-    expect(api().captureTxt()).toBe('frame-text');
-    const ansi = api().captureAnsi(8, 4, false)!;
+    expect(await api().capturePng()).toMatch(/^data:image\/png/);
+    expect(await api().captureTxt()).toBe('frame-text');
+    const ansi = (await api().captureAnsi(8, 4, false))!;
     expect(ansi).toContain('\x1b[');
   });
 

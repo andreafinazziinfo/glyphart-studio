@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import path from 'node:path';
-import { callApi, expectState, nextFrames, openStudio, trackPageErrors } from './helpers/studio';
+import { callApi, expectState, nextFrames, openStudio, pngMeanDiff, trackPageErrors } from './helpers/studio';
 
 /** PR 6 (TD-012): three.js / VRM live in an on-demand chunk; Draco ships as one decoder pair. */
 const HEAVY_3D = /\/assets\/(vendor-3d|ThreeModelRenderer)-/;
@@ -59,6 +59,29 @@ test.describe('lazy 3D engine chunk', () => {
     expect(draco.filter((u) => u.endsWith('.wasm'))).toHaveLength(1);
     expect(draco.filter((u) => /draco_wasm_wrapper-.*\.js$/.test(u))).toHaveLength(1);
     expect(draco.filter((u) => /draco_decoder-.*\.js$/.test(u))).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('an immediate PNG/ANSI capture after switching to model_3d waits for the chunk and includes the 3D model', async ({ page }) => {
+    const errors = trackPageErrors(page);
+    // Hold the 3D chunk back so the capture is guaranteed to start before it resolves.
+    await page.route(/\/assets\/vendor-3d-/, async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await openStudio(page);
+    await page.waitForLoadState('networkidle');
+    await callApi(page, 'setConfig', { scene: 'model_3d', playing: false });
+    await expectState(page, (s) => s.config.scene, 'model_3d');
+    // The API capture methods are awaited by callApi (page.evaluate resolves promises).
+    const [png, ansi] = await Promise.all([callApi<string>(page, 'capturePng'), callApi<string>(page, 'captureAnsi', 60, 24, false)]);
+    expect(png.length).toBeGreaterThan(2000);
+    expect(ansi.length).toBeGreaterThan(0);
+    await expect(page.getByTestId('three-loading')).toBeHidden();
+    // Same config once everything is settled: the early capture must already contain the 3D model.
+    await nextFrames(page, 6);
+    const settled = await callApi<string>(page, 'capturePng');
+    expect(await pngMeanDiff(page, png, settled)).toBeLessThanOrEqual(6);
     expect(errors).toEqual([]);
   });
 });

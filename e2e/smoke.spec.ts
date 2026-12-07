@@ -147,7 +147,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
 
     await page.goto('/', { waitUntil: 'networkidle' });
 
-    const apiReport = await page.evaluate(() => {
+    const apiReport = await page.evaluate(async () => {
       const api = window.__GLYPHART__;
       if (!api) return { present: false };
       const caps = api.listCapabilities();
@@ -175,9 +175,9 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
         true
       );
       const exported = api.exportGlyphProject();
-      const png = api.capturePng();
-      const svg = api.captureSvg();
-      const ansi = api.captureAnsi(32, 16, true);
+      const png = await api.capturePng();
+      const svg = await api.captureSvg();
+      const ansi = await api.captureAnsi(32, 16, true);
       return {
         present: true,
         scenes: caps.scenes.length,

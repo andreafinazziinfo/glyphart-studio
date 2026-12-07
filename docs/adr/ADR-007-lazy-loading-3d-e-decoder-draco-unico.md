@@ -23,6 +23,7 @@
 
 - La prima apertura di una scena 3D aspetta il download del chunk (~228 kB gzip + renderer 19 kB gzip): mitigato dal badge e dalla cache del service worker. In test automatici serve attendere `networkidle` prima di catturare (golden frame aggiornato).
 - `reset3DModel()` senza renderer caricato restituisce l'etichetta di default (`DEFAULT_MODEL_LABEL`, verificata da un test contro `SCULPTURE_LABELS`).
+- Export e catture: `AsciiWebGLEngine.whenAssetsReady()` attende il chunk 3D se la config (scena o layer attivo) usa `model_3d`; e atteso all'inizio di ogni export/bake e dei metodi `capture*` dell'API di automazione, che ora possono restituire una Promise (RPC `postMessage` e relay rispondono quando il frame e pronto). Se il caricamento fallisce l'export fallisce con errore, non produce frame senza 3D.
 - Il plugin dipende dal testo esatto di `DRACOLoader.js` (three 0.187).
 
 ## Criterio di falsificazione
