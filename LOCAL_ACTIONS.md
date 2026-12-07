@@ -20,7 +20,8 @@ Ogni voce: **perche**, **come**, **come verifico**.
 ## 0. Unisci la PR di recupero e pulisci i branch
 
 - [x] PR "PWA e npm su main (recupero di #6)" unita (#11, 2026-12-07)
-- [ ] Branch gia uniti cancellati: `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`
+- [ ] Branch gia uniti cancellati (tutti gia su `main`, verificato il 2026-12-07; la sessione cloud puo unire le PR ma non cancellare i branch): `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`, `docs/plan-status-2026-12-07`, `docs/audit-v7-confirm`, `perf/bundle-lazy-3d`, `test/engine-safety-net`, `refactor/app-store-slices`, `refactor/render-step-passes` (e questo `docs/handover-2026-12-07-evening` dopo il merge)
+- [ ] Impostazioni repo → General → **Automatically delete head branches** attivo (cosi i prossimi branch spariscono da soli dopo il merge)
 
 **Perche**: le PR #5-#10 sono unite; la #6 era finita in un branch intermedio e torna su `main` con la PR di recupero. I branch rimasti non servono piu e la sessione cloud non puo cancellarli.
 
