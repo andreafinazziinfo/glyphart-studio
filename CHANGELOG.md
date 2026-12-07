@@ -10,6 +10,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.
 
 ### Added
+- CI: `npm audit` (blocking for production deps at high/critical, full-tree report non-blocking), gitleaks secret scan with `.gitleaks.toml` allowlist, CycloneDX SBOMs (CI artifact on `main`, `sbom-<tag>` artifact on npm releases) and a non-blocking Lighthouse budget (`.github/lighthouse/lighthouserc.json`); CI and CodeQL now run on pull requests to any base branch (stacked PRs) (TD-026, TD-021).
 - Docs: English documentation set. New `docs/README.md` (index), `docs/GETTING_STARTED.md`, `docs/ARCHITECTURE.md`, `docs/AUTOMATION_API.md` (window.__GLYPHART__, postMessage RPC, 12 MCP tools, live relay, CLI) and `docs/USER_MANUAL.en.md` (English edition of the Italian manual, linked both ways); `scripts/check-docs.mjs` (`npm run check:docs`) checks relative links, anchors and that every RPC method / MCP tool is documented.
 - UI: `PanelErrorBoundary` around the timeline, Node Graph and Paint panels: a render error in one panel is logged (`logger`) and shows a "Riprova" button instead of unmounting the app.
 - Tests: untrusted-input suites for the project codec (`project_codec_untrusted.test.ts`), `MultiTrackTimeline`, `PanelErrorBoundary` and `e2e/untrusted-timeline.spec.ts`.

@@ -80,6 +80,19 @@ audit "Fase 0" hardening.
 | `cdnUrl` breaking out of the inline module script | Backslash, quote, `<` and control chars escaped |
 | Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`; `connect-src` limited to self, data/blob, https and loopback http/ws. The single-file build adds the sha256 of its inline bundle. |
 
+### 3.7 Supply chain (dependencies, CI, release)
+
+| Threat | Mitigation |
+|---|---|
+| Vulnerable or malicious production dependency | `npm ci` from the lockfile; `npm audit --omit=dev --audit-level=high` blocks CI; Dependabot weekly (root, `packages/*`, Actions); new dependencies need licence + CVE check + ADR |
+| Unaudited workspace packages (no lockfile) | They ship with zero dependencies; `scripts/check-package-deps.mjs` fails CI if that changes without a lockfile |
+| Secret committed to git | gitleaks over the full history on every push and PR (`.gitleaks.toml` allowlist, narrow entries only); the relay token lives outside the repo |
+| Compromised third-party action or tool download | Actions pinned to full SHA; gitleaks binary verified by SHA-256; SBOM tool pinned to an exact version and not added to `package.json` |
+| Unknown composition of a released artifact | CycloneDX SBOM per release (`sbom-<tag>` artifact) and on `main` |
+| Tampered npm publish | OIDC trusted publishing with provenance (`release-npm.yml`), `npm` environment |
+
+Limits: `npm audit` only knows published advisories; the full-tree audit and the Lighthouse job are informational (non-blocking); making the new jobs required checks is a repository setting (LOCAL_ACTIONS).
+
 ## 4. Residual risks
 
 - **Token on a shared machine.** Any local process of the same user can read `~/.glyphart/relay-<port>.token`
