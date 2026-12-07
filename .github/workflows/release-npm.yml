@@ -2,7 +2,8 @@ name: Release npm packages
 
 # Publishes @glyphart/player and @glyphart/mcp-bridge to npm through
 # OIDC trusted publishing (no NODE_AUTH_TOKEN, no long-lived secret).
-# The first publish of each package must be done manually (see LOCAL_ACTIONS.md).
+# The first publish of each package is done once with the manual npm-bootstrap.yml workflow
+# (or from a PC); after configuring Trusted Publisher this workflow is the only publish path.
 
 on:
   push:

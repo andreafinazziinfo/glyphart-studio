@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -20,6 +20,13 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
       name: 'glyphart-csp-dev',
       apply: 'serve',
       transformIndexHtml: (html) => html.replace(CSP_META, ''),
+    },
+    {
+      // file:// cannot fetch a manifest and the single file never registers a service worker
+      name: 'glyphart-singlefile-no-manifest',
+      apply: 'build',
+      transformIndexHtml: (html) =>
+        isSingleFile ? html.replace(/<link rel="manifest"[^>]*>\s*/i, '') : html,
     },
     {
       name: 'glyphart-csp-singlefile',
@@ -45,14 +52,53 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
   ];
 }
 
+/** Emits dist/sw.js from src/pwa/sw.template.js with the precache list of the built bundle. */
+function swPlugin(): Plugin {
+  let outDir = 'dist';
+  let root = process.cwd();
+  return {
+    name: 'glyphart-sw',
+    apply: 'build',
+    enforce: 'post',
+    configResolved(config) {
+      root = config.root;
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    closeBundle() {
+      const walk = (dir: string): string[] =>
+        readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+          e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]
+        );
+      const skip = /(^|\/)(sw\.js|llms\.txt|precache-manifest\.json)$|\.map$/;
+      const urls = walk(outDir)
+        .map((f) => path.relative(outDir, f).split(path.sep).join('/'))
+        .filter((f) => !skip.test(f))
+        .sort();
+      const hash = createHash('sha256');
+      for (const u of urls) hash.update(u).update(readFileSync(path.join(outDir, u)));
+      const version = hash.digest('hex').slice(0, 12);
+      const tpl = readFileSync(path.resolve(root, 'src/pwa/sw.template.js'), 'utf8')
+        .replace('__GLYPHART_SW_VERSION__', version)
+        .replace('__GLYPHART_PRECACHE__', JSON.stringify(urls));
+      writeFileSync(path.join(outDir, 'sw.js'), tpl);
+      writeFileSync(
+        path.join(outDir, 'precache-manifest.json'),
+        JSON.stringify({ version, urls }, null, 2)
+      );
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const isSingleFile = mode === 'singlefile';
 
   return {
+    define: { __GLYPHART_PWA__: JSON.stringify(!isSingleFile) },
     plugins: [
       react(),
       tailwindcss(),
       ...cspPlugin(isSingleFile),
+      ...(isSingleFile ? [] : [swPlugin()]),
       ...(isSingleFile ? [viteSingleFile()] : []),
     ],
     build: {

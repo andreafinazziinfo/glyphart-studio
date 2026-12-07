@@ -390,7 +390,7 @@ git clone https://github.com/andreafinazziinfo/glyphart-studio.git
 cd glyphart-studio
 npm install
 
-# 2. Start local dev studio
+# 2. Start local dev studio  (production build: installable as an app / works offline — "Installa come app" from the browser menu)
 npm run dev
 
 # 3. Full quality gate (TypeScript strict + ESLint + Vitest unit tests + Production build)
