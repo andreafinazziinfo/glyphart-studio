@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
+import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
+import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
 import { createToastSlice, type ToastSlice } from './toastStore';
 import { createUiSlice, type UiSlice } from './uiStore';
 
@@ -12,13 +14,18 @@ export interface AppStores {
   ui: UiSlice;
   toast: ToastSlice;
   exports: ExportSlice;
+  config: ConfigSlice;
+  telemetry: TelemetrySlice;
 }
 
-export function createAppStores(): AppStores {
+/** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
+export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
   return {
     ui: createUiSlice(),
     toast: createToastSlice(),
     exports: createExportSlice(),
+    config: createConfigSlice(initialConfig),
+    telemetry: createTelemetrySlice(),
   };
 }
 

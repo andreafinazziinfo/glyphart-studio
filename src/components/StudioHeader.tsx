@@ -22,8 +22,12 @@ import {
 } from 'lucide-react';
 import { useAppStores } from '../state/appStores';
 import { useStore } from '../state/createStore';
+import type { TelemetryState } from '../state/telemetryStore';
 import type { AspectRatioId, StudioConfig, WorkspaceMode } from '../types/studio';
 import { HeaderOverflowMenu } from './HeaderOverflowMenu';
+
+const selectFps = (s: TelemetryState) => s.fps;
+const selectFrameMs = (s: TelemetryState) => s.telemetry.frameMs;
 
 export interface StudioHeaderProps {
   playing: boolean;
@@ -31,8 +35,9 @@ export interface StudioHeaderProps {
   splitView: boolean;
   /** The `App` `updateConfig` facade (history-aware). */
   onUpdateConfig: (patch: Partial<StudioConfig>, recordHistory?: boolean) => void;
-  fps: number;
-  frameMs: number;
+  /** Optional overrides; by default the header subscribes to the telemetry slice itself. */
+  fps?: number;
+  frameMs?: number;
   canUndo: boolean;
   canRedo: boolean;
   onUndo: () => void;
@@ -44,7 +49,8 @@ export interface StudioHeaderProps {
 /**
  * Top toolbar, extracted verbatim from `App.tsx` (TD-001). Panel, workspace and modal state comes
  * from the UI store; live recording from the export store; config and history still
- * arrive as props from `App`.
+ * arrive as props from `App`. The FPS badge subscribes to the telemetry slice directly, so engine
+ * reports re-render only the header, not `App`.
  */
 export function StudioHeader({
   playing,
@@ -60,7 +66,11 @@ export function StudioHeader({
   onToggleRecord,
   onSaveGlyphProject,
 }: StudioHeaderProps) {
-  const { ui, exports } = useAppStores();
+  const { ui, exports, telemetry } = useAppStores();
+  const liveFps = useStore(telemetry.store, selectFps);
+  const liveFrameMs = useStore(telemetry.store, selectFrameMs);
+  const shownFps = fps ?? liveFps;
+  const shownFrameMs = frameMs ?? liveFrameMs;
   const { recording, recordSeconds } = useStore(exports.store);
   const { workspaceMode, leftOpen, rightOpen, copilotOpen, showTelemetry } = useStore(ui.store);
   const {
@@ -282,9 +292,9 @@ export function StudioHeader({
         >
           <span className="sr-only">Telemetria GPU</span>
           <Activity className="w-3 h-3 text-sky-400" aria-hidden="true" />
-          <span>{fps} FPS</span>
+          <span>{shownFps} FPS</span>
           <span className="text-white/60" aria-hidden="true">·</span>
-          <span className="text-white/70">{frameMs.toFixed(1)}ms</span>
+          <span className="text-white/70">{shownFrameMs.toFixed(1)}ms</span>
         </button>
       </div>
 
