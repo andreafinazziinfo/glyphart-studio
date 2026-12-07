@@ -158,12 +158,12 @@ function rgbStr(rgb: Rgb, scale = 1): string {
 }
 
 /** Glow filter definition and the attribute that applies it (both empty when bloom is off). */
-export interface SvgGlow {
+interface SvgGlow {
   defs: string;
   attr: string;
 }
 
-export function buildSvgGlow(config: StudioConfig): SvgGlow {
+function buildSvgGlow(config: StudioConfig): SvgGlow {
   const hasGlow = config.bloom > 0.08;
   const glowStdDev = Math.max(0.8, Math.min(3.2, config.bloom * 2.4)).toFixed(2);
   return {
@@ -190,7 +190,7 @@ function wrapDotSvg(svgW: number, svgH: number, glow: SvgGlow, bgRects: string[]
 // ---------------------------------------------------------------------------
 
 /** Halftone: crisp vector <circle> dots sized proportionally to cell luminance. */
-export function buildHalftoneSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
+function buildHalftoneSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
   const { pixels, width, height, viewW, viewH, cellPx, config } = input;
   const cellDim = 10;
   const sqCols = Math.max(32, Math.min(140, Math.floor(viewW / cellPx)));
@@ -258,7 +258,7 @@ function atkinsonTileFill(
 }
 
 /** Pixel mosaic / Atkinson dither: crisp vector <rect> tiles. */
-export function buildTileSvg(input: AsciiCaptureInput, glow: SvgGlow, isAtkinson: boolean): string {
+function buildTileSvg(input: AsciiCaptureInput, glow: SvgGlow, isAtkinson: boolean): string {
   const { pixels, width, height, viewW, viewH, cellPx, config } = input;
   const stepPx = isAtkinson ? Math.max(4, Math.round(cellPx * 0.55)) : cellPx;
   const tileDim = isAtkinson ? 8 : 10;
@@ -368,7 +368,7 @@ function pushBrailleCellDots(
 }
 
 /** Braille matrix: crisp 2x4 sub-dot <circle> matrices matching the GPU Braille style. */
-export function buildBrailleSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
+function buildBrailleSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
   const { cols, rows, config } = input;
   const dotR = (Math.min(BRAILLE_SUB_W, BRAILLE_SUB_H) * 0.36).toFixed(2);
   const bgRects: string[] = [];
@@ -385,4 +385,246 @@ export function buildBrailleSvg(input: AsciiCaptureInput, glow: SvgGlow): string
   }
 
   return wrapDotSvg(cols * BRAILLE_CHAR_W, rows * BRAILLE_CHAR_H, glow, bgRects, dots);
+}
+
+// ---------------------------------------------------------------------------
+// Style 0: ASCII HD 64
+// ---------------------------------------------------------------------------
+
+const ASCII_CHAR_W = 8;
+const ASCII_CHAR_H = 12;
+
+function quantizeRgbStr(rgb: Rgb, scale = 1): string {
+  const q = (v: number) => Math.max(0, Math.min(255, Math.round((v * scale) / 8) * 8));
+  return `rgb(${q(rgb[0])},${q(rgb[1])},${q(rgb[2])})`;
+}
+
+function escapeXml(ch: string): string {
+  if (ch === '&') return '&amp;';
+  if (ch === '<') return '&lt;';
+  if (ch === '>') return '&gt;';
+  if (ch === '"') return '&quot;';
+  return ch;
+}
+
+/** Sobel sampling geometry shared by every row of one capture. */
+interface AsciiSobelGrid {
+  stepX: number;
+  stepY: number;
+  edgeLimit: number;
+}
+
+/** Run-length state of one SVG text row: coalesced <tspan> colour runs and background rects. */
+interface AsciiRowRuns {
+  rowY: number;
+  tspans: string[];
+  bgRects: string[];
+  runStart: number;
+  runCols: number;
+  runFill: string;
+  runChars: string;
+  lastFlushedEnd: number;
+  bgStart: number;
+  bgLen: number;
+  bgFill: string;
+}
+
+function flushTextRun(st: AsciiRowRuns): void {
+  if (!st.runChars) return;
+  const xAttr = st.runStart !== st.lastFlushedEnd ? ` x="${st.runStart * ASCII_CHAR_W}"` : '';
+  st.tspans.push(`<tspan${xAttr} fill="${st.runFill}">${st.runChars}</tspan>`);
+  st.lastFlushedEnd = st.runStart + st.runCols;
+  st.runStart = -1;
+  st.runCols = 0;
+  st.runFill = '';
+  st.runChars = '';
+}
+
+function flushBgRun(st: AsciiRowRuns): void {
+  if (st.bgLen <= 0 || !st.bgFill) return;
+  st.bgRects.push(
+    `<rect x="${st.bgStart * ASCII_CHAR_W}" y="${st.rowY}" width="${st.bgLen * ASCII_CHAR_W}" height="${ASCII_CHAR_H}" fill="${st.bgFill}"/>`
+  );
+  st.bgStart = -1;
+  st.bgLen = 0;
+  st.bgFill = '';
+}
+
+/** Extends or restarts the ansiBg background run with this cell's dimmed, quantised colour. */
+function addBgCell(st: AsciiRowRuns, rgb: Rgb, shaped: number, c: number): void {
+  const cellBgScale = shaped * 0.28;
+  const bgr = Math.round(rgb[0] * cellBgScale);
+  const bgg = Math.round(rgb[1] * cellBgScale);
+  const bgb = Math.round(rgb[2] * cellBgScale);
+  if (!(bgr > 2 || bgg > 2 || bgb > 2)) {
+    flushBgRun(st);
+    return;
+  }
+  const cellBgFill = quantizeRgbStr(rgb, cellBgScale);
+  if (cellBgFill === st.bgFill && st.bgStart + st.bgLen === c) {
+    st.bgLen++;
+  } else {
+    flushBgRun(st);
+    st.bgStart = c;
+    st.bgLen = 1;
+    st.bgFill = cellBgFill;
+  }
+}
+
+/** Extends or restarts the text run with one glyph of the given fill. */
+function addTextCell(st: AsciiRowRuns, fill: string, ch: string, c: number): void {
+  if (fill === st.runFill && st.runStart >= 0) {
+    st.runChars += escapeXml(ch);
+    st.runCols++;
+  } else {
+    flushTextRun(st);
+    st.runStart = c;
+    st.runCols = 1;
+    st.runFill = fill;
+    st.runChars = escapeXml(ch);
+  }
+}
+
+function sampleLumAt(input: AsciiCaptureInput, sx: number, sy: number): number {
+  const { pixels, width, height } = input;
+  const cx = Math.max(0, Math.min(width - 1, sx));
+  const cy = Math.max(0, Math.min(height - 1, sy));
+  return lumaAt(pixels, (cy * width + cx) * 4);
+}
+
+/** Sobel edge glyph (| - / \) at the cell centre, or `fallback` below the edge threshold. */
+function sobelEdgeGlyph(
+  input: AsciiCaptureInput,
+  grid: AsciiSobelGrid,
+  px: number,
+  py: number,
+  fallback: string
+): string {
+  const { stepX, stepY } = grid;
+  const tl = sampleLumAt(input, px - stepX, py + stepY);
+  const t = sampleLumAt(input, px, py + stepY);
+  const tr = sampleLumAt(input, px + stepX, py + stepY);
+  const l = sampleLumAt(input, px - stepX, py);
+  const rLum = sampleLumAt(input, px + stepX, py);
+  const bl = sampleLumAt(input, px - stepX, py - stepY);
+  const b = sampleLumAt(input, px, py - stepY);
+  const br = sampleLumAt(input, px + stepX, py - stepY);
+
+  const gx = -tl - 2 * l - bl + tr + 2 * rLum + br;
+  const gy = -tl - 2 * t - tr + bl + 2 * b + br;
+  const edgeStrength = Math.hypot(gx, gy);
+  if (edgeStrength <= grid.edgeLimit) return fallback;
+  const ang = Math.abs(Math.atan2(gy, gx));
+  if (ang < 0.39 || ang > 2.75) return '|';
+  if (ang > 1.18 && ang < 1.96) return '-';
+  return gx * gy > 0 ? '/' : '\\';
+}
+
+/** One <text> row (empty string when the row has no visible glyph); pushes its ansiBg rects. */
+function buildAsciiSvgRow(
+  input: AsciiCaptureInput,
+  grid: AsciiSobelGrid,
+  r: number,
+  bgRects: string[]
+): string {
+  const { pixels, width, height, cols, rows, ramp, config } = input;
+  const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
+  const st: AsciiRowRuns = {
+    rowY: r * ASCII_CHAR_H,
+    tspans: [],
+    bgRects,
+    runStart: -1,
+    runCols: 0,
+    runFill: '',
+    runChars: '',
+    lastFlushedEnd: -1,
+    bgStart: -1,
+    bgLen: 0,
+    bgFill: '',
+  };
+
+  for (let c = 0; c < cols; c++) {
+    const px = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
+    const off = (py * width + px) * 4;
+    const lum = lumaAt(pixels, off);
+
+    if (!config.invert && lum < 0.02) {
+      flushTextRun(st);
+      flushBgRun(st);
+      continue;
+    }
+
+    const shaped = computeShaped(config, lum, c, r, true);
+    const rgb = resolveCellRgb(input, shaped, lum, pixels[off], pixels[off + 1], pixels[off + 2]);
+    if (config.ansiBg) addBgCell(st, rgb, shaped, c);
+
+    let ch = ramp[Math.min(63, Math.floor(shaped * 63.999))];
+    if (config.edgeDetection) ch = sobelEdgeGlyph(input, grid, px, py, ch);
+
+    if (ch === ' ') {
+      flushTextRun(st);
+      continue;
+    }
+    addTextCell(st, quantizeRgbStr(rgb, 0.32 + 0.92 * shaped), ch, c);
+  }
+
+  flushTextRun(st);
+  flushBgRun(st);
+
+  if (st.tspans.length === 0) return '';
+  const yPos = (r + 1) * ASCII_CHAR_H - 2;
+  return `<text y="${yPos}" xml:space="preserve">${st.tspans.join('')}</text>`;
+}
+
+/**
+ * ASCII HD 64: coalesced <text> rows with <tspan> colour runs, Sobel edge glyphs and an
+ * optional ansiBg <rect> layer.
+ */
+function buildAsciiSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
+  const { width, height, cols, rows, config } = input;
+  const svgW = cols * ASCII_CHAR_W;
+  const svgH = rows * ASCII_CHAR_H;
+  const bgRects: string[] = [];
+  const textRows: string[] = [];
+  const grid: AsciiSobelGrid = {
+    stepX: Math.max(1, Math.round(width / cols)),
+    stepY: Math.max(1, Math.round(height / rows)),
+    edgeLimit: Math.max(0.15, config.edgeThreshold),
+  };
+
+  const safeCustomFont = config.customFontName?.trim().replace(/["'<>\\]/g, '');
+  const svgFontFamily = safeCustomFont
+    ? `'${safeCustomFont}', 'JetBrains Mono', 'Fira Code', monospace`
+    : `'JetBrains Mono', 'Fira Code', monospace`;
+
+  for (let r = 0; r < rows; r++) {
+    const textRow = buildAsciiSvgRow(input, grid, r, bgRects);
+    if (textRow) textRows.push(textRow);
+  }
+
+  const parts: string[] = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
+    `<style>text{font-family:${svgFontFamily};font-size:13px;font-weight:700;}</style>`,
+  ];
+  if (glow.defs) {
+    parts.push(glow.defs);
+  }
+  if (bgRects.length > 0) {
+    parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
+  }
+  parts.push(
+    `<g font-family="${svgFontFamily}" font-size="13" font-weight="700"${glow.attr}>${textRows.join('')}</g>`,
+    '</svg>'
+  );
+  return parts.join('');
+}
+
+/** SVG frame in the active render style. */
+export function buildAsciiFrameSvg(input: AsciiCaptureInput): string {
+  const style = input.config.renderStyle ?? 'ascii';
+  const glow = buildSvgGlow(input.config);
+  if (style === 'halftone') return buildHalftoneSvg(input, glow);
+  if (style === 'pixel' || style === 'atkinson') return buildTileSvg(input, glow, style === 'atkinson');
+  if (style === 'braille_dots') return buildBrailleSvg(input, glow);
+  return buildAsciiSvg(input, glow);
 }
