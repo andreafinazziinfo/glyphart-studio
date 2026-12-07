@@ -1,0 +1,109 @@
+import { Eye, Maximize2, Move, RotateCw } from 'lucide-react';
+import { useAppStores } from '../state/appStores';
+import { useStore } from '../state/createStore';
+import type { GpuTelemetry, StudioConfig } from '../types/studio';
+
+/*
+ * Viewport overlays extracted verbatim from `App.tsx` (TD-001). Visibility conditions stay in
+ * `App`; these components only render. UI state comes from the UI store.
+ */
+
+/** Floating 3D gizmo mode selector (shown when custom 3D/SVG objects exist). */
+export function GizmoModeToolbar() {
+  const { ui } = useAppStores();
+  const gizmoMode = useStore(ui.store, (s) => s.gizmoMode);
+  const { setGizmoMode } = ui.actions;
+  return (
+    <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 p-1 rounded-xl bg-black/80 backdrop-blur-md border border-sky-400/35 shadow-[0_8px_28px_rgba(0,0,0,0.65)] font-mono text-[10px]">
+      <span className="px-1.5 text-sky-300/80 hidden sm:inline">GIZMO 3D:</span>
+      {(
+        [
+          { id: 'off', label: 'Orbita', icon: null },
+          { id: 'translate', label: 'Sposta', icon: <Move className="w-3 h-3" /> },
+          { id: 'rotate', label: 'Ruota', icon: <RotateCw className="w-3 h-3" /> },
+          { id: 'scale', label: 'Scala', icon: <Maximize2 className="w-3 h-3" /> },
+        ] as const
+      ).map((g) => (
+        <button
+          key={g.id}
+          type="button"
+          onClick={() => setGizmoMode(g.id)}
+          className={`px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
+            gizmoMode === g.id
+              ? 'bg-sky-500/30 text-white border border-sky-400/60'
+              : 'text-white/60 hover:text-white border border-transparent'
+          }`}
+        >
+          {g.icon}
+          <span>{g.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** GPU performance telemetry HUD over the viewport. */
+export function TelemetryHud({ telemetry, config }: { telemetry: GpuTelemetry; config: StudioConfig }) {
+  return (
+    <div className="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] text-white/75 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+      <span className="text-sky-300 font-semibold">{telemetry.fps} FPS</span>
+      <span className="text-white/55">{telemetry.frameMs.toFixed(1)} ms</span>
+      <span className="text-white/55">{telemetry.passes} pass GPU</span>
+      <span className="text-white/55">
+        {telemetry.width}×{telemetry.height}
+      </span>
+      <span className="text-purple-300">~{telemetry.vramMb.toFixed(1)} MB VRAM</span>
+      <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 uppercase">
+        {config.renderStyle}
+      </span>
+      {config.layers.length > 0 ? (
+        <span className="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 uppercase">
+          {config.layers.filter((l) => l.enabled).length + 1}-LAYER STACK
+        </span>
+      ) : (
+        config.overlay.enabled && (
+          <span className="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 uppercase">
+            2-LAYER · {config.overlay.blendMode}
+          </span>
+        )
+      )}
+      {config.seamlessLoop && (
+        <span className="px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 uppercase">
+          LOOP {config.loopDuration}s
+        </span>
+      )}
+      {config.customShader.enabled && (
+        <span className="px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-200 uppercase">
+          GLSL LIVE
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** "Show studio" button visible only in Zen mode. */
+export function ZenExitButton() {
+  const { setZenMode } = useAppStores().ui.actions;
+  return (
+    <button
+      type="button"
+      onClick={() => setZenMode(false)}
+      className="fixed top-4 right-4 z-30 px-3 py-1.5 rounded-full bg-black/70 hover:bg-white/10 backdrop-blur-md border border-white/15 text-xs font-mono text-sky-200 flex items-center gap-1.5"
+    >
+      <Eye className="w-3.5 h-3.5" />
+      <span>Mostra Studio [H]</span>
+    </button>
+  );
+}
+
+/** Full-window hint while a file is dragged over the app. */
+export function GlobalDropOverlay() {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-50 bg-black/80 backdrop-blur-md border-2 border-dashed border-sky-400/70 m-3 rounded-2xl flex flex-col items-center justify-center gap-2">
+      <div className="text-sm font-semibold text-white">Rilascia il file per caricarlo subito</div>
+      <div className="font-mono text-[11px] text-sky-300">
+        .glyph / .json · .SVG → 3D Estruso · Font (.ttf/.woff2) · 3D (.glb/.vrm/.obj) · Audio · Foto / Video
+      </div>
+    </div>
+  );
+}
