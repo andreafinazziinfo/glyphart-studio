@@ -1365,50 +1365,8 @@ export class AsciiWebGLEngine {
     passes++;
 
     // PASS 1B & 1C: N-Layer Stack Compositor (up to 5 overlay layers via ping-pong compositeFBOs)
-    let currentSourceFBO: FBO = this.sceneFBO;
-    if (activeLayers.length > 0 && this.overlayFBO && this.compositeProg) {
-      let ping = 0;
-      for (const layer of activeLayers) {
-        const targetCompositeFBO = this.compositeFBOs[ping];
-        if (!targetCompositeFBO) break;
-
-        this.renderScenePass(
-          this.overlayFBO,
-          layer.scene,
-          effectiveTime * layer.speed,
-          layer.scale,
-          effIntensity,
-          audio,
-          effKaleido,
-          false
-        );
-        passes++;
-
-        gl.bindFramebuffer(gl.FRAMEBUFFER, targetCompositeFBO.framebuffer);
-        gl.viewport(0, 0, targetCompositeFBO.width, targetCompositeFBO.height);
-        gl.useProgram(this.compositeProg);
-        this.bindQuad(this.compositeProg);
-
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, currentSourceFBO.texture);
-        gl.uniform1i(this.uLoc(this.compositeProg, 'uBaseTex'), 0);
-        gl.activeTexture(gl.TEXTURE1);
-        gl.bindTexture(gl.TEXTURE_2D, this.overlayFBO.texture);
-        gl.uniform1i(this.uLoc(this.compositeProg, 'uOverlayTex'), 1);
-        gl.uniform1f(this.uLoc(this.compositeProg, 'uOpacity'), layer.opacity);
-        gl.uniform1i(
-          this.uLoc(this.compositeProg, 'uBlendMode'),
-          BLEND_MODE_INDEX[layer.blendMode] ?? 0
-        );
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        passes++;
-
-        currentSourceFBO = targetCompositeFBO;
-        ping = 1 - ping;
-      }
-    }
-    this.lastCompositedFBO = currentSourceFBO;
-    const compositedSceneTex = currentSourceFBO.texture;
+    passes += this.compositeOverlayLayers(this.sceneFBO, activeLayers, effectiveTime);
+    const compositedSceneTex = this.lastCompositedFBO!.texture;
 
     // PASS 2: Motion Trails / Afterimage + Temporal Anti-Flicker Ping-Pong
     const tRead = this.trailFBOs[this.trailPing]!;
@@ -1710,6 +1668,65 @@ export class AsciiWebGLEngine {
       }
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  /**
+   * PASS 1B/1C: N-layer stack compositor. Each active layer renders into overlayFBO and is
+   * blended over the running result, ping-ponging compositeFBOs. Stores the final target in
+   * lastCompositedFBO (read back by captureAsciiFrame) and returns the number of passes drawn.
+   */
+  private compositeOverlayLayers(
+    baseFBO: FBO,
+    activeLayers: ActiveOverlayLayer[],
+    effectiveTime: number
+  ): number {
+    const gl = this.gl!;
+    let passes = 0;
+    let currentSourceFBO: FBO = baseFBO;
+    if (activeLayers.length > 0 && this.overlayFBO && this.compositeProg) {
+      const fx = this.frameFx;
+      let ping = 0;
+      for (const layer of activeLayers) {
+        const targetCompositeFBO = this.compositeFBOs[ping];
+        if (!targetCompositeFBO) break;
+
+        this.renderScenePass(
+          this.overlayFBO,
+          layer.scene,
+          effectiveTime * layer.speed,
+          layer.scale,
+          fx.intensity,
+          this.frameAudio,
+          fx.kaleido,
+          false
+        );
+        passes++;
+
+        gl.bindFramebuffer(gl.FRAMEBUFFER, targetCompositeFBO.framebuffer);
+        gl.viewport(0, 0, targetCompositeFBO.width, targetCompositeFBO.height);
+        gl.useProgram(this.compositeProg);
+        this.bindQuad(this.compositeProg);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, currentSourceFBO.texture);
+        gl.uniform1i(this.uLoc(this.compositeProg, 'uBaseTex'), 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, this.overlayFBO.texture);
+        gl.uniform1i(this.uLoc(this.compositeProg, 'uOverlayTex'), 1);
+        gl.uniform1f(this.uLoc(this.compositeProg, 'uOpacity'), layer.opacity);
+        gl.uniform1i(
+          this.uLoc(this.compositeProg, 'uBlendMode'),
+          BLEND_MODE_INDEX[layer.blendMode] ?? 0
+        );
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        passes++;
+
+        currentSourceFBO = targetCompositeFBO;
+        ping = 1 - ping;
+      }
+    }
+    this.lastCompositedFBO = currentSourceFBO;
+    return passes;
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
