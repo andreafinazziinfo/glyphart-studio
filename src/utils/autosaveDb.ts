@@ -1,4 +1,7 @@
 import { GLYPH_FORMAT, LEGACY_GLYPH_FORMAT, type GlyphProjectFile } from '../types/project';
+import { logger } from './logger';
+
+const log = logger.scope('autosave');
 
 const DB_NAME = 'glyphart_autosave_v1';
 /** Legacy (GlyphForge-era) names: read-only fallbacks, never modified or deleted by the migration. */
@@ -36,7 +39,9 @@ function getIndexedDb(): IDBFactory | null {
     if (typeof indexedDB !== 'undefined' && indexedDB !== null) {
       return indexedDB;
     }
-  } catch {
+  } catch (err) {
+    // Accessing indexedDB can throw SecurityError (blocked storage): report as unavailable.
+    log.debug('indexedDB unavailable', err);
     return null;
   }
   return null;
@@ -47,7 +52,9 @@ function getLocalStorage(): Storage | null {
     if (typeof localStorage !== 'undefined' && localStorage !== null) {
       return localStorage;
     }
-  } catch {
+  } catch (err) {
+    // Accessing localStorage can throw SecurityError (blocked storage): report as unavailable.
+    log.debug('localStorage unavailable', err);
     return null;
   }
   return null;
@@ -78,8 +85,9 @@ function openAutosaveDb(
         // The database did not exist: do not leave an empty legacy database behind.
         try {
           req.transaction?.abort();
-        } catch {
-          // ignore
+        } catch (err) {
+          // ignore: abort of a probe-only upgrade transaction
+          log.debug('abort of legacy upgrade transaction failed', err);
         }
         return;
       }
@@ -120,14 +128,17 @@ async function saveToIndexedDb(entry: AutosaveEntry): Promise<boolean> {
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB write transaction aborted.'));
     });
     return true;
-  } catch {
+  } catch (err) {
+    // Caller falls back to localStorage; only a failure of both is a real loss (logged by saveAutosaveProject).
+    log.warn('IndexedDB autosave write failed', err);
     return false;
   } finally {
     if (db) {
       try {
         db.close();
-      } catch {
-        // Ignore close errors
+      } catch (err) {
+        // Ignore close errors: the connection is dropped on GC anyway
+        log.debug('IndexedDB close failed', err);
       }
     }
   }
@@ -151,14 +162,18 @@ async function loadFromIndexedDb(legacy = false): Promise<AutosaveEntry | null> 
       req.onerror = () => reject(req.error ?? new Error('IndexedDB read request failed.'));
     });
     return isValidAutosaveEntry(raw) ? normalizeAutosaveEntry(raw) : null;
-  } catch {
+  } catch (err) {
+    // A missing legacy DB is expected; for the current DB it is worth a warning.
+    if (legacy) log.debug('No legacy autosave database', err);
+    else log.warn('IndexedDB autosave read failed', err);
     return null;
   } finally {
     if (db) {
       try {
         db.close();
-      } catch {
-        // Ignore close errors
+      } catch (err) {
+        // Ignore close errors: the connection is dropped on GC anyway
+        log.debug('IndexedDB close failed', err);
       }
     }
   }
@@ -180,14 +195,16 @@ async function clearFromIndexedDb(): Promise<void> {
       tx.onerror = () => reject(tx.error ?? new Error('IndexedDB delete transaction failed.'));
       tx.onabort = () => reject(tx.error ?? new Error('IndexedDB delete transaction aborted.'));
     });
-  } catch {
+  } catch (err) {
     // Ignore IDB clear errors in restricted environments
+    log.debug('IndexedDB autosave clear failed', err);
   } finally {
     if (db) {
       try {
         db.close();
-      } catch {
-        // Ignore close errors
+      } catch (err) {
+        // Ignore close errors: the connection is dropped on GC anyway
+        log.debug('IndexedDB close failed', err);
       }
     }
   }
@@ -199,7 +216,9 @@ function saveToLocalStorage(entry: AutosaveEntry): boolean {
   try {
     storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(entry));
     return true;
-  } catch {
+  } catch (err) {
+    // Quota exceeded or storage blocked: autosave could not be persisted.
+    log.warn('localStorage autosave write failed', err);
     return false;
   }
 }
@@ -212,7 +231,9 @@ function loadFromLocalStorage(key: string = LOCAL_STORAGE_KEY): AutosaveEntry | 
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
     return isValidAutosaveEntry(parsed) ? normalizeAutosaveEntry(parsed) : null;
-  } catch {
+  } catch (err) {
+    // Corrupt JSON or blocked storage: treated as "no autosave".
+    log.warn('localStorage autosave read failed', err);
     return null;
   }
 }
@@ -222,8 +243,9 @@ function clearFromLocalStorage(): void {
   if (!storage) return;
   try {
     storage.removeItem(LOCAL_STORAGE_KEY);
-  } catch {
+  } catch (err) {
     // Ignore storage removal errors
+    log.debug('localStorage autosave clear failed', err);
   }
 }
 

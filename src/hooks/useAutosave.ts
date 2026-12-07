@@ -6,6 +6,9 @@ import {
   loadAutosaveProject,
   saveAutosaveProject,
 } from '../utils/autosaveDb';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('autosave');
 
 export interface UseAutosaveOptions {
   buildProject: () => GlyphProjectFile;
@@ -50,6 +53,9 @@ export function useAutosave({
       if (entry && entry.project) {
         setRecoverableEntry(entry);
       }
+    }).catch((err: unknown) => {
+      hydratedRef.current = true;
+      log.warn('Autosave recovery check failed', err);
     });
     return () => {
       active = false;
@@ -67,6 +73,9 @@ export function useAutosave({
       const proj = buildProjectRef.current();
       void saveAutosaveProject(proj).then((ok) => {
         if (ok) setLastSavedAt(Date.now());
+        else log.warn('Autosave could not be persisted (IndexedDB and localStorage both failed)');
+      }).catch((err: unknown) => {
+        log.warn('Autosave failed', err);
       });
     }, debounceMs);
 

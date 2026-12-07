@@ -3,6 +3,10 @@
  * Legacy keys are only ever READ: they are never modified or deleted, so a downgrade keeps working.
  */
 
+import { logger } from './logger';
+
+const log = logger.scope('storage');
+
 /** Current key for the saved presets list. */
 export const PRESETS_STORAGE_KEY = 'glyphart_presets_v1';
 /** Legacy key written by versions <= 6.x (Plety ASCII Hub). */
@@ -25,8 +29,9 @@ export function readWithLegacyFallback(
   if (legacy === null) return null;
   try {
     storage.setItem(key, legacy);
-  } catch {
+  } catch (err) {
     // Quota / privacy mode: the legacy value is still returned for this session.
+    log.debug('Could not copy legacy storage value to new key', err);
   }
   return legacy;
 }

@@ -49,6 +49,7 @@ import {
   Wand2,
   ZoomIn,
 } from 'lucide-react';
+import { logger } from '../utils/logger';
 // @ts-expect-error gifenc does not ship TypeScript declaration files
 import { GIFEncoder as rawGIFEncoder, applyPalette as rawApplyPalette, quantize as rawQuantize } from 'gifenc';
 import {
@@ -126,6 +127,8 @@ export interface AsciiPaintStudioProps {
   onSnapshotChange?: (snapshot: AsciiPaintSnapshot) => void;
   /** Lightweight dirty signal (no serialization) fired after the artwork changes; used to trigger autosave. */
   onContentChange?: () => void;
+  /** Optional user-visible notice (toast) for failures such as clipboard errors. */
+  onNotify?: (msg: string) => void;
   restoredSnapshot?: AsciiPaintRestoredSnapshot | null;
 }
 
@@ -1150,6 +1153,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   getSnapshotRef,
   onSnapshotChange,
   onContentChange,
+  onNotify,
   restoredSnapshot,
 }) => {
   const resolvedPalette = useMemo<[string, string, string, string]>(() => {
@@ -2518,11 +2522,18 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
 
   const handleCopyText = () => {
     const text = buildCompositedPlainText();
+    const confirmCopied = () => {
+      setCopyFeedback(true);
+      window.setTimeout(() => setCopyFeedback(false), 1600);
+    };
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+      navigator.clipboard.writeText(text).then(confirmCopied, (err: unknown) => {
+        logger.scope('paint').warn('Copying paint text to clipboard failed', err);
+        onNotify?.('Copia negli appunti non riuscita: usa "Scarica .txt" in alternativa.');
+      });
+    } else {
+      onNotify?.('Appunti non disponibili in questo browser: usa "Scarica .txt".');
     }
-    setCopyFeedback(true);
-    window.setTimeout(() => setCopyFeedback(false), 1600);
   };
 
   const handleDownloadTxt = () => {
@@ -3017,9 +3028,10 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               className={`p-1.5 rounded-lg border transition-colors ${
                 showGrid
                   ? 'bg-white/10 border-white/25 text-sky-300'
-                  : 'bg-white/[0.03] border-white/10 text-white/45 hover:text-white'
+                  : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white'
               }`}
               title="Mostra/Nascondi griglia"
+              aria-label="Mostra/Nascondi griglia"
             >
               <Grid3X3 className="w-3.5 h-3.5" />
             </button>
@@ -3030,7 +3042,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             className="flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-lg border border-white/10"
             title="Zoom viewport canvas"
           >
-            <ZoomIn className="w-3 h-3 text-white/40 ml-1 mr-0.5 hidden sm:block" />
+            <ZoomIn className="w-3 h-3 text-glyph-muted ml-1 mr-0.5 hidden sm:block" />
             {ZOOM_OPTIONS.map((zOpt) => (
               <button
                 key={zOpt}
@@ -3039,7 +3051,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] transition-colors ${
                   zoom === zOpt
                     ? 'bg-sky-500/25 text-sky-200 border border-sky-400/45'
-                    : 'text-white/45 hover:text-white border border-transparent'
+                    : 'text-glyph-muted hover:text-white border border-transparent'
                 }`}
                 title={`Zoom ${zOpt}%`}
               >
@@ -3056,6 +3068,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               onClick={handleUndo}
               className="p-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-white/65 hover:text-white disabled:opacity-25 transition-colors"
               title="Annulla (Ctrl+Z)"
+              aria-label="Annulla (Ctrl+Z)"
             >
               <Undo2 className="w-3.5 h-3.5" />
             </button>
@@ -3065,6 +3078,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               onClick={handleRedo}
               className="p-1.5 rounded-lg bg-white/[0.03] border border-white/10 text-white/65 hover:text-white disabled:opacity-25 transition-colors"
               title="Ripeti (Ctrl+Shift+Z)"
+              aria-label="Ripeti (Ctrl+Shift+Z)"
             >
               <Redo2 className="w-3.5 h-3.5" />
             </button>
@@ -3209,7 +3223,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 className={`px-2 py-0.5 rounded font-mono text-[9.5px] uppercase tracking-wider transition-colors ${
                   charCategory === cat
                     ? 'bg-sky-500/20 text-sky-200 border border-sky-400/40'
-                    : 'text-white/45 hover:text-white/80 border border-transparent'
+                    : 'text-glyph-muted hover:text-white/80 border border-transparent'
                 }`}
               >
                 {CHAR_CATEGORIES[cat].label}
@@ -3254,7 +3268,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
 
           {/* Custom Single-Char Input + Live Cell Preview */}
           <div className="flex items-center gap-1.5 pl-2 border-l border-white/10 shrink-0">
-            <span className="font-mono text-[9.5px] uppercase text-white/45">
+            <span className="font-mono text-[9.5px] uppercase text-glyph-muted">
               Char
             </span>
             <input
@@ -3297,6 +3311,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   }`}
                   style={{ backgroundColor: hex }}
                   title={`FG Palette ${idx + 1}: ${hex}`}
+                  aria-label={`Colore testo palette ${idx + 1}: ${hex}`}
                 />
               );
             })}
@@ -3354,6 +3369,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 backgroundSize: '8px 8px',
               }}
               title="BG Trasparente / Nessuno"
+              aria-label="BG Trasparente / Nessuno"
             >
               <span className="block w-6 h-[1.5px] bg-red-400 -rotate-45" />
             </button>
@@ -3377,6 +3393,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   }`}
                   style={{ backgroundColor: hex }}
                   title={`BG Palette ${idx + 1}: ${hex}`}
+                  aria-label={`Colore sfondo palette ${idx + 1}: ${hex}`}
                 />
               );
             })}
@@ -3400,7 +3417,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               <span className="font-mono text-[9px] text-white/75 uppercase hidden 2xl:inline">
                 {activeBgColor || 'TRANSP'}
               </span>
-              <input
+              <input aria-label="Colore sfondo cella (BG)"
                 type="color"
                 value={activeBgColor || '#091124'}
                 onChange={(e) => {
@@ -3423,7 +3440,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             <span>
               F{activeFrameIdx + 1}/{frames.length}
             </span>
-            <span className="text-white/25">•</span>
+            <span className="text-glyph-muted">•</span>
             <span className="text-white/90 truncate max-w-[110px]">
               {activeLayer?.name}
             </span>
@@ -3432,17 +3449,17 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 SOLO
               </span>
             )}
-            <span className="text-white/25">•</span>
+            <span className="text-glyph-muted">•</span>
             <span>
               {gridCols}×{gridRows}
             </span>
-            <span className="text-white/25">•</span>
+            <span className="text-glyph-muted">•</span>
             <span className="text-sky-200/90">{zoom}%</span>
-            <span className="text-white/25">•</span>
+            <span className="text-glyph-muted">•</span>
             <span>{filledCount} celle</span>
             {hoverCell && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 <span className="text-sky-300">
                   X:{hoverCell.col + 1} Y:{hoverCell.row + 1}
                 </span>
@@ -3450,7 +3467,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             )}
             {tool === 'boxdraw' && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 <span className="text-amber-300">
                   BOX:{boxStyle === 'double' ? 'DOPPIA' : 'SINGOLA'}
                 </span>
@@ -3458,7 +3475,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             )}
             {tool === 'text' && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 <span className="text-sky-300">
                   {textCursor ? 'DIGITA TESTO (ESC ESCE)' : 'CLICCA PER SCRIVERE'}
                 </span>
@@ -3466,25 +3483,25 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             )}
             {symmetryX && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 <span className="text-purple-300">SYM-X</span>
               </>
             )}
             {symmetryY && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 <span className="text-pink-300">SYM-Y</span>
               </>
             )}
             {onionSkin && (prevFrame || (onionColorTint && nextFrame)) && !playing && (
               <>
-                <span className="text-white/25">•</span>
+                <span className="text-glyph-muted">•</span>
                 {onionColorTint ? (
                   <span className="inline-flex items-center gap-1">
                     <span className="text-white/55">ONION</span>
                     {prevFrame && <span className="text-sky-400">PREV</span>}
                     {prevFrame && nextFrame && (
-                      <span className="text-white/30">/</span>
+                      <span className="text-glyph-muted">/</span>
                     )}
                     {nextFrame && <span className="text-purple-400">NEXT</span>}
                   </span>
@@ -3495,7 +3512,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
             )}
           </div>
 
-          <div className="w-full h-full overflow-auto studio-scroll">
+          <div className="w-full h-full overflow-auto studio-scroll" tabIndex={0} role="region" aria-label="Area di disegno Paint (scorrevole)">
             <div className="min-w-full min-h-full flex items-center justify-center p-4 pt-10">
               <canvas
                 ref={canvasRef}
@@ -3516,7 +3533,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
         </div>
 
         {/* Multi-Layer Stack Manager Panel (ASCII Motion / Photoshop style) */}
-        <aside className="w-56 lg:w-60 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col overflow-hidden">
+        <aside aria-label="Pannello livelli e frame" className="w-56 lg:w-60 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col overflow-hidden">
           <div className="shrink-0 px-2.5 py-2 border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <Layers className="w-3.5 h-3.5 text-sky-400" />
@@ -3567,10 +3584,12 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                         e.stopPropagation();
                         handleToggleLayerVisibility(layer.id);
                       }}
+                      aria-label={layer.visible ? `Nascondi ${layer.name}` : `Mostra ${layer.name}`}
+                      aria-pressed={layer.visible}
                       className={`p-0.5 rounded transition-colors ${
                         layer.visible
                           ? 'text-sky-300 hover:bg-white/10'
-                          : 'text-white/25 hover:text-white/60'
+                          : 'text-glyph-muted hover:text-white/60'
                       }`}
                       title={
                         layer.visible
@@ -3595,7 +3614,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                       className={`w-4 h-4 rounded font-mono text-[9px] font-bold flex items-center justify-center border transition-all ${
                         isSoloed
                           ? 'bg-amber-500/35 border-amber-300 text-amber-100 shadow-[0_0_8px_rgba(251,191,36,0.45)]'
-                          : 'bg-white/[0.04] border-white/15 text-white/45 hover:text-amber-200 hover:border-amber-400/50'
+                          : 'bg-white/[0.04] border-white/15 text-glyph-muted hover:text-amber-200 hover:border-amber-400/50'
                       }`}
                       title={
                         isSoloed
@@ -3615,7 +3634,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                       }}
                     >
                       {isRenaming ? (
-                        <input
+                        <input aria-label="Nuovo nome del livello"
                           type="text"
                           value={renameDraft}
                           autoFocus
@@ -3641,13 +3660,13 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                     </div>
 
                     {/* Layer Z-order badge */}
-                    <span className="font-mono text-[8.5px] text-white/35">
+                    <span className="font-mono text-[8.5px] text-glyph-muted">
                       L{index + 1}
                     </span>
                   </div>
 
                   {/* Subtle layer meta row */}
-                  <div className="mt-1 flex items-center justify-between font-mono text-[8.5px] text-white/40 pl-1">
+                  <div className="mt-1 flex items-center justify-between font-mono text-[8.5px] text-glyph-muted pl-1">
                     <span>{cellCount} celle</span>
                     <span>{Math.round(layer.opacity * 100)}%</span>
                   </div>
@@ -3660,11 +3679,12 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
           {activeLayer && (
             <div className="shrink-0 p-2.5 border-t border-white/10 bg-black/40 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[9px] uppercase text-white/50">
+                <span className="font-mono text-[9px] uppercase text-glyph-muted">
                   Opacità
                 </span>
                 <input
                   type="range"
+                  aria-label="Opacità livello attivo"
                   min={10}
                   max={100}
                   step={5}
@@ -3689,6 +3709,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   onClick={() => handleMoveLayer(activeLayer.id, 1)}
                   className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/75 hover:text-white disabled:opacity-25 flex items-center justify-center transition-colors"
                   title="Sposta livello su (più in primo piano)"
+                  aria-label="Sposta livello su (più in primo piano)"
                 >
                   <ArrowUp className="w-3.5 h-3.5" />
                 </button>
@@ -3698,6 +3719,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   onClick={() => handleMoveLayer(activeLayer.id, -1)}
                   className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/75 hover:text-white disabled:opacity-25 flex items-center justify-center transition-colors"
                   title="Sposta livello giù (più sullo sfondo)"
+                  aria-label="Sposta livello giù (più sullo sfondo)"
                 >
                   <ArrowDown className="w-3.5 h-3.5" />
                 </button>
@@ -3706,6 +3728,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   onClick={handleDuplicateLayer}
                   className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-purple-200 flex items-center justify-center transition-colors"
                   title="Duplica livello attivo"
+                  aria-label="Duplica livello attivo"
                 >
                   <Copy className="w-3.5 h-3.5" />
                 </button>
@@ -3715,6 +3738,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   onClick={() => handleDeleteLayer(activeLayer.id)}
                   className="py-1 rounded bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 text-red-300 disabled:opacity-25 flex items-center justify-center transition-colors"
                   title="Elimina livello attivo (almeno 1 richiesto)"
+                  aria-label="Elimina livello attivo (almeno 1 richiesto)"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
@@ -3773,13 +3797,13 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                   className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] transition-colors ${
                     fps === opt
                       ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40'
-                      : 'text-white/45 hover:text-white border border-transparent'
+                      : 'text-glyph-muted hover:text-white border border-transparent'
                   }`}
                 >
                   {opt}
                 </button>
               ))}
-              <span className="px-1 font-mono text-[9px] text-white/35">
+              <span className="px-1 font-mono text-[9px] text-glyph-muted">
                 FPS
               </span>
             </div>
@@ -3790,7 +3814,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               className={`px-2 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1.5 transition-all ${
                 onionSkin
                   ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                  : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white'
+                  : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white'
               }`}
               title="Attiva/disattiva Onion-Skin tra frame adiacenti"
             >
@@ -3807,7 +3831,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               className={`px-2 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1.5 transition-all ${
                 onionSkin && onionColorTint
                   ? 'bg-gradient-to-r from-sky-500/20 to-purple-500/20 border-purple-400/50 text-sky-100'
-                  : 'bg-white/[0.03] border-white/10 text-white/45 hover:text-white'
+                  : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white'
               }`}
               title="Prev/Next Color: frame precedente in Ciano (35%) e successivo in Viola (28%)"
             >
@@ -3831,6 +3855,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               disabled={frames.length <= 1}
               className="p-1 rounded-md bg-white/[0.04] border border-white/10 text-white/65 hover:text-white disabled:opacity-30"
               title="Frame precedente"
+              aria-label="Frame precedente"
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -3842,6 +3867,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
               disabled={frames.length <= 1}
               className="p-1 rounded-md bg-white/[0.04] border border-white/10 text-white/65 hover:text-white disabled:opacity-30"
               title="Frame successivo"
+              aria-label="Frame successivo"
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -3966,7 +3992,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                     #{idx + 1}
                   </span>
                   <div className="flex items-center gap-1">
-                    <span className="text-[8px] text-white/45">
+                    <span className="text-[8px] text-glyph-muted">
                       {frame.layers.length}L
                     </span>
                     {isOnionPrev && (

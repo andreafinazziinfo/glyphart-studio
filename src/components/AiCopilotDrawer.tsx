@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { logger } from '../utils/logger';
 import {
   Bot,
   Check,
@@ -20,6 +21,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../data/presets';
+import { Modal } from './ui/Modal';
 import type {
   BuiltInSculptureId,
   CompositorLayer,
@@ -197,12 +199,16 @@ function formatTimeNow(): string {
   return d.toTimeString().slice(0, 8);
 }
 
+const log = logger.scope('copilot');
+
 function summarizeArgs(args: unknown[]): string {
   if (args.length === 0) return '()';
   try {
     const raw = JSON.stringify(args);
     return raw.length > 96 ? `${raw.slice(0, 93)}...` : raw;
-  } catch {
+  } catch (err) {
+    // Display-only summary (circular/BigInt args): a placeholder is safe.
+    log.debug('summarizeArgs could not stringify args', err);
     return '(...)';
   }
 }
@@ -664,6 +670,7 @@ export function executeAllowlistedAction(
         };
     }
   } catch (err) {
+    log.warn('Copilot/relay API call failed', method, err);
     return {
       ok: false,
       error: err instanceof Error ? err.message : String(err),
@@ -676,7 +683,10 @@ function readSessionValue(key: string, fallback: string): string {
     if (typeof window !== 'undefined' && window.sessionStorage) {
       return window.sessionStorage.getItem(key) ?? fallback;
     }
-  } catch {}
+  } catch (err) {
+    // sessionStorage blocked (privacy mode / sandbox): use the default value.
+    log.debug('sessionStorage read unavailable', err);
+  }
   return fallback;
 }
 
@@ -689,7 +699,10 @@ function writeSessionValue(key: string, value: string): void {
         window.sessionStorage.removeItem(key);
       }
     }
-  } catch {}
+  } catch (err) {
+    // sessionStorage blocked or full: the value simply is not remembered for this session.
+    log.debug('sessionStorage write unavailable', err);
+  }
 }
 
 function extractJsonObjectFromLlm(rawText: string): Record<string, unknown> | null {
@@ -701,7 +714,9 @@ function extractJsonObjectFromLlm(rawText: string): Record<string, unknown> | nu
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
       return parsed as Record<string, unknown>;
     }
-  } catch {
+  } catch (err) {
+    // Expected for prose-wrapped answers: retry below by extracting the outermost {...}.
+    log.debug('LLM JSON direct parse failed, trying brace slice', err);
     const start = candidate.indexOf('{');
     const end = candidate.lastIndexOf('}');
     if (start >= 0 && end > start) {
@@ -710,7 +725,10 @@ function extractJsonObjectFromLlm(rawText: string): Record<string, unknown> | nu
         if (sliced && typeof sliced === 'object' && !Array.isArray(sliced)) {
           return sliced as Record<string, unknown>;
         }
-      } catch {}
+      } catch (err) {
+        // Not valid JSON even after slicing the braces: caller reports "no JSON found" to the user.
+        log.debug('LLM JSON slice parse failed', err);
+      }
     }
   }
   return null;
@@ -764,7 +782,10 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       if (wsRef.current) {
         try {
           wsRef.current.close();
-        } catch {}
+        } catch (err) {
+          // Unmounting: the socket is dropped anyway.
+          log.debug('WebSocket close on unmount failed', err);
+        }
         wsRef.current = null;
       }
     };
@@ -909,7 +930,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       });
 
       if (!response.ok) {
-        const errText = await response.text().catch(() => '');
+        // Body is only used to enrich the error message; the HTTP status error below is thrown regardless.
+        const errText = await response.text().catch((e: unknown) => {
+          log.debug('Could not read LLM error body', e);
+          return '';
+        });
         throw new Error(`HTTP ${response.status}: ${errText.slice(0, 180) || response.statusText}`);
       }
 
@@ -955,6 +980,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       appendLlmLogs(executedLogs.reverse());
       onNotifyRef.current?.(`LLM Copilot: ${okCount}/${parsed.actions.length} azioni eseguite`);
     } catch (err) {
+      log.warn('LLM Copilot request failed', err);
       const msg = err instanceof Error ? err.message : String(err);
       setLlmError(msg);
       onNotifyRef.current?.(`LLM Copilot errore: ${msg}`);
@@ -967,7 +993,10 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     if (wsRef.current) {
       try {
         wsRef.current.close();
-      } catch {}
+      } catch (err) {
+        // The socket is discarded right after; a failed close() is harmless.
+        log.debug('WebSocket close on disconnect failed', err);
+      }
       wsRef.current = null;
     }
     setRelayStatus('disconnected');
@@ -994,7 +1023,10 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     if (wsRef.current) {
       try {
         wsRef.current.close();
-      } catch {}
+      } catch (err) {
+        // Replacing the previous socket: a failed close() is harmless.
+        log.debug('WebSocket close before reconnect failed', err);
+      }
       wsRef.current = null;
     }
 
@@ -1019,7 +1051,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
               },
             })
           );
-        } catch {}
+        } catch (err) {
+          log.warn('Relay hello message could not be sent', err);
+        }
         onNotifyRef.current?.(`Live MCP Relay connesso (${trimmedUrl})`);
       };
 
@@ -1030,7 +1064,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           const parsed: unknown = JSON.parse(event.data);
           if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
           msg = parsed as Record<string, unknown>;
-        } catch {
+        } catch (err) {
+          // Malformed frame from the relay: ignore it (relay may be a different protocol version).
+          log.debug('Ignoring non-JSON relay message', err);
           return;
         }
 
@@ -1067,7 +1103,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 ...(outcome.ok ? { result: outcome.result } : { error: outcome.error }),
               })
             );
-          } catch {}
+          } catch (err) {
+            log.warn('Relay reply could not be sent', err);
+          }
 
           appendRelayLog({
             id: `rel_${callId}`,
@@ -1097,6 +1135,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         }
       };
     } catch (err) {
+      log.error('Relay connection failed', err);
       setRelayStatus('error');
       setRelayError(err instanceof Error ? err.message : String(err));
     }
@@ -1105,10 +1144,19 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
   const handleCopyRelayCmd = useCallback(() => {
     const cmd = 'node packages/mcp-bridge/live-relay.mjs';
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(cmd).catch(() => {});
+      navigator.clipboard.writeText(cmd).then(
+        () => {
+          setCopiedCmd(true);
+          setTimeout(() => setCopiedCmd(false), 1800);
+        },
+        (err: unknown) => {
+          log.warn('Copying relay command to clipboard failed', err);
+          onNotifyRef.current?.('Copia negli appunti non riuscita: copia il comando a mano.');
+        }
+      );
+      return;
     }
-    setCopiedCmd(true);
-    setTimeout(() => setCopiedCmd(false), 1800);
+    onNotifyRef.current?.('Appunti non disponibili in questo browser: copia il comando a mano.');
   }, []);
 
   if (!open) return null;
@@ -1123,17 +1171,15 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           : { label: 'Disconnesso', cls: 'bg-white/5 text-slate-400 border-white/10' };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/65"
-      role="dialog"
-      aria-modal="true"
-      aria-label="GlyphArt Studio AI Copilot"
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      label="GlyphArt Studio AI Copilot"
+      fallbackFocusSelector="#hdr-copilot, #hdr-menu"
+      overlayClassName="fixed inset-0 z-50 flex justify-end bg-black/65"
+      panelClassName="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl"
     >
-      <aside
-        className="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -1230,7 +1276,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea
+                  <textarea aria-label="Prompt per il Copilot offline"
                     value={offlinePrompt}
                     onChange={(e) => setOfflinePrompt(e.target.value)}
                     onKeyDown={(e) => {
@@ -1439,7 +1485,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea
+                  <textarea aria-label="Descrizione della scena da generare"
                     value={llmPrompt}
                     onChange={(e) => setLlmPrompt(e.target.value)}
                     rows={3}
@@ -1681,8 +1727,8 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
             </div>
           )}
         </div>
-      </aside>
-    </div>
+      </>
+    </Modal>
   );
 };
 

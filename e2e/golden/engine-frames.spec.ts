@@ -1,0 +1,177 @@
+import { expect, test, type Page } from '@playwright/test';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { stripAnsi } from '../helpers/formats';
+import { callApi, expectState, pngMeanDiff, waitForApi } from '../helpers/studio';
+
+/**
+ * Golden-frame characterisation of the render pipeline (AsciiWebGLEngine.renderStep).
+ *
+ * 9 scenes x 5 render styles, captured through the public automation API with a *controlled clock*
+ * (Playwright page.clock) and frames captured paused (simTime = 0), so the output depends only on the config. The engine only advances
+ * `simTime` when requestAnimationFrame fires, and the fake clock fires it in exact 16 ms steps.
+ *
+ * Baselines were generated on Chromium + SwiftShader (the CI configuration). Tolerances:
+ *  - ASCII grid (80x32, no background colours): >= 98% of cells must match exactly.
+ *  - Thumbnail (PNG downsampled to 64x64): mean absolute RGB difference <= 6 / 255.
+ * Regenerate intentionally with:  npm run test:e2e:golden:update   (then review the diff!)
+ */
+const UPDATE = process.env.UPDATE_GOLDEN === '1';
+const BASELINE_DIR = path.join(import.meta.dirname, 'baselines');
+const COLS = 80;
+const ROWS = 32;
+const MIN_CHAR_MATCH = 0.98;
+const MAX_PIXEL_DIFF = 6;
+
+interface BaselineRecord {
+  grid: string[];
+  thumb: string; // 64x64 PNG data URL
+}
+
+
+async function captureFrame(page: Page) {
+  return page.evaluate(
+    ([cols, rows]) => {
+      const w = window as unknown as {
+        __GLYPHART__: { captureAnsi(c: number, r: number, bg: boolean): string | null; capturePng(): string | null };
+      };
+      return { ansi: w.__GLYPHART__.captureAnsi(cols, rows, false), png: w.__GLYPHART__.capturePng() };
+    },
+    [COLS, ROWS] as const
+  );
+}
+
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(240_000);
+
+let sceneIds: string[] = [];
+let styleIds: string[] = [];
+
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  await page.goto('/');
+  await waitForApi(page);
+  const caps = await callApi<{ scenes: { id: string }[]; renderStyles: { id: string }[] }>(page, 'listCapabilities');
+  sceneIds = caps.scenes.map((s) => s.id);
+  styleIds = caps.renderStyles.map((s) => s.id);
+  await page.close();
+});
+
+test('catalog is exactly 9 scenes x 5 render styles (golden coverage guard)', () => {
+  expect(sceneIds).toHaveLength(9);
+  expect(styleIds).toHaveLength(5);
+});
+
+for (const scene of [
+  'humanoid_3d',
+  'model_3d',
+  'ribbons',
+  'sdf_torus',
+  'fluid_swirl',
+  'curl_aurora',
+  'topo_waves',
+  'kinetic_text',
+  'media_upload',
+]) {
+  test(`golden frames: ${scene} x 5 render styles`, async ({ page }) => {
+    await page.clock.install({ time: 0 });
+    // Seeded Math.random (mulberry32): glitch / particles / 3D jitter must be reproducible.
+    await page.addInitScript(() => {
+      let a = 0x9e3779b9;
+      Math.random = () => {
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    });
+    // page.clock.install() lets time flow in real time; pause it BEFORE the app boots so that the only
+    // frames ever rendered are the ones we trigger with runFor().
+    await page.clock.pauseAt(1000);
+    await page.goto('/');
+    await waitForApi(page);
+    await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(500); // lazy chunks / decoders finish in real time, independent of the fake clock
+    // Freeze simTime at 0 before any rAF tick is delivered, then drive time manually.
+    await callApi(page, 'setConfig', { playing: false });
+    await expectState(page, (s) => s.config.playing, false);
+
+    const baselineFile = path.join(BASELINE_DIR, `${scene}.json`);
+    const baselines: Record<string, BaselineRecord> = existsSync(baselineFile)
+      ? JSON.parse(readFileSync(baselineFile, 'utf8'))
+      : {};
+    const produced: Record<string, BaselineRecord> = {};
+    const failures: string[] = [];
+
+    for (const style of styleIds) {
+      // Frames are captured PAUSED (simTime stays at 0): the picture depends only on the config, never on
+      // how many real-time frames the loaded machine managed to run. Animated output is covered by the
+      // export suites (frames of a moving scene must differ). React applies config asynchronously, so keep
+      // presenting frames until two consecutive captures are identical (the engine has caught up).
+      await callApi(page, 'setConfig', { scene, renderStyle: style, playing: false });
+      await expectState(page, (s) => `${s.config.scene}|${s.config.renderStyle}|${s.config.playing}`, `${scene}|${style}|false`);
+      let frame = await captureFrame(page);
+      for (let attempt = 0; attempt < 8; attempt++) {
+        await page.waitForTimeout(150);
+        await page.clock.runFor(100);
+        const next = await captureFrame(page);
+        const settled = next.ansi === frame.ansi && next.png === frame.png;
+        frame = next;
+        if (settled && attempt >= 1) break;
+      }
+
+      expect(frame.ansi, `${scene}/${style}: captureAnsi returned null`).not.toBeNull();
+      expect(frame.png, `${scene}/${style}: capturePng returned null`).not.toBeNull();
+
+      const grid = stripAnsi(frame.ansi!).split('\n').map((l) => l.padEnd(COLS, ' ').slice(0, COLS));
+      expect(grid.length).toBeGreaterThanOrEqual(ROWS);
+      const thumb = await page.evaluate(async (png) => {
+        const img = new Image();
+        await new Promise<void>((res, rej) => {
+          img.onload = () => res();
+          img.onerror = rej;
+          img.src = png;
+        });
+        const c = document.createElement('canvas');
+        c.width = 64;
+        c.height = 64;
+        c.getContext('2d')!.drawImage(img, 0, 0, 64, 64);
+        return c.toDataURL('image/png');
+      }, frame.png!);
+
+      produced[style] = { grid: grid.slice(0, ROWS), thumb };
+
+      if (UPDATE) continue;
+      const base = baselines[style];
+      if (!base) {
+        failures.push(`${style}: no committed baseline (run npm run test:e2e:golden:update)`);
+        continue;
+      }
+      let same = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) if (grid[r][c] === base.grid[r][c]) same += 1;
+      }
+      const ratio = same / (ROWS * COLS);
+      const diff = await pngMeanDiff(page, thumb, base.thumb);
+      if (ratio < MIN_CHAR_MATCH) failures.push(`${style}: ASCII grid match ${(ratio * 100).toFixed(2)}% < ${MIN_CHAR_MATCH * 100}%`);
+      if (diff > MAX_PIXEL_DIFF) failures.push(`${style}: thumbnail mean diff ${diff.toFixed(2)} > ${MAX_PIXEL_DIFF}`);
+    }
+
+    if (UPDATE) {
+      mkdirSync(BASELINE_DIR, { recursive: true });
+      writeFileSync(baselineFile, JSON.stringify(produced));
+      test.info().annotations.push({ type: 'golden-updated', description: baselineFile });
+      return;
+    }
+    expect(failures, failures.join('\n')).toEqual([]);
+
+    // Sanity: every non-media scene must actually draw something in every style.
+    if (scene !== 'media_upload') {
+      for (const style of styleIds) {
+        const inked = produced[style].grid.join('').replace(/ /g, '').length;
+        expect(inked, `${scene}/${style} rendered an empty ASCII grid`).toBeGreaterThan(20);
+      }
+    }
+  });
+}
+
