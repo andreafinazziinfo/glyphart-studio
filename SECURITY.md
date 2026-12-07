@@ -28,7 +28,7 @@ What to expect (best effort, this is a one-maintainer project):
 
 In scope:
 
-- The Studio web app (everything under `src/`), including `.glyph` project import, `#preset` URL decoding and the `window.__GLYPHFORGE__` RPC surface (legacy name, see ADR-006) used by the AI Copilot.
+- The Studio web app (everything under `src/`), including `.glyph` project import, `#preset` URL decoding and the `window.__GLYPHART__` RPC surface (and its deprecated `window.__GLYPHFORGE__` alias, see ADR-006) used by the AI Copilot.
 - **The MCP bridge and live WebSocket relay** (`packages/mcp-bridge`): authentication of relay clients, loopback binding, origin checks, message validation, command injection through tool arguments, path traversal in the CLI renderer.
 - The `@glyphart/player` Web Component (XSS through scene configuration or attributes).
 - GitHub Actions workflows and the npm release pipeline (supply-chain issues).

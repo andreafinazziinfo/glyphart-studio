@@ -28,3 +28,6 @@ Thumbs.db
 *.njsproj
 *.sln
 *.sw?
+
+# GitNexus local index (personal use, never committed)
+.gitnexus/
