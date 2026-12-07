@@ -5,6 +5,9 @@ import userEvent from '@testing-library/user-event';
 import { TemplateGalleryModal } from '../components/TemplateGalleryModal';
 import { TEMPLATES } from '../data/templates';
 
+/** Escapes every RegExp metacharacter (including backslash) so a label can be matched literally. */
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 function setup(over: Partial<React.ComponentProps<typeof TemplateGalleryModal>> = {}) {
   const base = { open: true, onClose: vi.fn(), onApplyTemplate: vi.fn() };
   const props = { ...base, ...over };
@@ -34,7 +37,7 @@ describe('TemplateGalleryModal', () => {
     const { user } = setup();
     const category = TEMPLATES[0].category;
     const expected = TEMPLATES.filter((t) => t.category === category).length;
-    await user.click(screen.getByRole('button', { name: new RegExp(`^${category.replace(/[&]/g, '\\$&')}`) }));
+    await user.click(screen.getByRole('button', { name: new RegExp(`^${escapeRegExp(category)}`) }));
     expect(shown().shown).toBe(expected);
     await user.click(screen.getByRole('button', { name: /^Tutti\d+$/ }));
     expect(shown().shown).toBe(TEMPLATES.length);
