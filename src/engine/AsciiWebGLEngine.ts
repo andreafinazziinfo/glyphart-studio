@@ -1349,34 +1349,7 @@ export class AsciiWebGLEngine {
 
     // PASS 1: Base Layer (Live Custom GLSL Shader OR Active Procedural/3D/Media Scene) -> sceneFBO
     if (useCustomShader && this.customShaderProg) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFBO.framebuffer);
-      gl.viewport(0, 0, this.sceneFBO.width, this.sceneFBO.height);
-      gl.useProgram(this.customShaderProg);
-      this.bindQuad(this.customShaderProg);
-      gl.uniform1f(this.uLoc(this.customShaderProg, 'iTime'), effectiveTime);
-      gl.uniform2f(
-        this.uLoc(this.customShaderProg, 'iResolution'),
-        this.sceneFBO.width,
-        this.sceneFBO.height
-      );
-      gl.uniform4f(
-        this.uLoc(this.customShaderProg, 'iMouse'),
-        this.mouse.sx * this.sceneFBO.width,
-        this.mouse.sy * this.sceneFBO.height,
-        this.mouse.x * this.sceneFBO.width,
-        this.mouse.y * this.sceneFBO.height
-      );
-      gl.uniform3f(this.uLoc(this.customShaderProg, 'u_audio'), audio[0], audio[1], audio[2]);
-      gl.uniform1f(this.uLoc(this.customShaderProg, 'iFrame'), this.frameIndex);
-      for (const [name, defaultVal] of Object.entries(this.customUniformDefaults)) {
-        const loc = this.uLoc(this.customShaderProg, name);
-        if (loc !== null) {
-          const val = this.customUniformValues[name];
-          gl.uniform1f(loc, Number.isFinite(val) ? val : defaultVal);
-        }
-      }
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      passes++;
+      this.renderCustomShaderPass(this.sceneFBO, this.customShaderProg, effectiveTime);
     } else {
       this.renderScenePass(
         this.sceneFBO,
@@ -1388,8 +1361,8 @@ export class AsciiWebGLEngine {
         effKaleido,
         true
       );
-      passes++;
     }
+    passes++;
 
     // PASS 1B & 1C: N-Layer Stack Compositor (up to 5 overlay layers via ping-pong compositeFBOs)
     let currentSourceFBO: FBO = this.sceneFBO;
@@ -1708,6 +1681,35 @@ export class AsciiWebGLEngine {
     gl.uniform3f(this.uLoc(prog, 'u_audio'), audio[0], audio[1], audio[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     this.fluidPing = 1 - this.fluidPing;
+  }
+
+  /** PASS 1 (custom GLSL): Shadertoy-style uniforms plus @slider uniforms into the scene target. */
+  private renderCustomShaderPass(target: FBO, prog: WebGLProgram, effectiveTime: number): void {
+    const gl = this.gl!;
+    const audio = this.frameAudio;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.viewport(0, 0, target.width, target.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+    gl.uniform1f(this.uLoc(prog, 'iTime'), effectiveTime);
+    gl.uniform2f(this.uLoc(prog, 'iResolution'), target.width, target.height);
+    gl.uniform4f(
+      this.uLoc(prog, 'iMouse'),
+      this.mouse.sx * target.width,
+      this.mouse.sy * target.height,
+      this.mouse.x * target.width,
+      this.mouse.y * target.height
+    );
+    gl.uniform3f(this.uLoc(prog, 'u_audio'), audio[0], audio[1], audio[2]);
+    gl.uniform1f(this.uLoc(prog, 'iFrame'), this.frameIndex);
+    for (const [name, defaultVal] of Object.entries(this.customUniformDefaults)) {
+      const loc = this.uLoc(prog, name);
+      if (loc !== null) {
+        const val = this.customUniformValues[name];
+        gl.uniform1f(loc, Number.isFinite(val) ? val : defaultVal);
+      }
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
