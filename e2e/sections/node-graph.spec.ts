@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { callApi, expectState, openStudio, trackPageErrors } from '../helpers/studio';
+import { callApi, expectState, openStudio, pauseRendering, trackPageErrors } from '../helpers/studio';
 
 test.describe('Node Graph', () => {
   test('adds an LFO oscillator wired into the VFX stage, then rewires and removes it', async ({ page }) => {
     const errors = trackPageErrors(page);
     await openStudio(page);
+    // Root cause of TD-022: the live render loop starves Playwright's rAF-based click/stability checks.
+    await pauseRendering(page);
     await callApi(page, 'setWorkspace', 'nodes');
     await expectState(page, (s) => s.workspace, 'nodes');
     const flow = page.locator('.react-flow').first();
@@ -40,6 +42,7 @@ test.describe('Node Graph', () => {
 
   test('the six pipeline stages are present and the graph survives a workspace round-trip', async ({ page }) => {
     await openStudio(page);
+    await pauseRendering(page);
     await callApi(page, 'setWorkspace', 'nodes');
     for (const id of ['source', 'geometry', 'audio', 'vfx', 'ascii', 'output']) {
       await expect(page.locator(`.react-flow__node[data-id="${id}"]`)).toBeVisible({ timeout: 15_000 });
