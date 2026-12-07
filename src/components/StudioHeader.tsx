@@ -37,15 +37,14 @@ export interface StudioHeaderProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  recording: boolean;
-  recordSeconds: number;
   onToggleRecord: () => void;
   onSaveGlyphProject: () => void;
 }
 
 /**
  * Top toolbar, extracted verbatim from `App.tsx` (TD-001). Panel, workspace and modal state comes
- * from the UI store; config, history and recording still arrive as props from `App`.
+ * from the UI store; live recording from the export store; config and history still
+ * arrive as props from `App`.
  */
 export function StudioHeader({
   playing,
@@ -58,12 +57,11 @@ export function StudioHeader({
   canRedo,
   onUndo,
   onRedo,
-  recording,
-  recordSeconds,
   onToggleRecord,
   onSaveGlyphProject,
 }: StudioHeaderProps) {
-  const { ui } = useAppStores();
+  const { ui, exports } = useAppStores();
+  const { recording, recordSeconds } = useStore(exports.store);
   const { workspaceMode, leftOpen, rightOpen, copilotOpen, showTelemetry } = useStore(ui.store);
   const {
     switchWorkspace,

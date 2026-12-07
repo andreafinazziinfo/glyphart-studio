@@ -264,9 +264,8 @@ export default function App() {
   const [midiMappings, setMidiMappings] = useState<MidiMapping[]>([]);
   const [midiLearningTarget, setMidiLearningTarget] = useState<MidiTargetParam | null>(null);
 
-  // Live WebM Recording
-  const [recording, setRecording] = useState<boolean>(false);
-  const [recordSeconds, setRecordSeconds] = useState<number>(0);
+  // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
+  const { recording, recordSeconds } = useStore(stores.exports.store);
 
   // Multi-Track Timeline & Saved Presets
   const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(loadStoredPresets);
@@ -282,8 +281,6 @@ export default function App() {
   const visionEngineRef = useRef<WebcamVisionEngine | null>(null);
   const videoElRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const recTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
   const activeGizmoAxisRef = useRef<'x' | 'y' | 'z' | null>(null);
 
@@ -1018,48 +1015,16 @@ export default function App() {
   const handleToggleRecord = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (recording && recorderRef.current) {
-      recorderRef.current.stop();
-      setRecording(false);
-      if (recTimerRef.current) {
-        clearInterval(recTimerRef.current);
-        recTimerRef.current = null;
-      }
-      return;
-    }
-    try {
-      const videoStream = canvas.captureStream(60);
-      const audioStream = engineRef.current?.audioEngine.getAudioStream();
-      const tracks: MediaStreamTrack[] = [...videoStream.getVideoTracks()];
-      if (audioStream) {
-        tracks.push(...audioStream.getAudioTracks());
-      }
-      const combinedStream = new MediaStream(tracks);
-      const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-        ? 'video/webm;codecs=vp9,opus'
-        : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-          ? 'video/webm;codecs=vp9'
-          : 'video/webm';
-      const chunks: Blob[] = [];
-      const rec = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: 8_000_000 });
-      rec.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunks.push(ev.data);
-      };
-      rec.onstop = () => {
-        downloadBlob(new Blob(chunks, { type: mimeType }), `glyphart_${config.scene}.webm`);
-        setRecordSeconds(0);
-      };
-      rec.start(100);
-      recorderRef.current = rec;
-      setRecording(true);
-      setRecordSeconds(0);
-      recTimerRef.current = window.setInterval(() => setRecordSeconds((s) => s + 1), 1000);
-    } catch (err) {
-      log.error('Screen recording failed to start', err);
-      setRecording(false);
+    const result = stores.exports.toggleRecording({
+      canvas,
+      audioStream: engineRef.current?.audioEngine.getAudioStream(),
+      fileName: `glyphart_${config.scene}.webm`,
+      download: downloadBlob,
+    });
+    if (result === 'failed') {
       showToast('Registrazione non avviata: il browser non supporta MediaRecorder o il canvas non è disponibile.', 6000);
     }
-  }, [recording, config.scene, showToast]);
+  }, [stores, config.scene, showToast]);
 
   // Helper: deterministic stepFrame that bakes Multi-Track Timeline AND Offline Audio FFT bands into offline exports!
   const createTimelineBakedStep = useCallback(
@@ -1921,8 +1886,6 @@ export default function App() {
           canRedo={historyFuture.length > 0}
           onUndo={handleUndo}
           onRedo={handleRedo}
-          recording={recording}
-          recordSeconds={recordSeconds}
           onToggleRecord={handleToggleRecord}
           onSaveGlyphProject={handleSaveGlyphProject}
         />

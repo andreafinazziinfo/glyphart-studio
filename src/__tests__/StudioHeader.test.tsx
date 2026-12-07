@@ -5,8 +5,9 @@ import userEvent from '@testing-library/user-event';
 import { StudioHeader, type StudioHeaderProps } from '../components/StudioHeader';
 import { AppStoresContext, createAppStores } from '../state/appStores';
 
-function setup(overrides: Partial<StudioHeaderProps> = {}) {
+function setup(overrides: Partial<StudioHeaderProps> = {}, recordSeconds: number | null = null) {
   const stores = createAppStores();
+  if (recordSeconds !== null) stores.exports.store.setState({ recording: true, recordSeconds });
   stores.ui.actions.setLeftOpen(true);
   stores.ui.actions.setRightOpen(true);
   const props: StudioHeaderProps = {
@@ -20,8 +21,6 @@ function setup(overrides: Partial<StudioHeaderProps> = {}) {
     canRedo: true,
     onUndo: vi.fn(),
     onRedo: vi.fn(),
-    recording: false,
-    recordSeconds: 0,
     onToggleRecord: vi.fn(),
     onSaveGlyphProject: vi.fn(),
     ...overrides,
@@ -65,8 +64,8 @@ describe('StudioHeader (extracted from App, UI slice consumer)', () => {
     expect(screen.queryByRole('button', { name: 'Pannello sinistro' })).toBeNull();
   });
 
-  it('config, history and recording props are forwarded unchanged', async () => {
-    const { props, user } = setup({ recording: true, recordSeconds: 7 });
+  it('config and history props are forwarded; live recording comes from the export store', async () => {
+    const { props, user } = setup({}, 7);
     expect(screen.getByRole('button', { name: 'Annulla' })).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Ripeti' }));
     expect(props.onRedo).toHaveBeenCalled();
