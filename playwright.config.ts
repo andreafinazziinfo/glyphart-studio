@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
 const isCI = Boolean(env?.CI);
+// Several runs can share one machine: set PLAYWRIGHT_PORT to avoid hitting someone else's preview server.
+const port = Number(env?.PLAYWRIGHT_PORT ?? 4173);
 
 export default defineConfig({
   testDir: './e2e',
@@ -15,7 +17,7 @@ export default defineConfig({
   },
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list']],
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: `http://localhost:${port}`,
     viewport: { width: 1440, height: 900 },
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
@@ -39,8 +41,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run preview -- --port 4173 --strictPort',
-    url: 'http://localhost:4173',
+    command: `npm run preview -- --port ${port} --strictPort`,
+    url: `http://localhost:${port}`,
     reuseExistingServer: !isCI,
     timeout: 60_000,
   },

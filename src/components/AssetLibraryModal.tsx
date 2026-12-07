@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Box,
@@ -25,6 +25,7 @@ import {
   SvgIconCategory,
 } from '../data/assetLibrary';
 import { BuiltInSculptureId } from '../types/studio';
+import { Modal } from './ui/Modal';
 import { logger } from '../utils/logger';
 
 const log = logger.scope('assets');
@@ -155,6 +156,8 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
     });
   }, [search, onlineCat]);
 
+  const titleId = useId();
+
   if (!open) return null;
 
   const handleSelectTab = (tab: AssetTab) => {
@@ -206,16 +209,12 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Libreria Asset 3D & SVG CC0"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}
+    <Modal
+      open
+      onClose={onClose}
+      labelledBy={titleId}
+      fallbackFocusSelector="#hdr-assets, #hdr-menu"
+      panelClassName="w-full max-w-6xl max-h-[90vh] rounded-2xl bg-[#07070c] border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden"
     >
       {/* Hidden local file inputs */}
       <input
@@ -233,7 +232,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
         onChange={handleLocalSvgChange}
       />
 
-      <div className="w-full max-w-6xl max-h-[90vh] rounded-2xl bg-[#07070c] border border-white/10 shadow-[0_28px_90px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden">
+      <>
         {/* Top Header */}
         <div className="px-5 py-4 bg-[#050507] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -242,14 +241,14 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-sm sm:text-base font-semibold text-white tracking-tight">
+                <h2 id={titleId} className="text-sm sm:text-base font-semibold text-white tracking-tight">
                   Libreria Asset 3D &amp; SVG CC0
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
                   16 Offline · 16 SVG · 12 GLB
                 </span>
               </div>
-              <p className="text-[11px] font-mono text-white/45 truncate mt-0.5">
+              <p className="text-[11px] font-mono text-glyph-muted truncate mt-0.5">
                 Carica sculture 3D istantanee offline, estrudi loghi SVG in 3D o importa modelli .GLB CC0.
               </p>
             </div>
@@ -257,20 +256,20 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-64">
-              <Search className="w-3.5 h-3.5 text-white/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
+              <Search className="w-3.5 h-3.5 text-glyph-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input aria-label="Cerca asset 3D"
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cerca lupo, drago, casco, svg..."
-                className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-[#0a0a0f] border border-white/10 focus:border-sky-400/50 focus:outline-none text-xs text-white placeholder:text-white/35 transition-colors"
+                className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-[#0a0a0f] border border-white/10 focus:border-sky-400/50 focus:outline-none text-xs text-white placeholder:text-glyph-muted transition-colors"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label="Cancella ricerca"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white transition-colors"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-glyph-muted hover:text-white transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -371,7 +370,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   );
                 })}
               </div>
-              <span className="text-[11px] font-mono text-white/40">
+              <span className="text-[11px] font-mono text-glyph-muted">
                 {filteredSculptures.length} di {SCULPTURE_CATALOG.length} sculture · Zero attesa di rete
               </span>
             </>
@@ -430,7 +429,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   );
                 })}
               </div>
-              <span className="text-[11px] font-mono text-white/40">
+              <span className="text-[11px] font-mono text-glyph-muted">
                 {filteredOnlineModels.length} modelli ufficiali KhronosGroup glTF-Sample-Assets
               </span>
             </>
@@ -598,7 +597,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                               background: `radial-gradient(circle at 50% 45%, ${icon.color}66 0%, transparent 65%)`,
                             }}
                           />
-                          <span className="self-end text-[9.5px] font-mono uppercase tracking-wider text-white/45 mb-1">
+                          <span className="self-end text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted mb-1">
                             {icon.category}
                           </span>
                           <img
@@ -620,7 +619,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                                 aria-hidden="true"
                               />
                             </div>
-                            <p className="text-[11px] leading-relaxed text-white/50 mt-1 line-clamp-2">
+                            <p className="text-[11px] leading-relaxed text-glyph-muted mt-1 line-clamp-2">
                               {icon.description}
                             </p>
                           </div>
@@ -659,7 +658,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                       Carica qualsiasi URL remoto .GLB / .GLTF
                     </h3>
                   </div>
-                  <span className="text-[10.5px] font-mono text-white/45">
+                  <span className="text-[10.5px] font-mono text-glyph-muted">
                     Richiede header CORS pubblici (es. raw.githubusercontent.com)
                   </span>
                 </div>
@@ -674,12 +673,12 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     );
                   }}
                 >
-                  <input
+                  <input aria-label="URL del modello GLB"
                     type="url"
                     value={customUrl}
                     onChange={(e) => setCustomUrl(e.target.value)}
                     placeholder="https://raw.githubusercontent.com/.../modello.glb"
-                    className="flex-1 px-3 py-2 rounded-xl bg-[#050508] border border-white/10 focus:border-emerald-400/50 focus:outline-none text-xs font-mono text-white placeholder:text-white/30"
+                    className="flex-1 px-3 py-2 rounded-xl bg-[#050508] border border-white/10 focus:border-emerald-400/50 focus:outline-none text-xs font-mono text-white placeholder:text-glyph-muted"
                   />
                   <button
                     type="submit"
@@ -759,7 +758,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             <h3 className="text-[13px] font-semibold text-white group-hover:text-emerald-200 transition-colors truncate">
                               {model.name}
                             </h3>
-                            <span className="text-[10px] font-mono text-white/40 shrink-0">
+                            <span className="text-[10px] font-mono text-glyph-muted shrink-0">
                               {model.sizeLabel}
                             </span>
                           </div>
@@ -769,7 +768,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         </div>
 
                         <div className="space-y-2">
-                          <div className="flex items-center justify-between text-[10px] font-mono text-white/40">
+                          <div className="flex items-center justify-between text-[10px] font-mono text-glyph-muted">
                             <span>KhronosGroup Official</span>
                             <span className="px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/10">
                               {model.license}
@@ -808,7 +807,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <h3 className="text-xs sm:text-sm font-semibold text-white">
                       Archivi 3D CC0 / Gratuiti Consigliati
                     </h3>
-                    <p className="text-[11px] text-white/45">
+                    <p className="text-[11px] text-glyph-muted">
                       Scarica modelli .GLB / .GLTF / .OBJ gratuiti e trascinali nello Studio con il pulsante Importa.
                     </p>
                   </div>
@@ -831,13 +830,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           >
                             {src.name}
                           </span>
-                          <ExternalLink className="w-3.5 h-3.5 text-white/40 group-hover:text-white transition-colors shrink-0" />
+                          <ExternalLink className="w-3.5 h-3.5 text-glyph-muted group-hover:text-white transition-colors shrink-0" />
                         </div>
                         <p className="text-[11px] leading-relaxed text-white/55 mt-1.5">
                           {src.description}
                         </p>
                       </div>
-                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-white/40 pt-1 border-t border-white/[0.06]">
+                      <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-glyph-muted pt-1 border-t border-white/[0.06]">
                         <span>{src.license}</span>
                         <span>{src.formats}</span>
                       </div>
@@ -850,11 +849,11 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-2.5 bg-[#050507] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-white/40">
+        <div className="px-5 py-2.5 bg-[#050507] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-glyph-muted">
           <span>Tutti i modelli 3D e SVG sono renderizzati 100% client-side in WebGL + PBR.</span>
           <span className="hidden sm:inline">Premi ESC per chiudere</span>
         </div>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 };

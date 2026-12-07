@@ -651,6 +651,8 @@ const NodeSlider: React.FC<NodeSliderProps> = ({
     </div>
     <input
       type="range"
+      aria-label={label}
+      aria-valuetext={display}
       min={min}
       max={max}
       step={step}
@@ -696,7 +698,7 @@ const NodeTogglePill: React.FC<NodeTogglePillProps> = ({
         ? accent === 'purple'
           ? 'bg-purple-500/20 border-purple-400/50 text-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.2)]'
           : 'bg-sky-500/20 border-sky-400/50 text-sky-200 shadow-[0_0_12px_rgba(56,189,248,0.2)]'
-        : 'bg-white/[0.03] border-white/10 text-white/50 hover:text-white/80 hover:border-white/20'
+        : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white/80 hover:border-white/20'
     }`}
   >
     <span className="truncate">{label}</span>
@@ -782,7 +784,7 @@ const NodeCardShell: React.FC<NodeCardShellProps> = ({
             <div className="text-[11px] font-semibold text-white tracking-tight truncate">
               {title}
             </div>
-            <div className="text-[9px] font-mono uppercase tracking-wider text-white/45 truncate">
+            <div className="text-[9px] font-mono uppercase tracking-wider text-glyph-muted truncate">
               {subtitle}
             </div>
           </div>
@@ -819,8 +821,9 @@ const SourceNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
       }
     >
       <div className="space-y-1">
-        <label className="block text-[10px] text-white/60">Active Scene</label>
+        <label htmlFor="ng-active-scene" className="block text-[10px] text-white/60">Active Scene</label>
         <select
+          id="ng-active-scene"
           value={config.scene}
           onChange={(e) => onChange({ scene: e.target.value as SceneId })}
           onPointerDown={(e) => e.stopPropagation()}
@@ -832,7 +835,7 @@ const SourceNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
             </option>
           ))}
         </select>
-        <p className="text-[9.5px] text-white/40 leading-snug line-clamp-2 pt-0.5">
+        <p className="text-[9.5px] text-glyph-muted leading-snug line-clamp-2 pt-0.5">
           {activeScene.description}
         </p>
       </div>
@@ -1093,7 +1096,7 @@ const AudioFftRouterNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected
             { label: 'T', ref: trebleBarRef, grad: 'from-sky-500 to-cyan-200' },
           ].map((meter) => (
             <div key={meter.label} className="flex items-center gap-1">
-              <span className="text-[8px] font-mono text-white/40">{meter.label}</span>
+              <span className="text-[8px] font-mono text-glyph-muted">{meter.label}</span>
               <div className="h-1 flex-1 rounded-full bg-white/[0.08] overflow-hidden">
                 <div
                   ref={meter.ref}
@@ -1120,6 +1123,7 @@ const AudioFftRouterNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected
               {band.label.split(' ')[0]}
             </span>
             <select
+              aria-label={`Destinazione audio ${band.label.split(' ')[0]}`}
               value={config.audioRouting[band.key]}
               disabled={!audioConnected}
               onChange={(e) => updateRoute(band.key, e.target.value as AudioTarget)}
@@ -1363,8 +1367,9 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       />
 
       <div className="space-y-1">
-        <label className="block text-[10px] text-white/60">Character Ramp</label>
+        <label htmlFor="ng-char-ramp" className="block text-[10px] text-white/60">Character Ramp</label>
         <select
+          id="ng-char-ramp"
           value={config.rampId}
           onChange={(e) => onChange({ rampId: e.target.value as AsciiRampId })}
           onPointerDown={(e) => e.stopPropagation()}
@@ -1549,7 +1554,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
                 className={`nodrag nopan py-1 rounded-md text-[10px] font-mono capitalize transition-all cursor-pointer ${
                   active
                     ? 'bg-sky-500/25 text-white border border-sky-400/45 shadow-[0_0_10px_rgba(56,189,248,0.2)]'
-                    : 'text-white/50 hover:text-white/80 border border-transparent'
+                    : 'text-glyph-muted hover:text-white/80 border border-transparent'
                 }`}
               >
                 {mode === 'palette' ? 'Palette Map' : 'Source RGB'}
@@ -1562,7 +1567,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-[10px]">
           <span className="text-white/60">Quick Palettes</span>
-          <span className="font-mono text-[9px] text-white/40">{PALETTE_PRESETS.length} presets</span>
+          <span className="font-mono text-[9px] text-glyph-muted">{PALETTE_PRESETS.length} presets</span>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           {PALETTE_PRESETS.map((preset) => {
@@ -1607,7 +1612,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         className="pt-1.5 border-t border-white/8 space-y-1.5"
       >
         <div className="flex items-center justify-between text-[9px] font-mono">
-          <span className="text-white/50 uppercase tracking-wider">LIVE SIGNAL</span>
+          <span className="text-glyph-muted uppercase tracking-wider">LIVE SIGNAL</span>
           <span ref={outReadoutRef} className="text-cyan-300 tabular-nums">
             24%
           </span>
@@ -1648,7 +1653,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       </div>
 
       <div className="pt-1 border-t border-white/8 space-y-1">
-        <div className="flex items-center justify-between text-[9.5px] font-mono text-white/45">
+        <div className="flex items-center justify-between text-[9.5px] font-mono text-glyph-muted">
           <span>ACTIVE SPECTRUM</span>
           <span className="text-sky-300/80">60 FPS GPU</span>
         </div>
@@ -1759,6 +1764,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
               onClick={() => onDeleteLfo(id)}
               onPointerDown={(e) => e.stopPropagation()}
               title="Rimuovi nodo LFO"
+              aria-label="Rimuovi nodo LFO"
               className="nodrag nopan p-1 rounded-md bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 text-red-300 transition-colors cursor-pointer"
             >
               <Trash2 className="w-2.5 h-2.5" />
@@ -1868,6 +1874,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] text-white/65 shrink-0">Target</span>
           <select
+            aria-label="Parametro target LFO"
             value={lfo.target}
             onChange={(e) => onUpdateLfo(id, { target: e.target.value as LfoTarget })}
             onPointerDown={(e) => e.stopPropagation()}
@@ -2777,7 +2784,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
                 NO-CODE GPU
               </span>
             </div>
-            <p className="text-[10px] text-white/45 hidden md:block">
+            <p className="text-[10px] text-glyph-muted hidden md:block">
               Drag handles to wire · Double-click or press Del on a cable to bypass stage
             </p>
           </div>
@@ -2796,7 +2803,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-mono border transition-all ${
               lfoNodes.length >= MAX_LFO_NODES
-                ? 'bg-emerald-500/5 border-white/10 text-white/30 cursor-not-allowed'
+                ? 'bg-emerald-500/5 border-white/10 text-glyph-muted cursor-not-allowed'
                 : 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/45 text-emerald-200 hover:text-white shadow-[0_0_14px_rgba(52,211,153,0.18)] cursor-pointer'
             }`}
           >
@@ -2807,7 +2814,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
             </span>
           </button>
 
-          <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-white/40 mx-0.5">
+          <span className="hidden xl:inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-glyph-muted mx-0.5">
             <Wand2 className="w-3 h-3 text-purple-400" />
             Recipes:
           </span>
@@ -2828,7 +2835,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
                   className={`w-2 h-2 rounded-full bg-gradient-to-r ${recipe.accent} shrink-0`}
                 />
                 <span>{recipe.name}</span>
-                <span className="hidden lg:inline text-[9px] font-mono text-white/40 group-hover:text-sky-300/80">
+                <span className="hidden lg:inline text-[9px] font-mono text-glyph-muted group-hover:text-sky-300/80">
                   {recipe.badge}
                 </span>
               </button>
@@ -2903,7 +2910,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
         {/* Bottom Signal Pipeline Status Pill */}
         <div className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 z-10 hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#090c14]/90 border border-white/10 backdrop-blur-md text-[10px] font-mono">
           <span className="text-sky-300">SRC</span>
-          <span className="text-white/30">→</span>
+          <span className="text-glyph-muted">→</span>
           <span
             className={
               connectivity.geometryConnected ? 'text-sky-300' : 'text-amber-300 line-through'
@@ -2911,7 +2918,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
           >
             WARP
           </span>
-          <span className="text-white/30">→</span>
+          <span className="text-glyph-muted">→</span>
           <span
             className={
               connectivity.vfxConnected ? 'text-purple-300' : 'text-amber-300 line-through'
@@ -2919,18 +2926,18 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
           >
             VFX
           </span>
-          <span className="text-white/30">→</span>
+          <span className="text-glyph-muted">→</span>
           <span className="text-sky-300">ASCII HD</span>
-          <span className="text-white/30">→</span>
+          <span className="text-glyph-muted">→</span>
           <span className="text-emerald-300">OUT</span>
-          <span className="mx-1 text-white/20">|</span>
-          <span className={connectivity.audioConnected ? 'text-purple-300' : 'text-white/35'}>
+          <span className="mx-1 text-glyph-muted">|</span>
+          <span className={connectivity.audioConnected ? 'text-purple-300' : 'text-glyph-muted'}>
             FFT {connectivity.audioConnected ? 'ON' : 'OFF'}
           </span>
           {lfoNodes.length > 0 && (
             <>
-              <span className="mx-1 text-white/20">|</span>
-              <span className={hasEnabledLfo ? 'text-emerald-300' : 'text-white/35'}>
+              <span className="mx-1 text-glyph-muted">|</span>
+              <span className={hasEnabledLfo ? 'text-emerald-300' : 'text-glyph-muted'}>
                 LFO {enabledLfoCount}/{lfoNodes.length}
               </span>
             </>

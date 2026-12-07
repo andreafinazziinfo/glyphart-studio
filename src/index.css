@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/*
+ * Theme tokens (accessibility, WCAG 2.2 AA).
+ * --color-glyph-muted replaces the former text-white/20..50 utilities: white at 60% on the
+ * studio surfaces (#050507..#1d1d22) gives >= 5.4:1 (AA needs 4.5:1 for text).
+ */
+@theme {
+  --color-glyph-muted: rgb(255 255 255 / 0.6);
+}
+
 @layer base {
   html,
   body,
@@ -65,4 +74,35 @@ input[type="range"].studio-slider::-moz-range-thumb {
 }
 .studio-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.4);
+}
+
+/* Keyboard focus: a visible ring everywhere (inputs that use `focus:outline-none` included). */
+:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 2px;
+}
+
+input[type="range"].studio-slider:focus-visible {
+  outline: 2px solid #7dd3fc;
+  outline-offset: 5px;
+}
+
+input[type="range"].studio-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.55), 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+input[type="range"].studio-slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.55), 0 0 10px rgba(56, 189, 248, 0.65);
+}
+
+/* Respect the OS "reduce motion" setting for UI chrome (the WebGL art canvas is JS-driven and untouched). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

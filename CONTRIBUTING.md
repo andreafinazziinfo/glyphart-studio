@@ -31,6 +31,10 @@ npm run test:e2e    # Playwright WebGL smoke suite (needs: npx playwright instal
 
 CI runs the same checks on Node 22 and 24, plus the E2E suite and CodeQL.
 
+Set `PLAYWRIGHT_PORT` (default 4173) when several Playwright runs share a machine, so each uses its own preview server.
+
+Golden frames (`e2e/golden/`) compare the ASCII grids of `AsciiWebGLEngine.renderStep` (exact text, fixed seed and simulated clock) and the bytes of the exports against `e2e/golden/baselines/`. After an intentional rendering change, regenerate them with `npm run test:e2e:golden:update` (`UPDATE_GOLDEN=1`), review the baseline diff like any other code, and commit it. Coverage thresholds in `vitest.config.ts` and the axe baseline in `e2e/a11y/baseline.json` are ratchets: raise them when the numbers improve, never lower them to make a PR pass.
+
 ## Definition of Done
 
 The pull request template defines three tiers:
