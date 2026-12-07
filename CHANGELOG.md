@@ -7,6 +7,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ## [Unreleased]
 
 ### Added
+- Tests: characterization (golden master) suite for `AsciiWebGLEngine` on a recording fake WebGL2 context (77 tests, engine coverage 0.5% -> 91%, global lines 43.9% -> 55.4%, thresholds raised); CONTRIBUTING documents how baselines are regenerated in CI (TD-022, TD-023).
 - Governance: `AGENTS.md`, `CLAUDE.md`, `SECURITY.md`, `CODEOWNERS`, pull request template with Definition of Done per tier, retroactive ADR-001..006, technical debt ledger, runbooks, `LOCAL_ACTIONS.md` and `NEXT_SESSION.md` (Operational Engineering Framework, brownfield adoption).
 - CI: CodeQL analysis, Dependabot (npm and GitHub Actions, weekly, grouped minor/patch).
 - Release: tag-driven npm publish workflow with OIDC trusted publishing and provenance (`release-npm.yml`).
@@ -15,6 +16,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - npm metadata (`repository`, `homepage`, `bugs`, `publishConfig`) and `LICENSE` in both packages.
 
 ### Fixed
+- E2E: the Node Graph LFO spec no longer takes 35-42 s: the live render loop starved Playwright's rAF-based click checks, so specs that only touch the DOM now pause rendering (`pauseRendering`, TD-022).
 - Autosave now also tracks Paint and Node Graph edits (TD-008).
 - Microphone denied / unavailable / unsupported and undecodable audio files now show a toast (TD-009).
 - 3D shadows no longer use the removed `PCFSoftShadowMap` (now `PCFShadowMap` with `shadow.radius`); no more console warning on every 3D load (TD-007).
