@@ -32,6 +32,11 @@ import {
 import type { ThreeModelRenderer } from './ThreeModelRenderer';
 import { threeModelModule } from './threeModelLoader';
 import { logger } from '../utils/logger';
+import {
+  type AsciiCaptureInput,
+  buildAsciiFrameSvg,
+  buildAsciiFrameText,
+} from './asciiFrameCapture';
 
 const log = logger.scope('engine');
 
@@ -191,6 +196,12 @@ export class AsciiWebGLEngine {
   private lastPassCount = 0;
   private readonly pauseSources = new PauseSources(false);
   private dirtyWhilePaused = true;
+
+  // Per-frame state shared by the renderStep passes. Scalars and a reused object:
+  // the passes must not allocate per frame on the hot path.
+  private frameAudio: [number, number, number] = [0, 0, 0];
+  private frameAudioLevel = 0;
+  private readonly frameFx = { intensity: 0, scale: 0, bloom: 0, glitch: 0, rgbSplit: 0, kaleido: 0 };
 
   private onFps?: (fps: number) => void;
   private onAudioLevel?: (level: number) => void;
@@ -1253,27 +1264,66 @@ export class AsciiWebGLEngine {
 
   private renderStep(dt: number, now = performance.now(), trackFps = false) {
     if (trackFps && this.pauseSources.effective) {
-      if (now - this.telemetryTimer >= 400) {
-        this.onTelemetry?.({
-          fps: 0,
-          frameMs: 0,
-          passes: 0,
-          width: this.canvas.width,
-          height: this.canvas.height,
-          vramMb: this.estimateVramMb(),
-          pausedOffscreen: true,
-        });
-        this.telemetryFrames = 0;
-        this.telemetryFrameMsAcc = 0;
-        this.telemetryTimer = now;
-      }
+      this.reportPausedTelemetry(now);
       return;
     }
+    if (!this.isPipelineReady()) return;
 
-    const gl = this.gl;
-    if (
+    const tx = this.config.interactive ? this.mouse.x : 0.5;
+    const ty = this.config.interactive ? this.mouse.y : 0.5;
+    if (this.shouldSkipIdleFrame(trackFps, tx, ty)) return;
+
+    const frameStart = performance.now();
+    let passes = 0;
+
+    const effectiveTime = this.prepareFrameInputs(dt, trackFps, tx, ty);
+
+    const canComposite = Boolean(
+      this.overlayFBO && this.compositeFBOs[0] && this.compositeFBOs[1] && this.compositeProg
+    );
+    const activeLayers = canComposite ? this.getActiveOverlayLayers() : [];
+    const useCustomShader = Boolean(this.config.customShader?.enabled && this.customShaderProg);
+
+    // Sources (3D canvas, live video) + PASS 0: fluid ping-pong step
+    passes += this.renderSourcePasses(useCustomShader, activeLayers, effectiveTime, dt, trackFps);
+
+    // PASS 1: Base Layer (Live Custom GLSL Shader OR Active Procedural/3D/Media Scene) -> sceneFBO
+    this.renderBaseLayerPass(useCustomShader, effectiveTime);
+    passes++;
+
+    // PASS 1B & 1C: N-Layer Stack Compositor (up to 5 overlay layers via ping-pong compositeFBOs)
+    passes += this.compositeOverlayLayers(this.sceneFBO!, activeLayers, effectiveTime);
+    const compositedSceneTex = this.lastCompositedFBO!.texture;
+
+    // PASS 2: Motion Trails / Afterimage + Temporal Anti-Flicker Ping-Pong
+    const finalSceneTex = this.renderTrailsPass(compositedSceneTex);
+    passes++;
+
+    // PASS 3: Dual-Pass Separable Unreal Bloom (Extract+H -> V)
+    const bloomTex = this.renderBloomPasses(finalSceneTex);
+    passes += 2;
+
+    // PASS 4: Master Multi-Style Renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
+    this.renderMasterPass(finalSceneTex, bloomTex, effectiveTime);
+    passes++;
+    this.lastPassCount = passes;
+    this.frameIndex++;
+
+    const frameMs = performance.now() - frameStart;
+
+    if (trackFps) {
+      this.reportFrameTelemetry(now, frameMs);
+    }
+  }
+
+  /**
+   * Guard: a live context plus every program and FBO the mandatory passes use. The passes
+   * below rely on this check for their non-null assertions.
+   */
+  private isPipelineReady(): boolean {
+    return !(
       this.contextLost ||
-      !gl ||
+      !this.gl ||
       !this.sceneProg ||
       !this.fluidProg ||
       !this.trailsProg ||
@@ -1284,42 +1334,104 @@ export class AsciiWebGLEngine {
       !this.trailFBOs[1] ||
       !this.bloomFBOs[0] ||
       !this.bloomFBOs[1]
-    ) {
-      return;
+    );
+  }
+
+  /** Zero idle GPU burn when the user paused playback and orbit/pointer damping has settled. */
+  private shouldSkipIdleFrame(trackFps: boolean, tx: number, ty: number): boolean {
+    return shouldSkipFrame({
+      trackFps,
+      playing: this.config.playing,
+      dirty: this.dirtyWhilePaused,
+      settled: isSettled([
+        [this.orbit.syaw, this.orbit.yaw],
+        [this.orbit.spitch, this.orbit.pitch],
+        [this.mouse.sx, tx],
+        [this.mouse.sy, ty],
+      ]),
+      liveSource: this.hasLiveSource(),
+    });
+  }
+
+  /**
+   * Input stage: advances the clock, damps pointer/orbit, samples audio (reporting the level
+   * every third live frame) and computes the audio-routed effective params.
+   * Returns the effective (loop-remapped) time for this frame.
+   */
+  private prepareFrameInputs(dt: number, trackFps: boolean, tx: number, ty: number): number {
+    this.advanceSimClock(dt, trackFps);
+    const effectiveTime = this.getEffectiveTime();
+    this.dampPointerAndOrbit(dt, tx, ty);
+
+    this.sampleFrameAudio(dt);
+    if (trackFps && this.onAudioLevel && this.fpsFrames % 3 === 0) {
+      this.onAudioLevel(this.frameAudioLevel);
     }
 
-    const tx = this.config.interactive ? this.mouse.x : 0.5;
-    const ty = this.config.interactive ? this.mouse.y : 0.5;
+    this.computeEffectiveParams();
+    return effectiveTime;
+  }
 
-    // Zero idle GPU burn when user paused playback and orbit/pointer damping has settled
+  /**
+   * Source stage: refreshes the 3D canvas and live video textures and steps the fluid
+   * simulation when a base or overlay layer uses them. Returns the passes drawn (0 or 1).
+   */
+  private renderSourcePasses(
+    useCustomShader: boolean,
+    activeLayers: ActiveOverlayLayer[],
+    effectiveTime: number,
+    dt: number,
+    trackFps: boolean
+  ): number {
+    if (this.sceneInUse('model_3d', useCustomShader, activeLayers)) {
+      this.updateThreeSource(effectiveTime, dt, trackFps);
+    }
+    if (this.sceneInUse('media_upload', useCustomShader, activeLayers)) {
+      this.uploadLiveVideoFrame();
+    }
     if (
-      shouldSkipFrame({
-        trackFps,
-        playing: this.config.playing,
-        dirty: this.dirtyWhilePaused,
-        settled: isSettled([
-          [this.orbit.syaw, this.orbit.yaw],
-          [this.orbit.spitch, this.orbit.pitch],
-          [this.mouse.sx, tx],
-          [this.mouse.sy, ty],
-        ]),
-        liveSource: this.hasLiveSource(),
-      })
+      this.sceneInUse('fluid_swirl', useCustomShader, activeLayers) &&
+      this.fluidFBOs[0] &&
+      this.fluidFBOs[1]
     ) {
+      this.renderFluidPass(effectiveTime);
+      return 1;
+    }
+    return 0;
+  }
+
+  /** PASS 1: base layer into sceneFBO, either the live custom GLSL shader or the active scene. */
+  private renderBaseLayerPass(useCustomShader: boolean, effectiveTime: number): void {
+    const sceneFBO = this.sceneFBO!;
+    if (useCustomShader && this.customShaderProg) {
+      this.renderCustomShaderPass(sceneFBO, this.customShaderProg, effectiveTime);
       return;
     }
+    const fx = this.frameFx;
+    this.renderScenePass(
+      sceneFBO,
+      this.config.scene,
+      effectiveTime,
+      fx.scale,
+      fx.intensity,
+      this.frameAudio,
+      fx.kaleido,
+      true
+    );
+  }
 
-    const frameStart = performance.now();
-    let passes = 0;
 
+  /** Simulation clock: advances for deterministic frames or while playing; a paused live frame clears the dirty flag. */
+  private advanceSimClock(dt: number, trackFps: boolean): void {
     if (this.config.playing || !trackFps) {
       this.simTime += dt * this.config.speed;
     } else {
       this.dirtyWhilePaused = false;
     }
+  }
 
-    const effectiveTime = this.getEffectiveTime();
-
+  /** Exponential damping of pointer (with velocity) and orbit toward their targets. */
+  private dampPointerAndOrbit(dt: number, tx: number, ty: number): void {
     const damp = 1 - Math.exp(-dt * 6.5);
     const prevSx = this.mouse.sx;
     const prevSy = this.mouse.sy;
@@ -1330,10 +1442,13 @@ export class AsciiWebGLEngine {
 
     this.orbit.syaw += (this.orbit.yaw - this.orbit.syaw) * damp;
     this.orbit.spitch += (this.orbit.pitch - this.orbit.spitch) * damp;
+  }
 
-    // Sample Audio FFT (or consume deterministic offline FFT override when exporting)
-    let audio: [number, number, number];
-    let audioLevel: number;
+  /**
+   * Samples the audio FFT (or consumes the deterministic offline override when exporting)
+   * into frameAudio / frameAudioLevel. Allocates exactly what the inline code did.
+   */
+  private sampleFrameAudio(dt: number): void {
     if (this.offlineAudioOverride) {
       const safeGain =
         Number.isFinite(this.config.audioGain) && this.config.audioGain >= 0
@@ -1343,164 +1458,174 @@ export class AsciiWebGLEngine {
       const bass = Math.min(1.5, o.bass * safeGain);
       const mid = Math.min(1.5, o.mid * safeGain);
       const treble = Math.min(1.5, o.treble * safeGain);
-      audio = [bass, mid, treble];
-      audioLevel = Math.min(1, Math.max(o.level * safeGain, o.beat * 0.5));
+      this.frameAudio = [bass, mid, treble];
+      this.frameAudioLevel = Math.min(1, Math.max(o.level * safeGain, o.beat * 0.5));
     } else if (this.config.audioReactive) {
-      audio = this.audioEngine.sample(this.config.audioGain, dt);
-      audioLevel = Math.min(1, audio[0] * 0.65 + audio[1] * 0.35);
+      const audio = this.audioEngine.sample(this.config.audioGain, dt);
+      this.frameAudio = audio;
+      this.frameAudioLevel = Math.min(1, audio[0] * 0.65 + audio[1] * 0.35);
     } else {
-      audio = [0, 0, 0];
-      audioLevel = 0;
+      this.frameAudio = [0, 0, 0];
+      this.frameAudioLevel = 0;
     }
+  }
 
-    if (trackFps && this.onAudioLevel && this.fpsFrames % 3 === 0) {
-      this.onAudioLevel(audioLevel);
-    }
+  /** Sum of the audio bands routed to `target` for the current frame. */
+  private routedAudio(target: AudioTarget): number {
+    const audio = this.frameAudio;
+    let sum = 0;
+    if (this.config.audioRouting.bass === target) sum += audio[0];
+    if (this.config.audioRouting.mid === target) sum += audio[1];
+    if (this.config.audioRouting.treble === target) sum += audio[2];
+    return sum;
+  }
 
-    const routed = (target: AudioTarget): number => {
-      let sum = 0;
-      if (this.config.audioRouting.bass === target) sum += audio[0];
-      if (this.config.audioRouting.mid === target) sum += audio[1];
-      if (this.config.audioRouting.treble === target) sum += audio[2];
-      return sum;
-    };
-
-    const effIntensity = Math.min(2.6, this.config.intensity + routed('intensity') * 0.65);
-    const effScale = Math.min(2.4, this.config.scale + routed('scale') * 0.35);
-    const effBloom = Math.min(1.3, this.config.bloom + routed('bloom') * 0.55);
-    const effGlitch = Math.min(1.0, this.config.glitch + routed('glitch') * 0.65);
-    const effRgbSplit = Math.min(1.0, this.config.rgbSplit + routed('rgbSplit') * 0.6);
-    const effKaleido =
+  /** Config values boosted by routed audio and clamped, written into the reused frameFx. */
+  private computeEffectiveParams(): void {
+    const fx = this.frameFx;
+    fx.intensity = Math.min(2.6, this.config.intensity + this.routedAudio('intensity') * 0.65);
+    fx.scale = Math.min(2.4, this.config.scale + this.routedAudio('scale') * 0.35);
+    fx.bloom = Math.min(1.3, this.config.bloom + this.routedAudio('bloom') * 0.55);
+    fx.glitch = Math.min(1.0, this.config.glitch + this.routedAudio('glitch') * 0.65);
+    fx.rgbSplit = Math.min(1.0, this.config.rgbSplit + this.routedAudio('rgbSplit') * 0.6);
+    fx.kaleido =
       this.config.kaleidoscope >= 2
         ? this.config.kaleidoscope
-        : routed('kaleidoscope') > 0.35
+        : this.routedAudio('kaleidoscope') > 0.35
           ? 6
           : 0;
+  }
 
-    const canComposite = Boolean(
-      this.overlayFBO && this.compositeFBOs[0] && this.compositeFBOs[1] && this.compositeProg
-    );
-    const activeLayers = canComposite ? this.getActiveOverlayLayers() : [];
-    const useCustomShader = Boolean(this.config.customShader?.enabled && this.customShaderProg);
+  /** True when `scene` feeds the base layer (unless a custom shader replaces it) or any active overlay layer. */
+  private sceneInUse(
+    scene: SceneId,
+    useCustomShader: boolean,
+    activeLayers: ActiveOverlayLayer[]
+  ): boolean {
+    if (!useCustomShader && this.config.scene === scene) return true;
+    for (let i = 0; i < activeLayers.length; i++) {
+      if (activeLayers[i].scene === scene) return true;
+    }
+    return false;
+  }
 
-    const needsModel3D =
-      (!useCustomShader && this.config.scene === 'model_3d') ||
-      activeLayers.some((layer) => layer.scene === 'model_3d');
-    const needsMediaUpload =
-      (!useCustomShader && this.config.scene === 'media_upload') ||
-      activeLayers.some((layer) => layer.scene === 'media_upload');
-    const needsFluid =
-      (!useCustomShader && this.config.scene === 'fluid_swirl') ||
-      activeLayers.some((layer) => layer.scene === 'fluid_swirl');
-
-    // Update Three.js 3D Studio canvas when active on base or overlay layers (dedicated threeTex avoids mediaTex collision)
-    if (needsModel3D && !this.threeRenderer) {
+  /**
+   * Source: renders the Three.js 3D Studio canvas into its dedicated threeTex (avoids a
+   * mediaTex collision). Starts the lazy chunk load on first use (ADR-007).
+   */
+  private updateThreeSource(effectiveTime: number, dt: number, trackFps: boolean): void {
+    const gl = this.gl!;
+    if (!this.threeRenderer) {
       this.ensureThreeRenderer();
     }
-    if (needsModel3D && this.threeRenderer && this.threeTex) {
-      this.threeRenderer.render(
-        effectiveTime,
-        this.config.playing || !trackFps ? dt * this.config.speed : 0,
-        this.orbit.syaw,
-        this.orbit.spitch,
-        effScale,
-        effIntensity,
-        audio,
-        this.config.pose,
-        audioLevel,
-        this.config.pbrEnvironment ?? true,
-        this.config.vrmLipSync ?? true
-      );
-      this.threeWidth = this.threeRenderer.canvas.width;
-      this.threeHeight = this.threeRenderer.canvas.height;
-      gl.bindTexture(gl.TEXTURE_2D, this.threeTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.threeRenderer.canvas);
-    }
+    if (!this.threeRenderer || !this.threeTex) return;
+    this.threeRenderer.render(
+      effectiveTime,
+      this.config.playing || !trackFps ? dt * this.config.speed : 0,
+      this.orbit.syaw,
+      this.orbit.spitch,
+      this.frameFx.scale,
+      this.frameFx.intensity,
+      this.frameAudio,
+      this.config.pose,
+      this.frameAudioLevel,
+      this.config.pbrEnvironment ?? true,
+      this.config.vrmLipSync ?? true
+    );
+    this.threeWidth = this.threeRenderer.canvas.width;
+    this.threeHeight = this.threeRenderer.canvas.height;
+    gl.bindTexture(gl.TEXTURE_2D, this.threeTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.threeRenderer.canvas);
+  }
 
-    // Upload live video/webcam frame if active on base or overlay layers
+  /** Source: uploads the current live video/webcam frame into mediaTex once it has data. */
+  private uploadLiveVideoFrame(): void {
+    const gl = this.gl!;
     if (
-      needsMediaUpload &&
-      this.mediaSource instanceof HTMLVideoElement &&
-      this.mediaSource.readyState >= 2 &&
-      this.mediaTex
+      !(
+        this.mediaSource instanceof HTMLVideoElement &&
+        this.mediaSource.readyState >= 2 &&
+        this.mediaTex
+      )
     ) {
-      this.mediaWidth = this.mediaSource.videoWidth || this.mediaWidth;
-      this.mediaHeight = this.mediaSource.videoHeight || this.mediaHeight;
-      gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mediaSource);
+      return;
     }
+    this.mediaWidth = this.mediaSource.videoWidth || this.mediaWidth;
+    this.mediaHeight = this.mediaSource.videoHeight || this.mediaHeight;
+    gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mediaSource);
+  }
 
-    // PASS 0: Fluid ping-pong step
-    if (needsFluid && this.fluidFBOs[0] && this.fluidFBOs[1]) {
-      const readFBO = this.fluidFBOs[this.fluidPing]!;
-      const writeFBO = this.fluidFBOs[1 - this.fluidPing]!;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, writeFBO.framebuffer);
-      gl.viewport(0, 0, writeFBO.width, writeFBO.height);
-      gl.useProgram(this.fluidProg);
-      this.bindQuad(this.fluidProg);
+  /** PASS 0: one fluid simulation step, ping-ponging fluidFBOs (both must exist). */
+  private renderFluidPass(effectiveTime: number): void {
+    const gl = this.gl!;
+    const prog = this.fluidProg!;
+    const audio = this.frameAudio;
+    const readFBO = this.fluidFBOs[this.fluidPing]!;
+    const writeFBO = this.fluidFBOs[1 - this.fluidPing]!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, writeFBO.framebuffer);
+    gl.viewport(0, 0, writeFBO.width, writeFBO.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
 
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, readFBO.texture);
-      gl.uniform1i(this.uLoc(this.fluidProg, 'u_prev'), 0);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_resolution'), writeFBO.width, writeFBO.height);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_time'), effectiveTime);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_mouse'), this.mouse.sx, this.mouse.sy);
-      gl.uniform2f(this.uLoc(this.fluidProg, 'u_mouseVel'), this.mouse.vx, this.mouse.vy);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_intensity'), effIntensity);
-      gl.uniform1f(this.uLoc(this.fluidProg, 'u_scale'), effScale);
-      gl.uniform3f(this.uLoc(this.fluidProg, 'u_audio'), audio[0], audio[1], audio[2]);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      this.fluidPing = 1 - this.fluidPing;
-      passes++;
-    }
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, readFBO.texture);
+    gl.uniform1i(this.uLoc(prog, 'u_prev'), 0);
+    gl.uniform2f(this.uLoc(prog, 'u_resolution'), writeFBO.width, writeFBO.height);
+    gl.uniform1f(this.uLoc(prog, 'u_time'), effectiveTime);
+    gl.uniform2f(this.uLoc(prog, 'u_mouse'), this.mouse.sx, this.mouse.sy);
+    gl.uniform2f(this.uLoc(prog, 'u_mouseVel'), this.mouse.vx, this.mouse.vy);
+    gl.uniform1f(this.uLoc(prog, 'u_intensity'), this.frameFx.intensity);
+    gl.uniform1f(this.uLoc(prog, 'u_scale'), this.frameFx.scale);
+    gl.uniform3f(this.uLoc(prog, 'u_audio'), audio[0], audio[1], audio[2]);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.fluidPing = 1 - this.fluidPing;
+  }
 
-    // PASS 1: Base Layer (Live Custom GLSL Shader OR Active Procedural/3D/Media Scene) -> sceneFBO
-    if (useCustomShader && this.customShaderProg) {
-      gl.bindFramebuffer(gl.FRAMEBUFFER, this.sceneFBO.framebuffer);
-      gl.viewport(0, 0, this.sceneFBO.width, this.sceneFBO.height);
-      gl.useProgram(this.customShaderProg);
-      this.bindQuad(this.customShaderProg);
-      gl.uniform1f(this.uLoc(this.customShaderProg, 'iTime'), effectiveTime);
-      gl.uniform2f(
-        this.uLoc(this.customShaderProg, 'iResolution'),
-        this.sceneFBO.width,
-        this.sceneFBO.height
-      );
-      gl.uniform4f(
-        this.uLoc(this.customShaderProg, 'iMouse'),
-        this.mouse.sx * this.sceneFBO.width,
-        this.mouse.sy * this.sceneFBO.height,
-        this.mouse.x * this.sceneFBO.width,
-        this.mouse.y * this.sceneFBO.height
-      );
-      gl.uniform3f(this.uLoc(this.customShaderProg, 'u_audio'), audio[0], audio[1], audio[2]);
-      gl.uniform1f(this.uLoc(this.customShaderProg, 'iFrame'), this.frameIndex);
-      for (const [name, defaultVal] of Object.entries(this.customUniformDefaults)) {
-        const loc = this.uLoc(this.customShaderProg, name);
-        if (loc !== null) {
-          const val = this.customUniformValues[name];
-          gl.uniform1f(loc, Number.isFinite(val) ? val : defaultVal);
-        }
+  /** PASS 1 (custom GLSL): Shadertoy-style uniforms plus @slider uniforms into the scene target. */
+  private renderCustomShaderPass(target: FBO, prog: WebGLProgram, effectiveTime: number): void {
+    const gl = this.gl!;
+    const audio = this.frameAudio;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+    gl.viewport(0, 0, target.width, target.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+    gl.uniform1f(this.uLoc(prog, 'iTime'), effectiveTime);
+    gl.uniform2f(this.uLoc(prog, 'iResolution'), target.width, target.height);
+    gl.uniform4f(
+      this.uLoc(prog, 'iMouse'),
+      this.mouse.sx * target.width,
+      this.mouse.sy * target.height,
+      this.mouse.x * target.width,
+      this.mouse.y * target.height
+    );
+    gl.uniform3f(this.uLoc(prog, 'u_audio'), audio[0], audio[1], audio[2]);
+    gl.uniform1f(this.uLoc(prog, 'iFrame'), this.frameIndex);
+    for (const [name, defaultVal] of Object.entries(this.customUniformDefaults)) {
+      const loc = this.uLoc(prog, name);
+      if (loc !== null) {
+        const val = this.customUniformValues[name];
+        gl.uniform1f(loc, Number.isFinite(val) ? val : defaultVal);
       }
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      passes++;
-    } else {
-      this.renderScenePass(
-        this.sceneFBO,
-        this.config.scene,
-        effectiveTime,
-        effScale,
-        effIntensity,
-        audio,
-        effKaleido,
-        true
-      );
-      passes++;
     }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
 
-    // PASS 1B & 1C: N-Layer Stack Compositor (up to 5 overlay layers via ping-pong compositeFBOs)
-    let currentSourceFBO: FBO = this.sceneFBO;
+  /**
+   * PASS 1B/1C: N-layer stack compositor. Each active layer renders into overlayFBO and is
+   * blended over the running result, ping-ponging compositeFBOs. Stores the final target in
+   * lastCompositedFBO (read back by captureAsciiFrame) and returns the number of passes drawn.
+   */
+  private compositeOverlayLayers(
+    baseFBO: FBO,
+    activeLayers: ActiveOverlayLayer[],
+    effectiveTime: number
+  ): number {
+    const gl = this.gl!;
+    let passes = 0;
+    let currentSourceFBO: FBO = baseFBO;
     if (activeLayers.length > 0 && this.overlayFBO && this.compositeProg) {
+      const fx = this.frameFx;
       let ping = 0;
       for (const layer of activeLayers) {
         const targetCompositeFBO = this.compositeFBOs[ping];
@@ -1511,9 +1636,9 @@ export class AsciiWebGLEngine {
           layer.scene,
           effectiveTime * layer.speed,
           layer.scale,
-          effIntensity,
-          audio,
-          effKaleido,
+          fx.intensity,
+          this.frameAudio,
+          fx.kaleido,
           false
         );
         passes++;
@@ -1542,70 +1667,90 @@ export class AsciiWebGLEngine {
       }
     }
     this.lastCompositedFBO = currentSourceFBO;
-    const compositedSceneTex = currentSourceFBO.texture;
+    return passes;
+  }
 
-    // PASS 2: Motion Trails / Afterimage + Temporal Anti-Flicker Ping-Pong
+  /**
+   * PASS 2: motion trails / afterimage + temporal anti-flicker, ping-ponging trailFBOs.
+   * Returns the texture holding the trailed scene.
+   */
+  private renderTrailsPass(sceneTex: WebGLTexture): WebGLTexture {
+    const gl = this.gl!;
+    const prog = this.trailsProg!;
     const tRead = this.trailFBOs[this.trailPing]!;
     const tWrite = this.trailFBOs[1 - this.trailPing]!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, tWrite.framebuffer);
     gl.viewport(0, 0, tWrite.width, tWrite.height);
-    gl.useProgram(this.trailsProg);
-    this.bindQuad(this.trailsProg);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, compositedSceneTex);
-    gl.uniform1i(this.uLoc(this.trailsProg, 'u_curr'), 0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_curr'), 0);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, tRead.texture);
-    gl.uniform1i(this.uLoc(this.trailsProg, 'u_prev'), 1);
-    gl.uniform1f(this.uLoc(this.trailsProg, 'u_trails'), this.config.trails);
-    gl.uniform1f(this.uLoc(this.trailsProg, 'u_temporal'), this.config.temporalSmooth);
+    gl.uniform1i(this.uLoc(prog, 'u_prev'), 1);
+    gl.uniform1f(this.uLoc(prog, 'u_trails'), this.config.trails);
+    gl.uniform1f(this.uLoc(prog, 'u_temporal'), this.config.temporalSmooth);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     this.trailPing = 1 - this.trailPing;
-    passes++;
-    const finalSceneTex = this.trailFBOs[this.trailPing]!.texture;
+    return this.trailFBOs[this.trailPing]!.texture;
+  }
 
-    // PASS 3: Dual-Pass Separable Unreal Bloom (Extract+H -> V)
+  /**
+   * PASS 3: dual-pass separable bloom (extract + horizontal into bloomFBOs[0], vertical into
+   * bloomFBOs[1]). Always draws two passes; returns the blurred texture.
+   */
+  private renderBloomPasses(sceneTex: WebGLTexture): WebGLTexture {
+    const gl = this.gl!;
+    const prog = this.bloomProg!;
     const b0 = this.bloomFBOs[0]!;
     const b1 = this.bloomFBOs[1]!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, b0.framebuffer);
     gl.viewport(0, 0, b0.width, b0.height);
-    gl.useProgram(this.bloomProg);
-    this.bindQuad(this.bloomProg);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, finalSceneTex);
-    gl.uniform1i(this.uLoc(this.bloomProg, 'u_tex'), 0);
-    gl.uniform2f(this.uLoc(this.bloomProg, 'u_dir'), 1.8 / b0.width, 0.0);
-    gl.uniform1f(this.uLoc(this.bloomProg, 'u_extract'), 1.0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_tex'), 0);
+    gl.uniform2f(this.uLoc(prog, 'u_dir'), 1.8 / b0.width, 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_extract'), 1.0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    passes++;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, b1.framebuffer);
     gl.viewport(0, 0, b1.width, b1.height);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, b0.texture);
-    gl.uniform2f(this.uLoc(this.bloomProg, 'u_dir'), 0.0, 1.8 / b1.height);
-    gl.uniform1f(this.uLoc(this.bloomProg, 'u_extract'), 0.0);
+    gl.uniform2f(this.uLoc(prog, 'u_dir'), 0.0, 1.8 / b1.height);
+    gl.uniform1f(this.uLoc(prog, 'u_extract'), 0.0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    passes++;
+    return b1.texture;
+  }
 
-    // PASS 4: Master Multi-Style Renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
+  /**
+   * PASS 4: master multi-style renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
+   * to the default framebuffer at canvas size.
+   */
+  private renderMasterPass(sceneTex: WebGLTexture, bloomTex: WebGLTexture, effectiveTime: number): void {
+    const gl = this.gl!;
+    const prog = this.asciiProg!;
+    const fx = this.frameFx;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.useProgram(this.asciiProg);
-    this.bindQuad(this.asciiProg);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
 
     gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, finalSceneTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_sceneTex'), 0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_sceneTex'), 0);
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, b1.texture);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_bloomTex'), 1);
+    gl.bindTexture(gl.TEXTURE_2D, bloomTex);
+    gl.uniform1i(this.uLoc(prog, 'u_bloomTex'), 1);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.fillAtlasTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_fillAtlas'), 2);
+    gl.uniform1i(this.uLoc(prog, 'u_fillAtlas'), 2);
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, this.edgeAtlasTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_edgeAtlas'), 3);
+    gl.uniform1i(this.uLoc(prog, 'u_edgeAtlas'), 3);
 
     const cellW = this.config.cellSize * this.dpr;
     const cellH = this.config.cellSize * 1.48 * this.dpr;
@@ -1614,72 +1759,85 @@ export class AsciiWebGLEngine {
     const c2 = hexToRgbNormalized(this.config.colors[2]);
     const c3 = hexToRgbNormalized(this.config.colors[3]);
 
-    gl.uniform2f(this.uLoc(this.asciiProg, 'u_resolution'), this.canvas.width, this.canvas.height);
-    gl.uniform2f(this.uLoc(this.asciiProg, 'u_cell'), cellW, cellH);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_time'), effectiveTime);
+    gl.uniform2f(this.uLoc(prog, 'u_resolution'), this.canvas.width, this.canvas.height);
+    gl.uniform2f(this.uLoc(prog, 'u_cell'), cellW, cellH);
+    gl.uniform1f(this.uLoc(prog, 'u_time'), effectiveTime);
     gl.uniform1i(
-      this.uLoc(this.asciiProg, 'uRenderStyle'),
+      this.uLoc(prog, 'uRenderStyle'),
       RENDER_STYLE_INDEX[this.config.renderStyle] ?? 0
     );
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_edgeOn'), this.config.edgeDetection ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_edgeThreshold'), this.config.edgeThreshold);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_dither'), this.config.dithering ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_invert'), this.config.invert ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_ansiBg'), this.config.ansiBg ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_edgeOn'), this.config.edgeDetection ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_edgeThreshold'), this.config.edgeThreshold);
+    gl.uniform1f(this.uLoc(prog, 'u_dither'), this.config.dithering ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_invert'), this.config.invert ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_ansiBg'), this.config.ansiBg ? 1.0 : 0.0);
 
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_colorMode'), this.config.colorMode === 'source' ? 1 : 0);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c0'), c0[0], c0[1], c0[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c1'), c1[0], c1[1], c1[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c2'), c2[0], c2[1], c2[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c3'), c3[0], c3[1], c3[2]);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_contrast'), this.config.contrast);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_brightness'), this.config.brightness);
+    gl.uniform1i(this.uLoc(prog, 'u_colorMode'), this.config.colorMode === 'source' ? 1 : 0);
+    gl.uniform3f(this.uLoc(prog, 'u_c0'), c0[0], c0[1], c0[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c1'), c1[0], c1[1], c1[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c2'), c2[0], c2[1], c2[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c3'), c3[0], c3[1], c3[2]);
+    gl.uniform1f(this.uLoc(prog, 'u_contrast'), this.config.contrast);
+    gl.uniform1f(this.uLoc(prog, 'u_brightness'), this.config.brightness);
 
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_glow'), this.config.glow);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_bloom'), effBloom);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_rgbSplit'), effRgbSplit);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_glitch'), effGlitch);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_scanlines'), this.config.scanlines);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_vignette'), this.config.vignette);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_splitOn'), this.config.splitView ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_splitPos'), this.config.splitPos);
+    gl.uniform1f(this.uLoc(prog, 'u_glow'), this.config.glow);
+    gl.uniform1f(this.uLoc(prog, 'u_bloom'), fx.bloom);
+    gl.uniform1f(this.uLoc(prog, 'u_rgbSplit'), fx.rgbSplit);
+    gl.uniform1f(this.uLoc(prog, 'u_glitch'), fx.glitch);
+    gl.uniform1f(this.uLoc(prog, 'u_scanlines'), this.config.scanlines);
+    gl.uniform1f(this.uLoc(prog, 'u_vignette'), this.config.vignette);
+    gl.uniform1f(this.uLoc(prog, 'u_splitOn'), this.config.splitView ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_splitPos'), this.config.splitPos);
 
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    passes++;
-    this.lastPassCount = passes;
-    this.frameIndex++;
+  }
 
-    const frameMs = performance.now() - frameStart;
+  /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
+  private reportPausedTelemetry(now: number): void {
+    if (now - this.telemetryTimer < 400) return;
+    this.onTelemetry?.({
+      fps: 0,
+      frameMs: 0,
+      passes: 0,
+      width: this.canvas.width,
+      height: this.canvas.height,
+      vramMb: this.estimateVramMb(),
+      pausedOffscreen: true,
+    });
+    this.telemetryFrames = 0;
+    this.telemetryFrameMsAcc = 0;
+    this.telemetryTimer = now;
+  }
 
-    if (trackFps) {
-      this.fpsFrames++;
-      if (now - this.fpsTimer >= 500) {
-        const fps = Math.round((this.fpsFrames * 1000) / Math.max(1, now - this.fpsTimer));
-        this.onFps?.(fps);
-        this.fpsFrames = 0;
-        this.fpsTimer = now;
-      }
+  /** FPS (every 500 ms) and GPU telemetry (every 400 ms) for live, fps-tracked frames. */
+  private reportFrameTelemetry(now: number, frameMs: number): void {
+    this.fpsFrames++;
+    if (now - this.fpsTimer >= 500) {
+      const fps = Math.round((this.fpsFrames * 1000) / Math.max(1, now - this.fpsTimer));
+      this.onFps?.(fps);
+      this.fpsFrames = 0;
+      this.fpsTimer = now;
+    }
 
-      this.telemetryFrames++;
-      this.telemetryFrameMsAcc += frameMs;
-      if (now - this.telemetryTimer >= 400) {
-        const elapsed = Math.max(1, now - this.telemetryTimer);
-        const tFps = Math.round((this.telemetryFrames * 1000) / elapsed);
-        const avgFrameMs = Number((this.telemetryFrameMsAcc / Math.max(1, this.telemetryFrames)).toFixed(2));
-        const isPausedOffscreen = this.pauseSources.effective;
-        this.onTelemetry?.({
-          fps: tFps,
-          frameMs: avgFrameMs,
-          passes: this.lastPassCount,
-          width: this.canvas.width,
-          height: this.canvas.height,
-          vramMb: this.estimateVramMb(),
-          pausedOffscreen: isPausedOffscreen,
-        });
-        this.telemetryFrames = 0;
-        this.telemetryFrameMsAcc = 0;
-        this.telemetryTimer = now;
-      }
+    this.telemetryFrames++;
+    this.telemetryFrameMsAcc += frameMs;
+    if (now - this.telemetryTimer >= 400) {
+      const elapsed = Math.max(1, now - this.telemetryTimer);
+      const tFps = Math.round((this.telemetryFrames * 1000) / elapsed);
+      const avgFrameMs = Number((this.telemetryFrameMsAcc / Math.max(1, this.telemetryFrames)).toFixed(2));
+      const isPausedOffscreen = this.pauseSources.effective;
+      this.onTelemetry?.({
+        fps: tFps,
+        frameMs: avgFrameMs,
+        passes: this.lastPassCount,
+        width: this.canvas.width,
+        height: this.canvas.height,
+        vramMb: this.estimateVramMb(),
+        pausedOffscreen: isPausedOffscreen,
+      });
+      this.telemetryFrames = 0;
+      this.telemetryFrameMsAcc = 0;
+      this.telemetryTimer = now;
     }
   }
 
@@ -1783,11 +1941,15 @@ export class AsciiWebGLEngine {
     return { cols: targetCols, rows: targetRows, chars, colors, bgColors };
   }
 
-  public captureAsciiFrame(format: 'txt' | 'svg'): string {
+  /**
+   * Reads back the last composited scene (pre-trails, pre-ASCII) as 8-bit RGBA, converting
+   * float targets. Leaves the default framebuffer bound. Null when there is nothing to read.
+   */
+  private readCompositedScenePixels(): { pixels: Uint8Array; width: number; height: number } | null {
     const gl = this.gl;
-    if (this.contextLost || !gl) return '';
+    if (this.contextLost || !gl) return null;
     const sourceFBO = this.lastCompositedFBO ?? this.sceneFBO;
-    if (!sourceFBO) return '';
+    if (!sourceFBO) return null;
 
     const { width, height, framebuffer, isFloat } = sourceFBO;
     const pixels = new Uint8Array(width * height * 4);
@@ -1802,6 +1964,13 @@ export class AsciiWebGLEngine {
       gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { pixels, width, height };
+  }
+
+  public captureAsciiFrame(format: 'txt' | 'svg'): string {
+    const readback = this.readCompositedScenePixels();
+    if (!readback) return '';
+    const { pixels, width, height } = readback;
 
     const viewW = this.canvas.clientWidth || this.canvas.width || 640;
     const viewH = this.canvas.clientHeight || this.canvas.height || 360;
@@ -1814,490 +1983,19 @@ export class AsciiWebGLEngine {
     const c1 = hexToRgbNormalized(this.config.colors[1]);
     const c2 = hexToRgbNormalized(this.config.colors[2]);
     const c3 = hexToRgbNormalized(this.config.colors[3]);
-
-    const BAYER4 = [
-      0 / 16, 8 / 16, 2 / 16, 10 / 16,
-      12 / 16, 4 / 16, 14 / 16, 6 / 16,
-      3 / 16, 11 / 16, 1 / 16, 9 / 16,
-      15 / 16, 7 / 16, 13 / 16, 5 / 16,
-    ];
-    const BRAILLE_THRESH = [
-      0.5 / 8, 4.5 / 8,
-      6.5 / 8, 2.5 / 8,
-      3.5 / 8, 7.5 / 8,
-      5.5 / 8, 1.5 / 8,
-    ];
-
-    const bayer4 = (x: number, y: number): number => BAYER4[((y & 3) << 2) | (x & 3)];
-    const smoothstep = (e0: number, e1: number, x: number): number => {
-      const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
-      return t * t * (3 - 2 * t);
+    const input: AsciiCaptureInput = {
+      pixels,
+      width,
+      height,
+      viewW,
+      viewH,
+      cellPx,
+      cols,
+      rows,
+      ramp,
+      palette: [c0, c1, c2, c3],
+      config: this.config,
     };
-
-    const mapPaletteRgb = (t: number, rv: number, gv: number): [number, number, number] => {
-      const hueBias = Math.max(0, Math.min(1, ((rv - gv) / 255) * 0.45 + 0.5));
-      const mid0 = c1[0] + (c2[0] - c1[0]) * hueBias;
-      const mid1 = c1[1] + (c2[1] - c1[1]) * hueBias;
-      const mid2 = c1[2] + (c2[2] - c1[2]) * hueBias;
-      let r: number;
-      let g: number;
-      let b: number;
-      if (t < 0.35) {
-        const f = t / 0.35;
-        r = c0[0] + (c1[0] - c0[0]) * f;
-        g = c0[1] + (c1[1] - c0[1]) * f;
-        b = c0[2] + (c1[2] - c0[2]) * f;
-      } else if (t < 0.72) {
-        const f = (t - 0.35) / 0.37;
-        r = c1[0] + (mid0 - c1[0]) * f;
-        g = c1[1] + (mid1 - c1[1]) * f;
-        b = c1[2] + (mid2 - c1[2]) * f;
-      } else {
-        const f = (t - 0.72) / 0.28;
-        r = mid0 + (c3[0] - mid0) * f;
-        g = mid1 + (c3[1] - mid1) * f;
-        b = mid2 + (c3[2] - mid2) * f;
-      }
-      return [
-        Math.max(0, Math.min(255, Math.round(r * 255))),
-        Math.max(0, Math.min(255, Math.round(g * 255))),
-        Math.max(0, Math.min(255, Math.round(b * 255))),
-      ];
-    };
-
-    const resolveCellRgb = (
-      shaped: number,
-      rawLum: number,
-      rv: number,
-      gv: number,
-      bv: number
-    ): [number, number, number] => {
-      if (this.config.colorMode === 'source') {
-        const inv = 1 / Math.max(rawLum, 0.08);
-        const hi = smoothstep(0.75, 1.0, shaped) * 0.45;
-        const nr = Math.min(1, (rv / 255) * inv);
-        const ng = Math.min(1, (gv / 255) * inv);
-        const nb = Math.min(1, (bv / 255) * inv);
-        return [
-          Math.max(0, Math.min(255, Math.round((nr + (1 - nr) * hi) * 255))),
-          Math.max(0, Math.min(255, Math.round((ng + (1 - ng) * hi) * 255))),
-          Math.max(0, Math.min(255, Math.round((nb + (1 - nb) * hi) * 255))),
-        ];
-      }
-      return mapPaletteRgb(shaped, rv, gv);
-    };
-
-    const rgbStr = (rgb: [number, number, number], scale = 1): string => {
-      const r = Math.max(0, Math.min(255, Math.round(rgb[0] * scale)));
-      const g = Math.max(0, Math.min(255, Math.round(rgb[1] * scale)));
-      const b = Math.max(0, Math.min(255, Math.round(rgb[2] * scale)));
-      return `rgb(${r},${g},${b})`;
-    };
-
-    const quantizeRgbStr = (rgb: [number, number, number], scale = 1): string => {
-      const q = (v: number) => Math.max(0, Math.min(255, Math.round((v * scale) / 8) * 8));
-      return `rgb(${q(rgb[0])},${q(rgb[1])},${q(rgb[2])})`;
-    };
-
-    const escapeXml = (ch: string): string => {
-      if (ch === '&') return '&amp;';
-      if (ch === '<') return '&lt;';
-      if (ch === '>') return '&gt;';
-      if (ch === '"') return '&quot;';
-      return ch;
-    };
-
-    const computeShaped = (lum: number, col: number, row: number, applyDither: boolean): number => {
-      let adj = Math.max(
-        0,
-        Math.min(1, (lum - 0.5) * this.config.contrast + 0.5 + this.config.brightness)
-      );
-      if (this.config.invert) adj = 1 - adj;
-      let shaped = Math.max(0, Math.min(1, Math.pow(Math.max(adj, 0.0001), 0.86) * 1.12));
-      if (applyDither && this.config.dithering) {
-        shaped = Math.max(0, Math.min(1, shaped + (bayer4(col, row) - 0.5) * 0.12));
-      }
-      return shaped;
-    };
-
-    if (format === 'txt') {
-      const lines: string[] = [];
-      for (let r = 0; r < rows; r++) {
-        let line = '';
-        const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
-        for (let c = 0; c < cols; c++) {
-          const px = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
-          const off = (py * width + px) * 4;
-          const lum = (pixels[off] * 0.2126 + pixels[off + 1] * 0.7152 + pixels[off + 2] * 0.0722) / 255;
-          if (!this.config.invert && lum < 0.015) {
-            line += ' ';
-            continue;
-          }
-          const shaped = computeShaped(lum, c, r, true);
-          line += ramp[Math.min(63, Math.floor(shaped * 63.999))];
-        }
-        lines.push(line);
-      }
-      return lines.join('\n');
-    }
-
-    const style = this.config.renderStyle ?? 'ascii';
-    const hasGlow = this.config.bloom > 0.08;
-    const glowStdDev = Math.max(0.8, Math.min(3.2, this.config.bloom * 2.4)).toFixed(2);
-    const glowDefs = hasGlow
-      ? `<defs><filter id="gf-glow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="${glowStdDev}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
-      : '';
-    const glowAttr = hasGlow ? ' filter="url(#gf-glow)"' : '';
-
-    // Style 1: Halftone Dots — crisp vector <circle> dots sized proportionally to cell luminance
-    if (style === 'halftone') {
-      const cellDim = 10;
-      const sqCols = Math.max(32, Math.min(140, Math.floor(viewW / cellPx)));
-      const sqRows = Math.max(18, Math.min(100, Math.floor(viewH / cellPx)));
-      const svgW = sqCols * cellDim;
-      const svgH = sqRows * cellDim;
-      const bgRects: string[] = [];
-      const dots: string[] = [];
-
-      for (let r = 0; r < sqRows; r++) {
-        const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / sqRows) * height));
-        const cy = (r + 0.5) * cellDim;
-        for (let c = 0; c < sqCols; c++) {
-          const px = Math.min(width - 1, Math.floor(((c + 0.5) / sqCols) * width));
-          const off = (py * width + px) * 4;
-          const rv = pixels[off];
-          const gv = pixels[off + 1];
-          const bv = pixels[off + 2];
-          const lum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-          if (!this.config.invert && lum < 0.014) continue;
-
-          const shaped = computeShaped(lum, c, r, true);
-          if (shaped < 0.02) continue;
-
-          const rgb = resolveCellRgb(shaped, lum, rv, gv, bv);
-          if (this.config.ansiBg) {
-            bgRects.push(
-              `<rect x="${c * cellDim}" y="${r * cellDim}" width="${cellDim}" height="${cellDim}" fill="${rgbStr(rgb, shaped * 0.28)}"/>`
-            );
-          }
-
-          const radius = Math.max(0.45, Math.min(cellDim * 0.48, shaped * cellDim * 0.48));
-          const cx = (c + 0.5) * cellDim;
-          const fill = rgbStr(rgb, 0.42 + 0.88 * shaped);
-          dots.push(`<circle cx="${cx}" cy="${cy}" r="${radius.toFixed(2)}" fill="${fill}"/>`);
-        }
-      }
-
-      const parts = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
-      ];
-      if (glowDefs) parts.push(glowDefs);
-      if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
-      parts.push(`<g${glowAttr}>${dots.join('')}</g></svg>`);
-      return parts.join('');
-    }
-
-    // Style 2 & 3: Pixel Mosaic & Atkinson 4x4 Ordered Threshold Dither — crisp vector <rect> tiles
-    if (style === 'pixel' || style === 'atkinson') {
-      const isAtkinson = style === 'atkinson';
-      const stepPx = isAtkinson ? Math.max(4, Math.round(cellPx * 0.55)) : cellPx;
-      const tileDim = isAtkinson ? 8 : 10;
-      const sqCols = Math.max(32, Math.min(isAtkinson ? 160 : 140, Math.floor(viewW / stepPx)));
-      const sqRows = Math.max(18, Math.min(isAtkinson ? 120 : 100, Math.floor(viewH / stepPx)));
-      const svgW = sqCols * tileDim;
-      const svgH = sqRows * tileDim;
-      const bgStyle =
-        isAtkinson && this.config.ansiBg && this.config.colorMode === 'palette'
-          ? `rgb(${Math.round(c0[0] * 0.34 * 255)},${Math.round(c0[1] * 0.34 * 255)},${Math.round(c0[2] * 0.34 * 255)})`
-          : '#000';
-      const rects: string[] = [];
-
-      for (let r = 0; r < sqRows; r++) {
-        const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / sqRows) * height));
-        for (let c = 0; c < sqCols; c++) {
-          const px = Math.min(width - 1, Math.floor(((c + 0.5) / sqCols) * width));
-          const off = (py * width + px) * 4;
-          const rv = pixels[off];
-          const gv = pixels[off + 1];
-          const bv = pixels[off + 2];
-          const lum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-          if (!this.config.invert && lum < 0.014) continue;
-
-          const shaped = computeShaped(lum, c, r, !isAtkinson);
-          if (shaped < 0.015) continue;
-
-          let fill: string;
-          if (isAtkinson) {
-            const thresh = bayer4(c, r) * 0.88 + 0.06;
-            const atkLum = smoothstep(0.06, 0.94, shaped);
-            if (atkLum < thresh) continue;
-
-            if (this.config.colorMode === 'palette') {
-              const f = smoothstep(0.22, 0.92, shaped);
-              const ar = Math.round((c1[0] + (c3[0] - c1[0]) * f) * 255);
-              const ag = Math.round((c1[1] + (c3[1] - c1[1]) * f) * 255);
-              const ab = Math.round((c1[2] + (c3[2] - c1[2]) * f) * 255);
-              fill = `rgb(${ar},${ag},${ab})`;
-            } else {
-              const rgb = resolveCellRgb(shaped, lum, rv, gv, bv);
-              fill = rgbStr(rgb, 1.12);
-            }
-          } else {
-            const rgb = resolveCellRgb(shaped, lum, rv, gv, bv);
-            fill = rgbStr(rgb, 0.18 + 0.96 * shaped);
-          }
-
-          rects.push(
-            `<rect x="${c * tileDim}" y="${r * tileDim}" width="${tileDim}" height="${tileDim}" fill="${fill}"/>`
-          );
-        }
-      }
-
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${bgStyle}">${glowDefs}<g shape-rendering="crispEdges"${glowAttr}>${rects.join('')}</g></svg>`;
-    }
-
-    // Style 4: Braille Matrix — crisp 2x4 sub-dot <circle> matrices matching GPU Braille style
-    if (style === 'braille_dots') {
-      const charW = 8;
-      const charH = 12;
-      const subW = charW / 2;
-      const subH = charH / 4;
-      const dotR = (Math.min(subW, subH) * 0.36).toFixed(2);
-      const svgW = cols * charW;
-      const svgH = rows * charH;
-      const bgRects: string[] = [];
-      const dots: string[] = [];
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (this.config.ansiBg) {
-            const cpx = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
-            const cpy = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
-            const coff = (cpy * width + cpx) * 4;
-            const cr = pixels[coff];
-            const cg = pixels[coff + 1];
-            const cb = pixels[coff + 2];
-            const clum = (cr * 0.2126 + cg * 0.7152 + cb * 0.0722) / 255;
-            if (this.config.invert || clum >= 0.014) {
-              const cShaped = computeShaped(clum, c, r, false);
-              const cRgb = resolveCellRgb(cShaped, clum, cr, cg, cb);
-              if (cShaped > 0.03) {
-                bgRects.push(
-                  `<rect x="${c * charW}" y="${r * charH}" width="${charW}" height="${charH}" fill="${rgbStr(cRgb, cShaped * 0.28)}"/>`
-                );
-              }
-            }
-          }
-
-          for (let sy = 0; sy < 4; sy++) {
-            const gpuSy = 3 - sy;
-            const v = 1 - (r + (sy + 0.5) / 4) / rows;
-            const py = Math.max(0, Math.min(height - 1, Math.floor(v * height)));
-            const cy = (r * charH + (sy + 0.5) * subH).toFixed(1);
-
-            for (let sx = 0; sx < 2; sx++) {
-              const u = (c + (sx + 0.5) / 2) / cols;
-              const px = Math.max(0, Math.min(width - 1, Math.floor(u * width)));
-              const off = (py * width + px) * 4;
-              const rv = pixels[off];
-              const gv = pixels[off + 1];
-              const bv = pixels[off + 2];
-              const subLum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-              if (!this.config.invert && subLum < 0.014) continue;
-
-              const subShaped = computeShaped(subLum, c, r, false);
-              let subThresh = BRAILLE_THRESH[gpuSy * 2 + sx] * 0.78 + 0.06;
-              if (this.config.dithering) {
-                subThresh = Math.max(
-                  0.02,
-                  Math.min(0.96, subThresh + (bayer4(c + sx, r + gpuSy) - 0.5) * 0.16)
-                );
-              }
-              if (subShaped < subThresh) continue;
-
-              const subRgb = resolveCellRgb(subShaped, subLum, rv, gv, bv);
-              const cx = (c * charW + (sx + 0.5) * subW).toFixed(1);
-              dots.push(
-                `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="${rgbStr(subRgb, 0.38 + 0.92 * subShaped)}"/>`
-              );
-            }
-          }
-        }
-      }
-
-      const parts = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
-      ];
-      if (glowDefs) parts.push(glowDefs);
-      if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
-      parts.push(`<g${glowAttr}>${dots.join('')}</g></svg>`);
-      return parts.join('');
-    }
-
-    // Style 0: ASCII HD 64 — coalesced <text> rows with <tspan> color runs, Sobel edge glyphs & optional ansiBg <rect> layer
-    const charW = 8;
-    const charH = 12;
-    const svgW = cols * charW;
-    const svgH = rows * charH;
-    const bgRects: string[] = [];
-    const textRows: string[] = [];
-    const stepX = Math.max(1, Math.round(width / cols));
-    const stepY = Math.max(1, Math.round(height / rows));
-    const edgeLimit = Math.max(0.15, this.config.edgeThreshold);
-
-    const sampleLumAt = (sx: number, sy: number): number => {
-      const cx = Math.max(0, Math.min(width - 1, sx));
-      const cy = Math.max(0, Math.min(height - 1, sy));
-      const o = (cy * width + cx) * 4;
-      return (pixels[o] * 0.2126 + pixels[o + 1] * 0.7152 + pixels[o + 2] * 0.0722) / 255;
-    };
-
-    const safeCustomFont = this.config.customFontName?.trim().replace(/["'<>\\]/g, '');
-    const svgFontFamily = safeCustomFont
-      ? `'${safeCustomFont}', 'JetBrains Mono', 'Fira Code', monospace`
-      : `'JetBrains Mono', 'Fira Code', monospace`;
-
-    for (let r = 0; r < rows; r++) {
-      const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
-      const yPos = (r + 1) * charH - 2;
-      const rowY = r * charH;
-
-      const tspans: string[] = [];
-      let runStart = -1;
-      let runCols = 0;
-      let runFill = '';
-      let runChars = '';
-      let lastFlushedEnd = -1;
-
-      let bgStart = -1;
-      let bgLen = 0;
-      let bgFill = '';
-
-      const flushTextRun = () => {
-        if (!runChars) return;
-        const xAttr = runStart !== lastFlushedEnd ? ` x="${runStart * charW}"` : '';
-        tspans.push(`<tspan${xAttr} fill="${runFill}">${runChars}</tspan>`);
-        lastFlushedEnd = runStart + runCols;
-        runStart = -1;
-        runCols = 0;
-        runFill = '';
-        runChars = '';
-      };
-
-      const flushBgRun = () => {
-        if (bgLen <= 0 || !bgFill) return;
-        bgRects.push(
-          `<rect x="${bgStart * charW}" y="${rowY}" width="${bgLen * charW}" height="${charH}" fill="${bgFill}"/>`
-        );
-        bgStart = -1;
-        bgLen = 0;
-        bgFill = '';
-      };
-
-      for (let c = 0; c < cols; c++) {
-        const px = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
-        const off = (py * width + px) * 4;
-        const rv = pixels[off];
-        const gv = pixels[off + 1];
-        const bv = pixels[off + 2];
-        const lum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-
-        if (!this.config.invert && lum < 0.02) {
-          flushTextRun();
-          flushBgRun();
-          continue;
-        }
-
-        const shaped = computeShaped(lum, c, r, true);
-        const rgb = resolveCellRgb(shaped, lum, rv, gv, bv);
-
-        if (this.config.ansiBg) {
-          const cellBgScale = shaped * 0.28;
-          const bgr = Math.round(rgb[0] * cellBgScale);
-          const bgg = Math.round(rgb[1] * cellBgScale);
-          const bgb = Math.round(rgb[2] * cellBgScale);
-          if (bgr > 2 || bgg > 2 || bgb > 2) {
-            const cellBgFill = quantizeRgbStr(rgb, cellBgScale);
-            if (cellBgFill === bgFill && bgStart + bgLen === c) {
-              bgLen++;
-            } else {
-              flushBgRun();
-              bgStart = c;
-              bgLen = 1;
-              bgFill = cellBgFill;
-            }
-          } else {
-            flushBgRun();
-          }
-        }
-
-        let ch = ramp[Math.min(63, Math.floor(shaped * 63.999))];
-        if (this.config.edgeDetection) {
-          const tl = sampleLumAt(px - stepX, py + stepY);
-          const t = sampleLumAt(px, py + stepY);
-          const tr = sampleLumAt(px + stepX, py + stepY);
-          const l = sampleLumAt(px - stepX, py);
-          const rLum = sampleLumAt(px + stepX, py);
-          const bl = sampleLumAt(px - stepX, py - stepY);
-          const b = sampleLumAt(px, py - stepY);
-          const br = sampleLumAt(px + stepX, py - stepY);
-
-          const gx = -tl - 2 * l - bl + tr + 2 * rLum + br;
-          const gy = -tl - 2 * t - tr + bl + 2 * b + br;
-          const edgeStrength = Math.hypot(gx, gy);
-          if (edgeStrength > edgeLimit) {
-            const ang = Math.abs(Math.atan2(gy, gx));
-            ch =
-              ang < 0.39 || ang > 2.75
-                ? '|'
-                : ang > 1.18 && ang < 1.96
-                  ? '-'
-                  : gx * gy > 0
-                    ? '/'
-                    : '\\';
-          }
-        }
-
-        if (ch === ' ') {
-          flushTextRun();
-          continue;
-        }
-
-        const fill = quantizeRgbStr(rgb, 0.32 + 0.92 * shaped);
-        if (fill === runFill && runStart >= 0) {
-          runChars += escapeXml(ch);
-          runCols++;
-        } else {
-          flushTextRun();
-          runStart = c;
-          runCols = 1;
-          runFill = fill;
-          runChars = escapeXml(ch);
-        }
-      }
-
-      flushTextRun();
-      flushBgRun();
-
-      if (tspans.length > 0) {
-        textRows.push(`<text y="${yPos}" xml:space="preserve">${tspans.join('')}</text>`);
-      }
-    }
-
-    const parts: string[] = [
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
-      `<style>text{font-family:${svgFontFamily};font-size:13px;font-weight:700;}</style>`,
-    ];
-    if (glowDefs) {
-      parts.push(glowDefs);
-    }
-    if (bgRects.length > 0) {
-      parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
-    }
-    parts.push(
-      `<g font-family="${svgFontFamily}" font-size="13" font-weight="700"${glowAttr}>${textRows.join('')}</g>`,
-      '</svg>'
-    );
-    return parts.join('');
+    return format === 'txt' ? buildAsciiFrameText(input) : buildAsciiFrameSvg(input);
   }
 }

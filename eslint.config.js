@@ -39,5 +39,13 @@ export default tseslint.config(
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/only-throw-error': 'error',
     },
+  },
+  {
+    // Complexity ratchet for the render/export engine (TD-003): renderStep was 86 and
+    // captureAsciiFrame 85 before the pass extraction. Set at the current max; lower it, never raise it.
+    files: ['src/engine/AsciiWebGLEngine.ts', 'src/engine/asciiFrameCapture.ts'],
+    rules: {
+      complexity: ['error', 18],
+    },
   }
 );
