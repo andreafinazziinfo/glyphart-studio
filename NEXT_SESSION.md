@@ -1,12 +1,12 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-07 sera (`main` @ 5815d6d, dopo le PR #12-#17) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-07 notte (`main` @ 82c0f65, dopo le PR #12-#21) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
 ## Stato al 7 dicembre 2026 (sera)
 
-Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 avvisi), 34 file / **419 test** verdi, build e budget del bundle ok. CI di ogni PR verde prima del merge (anche i golden frame, che fanno fede in CI).
+Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 avvisi), 41 file / **534 test** verdi, build e budget del bundle ok. CI di ogni PR verde prima del merge (anche i golden frame, che fanno fede in CI).
 
 **Voto dell'ultimo audit**: **6,9/10** (`docs/audits/06-audit-confirm-v7.md`, PR #13, misurato prima delle PR #14-#17). Il prossimo audit dovrebbe salire soprattutto su Architettura, Test e Performance.
 
@@ -19,9 +19,10 @@ Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 
 | Rete di sicurezza del motore | Fatto | #15: 77 test di caratterizzazione (fake WebGL2), copertura `AsciiWebGLEngine` 0,5% → ~88%, globale 44% → 55%; flake LFO risolto |
 | PR4 passo 1: store per slice in `App.tsx` | Fatto | #16 (ADR-008): `App.tsx` 2.727 → 2.322 righe, 52 → 36 `useState`; slice UI, toast, export; `updateConfig` invariato |
 | PR4 passo 2: `renderStep` e `captureAsciiFrame` | Fatto | #17: complessita 86 → 16 e 85 → 7; massimo nel file 18, regola ESLint `complexity` 18 su `src/engine/AsciiWebGLEngine.ts` e `asciiFrameCapture.ts` |
-| PR4 passo 3: slice `config` + history in uno store | Da fare | Piano in ADR-008; prima test di caratterizzazione sui 5 ingressi di `mergeStudioConfig` |
+| PR4 passo 3: slice `config` + history, telemetria fuori da `App` | Fatto | #20: 45 test di caratterizzazione sui 5 ingressi di `mergeStudioConfig`; `useState` in App 36 → 31; rirender di `App` in riproduzione 4/s → 0. Restano TD-032 (aggiornamenti persi con piu chiamate API nello stesso tick) e il motore che si sottoscrive direttamente allo store |
 | Dividere `AsciiPaintStudio` (TD-002) | Da fare | 4.025 righe, complessita 74 |
-| `vendor-media` (mediabunny, 250 kB) ancora in `modulepreload` | Da fare | serve solo agli export video |
+| `vendor-media` e `gifenc` caricati su richiesta | Fatto | #19 (ADR-009): JS iniziale 999 → 750 kB (gzip 276 → 211); errore di caricamento solo nella finestra di export (TD-029) |
+| Crash da keyframe malformati (TD-031) | Fatto | #21: `normalizeTimeline` e `normalizeSceneObjects` validano tutto; limiti su Paint e Node Graph; `PanelErrorBoundary` su timeline, Node Graph e Paint |
 | Pubblicazione npm | Bloccata | Azioni sul telefono in `LOCAL_ACTIONS.md` (scope, token, bootstrap, Trusted Publisher) |
 | i18n (TD-014), export con alpha, galleria con remix, docs in inglese | Da fare | |
 
@@ -32,15 +33,17 @@ Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 
 - I test di caratterizzazione del motore non si aggiornano mai con `vitest -u` durante un refactor: se cambia uno snapshot e cambiato il comportamento.
 - Una modifica a un'API pubblica (es. Promise nelle `capture*`) rompe anche gli E2E che la usano: cercare tutti i chiamanti in `e2e/` prima del push.
 - Dalla sessione cloud: `gh pr create` e `gh pr list` non funzionano (GraphQL bloccato), usare `gh api repos/.../pulls`; il merge via API funziona, la cancellazione dei branch no.
+- Se GitHub Actions resta in coda (run `queued`, CodeQL `startup_failure`), non unire: aspettare e ricontrollare; un nuovo push o un merge di `main` nel branch fa ripartire la CI.
 - Il push forzato e bloccato: usare un merge, non un rebase. Evitare le PR impilate.
 
 ## Prossimi passi (priorita)
 
-1. **PR4 passo 3** (CRITICO, sub-agent Opus): test di caratterizzazione sui 5 ingressi di `mergeStudioConfig` (file `.glyph`, `#preset`, MCP/relay, Copilot, autosave), poi `config` + undo history + `pendingShaderCode` in una slice, `updateConfig` come facciata; poi `fps`/telemetria fuori da `App` (oggi rirenderizza tutta l'app). GitNexus `impact updateConfig` (simbolo in `App.tsx`), `impact mergeStudioConfig` prima; `detect-changes` prima della PR.
-2. **`vendor-media` lazy** (STANDARD): mediabunny caricato solo all'avvio di un export video, con lo stesso schema di ADR-007 (attesa prima dell'export, test E2E).
-3. **`AsciiPaintStudio`** (TD-002, CRITICO per dimensione): stesso metodo di #15 + #16/#17: prima test di caratterizzazione, poi estrazione di strumenti e pannelli.
-4. **Nuovo audit** dopo i punti 1-3 per misurare il voto.
-5. Backlog: i18n con inglese predefinito (TD-014); export con trasparenza (WebM alpha, PNG alpha); galleria con remix; docs in inglese; context-loss WebGL (TD-006); CI con `npm audit`, secret scan, SBOM (TD-026); alias legacy da rimuovere in 7.0 (TD-019); aggiornare in `AGENTS.md` e `CONTRIBUTING.md` i numeri di `App` (oggi 2.322 righe).
+1. **TD-032** (CRITICO, sub-agent Opus): gli handler di `App` leggono `configRef` (config gia renderizzata), quindi piu chiamate API nello stesso tick (Copilot, relay, LLM) perdono aggiornamenti. Correggere leggendo lo stato dello store; aggiornare consapevolmente lo snapshot "nested merges in ONE tick" di `config_import_paths.characterization.test.tsx` e spiegarlo nella PR.
+2. **`AsciiPaintStudio`** (TD-002, CRITICO per dimensione): prima test di caratterizzazione, poi estrazione di strumenti e pannelli (stesso metodo di #15 + #16/#17).
+3. **Slice audio, media/webcam, MIDI, timeline** fuori da `App` (piano in ADR-008) e motore sottoscritto direttamente allo store di config.
+4. **TD-029**: errore di caricamento degli encoder anche come toast globale.
+5. **Nuovo audit** per misurare il voto dopo le PR #14-#21.
+6. Backlog: i18n con inglese predefinito (TD-014); export con trasparenza (WebM alpha, PNG alpha); galleria con remix; docs in inglese; context-loss WebGL (TD-006); CI con `npm audit`, secret scan, SBOM (TD-026); alias legacy da rimuovere in 7.0 (TD-019).
 
 ## Prompt per la prossima chat cloud (copia e incolla)
 
@@ -64,9 +67,9 @@ Come lavorare (mie preferenze):
   (analyze --index-only, impact prima, detect-changes prima della PR) e allegali alla PR.
 - Documentazione per me in italiano, codice e commit in inglese.
 Cose da fare, in ordine (dettagli in NEXT_SESSION.md):
-a) PR4 passo 3: test sui 5 ingressi di mergeStudioConfig, poi slice config + history (Opus, CRITICO).
-b) vendor-media lazy (Sonnet).
-c) AsciiPaintStudio: test di caratterizzazione e poi divisione (Opus).
+a) TD-032: aggiornamenti persi con piu chiamate API nello stesso tick (Opus, CRITICO).
+b) AsciiPaintStudio: test di caratterizzazione e poi divisione (Opus).
+c) Slice audio/media/MIDI/timeline e motore sottoscritto allo store di config.
 d) Nuovo audit e aggiornamento del report.
 e) A fine sessione: aggiorna NEXT_SESSION.md, TECHNICAL_DEBT_LEDGER.md e LOCAL_ACTIONS.md.
 ```
