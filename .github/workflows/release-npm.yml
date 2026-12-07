@@ -61,11 +61,12 @@ jobs:
           ref: refs/tags/${{ steps.meta.outputs.tag }}
           persist-credentials: false
 
-      - name: Setup Node.js 22 with the npm registry
+      # No `registry-url` here on purpose: it writes an .npmrc with a placeholder
+      # NODE_AUTH_TOKEN that takes precedence over OIDC and makes the publish fail (E404/ENEEDAUTH).
+      - name: Setup Node.js 22
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          registry-url: https://registry.npmjs.org
           cache: npm
 
       - name: Upgrade npm (trusted publishing needs npm >= 11.5.1)
