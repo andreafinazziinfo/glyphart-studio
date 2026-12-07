@@ -12,7 +12,16 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - Release: tag-driven npm publish workflow with OIDC trusted publishing and provenance (`release-npm.yml`).
 - npm metadata (`repository`, `homepage`, `bugs`, `publishConfig`) and `LICENSE` in both packages.
 
+### Fixed
+- Autosave now also tracks Paint and Node Graph edits (TD-008).
+- Microphone denied / unavailable / unsupported and undecodable audio files now show a toast (TD-009).
+- 3D shadows no longer use the removed `PCFSoftShadowMap` (now `PCFShadowMap` with `shadow.radius`); no more console warning on every 3D load (TD-007).
+- MCP `resources/read` now serves the advertised `glyphart://` URIs (legacy `glyphforge://` still accepted).
+
 ### Changed
+- Complete rename of the legacy GlyphForge / Plety brand to GlyphArt Studio (TD-011, ADR-006). Deprecated aliases kept until 7.0: `window.__GLYPHFORGE__`, `glyphforge:*` messages, `glyphforge://` URIs, `GlyphForge*` TS exports. Exported files are now `glyphart_*`; `.glyph` is written as `glyphart-project` (old files still import); presets live under `glyphart_presets_v1` (migrated once from `plety_ascii_hub_presets_v3`).
+- Default share/embed URL is `https://andreafinazziinfo.github.io/glyphart-studio/` (TD-015).
+- README privacy wording is precise (user-initiated network calls only) and npm install instructions are marked "coming soon" until the first publish.
 - All GitHub Actions are pinned to full commit SHAs.
 - `npm run lint` now fails on warnings (`--max-warnings=0`).
 - TypeScript `noUnusedLocals` and `noUnusedParameters` are enabled.

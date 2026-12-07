@@ -124,6 +124,8 @@ export interface AsciiPaintStudioProps {
   snapshotGetterRef?: React.MutableRefObject<(() => AsciiPaintSnapshot) | null>;
   getSnapshotRef?: React.MutableRefObject<(() => AsciiPaintSnapshot) | null>;
   onSnapshotChange?: (snapshot: AsciiPaintSnapshot) => void;
+  /** Lightweight dirty signal (no serialization) fired after the artwork changes; used to trigger autosave. */
+  onContentChange?: () => void;
   restoredSnapshot?: AsciiPaintRestoredSnapshot | null;
 }
 
@@ -1147,6 +1149,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   snapshotGetterRef,
   getSnapshotRef,
   onSnapshotChange,
+  onContentChange,
   restoredSnapshot,
 }) => {
   const resolvedPalette = useMemo<[string, string, string, string]>(() => {
@@ -1360,11 +1363,24 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
     onSnapshotChangeRef.current = onSnapshotChange;
   }, [onSnapshotChange]);
 
+  const onContentChangeRef = useRef(onContentChange);
+  const contentChangeSkippedRef = useRef(false);
   useEffect(() => {
-    if (!onSnapshotChangeRef.current) return;
-    onSnapshotChangeRef.current(
-      serializePaintSnapshot(frames, fps, activeFrameIdx, gridCols, gridRows)
-    );
+    onContentChangeRef.current = onContentChange;
+  }, [onContentChange]);
+
+  useEffect(() => {
+    if (onSnapshotChangeRef.current) {
+      onSnapshotChangeRef.current(
+        serializePaintSnapshot(frames, fps, activeFrameIdx, gridCols, gridRows)
+      );
+    }
+    // Skip the initial mount: only real edits mark the project dirty.
+    if (!contentChangeSkippedRef.current) {
+      contentChangeSkippedRef.current = true;
+      return;
+    }
+    onContentChangeRef.current?.();
   }, [frames, fps, activeFrameIdx, gridCols, gridRows]);
 
   const getSnapshot = useCallback(
@@ -2512,7 +2528,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   const handleDownloadTxt = () => {
     triggerDownload(
       buildCompositedPlainText(),
-      `glyphforge-paint-frame-${activeFrameIdx + 1}.txt`,
+      `glyphart-paint-frame-${activeFrameIdx + 1}.txt`,
       'text/plain;charset=utf-8'
     );
   };
@@ -2525,7 +2541,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
       gridRows
     );
     const ansi = generateAnsi24Bit(grid);
-    triggerDownload(ansi, 'glyphforge_paint.ans', 'text/plain;charset=utf-8');
+    triggerDownload(ansi, 'glyphart_paint.ans', 'text/plain;charset=utf-8');
     setAnsiFeedback(true);
     window.setTimeout(() => setAnsiFeedback(false), 1600);
   };
@@ -2578,7 +2594,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
 
     triggerDownload(
       svg,
-      `glyphforge-paint-frame-${activeFrameIdx + 1}.svg`,
+      `glyphart-paint-frame-${activeFrameIdx + 1}.svg`,
       'image/svg+xml;charset=utf-8'
     );
   };
@@ -2639,7 +2655,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
       const bytes = gif.bytes();
       triggerBlobDownload(
         new Blob([bytes], { type: 'image/gif' }),
-        'glyphforge_paint_anim.gif'
+        'glyphart_paint_anim.gif'
       );
 
       setGifFeedback(true);
@@ -2688,7 +2704,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
 
     offscreen.toBlob((blob) => {
       if (!blob) return;
-      triggerBlobDownload(blob, 'glyphforge_paint_spritesheet.png');
+      triggerBlobDownload(blob, 'glyphart_paint_spritesheet.png');
       setSheetFeedback(true);
       window.setTimeout(() => setSheetFeedback(false), 1800);
     }, 'image/png');
@@ -2737,7 +2753,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
     const script = buildTerminalShellScript(gridFrames, fps, true);
     triggerDownload(
       script,
-      'glyphforge_paint_anim.sh',
+      'glyphart_paint_anim.sh',
       'text/x-shellscript;charset=utf-8'
     );
     setShFeedback(true);
@@ -3103,7 +3119,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
                 : 'bg-emerald-500/12 hover:bg-emerald-500/22 border-emerald-400/35 text-emerald-200'
             }`}
-            title="Esporta frame composito in formato 24-bit TrueColor ANSI (glyphforge_paint.ans)"
+            title="Esporta frame composito in formato 24-bit TrueColor ANSI (glyphart_paint.ans)"
           >
             <Terminal className="w-3 h-3 text-emerald-300" />
             <span>{ansiFeedback ? 'Scaricato!' : '.ANS'}</span>
@@ -3123,7 +3139,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
                 : 'bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border-fuchsia-400/40 text-fuchsia-200'
             }`}
-            title={`Esporta GIF Animata (${frames.length} frame @ ${fps} FPS — glyphforge_paint_anim.gif)`}
+            title={`Esporta GIF Animata (${frames.length} frame @ ${fps} FPS — glyphart_paint_anim.gif)`}
           >
             <Film className="w-3 h-3 text-fuchsia-300" />
             <span>
@@ -3143,7 +3159,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
                 : 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/40 text-cyan-200'
             }`}
-            title={`Esporta Spritesheet PNG orizzontale (${frames.length} frame — glyphforge_paint_spritesheet.png)`}
+            title={`Esporta Spritesheet PNG orizzontale (${frames.length} frame — glyphart_paint_spritesheet.png)`}
           >
             <Image className="w-3 h-3 text-cyan-300" />
             <span>{sheetFeedback ? 'PNG Salvato!' : 'Spritesheet'}</span>
@@ -3157,7 +3173,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
                 ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
                 : 'bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200'
             }`}
-            title={`Esporta Terminale Animato Bash TrueColor (${frames.length} frame @ ${fps} FPS — glyphforge_paint_anim.sh)`}
+            title={`Esporta Terminale Animato Bash TrueColor (${frames.length} frame @ ${fps} FPS — glyphart_paint_anim.sh)`}
           >
             <FileTerminal className="w-3 h-3 text-amber-300" />
             <span>{shFeedback ? '.SH Salvato!' : 'Anim .SH'}</span>

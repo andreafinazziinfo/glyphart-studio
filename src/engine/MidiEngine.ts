@@ -1,5 +1,5 @@
 /**
- * Pure Browser WebMIDI API Engine for GlyphForge ASCII Hub.
+ * Pure Browser WebMIDI API Engine for GlyphArt Studio.
  * Zero external dependencies. Supports MIDI Control Change (CC) knob/fader mapping,
  * Note On velocity trigger pulses, live MIDI Learn, hot-plug device detection,
  * and clean listener teardown.

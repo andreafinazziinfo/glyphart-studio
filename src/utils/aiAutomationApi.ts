@@ -25,7 +25,7 @@ import type {
   WorkspaceMode,
 } from '../types/studio';
 
-export const GLYPHFORGE_API_VERSION = '5.5.0' as const;
+export const GLYPHART_API_VERSION = '5.5.0' as const;
 
 export const ALLOWED_RPC_METHODS = [
   'listCapabilities',
@@ -48,7 +48,7 @@ export const ALLOWED_RPC_METHODS = [
   'captureAnsi',
 ] as const;
 
-export type GlyphForgeRpcMethod = (typeof ALLOWED_RPC_METHODS)[number];
+export type GlyphArtRpcMethod = (typeof ALLOWED_RPC_METHODS)[number];
 
 const ALLOWED_RPC_METHOD_SET: ReadonlySet<string> = new Set<string>(ALLOWED_RPC_METHODS);
 
@@ -63,7 +63,7 @@ const VALID_TEMPLATE_IDS: ReadonlySet<string> = new Set(TEMPLATES.map((t) => t.i
 const VALID_SCULPTURE_IDS: ReadonlySet<string> = new Set(SCULPTURE_CATALOG.map((s) => s.id));
 const MAX_COMPOSITOR_LAYERS = 5;
 
-export interface GlyphForgeAutomationState {
+export interface GlyphArtAutomationState {
   workspace: WorkspaceMode;
   config: StudioConfig;
   sceneObjects: SceneObject3D[];
@@ -72,14 +72,14 @@ export interface GlyphForgeAutomationState {
   gpuTelemetry?: GpuTelemetry | null;
 }
 
-export interface GlyphForgeGlslResult {
+export interface GlyphArtGlslResult {
   ok: boolean;
   error: string | null;
   line: number | null;
 }
 
-export interface GlyphForgeCapabilities {
-  version: typeof GLYPHFORGE_API_VERSION;
+export interface GlyphArtCapabilities {
+  version: typeof GLYPHART_API_VERSION;
   scenes: {
     id: SceneId;
     name: string;
@@ -133,11 +133,11 @@ export interface GlyphForgeCapabilities {
     renderStyle?: RenderStyleId;
   }[];
   templateCategories: TemplateCategory[];
-  methods: readonly GlyphForgeRpcMethod[];
+  methods: readonly GlyphArtRpcMethod[];
 }
 
-export interface GlyphForgeAutomationHooks {
-  getState: () => GlyphForgeAutomationState;
+export interface GlyphArtAutomationHooks {
+  getState: () => GlyphArtAutomationState;
   setConfig: (patch: Partial<StudioConfig>) => void;
   setWorkspace: (mode: WorkspaceMode) => void;
   applyTemplate: (templateId: string) => boolean;
@@ -145,7 +145,7 @@ export interface GlyphForgeAutomationHooks {
   add3DObject: (obj: Partial<SceneObject3D>) => SceneObject3D;
   setSceneObjects: (objects: SceneObject3D[]) => void;
   extrudeSvg: (name: string, svgMarkup: string, color?: string) => boolean;
-  setGlslShader: (code: string, enable?: boolean) => GlyphForgeGlslResult;
+  setGlslShader: (code: string, enable?: boolean) => GlyphArtGlslResult;
   setLayers: (layers: CompositorLayer[]) => void;
   setKeyframes: (keyframes: TimelineKeyframe[], duration?: number) => void;
   loadGlyphProject: (rawJson: string) => { ok: boolean; error?: string };
@@ -156,10 +156,10 @@ export interface GlyphForgeAutomationHooks {
   captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => string | null;
 }
 
-export interface GlyphForgePublicApi {
-  readonly version: typeof GLYPHFORGE_API_VERSION;
-  listCapabilities(): GlyphForgeCapabilities;
-  getState(): GlyphForgeAutomationState;
+export interface GlyphArtPublicApi {
+  readonly version: typeof GLYPHART_API_VERSION;
+  listCapabilities(): GlyphArtCapabilities;
+  getState(): GlyphArtAutomationState;
   setConfig(patch: Partial<StudioConfig>): void;
   setWorkspace(mode: WorkspaceMode): void;
   applyTemplate(templateId: string): boolean;
@@ -167,7 +167,7 @@ export interface GlyphForgePublicApi {
   add3DObject(obj: Partial<SceneObject3D>): SceneObject3D;
   clear3DObjects(): void;
   extrudeSvg(name: string, svgMarkup: string, color?: string): boolean;
-  setGlslShader(code: string, enable?: boolean): GlyphForgeGlslResult;
+  setGlslShader(code: string, enable?: boolean): GlyphArtGlslResult;
   setLayers(layers: CompositorLayer[]): void;
   setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
   loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
@@ -178,14 +178,14 @@ export interface GlyphForgePublicApi {
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null;
 }
 
-export interface GlyphForgeRpcRequest {
+export interface GlyphArtRpcRequest {
   type: 'glyphart:call' | 'glyphforge:call';
   id: string;
   method: string;
   args?: unknown[];
 }
 
-export interface GlyphForgeRpcResponse {
+export interface GlyphArtRpcResponse {
   type: 'glyphart:result' | 'glyphforge:result';
   id: string;
   ok: boolean;
@@ -195,12 +195,12 @@ export interface GlyphForgeRpcResponse {
 
 declare global {
   interface Window {
-    __GLYPHART__?: GlyphForgePublicApi;
-    __GLYPHFORGE__?: GlyphForgePublicApi;
+    __GLYPHART__?: GlyphArtPublicApi;
+    __GLYPHFORGE__?: GlyphArtPublicApi;
   }
 }
 
-function buildCapabilities(): GlyphForgeCapabilities {
+function buildCapabilities(): GlyphArtCapabilities {
   const categorySet = new Set<TemplateCategory>();
   const templates = TEMPLATES.map((t) => {
     categorySet.add(t.category);
@@ -215,7 +215,7 @@ function buildCapabilities(): GlyphForgeCapabilities {
   });
 
   return {
-    version: GLYPHFORGE_API_VERSION,
+    version: GLYPHART_API_VERSION,
     scenes: SCENES.map((s) => ({
       id: s.id,
       name: s.name,
@@ -270,7 +270,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isRpcRequest(data: unknown): data is GlyphForgeRpcRequest {
+function isRpcRequest(data: unknown): data is GlyphArtRpcRequest {
   if (!isRecord(data)) return false;
   return (
     (data.type === 'glyphart:call' || data.type === 'glyphforge:call') &&
@@ -281,8 +281,8 @@ function isRpcRequest(data: unknown): data is GlyphForgeRpcRequest {
 }
 
 function dispatchRpcMethod(
-  api: GlyphForgePublicApi,
-  method: GlyphForgeRpcMethod,
+  api: GlyphArtPublicApi,
+  method: GlyphArtRpcMethod,
   args: unknown[]
 ): unknown {
   switch (method) {
@@ -405,15 +405,15 @@ function isPostMessageTarget(source: unknown): source is PostMessageTarget {
 }
 
 /**
- * Creates a validated `GlyphForgePublicApi` facade backed by the given Studio hooks.
+ * Creates a validated `GlyphArtPublicApi` facade backed by the given Studio hooks.
  */
-export function createGlyphForgeApi(hooks: GlyphForgeAutomationHooks): GlyphForgePublicApi {
+export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPublicApi {
   return {
-    version: GLYPHFORGE_API_VERSION,
-    listCapabilities(): GlyphForgeCapabilities {
+    version: GLYPHART_API_VERSION,
+    listCapabilities(): GlyphArtCapabilities {
       return buildCapabilities();
     },
-    getState(): GlyphForgeAutomationState {
+    getState(): GlyphArtAutomationState {
       return hooks.getState();
     },
     setConfig(patch: Partial<StudioConfig>): void {
@@ -426,7 +426,9 @@ export function createGlyphForgeApi(hooks: GlyphForgeAutomationHooks): GlyphForg
       }
       hooks.setWorkspace(mode);
     },
-    applyTemplate(templateId: string): boolean {
+    applyTemplate(rawTemplateId: string): boolean {
+      // Legacy template id kept as an alias after the rename.
+      const templateId = rawTemplateId === 'saas_plety_flagship' ? 'saas_glyphart_flagship' : rawTemplateId;
       if (typeof templateId !== 'string' || !VALID_TEMPLATE_IDS.has(templateId)) {
         return false;
       }
@@ -451,7 +453,7 @@ export function createGlyphForgeApi(hooks: GlyphForgeAutomationHooks): GlyphForg
       const cleanName = typeof name === 'string' && name.trim().length > 0 ? name.trim() : 'SVG 3D';
       return hooks.extrudeSvg(cleanName, svgMarkup, color);
     },
-    setGlslShader(code: string, enable?: boolean): GlyphForgeGlslResult {
+    setGlslShader(code: string, enable?: boolean): GlyphArtGlslResult {
       if (typeof code !== 'string' || code.trim().length === 0) {
         return { ok: false, error: 'GLSL shader source cannot be empty.', line: 1 };
       }
@@ -555,11 +557,11 @@ export function setPostMessageAllowedOrigins(origins: readonly string[]): string
  * (same-origin only unless origins are opted in via `setPostMessageAllowedOrigins`; replies target the sender origin).
  * Returns a clean uninstall function that detaches listeners and removes both globals.
  */
-export function installGlyphForgeAiApi(
-  hooks: GlyphForgeAutomationHooks,
+export function installGlyphArtAiApi(
+  hooks: GlyphArtAutomationHooks,
   options: { allowedOrigins?: readonly string[] } = {}
 ): () => void {
-  const api = createGlyphForgeApi(hooks);
+  const api = createGlyphArtApi(hooks);
 
   if (typeof window === 'undefined') {
     return () => {
@@ -568,7 +570,29 @@ export function installGlyphForgeAiApi(
   }
 
   window.__GLYPHART__ = api;
-  window.__GLYPHFORGE__ = api;
+  // Deprecated alias (kept for one major version, see ADR-006): warns once on first access.
+  let legacyAliasWarned = false;
+  Object.defineProperty(window, '__GLYPHFORGE__', {
+    configurable: true,
+    enumerable: false,
+    get(): GlyphArtPublicApi {
+      if (!legacyAliasWarned) {
+        legacyAliasWarned = true;
+        console.warn(
+          '[GlyphArt Studio] window.__GLYPHFORGE__ is deprecated and will be removed in the next major version. Use window.__GLYPHART__ instead.'
+        );
+      }
+      return api;
+    },
+    set(value: GlyphArtPublicApi | undefined) {
+      Object.defineProperty(window, '__GLYPHFORGE__', {
+        configurable: true,
+        enumerable: false,
+        writable: true,
+        value,
+      });
+    },
+  });
 
   const extraOrigins = new Set<string>(
     (options.allowedOrigins ?? []).map(normalizeOrigin).filter((o): o is string => o !== null)
@@ -585,9 +609,9 @@ export function installGlyphForgeAiApi(
     if (!isRpcRequest(event.data)) return;
 
     const { type, id, method, args } = event.data;
-    const resultType: GlyphForgeRpcResponse['type'] =
+    const resultType: GlyphArtRpcResponse['type'] =
       type === 'glyphart:call' ? 'glyphart:result' : 'glyphforge:result';
-    const reply = (payload: GlyphForgeRpcResponse): void => {
+    const reply = (payload: GlyphArtRpcResponse): void => {
       if (isPostMessageTarget(event.source)) {
         event.source.postMessage(payload, origin);
       }
@@ -614,7 +638,7 @@ export function installGlyphForgeAiApi(
     }
 
     try {
-      const result = dispatchRpcMethod(api, method as GlyphForgeRpcMethod, args ?? []);
+      const result = dispatchRpcMethod(api, method as GlyphArtRpcMethod, args ?? []);
       reply({
         type: resultType,
         id,
@@ -638,8 +662,33 @@ export function installGlyphForgeAiApi(
     if (window.__GLYPHART__ === api) {
       delete window.__GLYPHART__;
     }
-    if (window.__GLYPHFORGE__ === api) {
+    const legacy = Object.getOwnPropertyDescriptor(window, '__GLYPHFORGE__');
+    // Remove the alias only if it is still ours (accessor installed above) without triggering the warning.
+    if (legacy && typeof legacy.get === 'function') {
       delete window.__GLYPHFORGE__;
     }
   };
 }
+
+/** @deprecated Use `GLYPHART_API_VERSION`. Kept for one major version. */
+export const GLYPHFORGE_API_VERSION = GLYPHART_API_VERSION;
+/** @deprecated Use `createGlyphArtApi`. */
+export const createGlyphForgeApi = createGlyphArtApi;
+/** @deprecated Use `installGlyphArtAiApi`. */
+export const installGlyphForgeAiApi = installGlyphArtAiApi;
+/** @deprecated Use `GlyphArtRpcMethod`. */
+export type GlyphForgeRpcMethod = GlyphArtRpcMethod;
+/** @deprecated Use `GlyphArtAutomationState`. */
+export type GlyphForgeAutomationState = GlyphArtAutomationState;
+/** @deprecated Use `GlyphArtGlslResult`. */
+export type GlyphForgeGlslResult = GlyphArtGlslResult;
+/** @deprecated Use `GlyphArtCapabilities`. */
+export type GlyphForgeCapabilities = GlyphArtCapabilities;
+/** @deprecated Use `GlyphArtAutomationHooks`. */
+export type GlyphForgeAutomationHooks = GlyphArtAutomationHooks;
+/** @deprecated Use `GlyphArtPublicApi`. */
+export type GlyphForgePublicApi = GlyphArtPublicApi;
+/** @deprecated Use `GlyphArtRpcRequest`. */
+export type GlyphForgeRpcRequest = GlyphArtRpcRequest;
+/** @deprecated Use `GlyphArtRpcResponse`. */
+export type GlyphForgeRpcResponse = GlyphArtRpcResponse;

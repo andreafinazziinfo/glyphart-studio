@@ -128,15 +128,15 @@ When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` insta
 1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
 2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
 
-### 2.1 Complete `window.__GLYPHFORGE__` API Reference
+### 2.1 Complete `window.__GLYPHART__` API Reference
 
 ```ts
-export interface GlyphForgePublicApi {
+export interface GlyphArtPublicApi {
   readonly version: '5.5.0';
 
   // Discovery & State
-  listCapabilities(): GlyphForgeCapabilities;
-  getState(): GlyphForgeAutomationState;
+  listCapabilities(): GlyphArtCapabilities;
+  getState(): GlyphArtAutomationState;
 
   // Configuration & Workspace
   setConfig(patch: Partial<StudioConfig>): void;
@@ -197,22 +197,22 @@ export interface GlyphForgePublicApi {
 
 ### 2.2 Structured `window.postMessage` RPC Protocol
 
-When embedding GlyphForge inside an `<iframe>` or driving it from a parent orchestrator window, send structured messages matching this exact envelope:
+When embedding GlyphArt inside an `<iframe>` or driving it from a parent orchestrator window, send structured messages matching this exact envelope:
 
-**Request (`parent → glyphforgeWindow`):**
+**Request (`parent → glyphartWindow`):**
 ```json
 {
-  "type": "glyphforge:call",
+  "type": "glyphart:call",
   "id": "req-001",
   "method": "selectSculpture",
   "args": ["wolf_lowpoly"]
 }
 ```
 
-**Response (`glyphforgeWindow → event.source`):**
+**Response (`glyphartWindow → event.source`):**
 ```json
 {
-  "type": "glyphforge:result",
+  "type": "glyphart:result",
   "id": "req-001",
   "ok": true,
   "result": true
@@ -222,7 +222,7 @@ When embedding GlyphForge inside an `<iframe>` or driving it from a parent orche
 **Error Response (e.g., non-allowlisted method or invalid arguments):**
 ```json
 {
-  "type": "glyphforge:result",
+  "type": "glyphart:result",
   "id": "req-002",
   "ok": false,
   "error": "Method \"eval\" is not allowed."
@@ -233,18 +233,18 @@ Only the **18 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`
 
 #### Minimal Parent-Frame RPC Helper
 ```ts
-function callGlyphForge(targetWin: Window, method: string, args: unknown[] = []): Promise<unknown> {
+function callGlyphArt(targetWin: Window, method: string, args: unknown[] = []): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const onMessage = (e: MessageEvent) => {
-      if (e.data?.type === 'glyphforge:result' && e.data?.id === id) {
+      if (e.data?.type === 'glyphart:result' && e.data?.id === id) {
         window.removeEventListener('message', onMessage);
         if (e.data.ok) resolve(e.data.result);
         else reject(new Error(e.data.error || 'RPC call failed'));
       }
     };
     window.addEventListener('message', onMessage);
-    targetWin.postMessage({ type: 'glyphforge:call', id, method, args }, '*');
+    targetWin.postMessage({ type: 'glyphart:call', id, method, args }, '*');
   });
 }
 ```
@@ -253,14 +253,14 @@ function callGlyphForge(targetWin: Window, method: string, args: unknown[] = [])
 
 ### 2.3 Runnable Playwright / Browser-Agent Automation Script
 
-This complete script opens GlyphForge, loads the `wolf_lowpoly` sculpture, extrudes a custom SVG emblem, adds an N-Layer aurora backdrop + 2 timeline keyframes, tests a custom WebGL1 GLSL shader, and saves **PNG**, **SVG**, **24-bit ANSI `.ans`**, and **`.glyph`** artifacts to disk:
+This complete script opens GlyphArt, loads the `wolf_lowpoly` sculpture, extrudes a custom SVG emblem, adds an N-Layer aurora backdrop + 2 timeline keyframes, tests a custom WebGL1 GLSL shader, and saves **PNG**, **SVG**, **24-bit ANSI `.ans`**, and **`.glyph`** artifacts to disk:
 
 ```mjs
-// save as automate-glyphforge.mjs — run with: node automate-glyphforge.mjs
+// save as automate-glyphart.mjs — run with: node automate-glyphart.mjs
 import fs from 'node:fs/promises';
 import { chromium } from 'playwright';
 
-const HUB_URL = process.env.GLYPHFORGE_URL || 'http://localhost:5173/';
+const HUB_URL = process.env.GLYPHART_URL || 'http://localhost:5173/';
 
 const browser = await chromium.launch({
   headless: true,
@@ -270,15 +270,15 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto(HUB_URL, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => Boolean(window.__GLYPHFORGE__));
+  await page.waitForFunction(() => Boolean(window.__GLYPHART__));
 
   // 1. Inspect available capabilities
-  const caps = await page.evaluate(() => window.__GLYPHFORGE__.listCapabilities());
-  console.log(`Connected to GlyphForge API v${caps.version} (${caps.sculptures.length} sculptures, ${caps.templates.length} templates)`);
+  const caps = await page.evaluate(() => window.__GLYPHART__.listCapabilities());
+  console.log(`Connected to GlyphArt API v${caps.version} (${caps.sculptures.length} sculptures, ${caps.templates.length} templates)`);
 
   // 2. Load 3D Cyber Wolf + N-Layer Aurora + Seamless Loop + Timeline Keyframes
   await page.evaluate(() => {
-    const gf = window.__GLYPHFORGE__;
+    const gf = window.__GLYPHART__;
     gf.selectSculpture('wolf_lowpoly');
     gf.setConfig({
       renderStyle: 'ascii',
@@ -338,7 +338,7 @@ try {
 
   // 3. Capture PNG, SVG, 24-bit ANSI, and full .glyph project
   const outputs = await page.evaluate(() => {
-    const gf = window.__GLYPHFORGE__;
+    const gf = window.__GLYPHART__;
     return {
       png: gf.capturePng(),
       svg: gf.captureSvg(),
@@ -357,14 +357,14 @@ try {
 
   // 4. Bonus: Extrude a custom SVG logo & test a custom WebGL1 GLSL shader
   const svgOk = await page.evaluate(() =>
-    window.__GLYPHFORGE__.extrudeSvg(
+    window.__GLYPHART__.extrudeSvg(
       'BrandStar',
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="#38bdf8" d="M50 8 L61 36 L91 38 L68 57 L75 87 L50 71 L25 87 L32 57 L9 38 L39 36 Z"/></svg>',
       '#38bdf8'
     )
   );
   const glslRes = await page.evaluate(() =>
-    window.__GLYPHFORGE__.setGlslShader(
+    window.__GLYPHART__.setGlslShader(
       `#define FREQ 14.0 // @slider 4.0 32.0
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   vec2 uv = (fragCoord - 0.5 * iResolution.xy) / max(min(iResolution.x, iResolution.y), 1.0);
@@ -393,7 +393,7 @@ A `.glyph` file is a UTF-8 JSON document parsed by `parseGlyphProject()` (`src/u
 
 ```ts
 interface GlyphProjectFile {
-  format: 'glyphforge-project'; // Required magic identifier
+  format: 'glyphart-project'; // Required magic identifier
   version: '5.0';               // Schema version (supports v5.0 & v5.5 fields)
   name: string;                 // Human-readable project name
   savedAt: number;              // Unix epoch ms
@@ -422,11 +422,11 @@ interface GlyphProjectFile {
 
 ### 3.2 Recipe 1 — Cyber Wolf 3D + N-Layer Aurora
 
-Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphForge window (or load via `window.__GLYPHFORGE__.loadGlyphProject()`):
+Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphArt window (or load via `window.__GLYPHART__.loadGlyphProject()`):
 
 ```json
 {
-  "format": "glyphforge-project",
+  "format": "glyphart-project",
   "version": "5.0",
   "name": "Cyber Wolf 3D + N-Layer Aurora",
   "savedAt": 1765000000000,
@@ -444,7 +444,7 @@ Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphForge window (
     "edgeDetection": true,
     "edgeThreshold": 0.26,
     "colorMode": "palette",
-    "paletteId": "plety_cosmic",
+    "paletteId": "glyphart_cosmic",
     "colors": ["#1638b8", "#38bdf8", "#a855f7", "#ffffff"],
     "contrast": 1.18,
     "bloom": 0.68,
@@ -521,7 +521,7 @@ Save as `audio-plasma-glsl.glyph` — includes live `@slider` uniforms, `u_audio
 
 ```json
 {
-  "format": "glyphforge-project",
+  "format": "glyphart-project",
   "version": "5.0",
   "name": "Audio-Reactive Cyber Vortex GLSL",
   "savedAt": 1765000000000,
@@ -567,7 +567,7 @@ Save as `brand-logo-svg3d-loop.glyph` — extrudes a geometric emblem into a PBR
 
 ```json
 {
-  "format": "glyphforge-project",
+  "format": "glyphart-project",
   "version": "5.0",
   "name": "Brand Logo SVG-to-3D Seamless Loop",
   "savedAt": 1765000000000,
@@ -624,7 +624,7 @@ Save as `brand-logo-svg3d-loop.glyph` — extrudes a geometric emblem into a PBR
 
 ## WebGL1 GLSL ES 1.00 Safety Rules (Zero-Failure Shader Authoring)
 
-GlyphForge's Live GLSL Lab wraps user shaders inside `buildCustomGlslFragmentShader()` (`src/engine/shaders.ts`), targeting **strict WebGL1 GLSL ES 1.00** so shaders run identically across WebGL1 and WebGL2 GPUs without driver rejections or NaN blackouts.
+GlyphArt's Live GLSL Lab wraps user shaders inside `buildCustomGlslFragmentShader()` (`src/engine/shaders.ts`), targeting **strict WebGL1 GLSL ES 1.00** so shaders run identically across WebGL1 and WebGL2 GPUs without driver rejections or NaN blackouts.
 
 ### Pre-Bound Wrapper Header (Do NOT Redeclare)
 ```glsl
@@ -652,4 +652,4 @@ varying vec2 vUv;           // Normalized UV (0..1)
 4. **Balanced Delimiters & Live Sliders:**
    - Ensure all `{}`, `()`, and `[]` are balanced.
    - Expose tunable constants with `#define MY_PARAM 1.5 // @slider 0.1 5.0` so humans and agents get instant UI sliders.
-5. **Pre-Flight Validation:** Always pass generated GLSL through MCP `validate_glsl_shader` (or `window.__GLYPHFORGE__.setGlslShader(code, true)`) and check `valid === true` / `ok === true` before delivering to the user.
+5. **Pre-Flight Validation:** Always pass generated GLSL through MCP `validate_glsl_shader` (or `window.__GLYPHART__.setGlslShader(code, true)`) and check `valid === true` / `ok === true` before delivering to the user.

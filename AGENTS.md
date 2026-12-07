@@ -36,7 +36,7 @@ Node >= 22. Non fare `npm install` che muta `package-lock.json` senza motivo: us
 | `mergeStudioConfig` | **ALTO** | 5 punti di ingresso dell'import (file `.glyph`, `#preset` URL, MCP/relay, Copilot, autosave). Un default sbagliato si propaga ovunque. |
 | `App.tsx` `updateConfig` | **ALTO** | 27 chiamanti; `App` e una funzione di ~2.150 righe con ~125 hook e nessuno store. Non aggiungere stato locale nuovo senza estrarlo. |
 | `AsciiPaintStudio` | MEDIO | Un solo componente da ~2.600 righe (82 hook). |
-| `ThreeModelRenderer` | MEDIO | Nessuna gestione di context-loss; `PCFSoftShadowMap` non esiste piu in three.js. |
+| `ThreeModelRenderer` | MEDIO | Nessuna gestione di context-loss (TD-006). |
 | `packages/mcp-bridge/live-relay.mjs` | **CRITICO (sicurezza)** | Relay WebSocket su loopback che pilota le tab aperte. Vedi [SECURITY.md](./SECURITY.md) e [runbooks/relay-mcp-compromesso.md](./runbooks/relay-mcp-compromesso.md). |
 
 ## Workflow GitNexus (obbligatorio per modifiche a `src/engine/`, `src/App.tsx`, `mergeStudioConfig`)

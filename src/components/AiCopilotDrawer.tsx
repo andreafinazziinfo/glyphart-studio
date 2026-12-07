@@ -34,8 +34,8 @@ import {
   ALLOWED_RPC_METHODS,
   getPostMessageAllowedOrigins,
   setPostMessageAllowedOrigins,
-  type GlyphForgePublicApi,
-  type GlyphForgeRpcMethod,
+  type GlyphArtPublicApi,
+  type GlyphArtRpcMethod,
 } from '../utils/aiAutomationApi';
 
 export interface AiCopilotDrawerProps {
@@ -45,7 +45,7 @@ export interface AiCopilotDrawerProps {
 }
 
 export interface CopilotAction {
-  method: GlyphForgeRpcMethod;
+  method: GlyphArtRpcMethod;
   args: unknown[];
   note?: string;
 }
@@ -66,9 +66,9 @@ type RelayConnectionState = 'disconnected' | 'connecting' | 'connected' | 'error
 
 const ALLOWED_METHOD_SET: ReadonlySet<string> = new Set<string>(ALLOWED_RPC_METHODS);
 
-const SESSION_KEY_ENDPOINT = 'glyphforge_copilot_endpoint';
-const SESSION_KEY_MODEL = 'glyphforge_copilot_model';
-const SESSION_KEY_APIKEY = 'glyphforge_copilot_apikey';
+const SESSION_KEY_ENDPOINT = 'glyphart_copilot_endpoint';
+const SESSION_KEY_MODEL = 'glyphart_copilot_model';
+const SESSION_KEY_APIKEY = 'glyphart_copilot_apikey';
 
 const DEFAULT_OLLAMA_ENDPOINT = 'http://localhost:11434/v1/chat/completions';
 const DEFAULT_OLLAMA_MODEL = 'llama3.2';
@@ -171,7 +171,7 @@ const PALETTE_MATCHERS: {
     keywords: ['ghiaccio', 'ice', 'chrome', 'blu', 'blue', 'ciano', 'cyan', 'artico', 'arctic'],
   },
   {
-    id: 'plety_cosmic',
+    id: 'glyphart_cosmic',
     colors: ['#3b0764', '#ec4899', '#38bdf8', '#ffffff'],
     keywords: ['rosa', 'pink', 'magenta', 'vaporwave', 'neon', 'synthwave', 'cyberpunk'],
   },
@@ -181,12 +181,12 @@ const PALETTE_MATCHERS: {
     keywords: ['argento', 'silver', 'mono', 'monochrome', 'bianco', 'noir', 'bw', 'grigio'],
   },
   {
-    id: 'plety_cosmic',
+    id: 'glyphart_cosmic',
     colors: ['#450a0a', '#ef4444', '#fb7185', '#fff1f2'],
     keywords: ['rosso', 'red', 'crimson', 'sangue'],
   },
   {
-    id: 'plety_cosmic',
+    id: 'glyphart_cosmic',
     colors: ['#1e1b4b', '#ec4899', '#38bdf8', '#fde047'],
     keywords: ['arcobaleno', 'rainbow', 'prism', 'multicolor'],
   },
@@ -232,7 +232,7 @@ function extractPromptText(rawPrompt: string): string | null {
 
 /**
  * Deterministic offline intent engine (IT + EN) that translates natural-language creative
- * instructions into allowlisted `window.__GLYPHFORGE__` RPC actions.
+ * instructions into allowlisted `window.__GLYPHART__` RPC actions.
  */
 export function planOfflinePromptActions(rawPrompt: string): CopilotAction[] {
   const trimmed = rawPrompt.trim();
@@ -384,7 +384,7 @@ export function planOfflinePromptActions(rawPrompt: string): CopilotAction[] {
   const wants3D = hasAnyKeyword(lower, ['3d', 'estruso', 'extrude']);
 
   if (wantsText) {
-    const textValue = extractPromptText(trimmed) ?? 'GLYPHFORGE';
+    const textValue = extractPromptText(trimmed) ?? 'GLYPHART';
     configPatch.kineticText = textValue;
     if (wants3D) {
       configPatch.scene = 'model_3d';
@@ -558,7 +558,7 @@ export function planOfflinePromptActions(rawPrompt: string): CopilotAction[] {
     } else if (lower.includes('blackhole') || lower.includes('buco nero')) {
       actions.push({ method: 'applyTemplate', args: ['vfx_blackhole_shader'], note: 'Apply Event Horizon template' });
     } else {
-      // Creative fallback: switch to Plety Cosmic Hero or update kinetic text
+      // Creative fallback: switch to GlyphArt Cosmic Hero or update kinetic text
       configPatch.bloom = 0.7;
       configPatch.scene = 'curl_aurora';
       actions.push({
@@ -582,10 +582,10 @@ export function planOfflinePromptActions(rawPrompt: string): CopilotAction[] {
 }
 
 /**
- * Safely dispatches an allowlisted RPC call against `window.__GLYPHFORGE__`.
+ * Safely dispatches an allowlisted RPC call against `window.__GLYPHART__`.
  */
 export function executeAllowlistedAction(
-  api: GlyphForgePublicApi,
+  api: GlyphArtPublicApi,
   method: string,
   args: unknown[]
 ): { ok: boolean; result?: unknown; error?: string } {
@@ -597,7 +597,7 @@ export function executeAllowlistedAction(
   }
 
   try {
-    switch (method as GlyphForgeRpcMethod) {
+    switch (method as GlyphArtRpcMethod) {
       case 'listCapabilities':
         return { ok: true, result: api.listCapabilities() };
       case 'getState':
@@ -798,9 +798,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     (promptText: string) => {
       const clean = promptText.trim();
       if (!clean) return;
-      const api = typeof window !== 'undefined' ? window.__GLYPHFORGE__ : undefined;
+      const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
       if (!api) {
-        const msg = 'window.__GLYPHFORGE__ non è disponibile in questa sessione.';
+        const msg = 'window.__GLYPHART__ non è disponibile in questa sessione.';
         appendOfflineLogs([
           {
             id: `off_${Date.now()}`,
@@ -848,9 +848,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     const cleanPrompt = llmPrompt.trim();
     if (!cleanPrompt || llmBusy) return;
 
-    const api = typeof window !== 'undefined' ? window.__GLYPHFORGE__ : undefined;
+    const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
     if (!api) {
-      setLlmError('window.__GLYPHFORGE__ non disponibile.');
+      setLlmError('window.__GLYPHART__ non disponibile.');
       return;
     }
 
@@ -871,7 +871,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     try {
       const caps = api.listCapabilities();
       const systemPrompt = [
-        'You are the GlyphForge ASCII Hub AI Studio Director.',
+        'You are the GlyphArt Studio AI Studio Director.',
         'Translate the user creative instruction into a JSON object with this exact shape:',
         '{ "summary": "short description", "actions": [ { "method": "<allowedMethod>", "args": [...] } ] }',
         'Return ONLY valid JSON. Use ONLY these allowlisted methods:',
@@ -1011,7 +1011,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         try {
           ws.send(
             JSON.stringify({
-              type: 'glyphforge:hello',
+              type: 'glyphart:hello',
               clientInfo: {
                 app: 'GlyphArt Studio',
                 version: '6.0.0',
@@ -1034,7 +1034,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           return;
         }
 
-        if (msg.type === 'glyphforge:welcome' && typeof msg.clientId === 'string') {
+        if ((msg.type === 'glyphart:welcome' || msg.type === 'glyphforge:welcome') && typeof msg.clientId === 'string') {
           setRelayClientId(msg.clientId);
           return;
         }
@@ -1050,7 +1050,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           const t0 = performance.now();
           const api =
             typeof window !== 'undefined'
-              ? (window.__GLYPHART__ ?? window.__GLYPHFORGE__)
+              ? window.__GLYPHART__
               : undefined;
 
           const outcome = api
@@ -1061,7 +1061,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           try {
             ws.send(
               JSON.stringify({
-                type: 'glyphforge:result',
+                type: msg.type === 'glyphforge:call' ? 'glyphforge:result' : 'glyphart:result',
                 id: callId,
                 ok: outcome.ok,
                 ...(outcome.ok ? { result: outcome.result } : { error: outcome.error }),
@@ -1429,7 +1429,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 </div>
 
                 <p className="text-[10px] text-slate-500">
-                  La API key resta solo in <code className="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code className="text-slate-300">window.__GLYPHFORGE__</code>.
+                  La API key resta solo in <code className="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code className="text-slate-300">window.__GLYPHART__</code>.
                 </p>
 
                 <form
@@ -1528,7 +1528,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 </div>
 
                 <p className="text-[11px] text-slate-400">
-                  Collega questa scheda di GlyphForge Studio al relay locale per permettere a <strong className="text-slate-200">Cursor</strong>, <strong className="text-slate-200">Claude</strong> o <strong className="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.
+                  Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong className="text-slate-200">Cursor</strong>, <strong className="text-slate-200">Claude</strong> o <strong className="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.
                 </p>
 
                 <label className="block">

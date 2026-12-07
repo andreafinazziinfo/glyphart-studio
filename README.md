@@ -81,7 +81,7 @@ The primary workspace (`[1]`) combines a **left Scene & 3D Sources sidebar**, a 
 
 - **9 Real-Time GPU & 3D Scenes:**
   - `Humanoid 3D ASCII` — Sculpted procedural 3D humanoid with interactive pose sliders, orbital rings, and 360° orbit camera.
-  - `3D Builder (VRM / GLB / GLTF / OBJ)` — Full Three.js scene with **RoomEnvironment PBR IBL**, **ACES Filmic tone mapping**, **PCFSoftShadowMap**, local bundled **DRACO & Meshopt WASM decoders**, multi-object scene list, and interactive **per-axis XYZ Viewport Gizmo** (`Orbit` / `Move` / `Rotate` / `Scale`).
+  - `3D Builder (VRM / GLB / GLTF / OBJ)` — Full Three.js scene with **RoomEnvironment PBR IBL**, **ACES Filmic tone mapping**, **PCF soft shadows (`PCFShadowMap` + shadow radius)**, local bundled **DRACO & Meshopt WASM decoders**, multi-object scene list, and interactive **per-axis XYZ Viewport Gizmo** (`Orbit` / `Move` / `Rotate` / `Scale`).
   - `Liquid Ribbons 3D`, `Raymarched SDF 3D` (Torus Knot & Metaballs), `Fluid Swirl GPU` (interactive ping-pong FBO), `Curl Aurora Plasma`, `Topographic Ridge`, `Kinetic Text ASCII` (3D animated brand typography), and `Video / Foto / Cam` (image, MP4/WebM with scrub bar, or live webcam).
 - **5 GPU Textmode Render Styles (`Stile` tab):**
   - `ASCII HD 64` (64-level glyph atlas + directional **Sobel Edge** detection + custom `.ttf/.otf/.woff2` font upload & custom character ramps)
@@ -236,13 +236,13 @@ Click the **AI Copilot** sparkles button in the top bar (100% opt-in, zero backg
 
 ## GPU Pipeline & Architecture
 
-GlyphArt Studio runs an entire **multi-pass HDR WebGL2 compositor** (with seamless WebGL1 fallback) directly inside a single browser tab — zero backend, zero telemetry, zero data leaving your device.
+GlyphArt Studio runs an entire **multi-pass HDR WebGL2 compositor** (with seamless WebGL1 fallback) directly inside a single browser tab — zero backend and zero telemetry. Your projects, media, microphone and webcam are processed locally and are never uploaded. The only network calls are user-initiated: loading a model from the remote CC0 `.glb` catalog or a URL you enter, and the optional bring-your-own-key AI Copilot (OpenAI-compatible endpoint or local Ollama), which sends your prompt only when you press send.
 
 ```mermaid
 flowchart LR
     subgraph Sources["1. Creative Sources & 4 Workspaces"]
         S1["3D Studio (9 GPU Scenes)\nHumanoid · Torus · Fluid · Aurora"]
-        S2["3D Asset Engine (Three.js)\n16 Sculptures · SVG->3D · VRM/GLB\nLocal Draco · PCFSoftShadowMap · Gizmo XYZ"]
+        S2["3D Asset Engine (Three.js)\n16 Sculptures · SVG->3D · VRM/GLB\nLocal Draco · PCF soft shadows · Gizmo XYZ"]
         S3["ASCII Paint Pro\nMulti-Layer · Multi-Frame\nSmart Box-Draw · Send to GPU"]
         S4["Live GLSL Lab\nShadertoy mainImage\n0ms @slider Uniforms · u_audio"]
         S5["Visual Node Graph\n@xyflow/react + 3 LFOs\nLive Audio/LFO Meters"]
@@ -375,8 +375,8 @@ flowchart TB
 | **[User Manual (Italiano)](./docs/USER_MANUAL.md)** | Humans & Creators | Complete step-by-step guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts |
 | **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
 | **[`public/llms.txt`](./public/llms.txt)** | LLMs & Crawlers | Machine-readable index of capabilities, APIs, MCP tools, CLI renderer, and project formats |
-| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~10 KB` gzip) & `<glyph-player>` Web Component for React, Next.js, Framer, Webflow, and HTML |
-| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`) |
+| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~10 KB` gzip) & `<glyph-player>` Web Component for React, Next.js, Framer, Webflow, and HTML. *npm publish: coming soon (build from this repo for now).* |
+| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *npm publish: coming soon (run from this repo for now).* |
 
 ---
 
@@ -393,7 +393,7 @@ npm install
 # 2. Start local dev studio
 npm run dev
 
-# 3. Full quality gate (TypeScript strict + ESLint + 42 Vitest tests + Production build)
+# 3. Full quality gate (TypeScript strict + ESLint + Vitest unit tests + Production build)
 npm run check
 
 # 4. Build compiled standalone @glyphart/player (ESM + CJS + d.ts < 30 kB gzip)
@@ -444,9 +444,9 @@ npx playwright test
 
 ## Tech Stack & Quality Gates
 
-- **Frontend & GPU:** React 19, TypeScript 5.9 (`strict`), Tailwind CSS v4, Vite 8 (Rolldown), WebGL2 HDR (`RGBA16F`) / WebGL1, Three.js (`RoomEnvironment`, `DRACOLoader`, `PCFSoftShadowMap`, `SVGLoader`), `@pixiv/three-vrm`, `@xyflow/react`.
+- **Frontend & GPU:** React 19, TypeScript 5.9 (`strict`), Tailwind CSS v4, Vite 8 (Rolldown), WebGL2 HDR (`RGBA16F`) / WebGL1, Three.js (`RoomEnvironment`, `DRACOLoader`, `PCFShadowMap`, `SVGLoader`), `@pixiv/three-vrm`, `@xyflow/react`.
 - **Media & Encoding:** `mediabunny` (WebCodecs H.264 MP4 + AAC/Opus audio mux), `gifenc`, pure-TS PKZIP CRC-32 exporter, Web Audio API (2048-point FFT + offline deterministic baker), WebMIDI API, IndexedDB crash autosave.
-- **Automated CI (`.github/workflows/ci.yml`):** Node 22 & 24 matrix running strict TypeScript, ESLint (`--max-warnings=0`), **42 Vitest tests** (shaders, ZIP CRC-32, 60 templates, 16 sculptures, Independent Bezier Timeline, 5-layer CodeExporter, IndexedDB autosave, 12-tool MCP stdio, real RFC 6455 WebSocket Live Relay, CLI batch renderer), compiled `@glyphart/player` `< 30 kB` gzip budget, main chunk `< 750 kB` budget, single-file HTML artifact, Playwright Chromium WebGL E2E, and automated **GitHub Pages** deployment.
+- **Automated CI (`.github/workflows/ci.yml`):** Node 22 & 24 matrix running strict TypeScript, ESLint (`--max-warnings=0`), **Vitest unit tests** (shaders, ZIP CRC-32, 60 templates, 16 sculptures, Independent Bezier Timeline, 5-layer CodeExporter, IndexedDB autosave, 12-tool MCP stdio, real RFC 6455 WebSocket Live Relay, CLI batch renderer), compiled `@glyphart/player` `< 30 kB` gzip budget, main chunk `< 750 kB` budget, single-file HTML artifact, Playwright Chromium WebGL E2E, and automated **GitHub Pages** deployment.
 
 ---
 

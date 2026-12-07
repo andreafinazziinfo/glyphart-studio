@@ -7,7 +7,7 @@
  *   - `ansi`: 24-bit TrueColor ANSI terminal preview
  *   - `svg`:  Crisp vector SVG preview card matching palette & metadata
  *   - `html`: Standalone embeddable `<glyph-player>` HTML5 document
- *   - `url`:  Shareable `https://glyphart.studio/#preset=<base64>` URL
+ *   - `url`:  Shareable `https://andreafinazziinfo.github.io/glyphart-studio/#preset=<base64>` URL
  *   - `json`: Validated normalized project summary JSON
  *
  * Usage:
@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_SHARE_URL } from './constants.mjs';
 import { pathToFileURL } from 'node:url';
 
 export const SUPPORTED_FORMATS = Object.freeze(['ansi', 'svg', 'html', 'url', 'json']);
@@ -105,6 +106,12 @@ const FONT_5X7 = {
   ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
 };
 
+/** Drops everything from the first `#` (linear time; avoids a polynomial regex on caller input). */
+function stripFragment(url) {
+  const hashIndex = url.indexOf('#');
+  return hashIndex === -1 ? url : url.slice(0, hashIndex);
+}
+
 function clamp(val, min, max, fallback) {
   const num = Number(val);
   if (!Number.isFinite(num)) return fallback;
@@ -188,13 +195,13 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
     throw new Error('Root .glyph JSON must be an object.');
   }
 
-  const isGlyphV5 = parsed.format === 'glyphforge-project';
+  const isGlyphV5 = (parsed.format === 'glyphart-project' || parsed.format === 'glyphforge-project');
   const isLegacy =
     !isGlyphV5 && ('scene' in parsed || 'colors' in parsed || 'cellSize' in parsed || 'renderStyle' in parsed);
 
   if (!isGlyphV5 && !isLegacy) {
     throw new Error(
-      'Unrecognized .glyph file: expected format="glyphforge-project" or a legacy StudioConfig object.'
+      'Unrecognized .glyph file: expected format="glyphart-project" (legacy "glyphforge-project" is also accepted) or a legacy StudioConfig object.'
     );
   }
 
@@ -268,7 +275,7 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
 
   return {
     valid: true,
-    format: isGlyphV5 ? 'glyphforge-project' : 'legacy-studio-config',
+    format: isGlyphV5 ? 'glyphart-project' : 'legacy-studio-config',
     version: isGlyphV5 && typeof parsed.version === 'string' ? parsed.version : isLegacy ? 'legacy' : '5.0',
     name,
     warnings,
@@ -276,7 +283,7 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
     hash,
     summary: {
       name,
-      format: isGlyphV5 ? 'glyphforge-project' : 'legacy-studio-config',
+      format: isGlyphV5 ? 'glyphart-project' : 'legacy-studio-config',
       version: isGlyphV5 && typeof parsed.version === 'string' ? parsed.version : 'legacy',
       scene,
       builtInSculpture,
@@ -671,11 +678,11 @@ export function renderHtmlEmbed(normalized, opts = {}) {
 /**
  * Generates the shareable `#preset=<base64>` URL from a normalized `.glyph` project.
  */
-export function renderPresetUrl(normalized, baseUrl = 'https://glyphart.studio/') {
+export function renderPresetUrl(normalized, baseUrl = DEFAULT_SHARE_URL) {
   const cleanBase =
     typeof baseUrl === 'string' && baseUrl.trim()
-      ? baseUrl.trim().replace(/#.*$/, '')
-      : 'https://glyphart.studio/';
+      ? stripFragment(baseUrl.trim())
+      : DEFAULT_SHARE_URL;
   return `${cleanBase}${normalized.hash}`;
 }
 
@@ -689,7 +696,7 @@ function parseCliInput(args) {
       out: typeof obj.out === 'string' ? obj.out : null,
       cols: obj.cols !== undefined ? Number(obj.cols) : 80,
       rows: obj.rows !== undefined ? Number(obj.rows) : 28,
-      baseUrl: typeof obj.baseUrl === 'string' ? obj.baseUrl : 'https://glyphart.studio/',
+      baseUrl: typeof obj.baseUrl === 'string' ? obj.baseUrl : DEFAULT_SHARE_URL,
       cdnUrl: typeof obj.cdnUrl === 'string' ? obj.cdnUrl : undefined,
       includeBg: obj.includeBg !== false,
       help: Boolean(obj.help),
@@ -701,7 +708,7 @@ function parseCliInput(args) {
   let out = null;
   let cols = 80;
   let rows = 28;
-  let baseUrl = 'https://glyphart.studio/';
+  let baseUrl = DEFAULT_SHARE_URL;
   let cdnUrl;
   let includeBg = true;
   let help = false;
@@ -756,7 +763,7 @@ export function getCliUsage() {
     '  --out, -o      Write rendered output to a file path instead of stdout',
     '  --cols         Character grid width for ansi/svg (default: 80)',
     '  --rows         Character grid height for ansi/svg (default: 28)',
-    '  --base-url     Base URL prefix for --format url (default: https://glyphart.studio/)',
+    '  --base-url     Base URL prefix for --format url (default: https://andreafinazziinfo.github.io/glyphart-studio/)',
     '  --cdn-url      @glyphart/player ESM URL for --format html',
     '  --no-bg        Omit 24-bit ANSI background escape sequences',
     '  --help, -h     Show this help message',

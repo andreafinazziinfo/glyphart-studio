@@ -51,7 +51,7 @@ describe('GLSL ES 1.00 (WebGL1) Shader Safety & Contract Suite', () => {
     }
   });
 
-  it('exposes all Hub v4.0 multi-pass VFX, multi-style, and layer compositor uniforms', () => {
+  it('exposes all GlyphArt v4.0 multi-pass VFX, multi-style, and layer compositor uniforms', () => {
     const requiredSceneUniforms = [
       'u_waveWarp',
       'u_kaleidoscope',

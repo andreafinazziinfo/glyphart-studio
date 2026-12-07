@@ -2,7 +2,7 @@
 
 Benvenuto nel manuale completo di **GlyphArt Studio v6.0**, lo studio creativo **100% client-side** con accelerazione GPU (**WebGL2 HDR** con fallback automatico WebGL1) per creare animazioni **ASCII HD 64, Halftone, Pixel, Atkinson e Braille**, sculture 3D con Draco locale, ombre morbide e Gizmo XYZ per asse, grafi visuali modulari con meter live, animazioni ASCII frame-by-frame con onion-skin bicolore, shader GLSL con `@slider` uniform live a 0 ms, Timeline a tracce indipendenti con curve Cubic Bézier trascinabili, autosave anti-crash IndexedDB, pannello opzionale **AI Copilot & Live MCP Relay**, ed export broadcast con **FFT Audio Offline sincronizzato**.
 
-> **Nota sulla privacy e sulle prestazioni:** Tutto il rendering 3D, l'analisi audio FFT 2048, la computer vision della webcam, l'autosave IndexedDB e la codifica MP4/GIF/ZIP avvengono **interamente in locale sul tuo dispositivo**. Nessun file viene inviato a server esterni (anche l'AI Copilot opzionale funziona offline senza API key, oppure con un tuo endpoint locale Ollama/BYOK).
+> **Nota sulla privacy e sulle prestazioni:** Tutto il rendering 3D, l'analisi audio FFT 2048, la computer vision della webcam, l'autosave IndexedDB e la codifica MP4/GIF/ZIP avvengono **interamente in locale sul tuo dispositivo**. Nessun tuo file viene caricato su server esterni e non c'è telemetria. Le uniche chiamate di rete avvengono solo su tua azione: il download di un modello dal catalogo `.glb` CC0 remoto (o da un URL che inserisci) e l'AI Copilot BYOK opzionale (endpoint OpenAI-compatibile o Ollama locale), che invia il prompt solo quando premi invio. Il motore Copilot offline non richiede API key né rete.
 
 ---
 
@@ -196,7 +196,7 @@ Trasforma qualsiasi grafica vettoriale piatta in una mesh 3D rotante con bisella
 ### 3D Scene Builder & Gizmo 3D Per Asse (X/Y/Z)
 Quando selezioni la scena **`3D Builder (VRM/GLB)`** (`model_3d`), nella sidebar sinistra appare il pannello **3D Scene Builder**:
 - **Motore PBR & VRM Pro:**
-  - **PBR Environment (`RoomEnvironment` IBL + ACES Filmic + `PCFSoftShadowMap`):** riflessi metallici realistici ad alta gamma dinamica e ombre morbide in tempo reale.
+  - **PBR Environment (`RoomEnvironment` IBL + ACES Filmic + `PCFShadowMap` con `shadow.radius`):** riflessi metallici realistici ad alta gamma dinamica e ombre morbide in tempo reale.
   - **Decoder DRACO Locale & Meshopt:** carica modelli `.glb` compressi 100% offline senza dipendere da CDN esterni.
   - **Selettore Clip Animate:** cambia animazione (es. *Survey / Walk / Run* sulla volpe o sugli avatar riggati).
   - **VRM Audio Lip-Sync + Auto-Blink:** con avatar `.vrm` (`@pixiv/three-vrm`), la bocca si muove automaticamente al ritmo del microfono o della traccia audio, con battito naturale delle palpebre.
@@ -298,7 +298,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 - Per siti React, Next.js, Framer o Webflow puoi anche installare il pacchetto compilato leggero **`@glyphart/player`** (`~10 kB` gzip, ESM + CJS + `.d.ts`) — vedi [`packages/player/README.md`](../packages/player/README.md).
 
 ### 8.4 Progetto Completo `.glyph` & Link Condivisibile (`JSON / .glyph`)
-- **Salva `.glyph` (`Cmd/Ctrl + S`):** Esporta un singolo file JSON strutturato (`format: "glyphforge-project"`, `version: "5.0"` — schema retrocompatibile letto da `projectCodec.ts`) contenente:
+- **Salva `.glyph` (`Cmd/Ctrl + S`):** Esporta un singolo file JSON strutturato (`format: "glyphart-project"`, `version: "5.0"` — schema retrocompatibile letto da `projectCodec.ts`) contenente:
   - Intera configurazione `StudioConfig` (scena, stile, palette, VFX, shader GLSL, N-Layer Stack, scultura 3D attiva)
   - Tutti gli oggetti 3D personalizzati (primitive, Testo 3D, `SVG → 3D`)
   - Tutti i keyframe, le maschere traccia, le curve Cubic Bézier e la durata della **Timeline**

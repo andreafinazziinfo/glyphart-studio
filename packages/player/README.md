@@ -15,8 +15,10 @@ Lightweight, zero-dependency WebGL1 runtime (`~30 KB` minified / `~9.5 KB` gzip)
 
 ## Installation
 
+> **Coming soon.** `@glyphart/player` has not been published to npm yet; the command below will work after the first publish. Until then, build it from this repository (`npm run build:player`).
+
 ```bash
-npm install @glyphart/player
+npm install @glyphart/player   # available after the first npm publish
 ```
 
 ---

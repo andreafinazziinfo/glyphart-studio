@@ -1,5 +1,5 @@
 /**
- * Modular WebGL1-safe GLSL Shaders for Plety ASCII Hub 4.0 ("Category Leader Pack"):
+ * Modular WebGL1-safe GLSL Shaders for GlyphArt Studio ("Category Leader Pack"):
  *  - VERT_SHADER: Fullscreen quad (exports v_uv and Shadertoy-friendly vUv)
  *  - FLUID_STEP_FRAG: Ping-pong fluid advection + cursor/audio splats
  *  - SCENE_FRAG: 9 unified sources + No-Code UV Modifiers (Wave Warp, Kaleidoscope, Twist, Mirror)

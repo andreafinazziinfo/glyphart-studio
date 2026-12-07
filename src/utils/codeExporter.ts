@@ -131,7 +131,7 @@ function buildExportConfig(cfg: StudioConfig) {
     renderStyleIdx: RENDER_STYLE_NUM[renderStyle] ?? 0,
     ramp,
     fontStack: ASCII_FONTS[cfg.fontId]?.stack ?? ASCII_FONTS.mono.stack,
-    kineticText: cfg.kineticText || 'GLYPHFORGE',
+    kineticText: cfg.kineticText || 'GLYPHART',
     cellSize: cfg.cellSize,
     speed: cfg.speed,
     intensity: cfg.intensity,

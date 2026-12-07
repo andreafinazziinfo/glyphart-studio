@@ -24,6 +24,7 @@
 
 import http from 'node:http';
 import { readRelayTokenSync } from './live-relay.mjs';
+import { DEFAULT_SHARE_URL } from './constants.mjs';
 
 const SERVER_NAME = '@glyphart/mcp-bridge';
 
@@ -140,7 +141,7 @@ const PRIMITIVE_KINDS = ['sphere', 'capsule', 'torus', 'box', 'octahedron', 'rin
 const EASING_TYPES = ['linear', 'easeInOut', 'elastic', 'spring'];
 
 const PALETTES = [
-  { id: 'plety_cosmic', name: 'Plety Cosmic', colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'] },
+  { id: 'glyphart_cosmic', name: 'GlyphArt Cosmic', colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'] },
   { id: 'molten_glass', name: 'Molten Glass', colors: ['#1e3a8a', '#ea580c', '#fbbf24', '#ffffff'] },
   { id: 'ice_chrome', name: 'Ice Chrome', colors: ['#0f296b', '#0284c7', '#7dd3fc', '#ffffff'] },
   { id: 'ultraviolet', name: 'Ultraviolet', colors: ['#2e1065', '#7c3aed', '#38bdf8', '#f5f3ff'] },
@@ -199,7 +200,7 @@ const CC0_ONLINE_MODELS = [
   { id: 'khronos_duck', name: 'Duck', category: 'Animali', format: 'GLB', license: 'SCEA / Open', animated: false, sizeLabel: '120 KB', url: `${KHRONOS_BASE}/Duck/glTF-Binary/Duck.glb`, description: 'Classic lightweight COLLADA/glTF rubber duck for fast ASCII shader testing.' },
   { id: 'khronos_lantern', name: 'Lantern', category: 'Oggetti', format: 'GLB', license: 'CC0 1.0', animated: false, sizeLabel: '9.4 MB', url: `${KHRONOS_BASE}/Lantern/glTF-Binary/Lantern.glb`, description: 'Vintage wrought-iron lantern with glass panels and glowing inner light.' },
   { id: 'khronos_brainstem', name: 'BrainStem (Animated)', category: 'Personaggi', format: 'GLB', license: 'Khronos Sample', animated: true, sizeLabel: '1.5 MB', url: `${KHRONOS_BASE}/BrainStem/glTF-Binary/BrainStem.glb`, description: 'Mechanical humanoid automaton with multi-joint skinning and walk cycle.' },
-  { id: 'khronos_cesium_man', name: 'CesiumMan (Animated)', category: 'Personaggi', format: 'GLB', license: 'Apache 2.0 / CC', animated: true, sizeLabel: '540 KB', url: `${KHRONOS_BASE}/CesiumMan/glTF-Binary/CesiumMan.glb`, description: 'Compact 3D walking character reactive to all GlyphForge post-process styles.' },
+  { id: 'khronos_cesium_man', name: 'CesiumMan (Animated)', category: 'Personaggi', format: 'GLB', license: 'Apache 2.0 / CC', animated: true, sizeLabel: '540 KB', url: `${KHRONOS_BASE}/CesiumMan/glTF-Binary/CesiumMan.glb`, description: 'Compact 3D walking character reactive to all GlyphArt post-process styles.' },
   { id: 'khronos_barramundi_fish', name: 'Barramundi Fish', category: 'Animali', format: 'GLB', license: 'CC0 1.0', animated: false, sizeLabel: '10.6 MB', url: `${KHRONOS_BASE}/BarramundiFish/glTF-Binary/BarramundiFish.glb`, description: 'Tropical PBR fish with detailed scales and metallic fin speculars.' },
   { id: 'khronos_suzanne', name: 'Suzanne', category: 'Animali', format: 'GLTF', license: 'CC0 / Blender', animated: false, sizeLabel: '1.8 MB', url: `${KHRONOS_BASE}/Suzanne/glTF/Suzanne.gltf`, description: 'Blender monkey mascot with PBR normal maps for testing Sobel & Braille.' },
   { id: 'khronos_water_bottle', name: 'WaterBottle', category: 'Oggetti', format: 'GLB', license: 'CC0 1.0', animated: false, sizeLabel: '8.6 MB', url: `${KHRONOS_BASE}/WaterBottle/glTF-Binary/WaterBottle.glb`, description: 'Minimalist high-contrast PBR bottle for product showcases and halftone.' },
@@ -220,7 +221,7 @@ const TEMPLATE_CATEGORIES = [
 
 const TEMPLATES_CATALOG = [
   // 1. SaaS Hero (8)
-  { id: 'saas_plety_flagship', name: 'Plety Cosmic Hero', category: 'SaaS Hero', badge: 'MULTI-LAYER', scene: 'humanoid_3d', renderStyle: 'ascii', builtInSculpture: 'cyber_humanoid', colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'], description: 'Umanoide 3D con sfondo Curl Aurora in blend Screen, bloom cosmico e trigger scroll pronti per landing AI.' },
+  { id: 'saas_glyphart_flagship', name: 'GlyphArt Cosmic Hero', category: 'SaaS Hero', badge: 'MULTI-LAYER', scene: 'humanoid_3d', renderStyle: 'ascii', builtInSculpture: 'cyber_humanoid', colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'], description: 'Umanoide 3D con sfondo Curl Aurora in blend Screen, bloom cosmico e trigger scroll pronti per landing AI.' },
   { id: 'saas_liquid_ribbon', name: 'Liquid Chrome Mesh', category: 'SaaS Hero', badge: 'BLOOM', scene: 'ribbons', renderStyle: 'ascii', builtInSculpture: 'cyber_humanoid', colors: ['#0f296b', '#0284c7', '#7dd3fc', '#ffffff'], description: 'Nastri 3D fluidi ad alto contrasto con riflessi Ice Chrome, micro-aberration e bloom setoso per header SaaS.' },
   { id: 'saas_topo_braille', name: 'Topographic Data Grid', category: 'SaaS Hero', badge: 'BRAILLE', scene: 'topo_waves', renderStyle: 'braille_dots', builtInSculpture: 'cyber_humanoid', colors: ['#064e3b', '#10b981', '#5eead4', '#ecfdf5'], description: 'Curve di livello 3D in matrice Braille ad alta densità con palette emerald per dashboard fintech e dev-tools.' },
   { id: 'saas_aurora_banner', name: 'Aurora Halftone Hero', category: 'SaaS Hero', badge: 'HALFTONE', scene: 'curl_aurora', renderStyle: 'halftone', builtInSculpture: 'cyber_humanoid', colors: ['#2e1065', '#7c3aed', '#38bdf8', '#f5f3ff'], description: 'Plasma Curl Aurora in retino Halftone combinato con layer tipografico in Add per hero ad alto impatto.' },
@@ -360,7 +361,7 @@ const TOOLS = [
         },
         baseUrl: {
           type: 'string',
-          description: 'Optional base URL prefix for the returned shareUrl (default: https://glyphart.studio/).',
+          description: 'Optional base URL prefix for the returned shareUrl (default: https://andreafinazziinfo.github.io/glyphart-studio/).',
         },
       },
       additionalProperties: false,
@@ -579,7 +580,7 @@ const TOOLS = [
         },
         paletteId: {
           type: 'string',
-          description: 'Optional built-in palette id (plety_cosmic, molten_glass, ice_chrome, ultraviolet, cyber_emerald, monochrome).',
+          description: 'Optional built-in palette id (glyphart_cosmic, molten_glass, ice_chrome, ultraviolet, cyber_emerald, monochrome).',
         },
         width: { type: 'number', minimum: 20, maximum: 120, description: 'Terminal columns (default: 64).' },
         height: { type: 'number', minimum: 7, maximum: 40, description: 'Terminal rows (default: 13).' },
@@ -700,6 +701,12 @@ const RESOURCES = [
   },
 ];
 
+/** Drops everything from the first `#` (linear time; avoids a polynomial regex on caller input). */
+function stripFragment(url) {
+  const hashIndex = url.indexOf('#');
+  return hashIndex === -1 ? url : url.slice(0, hashIndex);
+}
+
 function clamp(val, min, max, fallback) {
   const num = Number(val);
   if (!Number.isFinite(num)) return fallback;
@@ -817,8 +824,8 @@ function handleCreatePresetUrl(args = {}) {
   const hash = `#preset=${encoded}`;
   const baseUrl =
     typeof args.baseUrl === 'string' && args.baseUrl.trim().length > 0
-      ? args.baseUrl.trim().replace(/#.*$/, '')
-      : 'https://glyphart.studio/';
+      ? stripFragment(args.baseUrl.trim())
+      : DEFAULT_SHARE_URL;
 
   return {
     hash,
@@ -1142,7 +1149,7 @@ function buildDefaultStudioConfig() {
     intensity: 1.0,
     scale: 1.0,
     interactive: true,
-    kineticText: 'PLETY',
+    kineticText: 'GLYPHART',
     waveWarp: 0.0,
     kaleidoscope: 0,
     twist: 0.0,
@@ -1164,7 +1171,7 @@ function buildDefaultStudioConfig() {
     ansiBg: false,
     temporalSmooth: 0.15,
     colorMode: 'palette',
-    paletteId: 'plety_cosmic',
+    paletteId: 'glyphart_cosmic',
     colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
     contrast: 1.12,
     brightness: 0.0,
@@ -1372,7 +1379,7 @@ function handleComposeGlyphProject(args = {}) {
     : [];
 
   const project = {
-    format: 'glyphforge-project',
+    format: 'glyphart-project',
     version: GLYPH_PROJECT_VERSION,
     name,
     savedAt: Date.now(),
@@ -1391,8 +1398,8 @@ function handleComposeGlyphProject(args = {}) {
   const hash = `#preset=${encoded}`;
   const baseUrl =
     typeof args.baseUrl === 'string' && args.baseUrl.trim().length > 0
-      ? args.baseUrl.trim().replace(/#.*$/, '')
-      : 'https://glyphforge.app/';
+      ? stripFragment(args.baseUrl.trim())
+      : DEFAULT_SHARE_URL;
 
   return {
     project,
@@ -1603,7 +1610,7 @@ function handleInspectGlyphProject(args = {}) {
     };
   }
 
-  const isGlyphV5 = parsed.format === 'glyphforge-project';
+  const isGlyphV5 = (parsed.format === 'glyphart-project' || parsed.format === 'glyphforge-project');
   const isLegacy =
     !isGlyphV5 && ('scene' in parsed || 'colors' in parsed || 'cellSize' in parsed);
 
@@ -1614,7 +1621,7 @@ function handleInspectGlyphProject(args = {}) {
       version: null,
       name: null,
       errors: [
-        'Unrecognized project format: expected format="glyphforge-project" (.glyph) or a legacy StudioConfig JSON object.',
+        'Unrecognized project format: expected format="glyphart-project" (legacy "glyphforge-project" is also accepted) (.glyph) or a legacy StudioConfig JSON object.',
       ],
       warnings: [],
       summary: null,
@@ -1702,7 +1709,7 @@ function handleInspectGlyphProject(args = {}) {
 
   return {
     valid: errors.length === 0,
-    format: isGlyphV5 ? 'glyphforge-project' : 'legacy-studio-config',
+    format: isGlyphV5 ? 'glyphart-project' : 'legacy-studio-config',
     version: isGlyphV5 && typeof parsed.version === 'string' ? parsed.version : isLegacy ? 'legacy' : null,
     name:
       typeof parsed.name === 'string' && parsed.name.trim()
@@ -1747,7 +1754,7 @@ function handleGetAiAutomationGuide(args = {}) {
   const topic = typeof args.topic === 'string' ? args.topic : 'all';
 
   const browserApi = {
-    globalObject: 'window.__GLYPHFORGE__',
+    globalObject: 'window.__GLYPHART__',
     version: '5.5.0',
     methods: [
       { name: 'listCapabilities()', returns: 'Scenes (9), renderStyles (5), blendModes (5), sculptures (16), svgIcons (16), onlineModels (12), templates (60), methods' },
@@ -1773,13 +1780,13 @@ function handleGetAiAutomationGuide(args = {}) {
 
   const postMessageRpc = {
     requestFormat: {
-      type: 'glyphforge:call',
+      type: 'glyphart:call',
       id: 'req-1',
       method: 'applyTemplate',
       args: ['nat_wolf_alpha'],
     },
     responseFormat: {
-      type: 'glyphforge:result',
+      type: 'glyphart:result',
       id: 'req-1',
       ok: true,
       result: true,
@@ -1788,10 +1795,10 @@ function handleGetAiAutomationGuide(args = {}) {
   };
 
   const glyphSchema = {
-    format: 'glyphforge-project',
+    format: 'glyphart-project',
     version: '5.0',
     topLevelFields: [
-      'format ("glyphforge-project")',
+      'format ("glyphart-project"; legacy "glyphforge-project" is still accepted on import)',
       'version ("5.0")',
       'name (string)',
       'savedAt (epoch ms)',
@@ -1810,30 +1817,30 @@ function handleGetAiAutomationGuide(args = {}) {
       title: '1. Discover & Apply a 3D Sculpture Hero',
       steps: [
         'Call MCP tool list_sculptures_and_assets or list_templates(category="Animali & Natura").',
-        'In browser automation, call window.__GLYPHFORGE__.selectSculpture("wolf_lowpoly") or applyTemplate("nat_wolf_alpha").',
-        'Capture output via window.__GLYPHFORGE__.capturePng() or captureAnsi(80, 28, true).',
+        'In browser automation, call window.__GLYPHART__.selectSculpture("wolf_lowpoly") or applyTemplate("nat_wolf_alpha").',
+        'Capture output via window.__GLYPHART__.capturePng() or captureAnsi(80, 28, true).',
       ],
     },
     {
       title: '2. Compose & Load a Full Multi-Layer .glyph Project via MCP',
       steps: [
         'Call MCP tool compose_glyph_project with scene, layers (up to 5), sceneObjects, keyframes, and optional customShaderCode.',
-        'Pass the returned projectJson into window.__GLYPHFORGE__.loadGlyphProject(projectJson) OR open the returned #preset= URL.',
+        'Pass the returned projectJson into window.__GLYPHART__.loadGlyphProject(projectJson) OR open the returned #preset= URL.',
       ],
     },
     {
       title: '3. Extrude a Custom Brand SVG Logo into 3D ASCII',
       steps: [
-        'Call window.__GLYPHFORGE__.setConfig({ scene: "model_3d", renderStyle: "ascii", bloom: 0.65 }).',
-        'Call window.__GLYPHFORGE__.extrudeSvg("BrandLogo", "<svg viewBox=\\"0 0 100 100\\">...</svg>", "#38bdf8").',
-        'Call window.__GLYPHFORGE__.captureSvg() for vector output.',
+        'Call window.__GLYPHART__.setConfig({ scene: "model_3d", renderStyle: "ascii", bloom: 0.65 }).',
+        'Call window.__GLYPHART__.extrudeSvg("BrandLogo", "<svg viewBox=\\"0 0 100 100\\">...</svg>", "#38bdf8").',
+        'Call window.__GLYPHART__.captureSvg() for vector output.',
       ],
     },
     {
       title: '4. Drive an Open Studio Browser Tab in Real Time via Live MCP Relay',
       steps: [
         'Start the local relay: node packages/mcp-bridge/live-relay.mjs (listens on ws://127.0.0.1:4179).',
-        'In GlyphForge Studio, open AI Copilot -> Live MCP Relay and click Connect.',
+        'In GlyphArt Studio, open AI Copilot -> Live MCP Relay and click Connect.',
         'Call MCP tool live_studio_status to verify connectedClients >= 1.',
         'Call MCP tool live_studio_call(method="selectSculpture", args=["wolf_lowpoly"]) and live_studio_call(method="capturePng", args=[]).',
       ],
@@ -1931,7 +1938,7 @@ function relayHttpRequest({ method, port, path: reqPath, body, timeoutMs = 4000 
 function buildRelayInstructions(port) {
   return [
     `1. Start the local loopback WebSocket relay: node packages/mcp-bridge/live-relay.mjs${port !== DEFAULT_LIVE_RELAY_PORT ? ` --port ${port}` : ''}`,
-    '2. Open GlyphForge ASCII Hub in your browser and open the AI Copilot drawer.',
+    '2. Open GlyphArt Studio in your browser and open the AI Copilot drawer.',
     `3. Open the "Live MCP Relay" tab, paste the relay token printed by the relay at startup and click Connect (ws://127.0.0.1:${port}). The MCP server reads the token from env GLYPHART_RELAY_TOKEN or the token file the relay writes (~/.glyphart/relay-${port}.token).`,
     '4. Re-run live_studio_status or call live_studio_call to control the live canvas.',
   ];
@@ -1966,7 +1973,7 @@ async function handleLiveStudioStatus(args = {}) {
           ? {
               instructions: [
                 'Relay is running, but no Studio browser tab is connected yet.',
-                `Open GlyphForge Studio -> AI Copilot -> Live MCP Relay and click Connect (${wsUrl}).`,
+                `Open GlyphArt Studio -> AI Copilot -> Live MCP Relay and click Connect (${wsUrl}).`,
               ],
             }
           : {}),
@@ -2011,7 +2018,7 @@ async function handleLiveStudioCall(args = {}) {
       ok: false,
       method: String(method ?? ''),
       port,
-      error: `Method "${String(method ?? '')}" is not in the 18 allowlisted __GLYPHFORGE__ methods.`,
+      error: `Method "${String(method ?? '')}" is not in the 18 allowlisted __GLYPHART__ methods.`,
       allowedMethods: ALLOWED_LIVE_METHODS,
     };
   }
@@ -2055,15 +2062,17 @@ async function handleLiveStudioCall(args = {}) {
       method,
       port,
       connectedClients: 0,
-      error: `Could not reach GlyphForge Live Relay at http://127.0.0.1:${port}/rpc (${err instanceof Error ? err.message : String(err)}).`,
+      error: `Could not reach GlyphArt Live Relay at http://127.0.0.1:${port}/rpc (${err instanceof Error ? err.message : String(err)}).`,
       instructions: buildRelayInstructions(port),
     };
   }
 }
 
-function handleReadResource(uri) {
+function handleReadResource(requestedUri) {
+  // Legacy glyphforge:// URIs are kept as aliases of glyphart:// for backward compatibility.
+  const uri = typeof requestedUri === 'string' ? requestedUri.replace(/^glyphforge:\/\//, 'glyphart://') : requestedUri;
   switch (uri) {
-    case 'glyphforge://catalog/scenes':
+    case 'glyphart://catalog/scenes':
       return {
         ok: true,
         contents: [
@@ -2074,7 +2083,7 @@ function handleReadResource(uri) {
           },
         ],
       };
-    case 'glyphforge://catalog/assets':
+    case 'glyphart://catalog/assets':
       return {
         ok: true,
         contents: [
@@ -2085,7 +2094,7 @@ function handleReadResource(uri) {
           },
         ],
       };
-    case 'glyphforge://catalog/templates':
+    case 'glyphart://catalog/templates':
       return {
         ok: true,
         contents: [
@@ -2096,7 +2105,7 @@ function handleReadResource(uri) {
           },
         ],
       };
-    case 'glyphforge://docs/ai-automation-guide':
+    case 'glyphart://docs/ai-automation-guide':
       return {
         ok: true,
         contents: [

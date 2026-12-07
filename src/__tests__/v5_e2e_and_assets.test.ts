@@ -148,7 +148,7 @@ describe('Full PKZIP STORE CRC-32 & Round-Trip Verification', () => {
     for (let i = 0; i < 256; i++) binaryPayload[i] = i;
 
     const inputFiles = [
-      { name: 'frames/frame_0001.txt', data: encoder.encode('GLYPHFORGE_FRAME_01\n@@@###') },
+      { name: 'frames/frame_0001.txt', data: encoder.encode('GLYPHART_FRAME_01\n@@@###') },
       { name: 'frames/binary_lut.bin', data: binaryPayload },
       { name: 'meta/progetto_utf8.json', data: encoder.encode('{"title":"Scultura 3D · Ω"}') },
     ];
@@ -216,7 +216,7 @@ describe('Full PKZIP STORE CRC-32 & Round-Trip Verification', () => {
   });
 });
 
-describe('Live @glyphforge/mcp-bridge Stdio JSON-RPC Integration', () => {
+describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
   it('handles initialize, tools/list, and tools/call (list_scenes, create_preset_url, validate_glsl_shader)', async () => {
     const cpSpecifier = 'node:child_process';
     const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
