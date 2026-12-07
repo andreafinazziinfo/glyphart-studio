@@ -8,6 +8,11 @@
  * Rule: these snapshots are never updated during a refactor (`vitest -u`). A diff here means the
  * behaviour changed.
  *
+ * Deliberate update (TD-032, PR `fix/api-same-tick-updates`): handlers now derive nested patches
+ * from the latest store config instead of the last committed one, so two snapshots changed on
+ * purpose: "nested merges in ONE tick" (no more lost pose/overlay/shader updates) and the Copilot
+ * "shader prompt followed by a 3D text prompt" (the shader reset requested by the plan is kept).
+ *
  * Paths:
  *  1. `.glyph` file load (global drag & drop -> handleGlobalFileDrop -> handleLoadGlyphFile)
  *  2. `#preset=` URL hash (module-level initial load, pending shader banner)
@@ -514,7 +519,7 @@ describe('import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAct
     expect({ ...observe(before, mark, { outcomes }), undo: await undoOutcome(before) }).toMatchSnapshot();
   });
 
-  it('relay batch: nested merges in ONE tick read the last COMMITTED config (pins configRef semantics)', async () => {
+  it('relay batch: nested merges in ONE tick build on the latest store config (TD-032)', async () => {
     await mount();
     const before = api().getState().config;
     const mark = markEngine();
