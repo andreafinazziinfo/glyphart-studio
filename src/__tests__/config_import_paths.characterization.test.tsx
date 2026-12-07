@@ -180,8 +180,8 @@ function hostileConfig(): Record<string, unknown> {
   };
 }
 
-// Complete keyframe values: a keyframe without `colors` crashes MultiTrackTimeline (pre-existing,
-// see TECHNICAL_DEBT_LEDGER TD-031), so the fixtures stay on the supported shape.
+// Complete keyframe values. A keyframe without `colors` used to crash MultiTrackTimeline (TD-031,
+// fixed in normalizeTimeline); the hostile fixture below now carries such a keyframe on purpose.
 function keyframeValues(speed: number) {
   return {
     speed, intensity: 1, scale: 1, cellSize: 8, bloom: 0.5, trails: 0.2, glitch: 0, rgbSplit: 0.1,
@@ -219,7 +219,7 @@ const GLYPH_INPUTS: Record<string, string> = {
   hostile: JSON.stringify(
     glyphProject(hostileConfig(), {
       name: '\u0000evil'.repeat(100),
-      timeline: { duration: -1, keyframes: [{ id: 1 }, 'x', { id: 'ok', time: 1, values: keyframeValues(3) }, { id: 'nan', time: 'x', values: {} }] },
+      timeline: { duration: -1, keyframes: [{ id: 1 }, 'x', { id: 'ok', time: 1, values: keyframeValues(3) }, { id: 'nan', time: 'x', values: {} }, { id: 'no-colors', time: 2, values: { speed: 2 } }] },
       sceneObjects: [{ id: 'a' }, { id: 'b', name: 'B', kind: 'cube' }, 'junk'],
     })
   ),

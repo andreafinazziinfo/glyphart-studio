@@ -7,6 +7,8 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ## [Unreleased]
 
 ### Added
+- UI: `PanelErrorBoundary` around the timeline, Node Graph and Paint panels: a render error in one panel is logged (`logger`) and shows a "Riprova" button instead of unmounting the app.
+- Tests: untrusted-input suites for the project codec (`project_codec_untrusted.test.ts`), `MultiTrackTimeline`, `PanelErrorBoundary` and `e2e/untrusted-timeline.spec.ts`.
 - Tests: characterization (golden master) suite for `AsciiWebGLEngine` on a recording fake WebGL2 context (77 tests, engine coverage 0.5% -> 91%, global lines 43.9% -> 55.4%, thresholds raised); CONTRIBUTING documents how baselines are regenerated in CI (TD-022, TD-023).
 - Governance: `AGENTS.md`, `CLAUDE.md`, `SECURITY.md`, `CODEOWNERS`, pull request template with Definition of Done per tier, retroactive ADR-001..006, technical debt ledger, runbooks, `LOCAL_ACTIONS.md` and `NEXT_SESSION.md` (Operational Engineering Framework, brownfield adoption).
 - CI: CodeQL analysis, Dependabot (npm and GitHub Actions, weekly, grouped minor/patch).
@@ -20,6 +22,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - UI: "Caricamento motore 3D" status badge while the on-demand 3D chunk downloads.
 
 ### Fixed
+- Security/robustness (TD-031): a `.glyph`, autosave, `#preset` or relay/postMessage `loadGlyphProject` / `setKeyframes` payload with timeline keyframes missing `values` fields (e.g. `colors`) no longer crashes `MultiTrackTimeline` and unmounts the whole app. `normalizeTimeline` always returns a fully valid timeline (defaults filled, numbers clamped, invalid keyframes dropped, times sorted, duplicate ids removed); `normalizeSceneObjects` fills `position`/`rotation`/`scale`/`color` and drops unknown kinds (same crash class in the 3D renderer); Paint and Node Graph snapshots are size-capped.
 - Exports and captures of a `model_3d` scene wait for the on-demand 3D engine (`AsciiWebGLEngine.whenAssetsReady()`): MP4/GIF/PNG ZIP/ANSI exports, single-frame PNG/SVG/TXT/ANSI downloads and `capturePng/captureSvg/captureTxt/captureAnsi` (these now return a Promise: always `await` them; postMessage RPC and the live relay reply once the frame is ready).
 - E2E: the Node Graph LFO spec no longer takes 35-42 s: the live render loop starved Playwright's rAF-based click checks, so specs that only touch the DOM now pause rendering (`pauseRendering`, TD-022).
 - Autosave now also tracks Paint and Node Graph edits (TD-008).

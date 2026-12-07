@@ -131,7 +131,7 @@ function oneOf<T extends string>(value: unknown, list: readonly T[]): T | undefi
     : undefined;
 }
 
-const NUMBER_RANGES: Record<string, [number, number]> = {
+export const NUMBER_RANGES: Record<string, [number, number]> = {
   speed: [0, 20],
   intensity: [0, 10],
   scale: [0.05, 20],
@@ -184,6 +184,11 @@ const ENUM_KEYS: Record<string, readonly string[]> = {
   aspectRatio: ASPECT_RATIO_IDS,
   builtInSculpture: SCULPTURE_IDS,
 };
+
+/** Returns the trimmed hex color, or undefined when `raw` is not a valid #rgb/#rgba/#rrggbb/#rrggbbaa string. */
+export function sanitizeHexColor(raw: unknown): string | undefined {
+  return typeof raw === 'string' && HEX_COLOR.test(raw.trim()) ? raw.trim() : undefined;
+}
 
 export function sanitizeColors(raw: unknown): [string, string, string, string] | undefined {
   if (

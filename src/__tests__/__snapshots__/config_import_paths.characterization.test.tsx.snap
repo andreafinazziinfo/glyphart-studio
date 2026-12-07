@@ -127,6 +127,8 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -134,6 +136,16 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -215,13 +227,7 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
     ],
     [
       "syncSceneObjects3D",
-      [
-        {
-          "id": "b",
-          "kind": "cube",
-          "name": "B",
-        },
-      ],
+      [],
     ],
     [
       "setGizmoState",
@@ -232,16 +238,11 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
   "engineSeesSameConfig": true,
   "keyframeIds": [
     "ok",
+    "no-colors",
   ],
   "pendingShaderBanner": false,
   "prototypePolluted": false,
-  "sceneObjects": [
-    {
-      "id": "b",
-      "kind": "cube",
-      "name": "B",
-    },
-  ],
+  "sceneObjects": [],
   "timelineDuration": 8,
   "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
   "undo": {
@@ -361,6 +362,8 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -368,6 +371,16 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -475,6 +488,8 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -482,6 +497,16 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -1253,6 +1278,8 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -1260,6 +1287,16 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -1344,13 +1381,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
     ],
     [
       "syncSceneObjects3D",
-      [
-        {
-          "id": "b",
-          "kind": "cube",
-          "name": "B",
-        },
-      ],
+      [],
     ],
     [
       "setGizmoState",
@@ -1361,19 +1392,14 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
   "engineSeesSameConfig": true,
   "keyframeIds": [
     "ok",
+    "no-colors",
   ],
   "pendingShaderBanner": false,
   "prototypePolluted": false,
   "result": {
     "ok": true,
   },
-  "sceneObjects": [
-    {
-      "id": "b",
-      "kind": "cube",
-      "name": "B",
-    },
-  ],
+  "sceneObjects": [],
   "timelineDuration": 8,
   "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
   "undo": {
@@ -1480,6 +1506,8 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -1487,6 +1515,16 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -1858,6 +1896,8 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -1865,6 +1905,16 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -2738,6 +2788,8 @@ exports[`import path 5: autosave restore > restore "full" 1`] = `
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -2745,6 +2797,16 @@ exports[`import path 5: autosave restore > restore "full" 1`] = `
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
@@ -2826,13 +2888,7 @@ exports[`import path 5: autosave restore > restore "hostile" 1`] = `
     ],
     [
       "syncSceneObjects3D",
-      [
-        {
-          "id": "b",
-          "kind": "cube",
-          "name": "B",
-        },
-      ],
+      [],
     ],
     [
       "setGizmoState",
@@ -2843,16 +2899,11 @@ exports[`import path 5: autosave restore > restore "hostile" 1`] = `
   "engineSeesSameConfig": true,
   "keyframeIds": [
     "ok",
+    "no-colors",
   ],
   "pendingShaderBanner": false,
   "prototypePolluted": false,
-  "sceneObjects": [
-    {
-      "id": "b",
-      "kind": "cube",
-      "name": "B",
-    },
-  ],
+  "sceneObjects": [],
   "timelineDuration": 8,
   "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
   "undo": {
@@ -2889,6 +2940,8 @@ exports[`import path 5: autosave restore > restore "legacyGlyphForgeKey" 1`] = `
       "syncSceneObjects3D",
       [
         {
+          "color": "#38bdf8",
+          "emissive": false,
           "id": "o1",
           "kind": "torus",
           "name": "Torus",
@@ -2896,6 +2949,16 @@ exports[`import path 5: autosave restore > restore "legacyGlyphForgeKey" 1`] = `
             0,
             0,
             0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1,
+            1,
+            1,
           ],
         },
       ],
