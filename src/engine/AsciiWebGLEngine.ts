@@ -1262,67 +1262,16 @@ export class AsciiWebGLEngine {
       this.reportPausedTelemetry(now);
       return;
     }
-
-    const gl = this.gl;
-    if (
-      this.contextLost ||
-      !gl ||
-      !this.sceneProg ||
-      !this.fluidProg ||
-      !this.trailsProg ||
-      !this.bloomProg ||
-      !this.asciiProg ||
-      !this.sceneFBO ||
-      !this.trailFBOs[0] ||
-      !this.trailFBOs[1] ||
-      !this.bloomFBOs[0] ||
-      !this.bloomFBOs[1]
-    ) {
-      return;
-    }
+    if (!this.isPipelineReady()) return;
 
     const tx = this.config.interactive ? this.mouse.x : 0.5;
     const ty = this.config.interactive ? this.mouse.y : 0.5;
-
-    // Zero idle GPU burn when user paused playback and orbit/pointer damping has settled
-    if (
-      shouldSkipFrame({
-        trackFps,
-        playing: this.config.playing,
-        dirty: this.dirtyWhilePaused,
-        settled: isSettled([
-          [this.orbit.syaw, this.orbit.yaw],
-          [this.orbit.spitch, this.orbit.pitch],
-          [this.mouse.sx, tx],
-          [this.mouse.sy, ty],
-        ]),
-        liveSource: this.hasLiveSource(),
-      })
-    ) {
-      return;
-    }
+    if (this.shouldSkipIdleFrame(trackFps, tx, ty)) return;
 
     const frameStart = performance.now();
     let passes = 0;
 
-    this.advanceSimClock(dt, trackFps);
-    const effectiveTime = this.getEffectiveTime();
-    this.dampPointerAndOrbit(dt, tx, ty);
-
-    this.sampleFrameAudio(dt);
-    const audio = this.frameAudio;
-    const audioLevel = this.frameAudioLevel;
-    if (trackFps && this.onAudioLevel && this.fpsFrames % 3 === 0) {
-      this.onAudioLevel(audioLevel);
-    }
-
-    this.computeEffectiveParams();
-    const effIntensity = this.frameFx.intensity;
-    const effScale = this.frameFx.scale;
-    const effBloom = this.frameFx.bloom;
-    const effGlitch = this.frameFx.glitch;
-    const effRgbSplit = this.frameFx.rgbSplit;
-    const effKaleido = this.frameFx.kaleido;
+    const effectiveTime = this.prepareFrameInputs(dt, trackFps, tx, ty);
 
     const canComposite = Boolean(
       this.overlayFBO && this.compositeFBOs[0] && this.compositeFBOs[1] && this.compositeProg
@@ -1330,42 +1279,15 @@ export class AsciiWebGLEngine {
     const activeLayers = canComposite ? this.getActiveOverlayLayers() : [];
     const useCustomShader = Boolean(this.config.customShader?.enabled && this.customShaderProg);
 
-    const needsModel3D = this.sceneInUse('model_3d', useCustomShader, activeLayers);
-    const needsMediaUpload = this.sceneInUse('media_upload', useCustomShader, activeLayers);
-    const needsFluid = this.sceneInUse('fluid_swirl', useCustomShader, activeLayers);
-
-    if (needsModel3D) {
-      this.updateThreeSource(effectiveTime, dt, trackFps);
-    }
-    if (needsMediaUpload) {
-      this.uploadLiveVideoFrame();
-    }
-
-    // PASS 0: Fluid ping-pong step
-    if (needsFluid && this.fluidFBOs[0] && this.fluidFBOs[1]) {
-      this.renderFluidPass(effectiveTime);
-      passes++;
-    }
+    // Sources (3D canvas, live video) + PASS 0: fluid ping-pong step
+    passes += this.renderSourcePasses(useCustomShader, activeLayers, effectiveTime, dt, trackFps);
 
     // PASS 1: Base Layer (Live Custom GLSL Shader OR Active Procedural/3D/Media Scene) -> sceneFBO
-    if (useCustomShader && this.customShaderProg) {
-      this.renderCustomShaderPass(this.sceneFBO, this.customShaderProg, effectiveTime);
-    } else {
-      this.renderScenePass(
-        this.sceneFBO,
-        this.config.scene,
-        effectiveTime,
-        effScale,
-        effIntensity,
-        audio,
-        effKaleido,
-        true
-      );
-    }
+    this.renderBaseLayerPass(useCustomShader, effectiveTime);
     passes++;
 
     // PASS 1B & 1C: N-Layer Stack Compositor (up to 5 overlay layers via ping-pong compositeFBOs)
-    passes += this.compositeOverlayLayers(this.sceneFBO, activeLayers, effectiveTime);
+    passes += this.compositeOverlayLayers(this.sceneFBO!, activeLayers, effectiveTime);
     const compositedSceneTex = this.lastCompositedFBO!.texture;
 
     // PASS 2: Motion Trails / Afterimage + Temporal Anti-Flicker Ping-Pong
@@ -1377,62 +1299,7 @@ export class AsciiWebGLEngine {
     passes += 2;
 
     // PASS 4: Master Multi-Style Renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.useProgram(this.asciiProg);
-    this.bindQuad(this.asciiProg);
-
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, finalSceneTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_sceneTex'), 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, bloomTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_bloomTex'), 1);
-    gl.activeTexture(gl.TEXTURE2);
-    gl.bindTexture(gl.TEXTURE_2D, this.fillAtlasTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_fillAtlas'), 2);
-    gl.activeTexture(gl.TEXTURE3);
-    gl.bindTexture(gl.TEXTURE_2D, this.edgeAtlasTex);
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_edgeAtlas'), 3);
-
-    const cellW = this.config.cellSize * this.dpr;
-    const cellH = this.config.cellSize * 1.48 * this.dpr;
-    const c0 = hexToRgbNormalized(this.config.colors[0]);
-    const c1 = hexToRgbNormalized(this.config.colors[1]);
-    const c2 = hexToRgbNormalized(this.config.colors[2]);
-    const c3 = hexToRgbNormalized(this.config.colors[3]);
-
-    gl.uniform2f(this.uLoc(this.asciiProg, 'u_resolution'), this.canvas.width, this.canvas.height);
-    gl.uniform2f(this.uLoc(this.asciiProg, 'u_cell'), cellW, cellH);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_time'), effectiveTime);
-    gl.uniform1i(
-      this.uLoc(this.asciiProg, 'uRenderStyle'),
-      RENDER_STYLE_INDEX[this.config.renderStyle] ?? 0
-    );
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_edgeOn'), this.config.edgeDetection ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_edgeThreshold'), this.config.edgeThreshold);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_dither'), this.config.dithering ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_invert'), this.config.invert ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_ansiBg'), this.config.ansiBg ? 1.0 : 0.0);
-
-    gl.uniform1i(this.uLoc(this.asciiProg, 'u_colorMode'), this.config.colorMode === 'source' ? 1 : 0);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c0'), c0[0], c0[1], c0[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c1'), c1[0], c1[1], c1[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c2'), c2[0], c2[1], c2[2]);
-    gl.uniform3f(this.uLoc(this.asciiProg, 'u_c3'), c3[0], c3[1], c3[2]);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_contrast'), this.config.contrast);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_brightness'), this.config.brightness);
-
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_glow'), this.config.glow);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_bloom'), effBloom);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_rgbSplit'), effRgbSplit);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_glitch'), effGlitch);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_scanlines'), this.config.scanlines);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_vignette'), this.config.vignette);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_splitOn'), this.config.splitView ? 1.0 : 0.0);
-    gl.uniform1f(this.uLoc(this.asciiProg, 'u_splitPos'), this.config.splitPos);
-
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.renderMasterPass(finalSceneTex, bloomTex, effectiveTime);
     passes++;
     this.lastPassCount = passes;
     this.frameIndex++;
@@ -1443,6 +1310,111 @@ export class AsciiWebGLEngine {
       this.reportFrameTelemetry(now, frameMs);
     }
   }
+
+  /**
+   * Guard: a live context plus every program and FBO the mandatory passes use. The passes
+   * below rely on this check for their non-null assertions.
+   */
+  private isPipelineReady(): boolean {
+    return !(
+      this.contextLost ||
+      !this.gl ||
+      !this.sceneProg ||
+      !this.fluidProg ||
+      !this.trailsProg ||
+      !this.bloomProg ||
+      !this.asciiProg ||
+      !this.sceneFBO ||
+      !this.trailFBOs[0] ||
+      !this.trailFBOs[1] ||
+      !this.bloomFBOs[0] ||
+      !this.bloomFBOs[1]
+    );
+  }
+
+  /** Zero idle GPU burn when the user paused playback and orbit/pointer damping has settled. */
+  private shouldSkipIdleFrame(trackFps: boolean, tx: number, ty: number): boolean {
+    return shouldSkipFrame({
+      trackFps,
+      playing: this.config.playing,
+      dirty: this.dirtyWhilePaused,
+      settled: isSettled([
+        [this.orbit.syaw, this.orbit.yaw],
+        [this.orbit.spitch, this.orbit.pitch],
+        [this.mouse.sx, tx],
+        [this.mouse.sy, ty],
+      ]),
+      liveSource: this.hasLiveSource(),
+    });
+  }
+
+  /**
+   * Input stage: advances the clock, damps pointer/orbit, samples audio (reporting the level
+   * every third live frame) and computes the audio-routed effective params.
+   * Returns the effective (loop-remapped) time for this frame.
+   */
+  private prepareFrameInputs(dt: number, trackFps: boolean, tx: number, ty: number): number {
+    this.advanceSimClock(dt, trackFps);
+    const effectiveTime = this.getEffectiveTime();
+    this.dampPointerAndOrbit(dt, tx, ty);
+
+    this.sampleFrameAudio(dt);
+    if (trackFps && this.onAudioLevel && this.fpsFrames % 3 === 0) {
+      this.onAudioLevel(this.frameAudioLevel);
+    }
+
+    this.computeEffectiveParams();
+    return effectiveTime;
+  }
+
+  /**
+   * Source stage: refreshes the 3D canvas and live video textures and steps the fluid
+   * simulation when a base or overlay layer uses them. Returns the passes drawn (0 or 1).
+   */
+  private renderSourcePasses(
+    useCustomShader: boolean,
+    activeLayers: ActiveOverlayLayer[],
+    effectiveTime: number,
+    dt: number,
+    trackFps: boolean
+  ): number {
+    if (this.sceneInUse('model_3d', useCustomShader, activeLayers)) {
+      this.updateThreeSource(effectiveTime, dt, trackFps);
+    }
+    if (this.sceneInUse('media_upload', useCustomShader, activeLayers)) {
+      this.uploadLiveVideoFrame();
+    }
+    if (
+      this.sceneInUse('fluid_swirl', useCustomShader, activeLayers) &&
+      this.fluidFBOs[0] &&
+      this.fluidFBOs[1]
+    ) {
+      this.renderFluidPass(effectiveTime);
+      return 1;
+    }
+    return 0;
+  }
+
+  /** PASS 1: base layer into sceneFBO, either the live custom GLSL shader or the active scene. */
+  private renderBaseLayerPass(useCustomShader: boolean, effectiveTime: number): void {
+    const sceneFBO = this.sceneFBO!;
+    if (useCustomShader && this.customShaderProg) {
+      this.renderCustomShaderPass(sceneFBO, this.customShaderProg, effectiveTime);
+      return;
+    }
+    const fx = this.frameFx;
+    this.renderScenePass(
+      sceneFBO,
+      this.config.scene,
+      effectiveTime,
+      fx.scale,
+      fx.intensity,
+      this.frameAudio,
+      fx.kaleido,
+      true
+    );
+  }
+
 
   /** Simulation clock: advances for deterministic frames or while playing; a paused live frame clears the dirty flag. */
   private advanceSimClock(dt: number, trackFps: boolean): void {
@@ -1747,6 +1719,72 @@ export class AsciiWebGLEngine {
     gl.uniform1f(this.uLoc(prog, 'u_extract'), 0.0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     return b1.texture;
+  }
+
+  /**
+   * PASS 4: master multi-style renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
+   * to the default framebuffer at canvas size.
+   */
+  private renderMasterPass(sceneTex: WebGLTexture, bloomTex: WebGLTexture, effectiveTime: number): void {
+    const gl = this.gl!;
+    const prog = this.asciiProg!;
+    const fx = this.frameFx;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_sceneTex'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, bloomTex);
+    gl.uniform1i(this.uLoc(prog, 'u_bloomTex'), 1);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, this.fillAtlasTex);
+    gl.uniform1i(this.uLoc(prog, 'u_fillAtlas'), 2);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, this.edgeAtlasTex);
+    gl.uniform1i(this.uLoc(prog, 'u_edgeAtlas'), 3);
+
+    const cellW = this.config.cellSize * this.dpr;
+    const cellH = this.config.cellSize * 1.48 * this.dpr;
+    const c0 = hexToRgbNormalized(this.config.colors[0]);
+    const c1 = hexToRgbNormalized(this.config.colors[1]);
+    const c2 = hexToRgbNormalized(this.config.colors[2]);
+    const c3 = hexToRgbNormalized(this.config.colors[3]);
+
+    gl.uniform2f(this.uLoc(prog, 'u_resolution'), this.canvas.width, this.canvas.height);
+    gl.uniform2f(this.uLoc(prog, 'u_cell'), cellW, cellH);
+    gl.uniform1f(this.uLoc(prog, 'u_time'), effectiveTime);
+    gl.uniform1i(
+      this.uLoc(prog, 'uRenderStyle'),
+      RENDER_STYLE_INDEX[this.config.renderStyle] ?? 0
+    );
+    gl.uniform1f(this.uLoc(prog, 'u_edgeOn'), this.config.edgeDetection ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_edgeThreshold'), this.config.edgeThreshold);
+    gl.uniform1f(this.uLoc(prog, 'u_dither'), this.config.dithering ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_invert'), this.config.invert ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_ansiBg'), this.config.ansiBg ? 1.0 : 0.0);
+
+    gl.uniform1i(this.uLoc(prog, 'u_colorMode'), this.config.colorMode === 'source' ? 1 : 0);
+    gl.uniform3f(this.uLoc(prog, 'u_c0'), c0[0], c0[1], c0[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c1'), c1[0], c1[1], c1[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c2'), c2[0], c2[1], c2[2]);
+    gl.uniform3f(this.uLoc(prog, 'u_c3'), c3[0], c3[1], c3[2]);
+    gl.uniform1f(this.uLoc(prog, 'u_contrast'), this.config.contrast);
+    gl.uniform1f(this.uLoc(prog, 'u_brightness'), this.config.brightness);
+
+    gl.uniform1f(this.uLoc(prog, 'u_glow'), this.config.glow);
+    gl.uniform1f(this.uLoc(prog, 'u_bloom'), fx.bloom);
+    gl.uniform1f(this.uLoc(prog, 'u_rgbSplit'), fx.rgbSplit);
+    gl.uniform1f(this.uLoc(prog, 'u_glitch'), fx.glitch);
+    gl.uniform1f(this.uLoc(prog, 'u_scanlines'), this.config.scanlines);
+    gl.uniform1f(this.uLoc(prog, 'u_vignette'), this.config.vignette);
+    gl.uniform1f(this.uLoc(prog, 'u_splitOn'), this.config.splitView ? 1.0 : 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_splitPos'), this.config.splitPos);
+
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
