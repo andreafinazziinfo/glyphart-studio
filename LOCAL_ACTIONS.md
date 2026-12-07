@@ -8,8 +8,8 @@
 - 2026-12-07: PR #1, #2 e #3 (fix funzionali, governance + release, sicurezza fase 0) sono in `main`. Le voci "ordine di merge" e "test del PR sicurezza" della versione precedente sono chiuse o spostate sotto.
 - 2026-12-07: **non hai il PC**, quindi la parte 1 e pensata per essere fatta *solo dal telefono* (Android: browser + app GitHub). La parte 2 aspetta il PC.
 - I pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` **non sono ancora su npm**; lo scope `glyphart` non e ancora riservato.
-- 2026-12-07: PR #5-#10 unite; manca solo la PR di recupero della #6 (voce 0).
-- Ultimo aggiornamento: 2026-12-07
+- 2026-12-07: PR #5-#11 unite (la #11, recupero della #6, e in `main`); la PR Dependabot #4 (TypeScript 7) e stata chiusa dal proprietario. Restano i branch da cancellare (verificato: esistono ancora tutti e 9) e le voci npm/GitHub.
+- Ultimo aggiornamento: 2026-12-07 (verifica: `@glyphart/*` ancora 404 su npm)
 
 Ogni voce: **perche**, **come**, **come verifico**.
 
@@ -19,7 +19,7 @@ Ogni voce: **perche**, **come**, **come verifico**.
 
 ## 0. Unisci la PR di recupero e pulisci i branch
 
-- [ ] PR "PWA e npm su main (recupero di #6)" unita
+- [x] PR "PWA e npm su main (recupero di #6)" unita (#11, 2026-12-07)
 - [ ] Branch gia uniti cancellati: `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`
 
 **Perche**: le PR #5-#10 sono unite; la #6 era finita in un branch intermedio e torna su `main` con la PR di recupero. I branch rimasti non servono piu e la sessione cloud non puo cancellarli.
@@ -157,7 +157,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ## 7bis. Chiudi la PR Dependabot #4 (TypeScript 7)
 
-- [ ] PR #4 chiusa (non unita)
+- [x] PR #4 chiusa (non unita) — chiusa dal proprietario il 2026-12-07
 
 **Perche**: porta TypeScript 7, che rompe `npm run check` (typecheck/build): unirla manda `main` in rosso.
 
