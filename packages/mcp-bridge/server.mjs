@@ -701,6 +701,12 @@ const RESOURCES = [
   },
 ];
 
+/** Drops everything from the first `#` (linear time; avoids a polynomial regex on caller input). */
+function stripFragment(url) {
+  const hashIndex = url.indexOf('#');
+  return hashIndex === -1 ? url : url.slice(0, hashIndex);
+}
+
 function clamp(val, min, max, fallback) {
   const num = Number(val);
   if (!Number.isFinite(num)) return fallback;
@@ -818,7 +824,7 @@ function handleCreatePresetUrl(args = {}) {
   const hash = `#preset=${encoded}`;
   const baseUrl =
     typeof args.baseUrl === 'string' && args.baseUrl.trim().length > 0
-      ? args.baseUrl.trim().replace(/#.*$/, '')
+      ? stripFragment(args.baseUrl.trim())
       : DEFAULT_SHARE_URL;
 
   return {
@@ -1392,7 +1398,7 @@ function handleComposeGlyphProject(args = {}) {
   const hash = `#preset=${encoded}`;
   const baseUrl =
     typeof args.baseUrl === 'string' && args.baseUrl.trim().length > 0
-      ? args.baseUrl.trim().replace(/#.*$/, '')
+      ? stripFragment(args.baseUrl.trim())
       : DEFAULT_SHARE_URL;
 
   return {

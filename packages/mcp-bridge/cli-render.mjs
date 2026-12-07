@@ -106,6 +106,12 @@ const FONT_5X7 = {
   ' ': ['00000', '00000', '00000', '00000', '00000', '00000', '00000'],
 };
 
+/** Drops everything from the first `#` (linear time; avoids a polynomial regex on caller input). */
+function stripFragment(url) {
+  const hashIndex = url.indexOf('#');
+  return hashIndex === -1 ? url : url.slice(0, hashIndex);
+}
+
 function clamp(val, min, max, fallback) {
   const num = Number(val);
   if (!Number.isFinite(num)) return fallback;
@@ -675,7 +681,7 @@ export function renderHtmlEmbed(normalized, opts = {}) {
 export function renderPresetUrl(normalized, baseUrl = DEFAULT_SHARE_URL) {
   const cleanBase =
     typeof baseUrl === 'string' && baseUrl.trim()
-      ? baseUrl.trim().replace(/#.*$/, '')
+      ? stripFragment(baseUrl.trim())
       : DEFAULT_SHARE_URL;
   return `${cleanBase}${normalized.hash}`;
 }
