@@ -10,6 +10,8 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - Governance: `AGENTS.md`, `CLAUDE.md`, `SECURITY.md`, `CODEOWNERS`, pull request template with Definition of Done per tier, retroactive ADR-001..006, technical debt ledger, runbooks, `LOCAL_ACTIONS.md` and `NEXT_SESSION.md` (Operational Engineering Framework, brownfield adoption).
 - CI: CodeQL analysis, Dependabot (npm and GitHub Actions, weekly, grouped minor/patch).
 - Release: tag-driven npm publish workflow with OIDC trusted publishing and provenance (`release-npm.yml`).
+- PWA: web manifest, icons and a hand-written service worker (`src/pwa/`): installable and offline-capable on GitHub Pages; network-first shell, cache-first hashed assets, same-origin only, update prompt, `?sw=off` to unregister. The single-file build never registers a worker. CSP gains `manifest-src 'self'`.
+- CI: manual `npm-bootstrap.yml` workflow for the very first publish of the npm packages without a PC (environment `npm`, dry-run by default).
 - npm metadata (`repository`, `homepage`, `bugs`, `publishConfig`) and `LICENSE` in both packages.
 
 ### Fixed

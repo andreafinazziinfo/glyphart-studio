@@ -91,7 +91,9 @@ jobs:
             echo "::error::Secret NPM_BOOTSTRAP_TOKEN is missing in environment 'npm' (see LOCAL_ACTIONS.md)"; exit 1
           fi
           echo "::add-mask::$NPM_BOOTSTRAP_TOKEN"
-          npm config set "//registry.npmjs.org/:_authToken" "$NPM_BOOTSTRAP_TOKEN" --location=project
+          # user-level config ($HOME/.npmrc): a project-level .npmrc at the repo root would NOT be
+          # read from packages/*, which have their own package.json
+          npm config set "//registry.npmjs.org/:_authToken" "$NPM_BOOTSTRAP_TOKEN" --location=user
           npm whoami
 
       - name: Publish (skips what is already on the registry)
@@ -120,7 +122,7 @@ jobs:
 
       - name: Remove temporary npm credentials
         if: always()
-        run: rm -f .npmrc "$HOME/.npmrc"
+        run: rm -f .npmrc "$HOME/.npmrc" "${NPM_CONFIG_USERCONFIG:-/nonexistent}"
 
       - name: Next steps
         if: always()

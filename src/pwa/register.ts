@@ -31,9 +31,26 @@ function showUpdateToast(onReload: () => void): void {
   document.body.appendChild(box);
 }
 
+/** Escape hatch: open the app with `?sw=off` to unregister the worker and drop its caches. */
+async function unregisterAll(): Promise<void> {
+  const regs = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(regs.map((r) => r.unregister()));
+  if ('caches' in window) {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('glyphart-')).map((k) => caches.delete(k)));
+  }
+}
+
 export function registerServiceWorker(): void {
   if (!__GLYPHART_PWA__ || !import.meta.env.PROD) return;
   if (!('serviceWorker' in navigator) || !isSecureEnough()) return;
+
+  if (new URLSearchParams(window.location.search).get('sw') === 'off') {
+    unregisterAll()
+      .then(() => console.info('[GlyphArt Studio] Service worker unregistered and caches cleared.'))
+      .catch((err) => console.warn('[GlyphArt Studio] Service worker unregister failed:', err));
+    return;
+  }
 
   window.addEventListener('load', () => {
     const swUrl = new URL('sw.js', document.baseURI).href;

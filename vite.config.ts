@@ -22,6 +22,13 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
       transformIndexHtml: (html) => html.replace(CSP_META, ''),
     },
     {
+      // file:// cannot fetch a manifest and the single file never registers a service worker
+      name: 'glyphart-singlefile-no-manifest',
+      apply: 'build',
+      transformIndexHtml: (html) =>
+        isSingleFile ? html.replace(/<link rel="manifest"[^>]*>\s*/i, '') : html,
+    },
+    {
       name: 'glyphart-csp-singlefile',
       apply: 'build',
       enforce: 'post',

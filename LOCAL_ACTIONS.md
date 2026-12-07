@@ -141,6 +141,18 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
+## 7bis. Chiudi la PR Dependabot #4 (TypeScript 7)
+
+- [ ] PR #4 chiusa (non unita)
+
+**Perche**: porta TypeScript 7, che rompe `npm run check` (typecheck/build): unirla manda `main` in rosso.
+
+**Come** (app GitHub o browser): repo -> **Pull requests** -> #4 -> in fondo **Close pull request**. Per non rivederla subito, commenta `@dependabot ignore this major version` prima di chiudere.
+
+**Verifica**: la PR risulta *Closed* e Dependabot non la riapre.
+
+---
+
 ## 8. Decisione dominio
 
 - [ ] Deciso: compro `glyphart.studio` / uso GitHub Pages
@@ -159,7 +171,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 **Perche**: dopo il merge del PR PWA lo Studio funziona anche offline.
 
-**Come**: Chrome Android -> <https://andreafinazziinfo.github.io/glyphart-studio/> -> menu ⋮ -> **Installa app** (o *Aggiungi a schermata Home*). Quando appare "Nuova versione disponibile — Ricarica" tocca *Ricarica* quando non stai lavorando.
+**Come**: Chrome Android -> <https://andreafinazziinfo.github.io/glyphart-studio/> -> menu ⋮ -> **Installa app** (o *Aggiungi a schermata Home*). Quando appare "Nuova versione disponibile — Ricarica" tocca *Ricarica* quando non stai lavorando (mai durante un export). Se l'app resta bloccata su una versione vecchia, apri `.../glyphart-studio/?sw=off` per disinstallare il service worker e svuotare la cache, poi riapri l'URL normale.
 
 **Verifica**: l'icona "GlyphArt" si apre a schermo intero; con modalita aereo lo Studio parte comunque.
 
