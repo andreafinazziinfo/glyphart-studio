@@ -301,3 +301,88 @@ export function buildTileSvg(input: AsciiCaptureInput, glow: SvgGlow, isAtkinson
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${bgStyle}">${glow.defs}<g shape-rendering="crispEdges"${glow.attr}>${rects.join('')}</g></svg>`;
 }
+
+// ---------------------------------------------------------------------------
+// Style 4: Braille Matrix
+// ---------------------------------------------------------------------------
+
+const BRAILLE_THRESH = [
+  0.5 / 8, 4.5 / 8,
+  6.5 / 8, 2.5 / 8,
+  3.5 / 8, 7.5 / 8,
+  5.5 / 8, 1.5 / 8,
+];
+const BRAILLE_CHAR_W = 8;
+const BRAILLE_CHAR_H = 12;
+const BRAILLE_SUB_W = BRAILLE_CHAR_W / 2;
+const BRAILLE_SUB_H = BRAILLE_CHAR_H / 4;
+
+/** ansiBg background rect for one Braille cell (sampled at the cell centre), or null. */
+function brailleCellBackground(input: AsciiCaptureInput, c: number, r: number): string | null {
+  const { pixels, width, height, cols, rows, config } = input;
+  const cpx = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
+  const cpy = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
+  const coff = (cpy * width + cpx) * 4;
+  const clum = lumaAt(pixels, coff);
+  if (!config.invert && clum < 0.014) return null;
+  const cShaped = computeShaped(config, clum, c, r, false);
+  const cRgb = resolveCellRgb(input, cShaped, clum, pixels[coff], pixels[coff + 1], pixels[coff + 2]);
+  if (cShaped <= 0.03) return null;
+  return `<rect x="${c * BRAILLE_CHAR_W}" y="${r * BRAILLE_CHAR_H}" width="${BRAILLE_CHAR_W}" height="${BRAILLE_CHAR_H}" fill="${rgbStr(cRgb, cShaped * 0.28)}"/>`;
+}
+
+/** Pushes the lit 2x4 sub-dots of one Braille cell (GPU sub-dot order and thresholds). */
+function pushBrailleCellDots(
+  input: AsciiCaptureInput,
+  c: number,
+  r: number,
+  dotR: string,
+  dots: string[]
+): void {
+  const { pixels, width, height, cols, rows, config } = input;
+  for (let sy = 0; sy < 4; sy++) {
+    const gpuSy = 3 - sy;
+    const v = 1 - (r + (sy + 0.5) / 4) / rows;
+    const py = Math.max(0, Math.min(height - 1, Math.floor(v * height)));
+    const cy = (r * BRAILLE_CHAR_H + (sy + 0.5) * BRAILLE_SUB_H).toFixed(1);
+
+    for (let sx = 0; sx < 2; sx++) {
+      const u = (c + (sx + 0.5) / 2) / cols;
+      const px = Math.max(0, Math.min(width - 1, Math.floor(u * width)));
+      const off = (py * width + px) * 4;
+      const subLum = lumaAt(pixels, off);
+      if (!config.invert && subLum < 0.014) continue;
+
+      const subShaped = computeShaped(config, subLum, c, r, false);
+      let subThresh = BRAILLE_THRESH[gpuSy * 2 + sx] * 0.78 + 0.06;
+      if (config.dithering) {
+        subThresh = Math.max(0.02, Math.min(0.96, subThresh + (bayer4(c + sx, r + gpuSy) - 0.5) * 0.16));
+      }
+      if (subShaped < subThresh) continue;
+
+      const subRgb = resolveCellRgb(input, subShaped, subLum, pixels[off], pixels[off + 1], pixels[off + 2]);
+      const cx = (c * BRAILLE_CHAR_W + (sx + 0.5) * BRAILLE_SUB_W).toFixed(1);
+      dots.push(`<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="${rgbStr(subRgb, 0.38 + 0.92 * subShaped)}"/>`);
+    }
+  }
+}
+
+/** Braille matrix: crisp 2x4 sub-dot <circle> matrices matching the GPU Braille style. */
+export function buildBrailleSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
+  const { cols, rows, config } = input;
+  const dotR = (Math.min(BRAILLE_SUB_W, BRAILLE_SUB_H) * 0.36).toFixed(2);
+  const bgRects: string[] = [];
+  const dots: string[] = [];
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (config.ansiBg) {
+        const bg = brailleCellBackground(input, c, r);
+        if (bg !== null) bgRects.push(bg);
+      }
+      pushBrailleCellDots(input, c, r, dotR, dots);
+    }
+  }
+
+  return wrapDotSvg(cols * BRAILLE_CHAR_W, rows * BRAILLE_CHAR_H, glow, bgRects, dots);
+}

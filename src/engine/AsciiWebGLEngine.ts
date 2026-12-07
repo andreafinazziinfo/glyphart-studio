@@ -35,6 +35,7 @@ import { logger } from '../utils/logger';
 import {
   type AsciiCaptureInput,
   buildAsciiFrameText,
+  buildBrailleSvg,
   buildHalftoneSvg,
   buildSvgGlow,
   buildTileSvg,
@@ -2006,12 +2007,6 @@ export class AsciiWebGLEngine {
       3 / 16, 11 / 16, 1 / 16, 9 / 16,
       15 / 16, 7 / 16, 13 / 16, 5 / 16,
     ];
-    const BRAILLE_THRESH = [
-      0.5 / 8, 4.5 / 8,
-      6.5 / 8, 2.5 / 8,
-      3.5 / 8, 7.5 / 8,
-      5.5 / 8, 1.5 / 8,
-    ];
 
     const bayer4 = (x: number, y: number): number => BAYER4[((y & 3) << 2) | (x & 3)];
     const smoothstep = (e0: number, e1: number, x: number): number => {
@@ -2072,13 +2067,6 @@ export class AsciiWebGLEngine {
       return mapPaletteRgb(shaped, rv, gv);
     };
 
-    const rgbStr = (rgb: [number, number, number], scale = 1): string => {
-      const r = Math.max(0, Math.min(255, Math.round(rgb[0] * scale)));
-      const g = Math.max(0, Math.min(255, Math.round(rgb[1] * scale)));
-      const b = Math.max(0, Math.min(255, Math.round(rgb[2] * scale)));
-      return `rgb(${r},${g},${b})`;
-    };
-
     const quantizeRgbStr = (rgb: [number, number, number], scale = 1): string => {
       const q = (v: number) => Math.max(0, Math.min(255, Math.round((v * scale) / 8) * 8));
       return `rgb(${q(rgb[0])},${q(rgb[1])},${q(rgb[2])})`;
@@ -2118,83 +2106,8 @@ export class AsciiWebGLEngine {
       return buildTileSvg(input, glow, style === 'atkinson');
     }
 
-    // Style 4: Braille Matrix — crisp 2x4 sub-dot <circle> matrices matching GPU Braille style
-    if (style === 'braille_dots') {
-      const charW = 8;
-      const charH = 12;
-      const subW = charW / 2;
-      const subH = charH / 4;
-      const dotR = (Math.min(subW, subH) * 0.36).toFixed(2);
-      const svgW = cols * charW;
-      const svgH = rows * charH;
-      const bgRects: string[] = [];
-      const dots: string[] = [];
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          if (this.config.ansiBg) {
-            const cpx = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
-            const cpy = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
-            const coff = (cpy * width + cpx) * 4;
-            const cr = pixels[coff];
-            const cg = pixels[coff + 1];
-            const cb = pixels[coff + 2];
-            const clum = (cr * 0.2126 + cg * 0.7152 + cb * 0.0722) / 255;
-            if (this.config.invert || clum >= 0.014) {
-              const cShaped = computeShaped(clum, c, r, false);
-              const cRgb = resolveCellRgb(cShaped, clum, cr, cg, cb);
-              if (cShaped > 0.03) {
-                bgRects.push(
-                  `<rect x="${c * charW}" y="${r * charH}" width="${charW}" height="${charH}" fill="${rgbStr(cRgb, cShaped * 0.28)}"/>`
-                );
-              }
-            }
-          }
-
-          for (let sy = 0; sy < 4; sy++) {
-            const gpuSy = 3 - sy;
-            const v = 1 - (r + (sy + 0.5) / 4) / rows;
-            const py = Math.max(0, Math.min(height - 1, Math.floor(v * height)));
-            const cy = (r * charH + (sy + 0.5) * subH).toFixed(1);
-
-            for (let sx = 0; sx < 2; sx++) {
-              const u = (c + (sx + 0.5) / 2) / cols;
-              const px = Math.max(0, Math.min(width - 1, Math.floor(u * width)));
-              const off = (py * width + px) * 4;
-              const rv = pixels[off];
-              const gv = pixels[off + 1];
-              const bv = pixels[off + 2];
-              const subLum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-              if (!this.config.invert && subLum < 0.014) continue;
-
-              const subShaped = computeShaped(subLum, c, r, false);
-              let subThresh = BRAILLE_THRESH[gpuSy * 2 + sx] * 0.78 + 0.06;
-              if (this.config.dithering) {
-                subThresh = Math.max(
-                  0.02,
-                  Math.min(0.96, subThresh + (bayer4(c + sx, r + gpuSy) - 0.5) * 0.16)
-                );
-              }
-              if (subShaped < subThresh) continue;
-
-              const subRgb = resolveCellRgb(subShaped, subLum, rv, gv, bv);
-              const cx = (c * charW + (sx + 0.5) * subW).toFixed(1);
-              dots.push(
-                `<circle cx="${cx}" cy="${cy}" r="${dotR}" fill="${rgbStr(subRgb, 0.38 + 0.92 * subShaped)}"/>`
-              );
-            }
-          }
-        }
-      }
-
-      const parts = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
-      ];
-      if (glowDefs) parts.push(glowDefs);
-      if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
-      parts.push(`<g${glowAttr}>${dots.join('')}</g></svg>`);
-      return parts.join('');
-    }
+    // Style 4: Braille Matrix
+    if (style === 'braille_dots') return buildBrailleSvg(input, glow);
 
     // Style 0: ASCII HD 64 — coalesced <text> rows with <tspan> color runs, Sobel edge glyphs & optional ansiBg <rect> layer
     const charW = 8;
