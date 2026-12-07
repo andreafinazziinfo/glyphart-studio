@@ -2,6 +2,7 @@ import { Eye, Maximize2, Move, RotateCw } from 'lucide-react';
 import { useAppStores } from '../state/appStores';
 import { useStore } from '../state/createStore';
 import type { GpuTelemetry, StudioConfig } from '../types/studio';
+import type { TelemetryState } from '../state/telemetryStore';
 
 /*
  * Viewport overlays extracted verbatim from `App.tsx` (TD-001). Visibility conditions stay in
@@ -40,6 +41,17 @@ export function GizmoModeToolbar() {
       ))}
     </div>
   );
+}
+
+const selectTelemetry = (s: TelemetryState) => s.telemetry;
+
+/**
+ * Telemetry HUD bound to the telemetry slice: engine reports (every 400 ms) re-render only this
+ * overlay, not `App` (TD-001 step 2).
+ */
+export function LiveTelemetryHud({ config }: { config: StudioConfig }) {
+  const telemetry = useStore(useAppStores().telemetry.store, selectTelemetry);
+  return <TelemetryHud telemetry={telemetry} config={config} />;
 }
 
 /** GPU performance telemetry HUD over the viewport. */

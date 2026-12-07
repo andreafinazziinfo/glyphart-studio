@@ -11,6 +11,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { createAutoMockClass } from './helpers/engineMocks';
 import type { GpuTelemetry } from '../types/studio';
 
@@ -116,7 +117,7 @@ afterEach(() => {
 });
 
 describe('App re-renders during engine playback', () => {
-  it('engine telemetry reaches the HUD; App re-render rate is reported', async () => {
+  it('engine telemetry reaches the HUD without re-rendering App', async () => {
     render(<App />);
     await waitFor(() => expect(engineMock.ctor.instances.length).toBeGreaterThan(0));
     await waitFor(() => expect(window.__GLYPHART__).toBeTruthy());
@@ -140,6 +141,23 @@ describe('App re-renders during engine playback', () => {
     expect(screen.getByText('7 pass GPU')).toBeInTheDocument();
     expect(window.__GLYPHART__!.getState().gpuTelemetry).toMatchObject({ fps: 41, passes: 7 });
 
-    expect(perSecond).toBeGreaterThanOrEqual(0);
+    // Before the telemetry slice: 4.00 renders/s (fps + telemetry setState in App). Now: none.
+    expect(perSecond).toBe(0);
+  });
+
+  it('the command palette subtitle follows telemetry while open (App subscribes only then)', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await waitFor(() => expect(engineMock.ctor.instances.length).toBeGreaterThan(0));
+    const cb = engineCallbacks();
+    act(() => cb.onTelemetry({ fps: 33, frameMs: 30, passes: 4, width: 1, height: 1, vramMb: 2, pausedOffscreen: false }));
+    await user.keyboard('{Control>}k{/Control}');
+    const input = await screen.findByLabelText('Cerca comando');
+    await user.type(input, 'Telemetry');
+    expect(await screen.findByText('33 FPS · 4 pass GPU · 2.0 MB')).toBeInTheDocument();
+    const before = renders.app;
+    act(() => cb.onTelemetry({ fps: 44, frameMs: 20, passes: 6, width: 1, height: 1, vramMb: 3, pausedOffscreen: false }));
+    expect(await screen.findByText('44 FPS · 6 pass GPU · 3.0 MB')).toBeInTheDocument();
+    expect(renders.app).toBeGreaterThan(before);
   });
 });

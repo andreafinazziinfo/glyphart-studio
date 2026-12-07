@@ -21,7 +21,7 @@ import { ToastViewport } from './components/ToastViewport';
 import {
   GizmoModeToolbar,
   GlobalDropOverlay,
-  TelemetryHud,
+  LiveTelemetryHud,
   ZenExitButton,
 } from './components/ViewportOverlays';
 import { SCULPTURE_CATALOG } from './data/assetLibrary';
@@ -46,6 +46,7 @@ import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
+import type { TelemetryState } from './state/telemetryStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
   TimelineSampleResult,
@@ -61,7 +62,6 @@ import {
   AspectRatioId,
   AudioTelemetry,
   BuiltInSculptureId,
-  GpuTelemetry,
   MidiMapping,
   MidiTargetParam,
   SavedPreset,
@@ -165,6 +165,8 @@ const selectConfig = (s: ConfigState) => s.config;
 const selectPendingShaderCode = (s: ConfigState) => s.pendingShaderCode;
 const selectHistoryPastCount = (s: ConfigState) => s.historyPast.length;
 const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
+const selectTelemetry = (s: TelemetryState) => s.telemetry;
+const selectNothing = () => null;
 
 export default function App() {
   // External per-instance stores (TD-001, ADR-008): UI, toast, export, config + history, telemetry.
@@ -212,16 +214,12 @@ export default function App() {
     setExportOpen,
   } = stores.ui.actions;
 
-  const [fps, setFps] = useState<number>(60);
-  const [telemetry, setTelemetry] = useState<GpuTelemetry>({
-    fps: 60,
-    frameMs: 16.6,
-    passes: 5,
-    width: 1280,
-    height: 720,
-    vramMb: 18,
-    pausedOffscreen: false,
-  });
+  // Engine telemetry lives in its own slice; App reads it only while the command palette is open
+  // (its subtitle shows live numbers). The header and the HUD subscribe on their own.
+  const paletteTelemetry = useStore(
+    stores.telemetry.store,
+    commandPaletteOpen ? selectTelemetry : selectNothing
+  );
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [glslError, setGlslError] = useState<{ error: string; line: number | null } | null>(null);
   const audioFileRef = useRef<File | null>(null);
@@ -303,7 +301,13 @@ export default function App() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const engine = new AsciiWebGLEngine(canvas, config, setFps, setAudioLevel, setTelemetry);
+    const engine = new AsciiWebGLEngine(
+      canvas,
+      config,
+      stores.telemetry.actions.setFps,
+      setAudioLevel,
+      stores.telemetry.actions.setTelemetry
+    );
     engineRef.current = engine;
     if (config.customShader.code) {
       const res = engine.compileCustomShader(config.customShader.code);
@@ -1451,7 +1455,10 @@ export default function App() {
       {
         id: 'fx_telemetry',
         label: showTelemetry ? 'Nascondi GPU Telemetry HUD' : 'Mostra GPU Telemetry HUD',
-        subtitle: `${telemetry.fps} FPS · ${telemetry.passes} pass GPU · ${telemetry.vramMb.toFixed(1)} MB`,
+        subtitle: (() => {
+          const t = paletteTelemetry ?? stores.telemetry.store.getState().telemetry;
+          return `${t.fps} FPS · ${t.passes} pass GPU · ${t.vramMb.toFixed(1)} MB`;
+        })(),
         category: 'VFX & Azioni',
         active: showTelemetry,
         onSelect: () => setShowTelemetry((v) => !v),
@@ -1523,7 +1530,8 @@ export default function App() {
     config,
     zenMode,
     showTelemetry,
-    telemetry,
+    paletteTelemetry,
+    stores,
     historyPastCount,
     historyFutureCount,
     handleUndo,
@@ -1641,7 +1649,7 @@ export default function App() {
         sceneObjects,
         keyframes,
         timelineDuration,
-        gpuTelemetry: telemetry,
+        gpuTelemetry: stores.telemetry.store.getState().telemetry,
       }),
       setConfig: (patch) => {
         // Untrusted channel (postMessage / live relay): validate, then merge nested objects.
@@ -1748,7 +1756,7 @@ export default function App() {
       sceneObjects,
       keyframes,
       timelineDuration,
-      telemetry,
+      stores,
       updateConfig,
       switchWorkspace,
       handleApplyTemplate,
@@ -1863,8 +1871,6 @@ export default function App() {
           aspectRatio={config.aspectRatio}
           splitView={config.splitView}
           onUpdateConfig={updateConfig}
-          fps={fps}
-          frameMs={telemetry.frameMs}
           canUndo={historyPastCount > 0}
           canRedo={historyFutureCount > 0}
           onUndo={handleUndo}
@@ -2102,7 +2108,7 @@ export default function App() {
               {!zenMode && config.scene === 'model_3d' && sceneObjects.length > 0 && <GizmoModeToolbar />}
 
               {/* GPU Performance Telemetry HUD */}
-              {showTelemetry && !zenMode && <TelemetryHud telemetry={telemetry} config={config} />}
+              {showTelemetry && !zenMode && <LiveTelemetryHud config={config} />}
             </div>
           </div>
 
