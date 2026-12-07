@@ -8,6 +8,7 @@
 - 2026-12-07: PR #1, #2 e #3 (fix funzionali, governance + release, sicurezza fase 0) sono in `main`. Le voci "ordine di merge" e "test del PR sicurezza" della versione precedente sono chiuse o spostate sotto.
 - 2026-12-07: **non hai il PC**, quindi la parte 1 e pensata per essere fatta *solo dal telefono* (Android: browser + app GitHub). La parte 2 aspetta il PC.
 - I pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` **non sono ancora su npm**; lo scope `glyphart` non e ancora riservato.
+- 2026-12-07: aperte 5 PR del piano, tutte con CI verde, da unire **in quest'ordine**: #5 (rinomina e bug) → #8 (test) → #9 (accessibilita) → #7 (logger) → #6 (questa: PWA e npm). Vedi voce 0.
 - Ultimo aggiornamento: 2026-12-07
 
 Ogni voce: **perche**, **come**, **come verifico**.
@@ -15,6 +16,19 @@ Ogni voce: **perche**, **come**, **come verifico**.
 ---
 
 # Parte 1 — Dal telefono (app GitHub / browser)
+
+## 0. Unisci le PR in ordine e cancella il branch di debug
+
+- [ ] #5 → #8 → #9 → #7 → #6 unite
+- [ ] Branch `debug/paint-undo-ci` cancellato
+
+**Perche**: le PR sono impilate, ognuna parte dalla precedente. Unendole in ordine, GitHub sposta da solo la base della successiva su `main`. Il branch `debug/paint-undo-ci` e servito solo a diagnosticare un test in CI; la sessione cloud non puo cancellarlo.
+
+**Come** (app GitHub): Pull requests → apri la #5 → **Merge pull request** → conferma. Aspetta qualche secondo, poi passa alla #8, e cosi via. Se una PR mostra un conflitto, non risolverlo dal telefono: scrivilo alla prossima sessione. Per il branch: repo → **Branches** → icona cestino accanto a `debug/paint-undo-ci`.
+
+**Verifica**: tutte e 5 risultano *Merged*; su `main` la CI (Actions) e verde.
+
+---
 
 > Per le pagine di impostazioni GitHub e npmjs.com apri il browser del telefono e attiva **Sito desktop** (menu ⋮ di Chrome -> *Sito desktop*): le versioni mobili nascondono diverse opzioni. L'app GitHub apre le Impostazioni solo in parte, usa il browser.
 
@@ -134,7 +148,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 **Come** (repo -> Settings):
 1. **Code security** (o *Advanced Security*): *Secret scanning* **Enable**, *Push protection* **Enable**, *Private vulnerability reporting* **Enable**, *Dependabot alerts* e *security updates* **Enable**.
-2. **Branches** -> **Add branch ruleset** per `main`: *Require a pull request before merging*, *Require status checks to pass* con `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Smoke Suite (Chromium SwiftShader)`, `Analyze (javascript-typescript)` (compaiono dopo il primo run), *Block force pushes*. Se sei l'unico sviluppatore tieni 0 approvazioni ma i check obbligatori.
+2. **Branches** -> **Add branch ruleset** per `main`: *Require a pull request before merging*, *Require status checks to pass* con `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Suite (Chromium SwiftShader, shard 1/2)`, `E2E WebGL Suite (Chromium SwiftShader, shard 2/2)`, `Analyze (javascript-typescript)` (compaiono dopo il primo run), *Block force pushes*. Se sei l'unico sviluppatore tieni 0 approvazioni ma i check obbligatori.
 3. **General** -> Features -> spunta **Discussions**.
 
 **Verifica**: una PR con check rossi non e unibile; Security -> "Report a vulnerability" e visibile.
