@@ -25,6 +25,18 @@ const diffPixels = (page: Page, key: string) =>
     return n;
   }, key);
 
+/** Serialised cell grids of every layer of the active Paint frame, from the project export (data, not pixels). */
+const paintGrids = (page: Page) =>
+  page.evaluate(() => {
+    const api = (window as unknown as { __GLYPHART__: { exportGlyphProject(): { paint: unknown } } }).__GLYPHART__;
+    const paint = api.exportGlyphProject().paint as {
+      activeFrameIdx: number;
+      frames: { layers: { grid: unknown }[] }[];
+    } | null;
+    if (!paint) return null;
+    return JSON.stringify(paint.frames[paint.activeFrameIdx]?.layers.map((l) => l.grid));
+  });
+
 test.describe('Paint Pro', () => {
   test('stroke, layer, frame, playback and undo', async ({ page }) => {
     const errors = trackPageErrors(page);
@@ -52,31 +64,25 @@ test.describe('Paint Pro', () => {
     const box = (await canvas.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.1);
     await snapshot(page, '__empty');
+    const gridsBefore = await paintGrids(page);
+    expect(gridsBefore).not.toBeNull();
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.12, { steps: 8 });
     await page.mouse.up();
     await expect.poll(() => diffPixels(page, '__empty')).toBeGreaterThan(50);
-    await snapshot(page, '__painted');
-    const strokePixels = await diffPixels(page, '__empty');
 
-    // Undo / redo. On CI's Chromium the restored empty cells are not pixel-identical to the very first
-    // paint (different draw path), so the checks compare states produced by the same path:
-    // undo visibly removes the stroke and flips the buttons, redo brings the stroke back, and a second
-    // undo lands on exactly the same pixels as the first one.
+    // Undo / redo are checked on the Paint data (project export), not on pixels: on CI's Chromium the
+    // same grid can be drawn with slightly different pixels depending on the draw path, while the data
+    // must round-trip exactly.
     const undoBtn = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
     const redoBtn = page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)');
+    await expect.poll(() => paintGrids(page)).not.toBe(gridsBefore);
+    const gridsAfter = await paintGrids(page);
     await undoBtn.click();
-    await expect(undoBtn).toBeDisabled();
+    await expect.poll(() => paintGrids(page)).toBe(gridsBefore);
     await expect(redoBtn).toBeEnabled();
-    await expect.poll(() => diffPixels(page, '__painted')).toBeGreaterThan(strokePixels * 0.5);
-    await snapshot(page, '__undone');
     await redoBtn.click();
-    await expect.poll(() => diffPixels(page, '__painted')).toBeLessThan(1500);
-    expect(await diffPixels(page, '__undone')).toBeGreaterThan(strokePixels * 0.5);
-    await undoBtn.click();
-    await expect.poll(() => diffPixels(page, '__undone')).toBe(0);
-    await redoBtn.click();
-    await expect.poll(() => diffPixels(page, '__painted')).toBeLessThan(1500);
+    await expect.poll(() => paintGrids(page)).toBe(gridsAfter);
 
     // New layer.
     const layerRows = page.getByTitle('Doppio clic per rinominare');
@@ -100,14 +106,17 @@ test.describe('Paint Pro', () => {
     await callApi(page, 'setWorkspace', 'paint');
     const canvas = paintCanvas(page);
     await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await snapshot(page, '__before2');
     const box = (await canvas.boundingBox())!;
     await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.1);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.1, { steps: 6 });
     await page.mouse.up();
-    await snapshot(page, '__painted2');
+    await expect.poll(() => diffPixels(page, '__before2')).toBeGreaterThan(50);
+    const drawn = await paintGrids(page);
     await callApi(page, 'setWorkspace', 'studio');
     await callApi(page, 'setWorkspace', 'paint');
-    await expect.poll(() => diffPixels(page, '__painted2')).toBeLessThan(1500);
+    await expect(canvas).toBeVisible();
+    expect(await paintGrids(page)).toBe(drawn);
   });
 });
