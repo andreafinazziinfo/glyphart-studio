@@ -1,3 +1,4 @@
+import { PauseSources, isSettled, shouldSkipFrame } from './renderScheduler';
 import { ASCII_RAMPS, hexToRgbNormalized } from '../data/presets';
 import {
   AudioTarget,
@@ -178,15 +179,53 @@ export class AsciiWebGLEngine {
   private telemetryTimer = 0;
   private telemetryFrameMsAcc = 0;
   private lastPassCount = 0;
-  private pausedOffscreen = false;
+  private readonly pauseSources = new PauseSources(false);
+  private dirtyWhilePaused = true;
 
   private onFps?: (fps: number) => void;
   private onAudioLevel?: (level: number) => void;
   private onTelemetry?: (t: GpuTelemetry) => void;
 
+  /** Flags that the next frame may differ, so a paused engine must draw it once. */
+  private markDirty(): void {
+    this.dirtyWhilePaused = true;
+  }
+
+  /** Audio-reactive visuals and playing video/webcam change the frame without any API call. */
+  private hasLiveSource(): boolean {
+    if (this.config.audioReactive) return true;
+    const m = this.mediaSource;
+    return m instanceof HTMLVideoElement && !m.paused && !m.ended;
+  }
+
+  private applyPauseChange(): void {
+    if (this.pauseSources.effective) {
+      this.onTelemetry?.({
+        fps: 0,
+        frameMs: 0,
+        passes: 0,
+        width: this.canvas.width,
+        height: this.canvas.height,
+        vramMb: this.estimateVramMb(),
+        pausedOffscreen: true,
+      });
+    } else {
+      const now = performance.now();
+      this.markDirty();
+      this.lastTs = now;
+      this.fpsFrames = 0;
+      this.fpsTimer = now;
+      this.telemetryFrames = 0;
+      this.telemetryFrameMsAcc = 0;
+      this.telemetryTimer = now;
+    }
+  }
+
   private readonly handleVisibilityChange = () => {
     if (typeof document !== 'undefined') {
-      this.setPausedOffscreen(document.hidden);
+      if (this.pauseSources.setDocumentHidden(document.hidden)) {
+        this.applyPauseChange();
+      }
     }
   };
 
@@ -199,6 +238,7 @@ export class AsciiWebGLEngine {
 
   private readonly handleContextRestored = () => {
     this.contextLost = false;
+    this.markDirty();
     this.quadBuf = null;
     this.sceneProg = null;
     this.fluidProg = null;
@@ -293,7 +333,7 @@ export class AsciiWebGLEngine {
     this.canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
     if (typeof document !== 'undefined') {
-      this.pausedOffscreen = document.hidden;
+      this.pauseSources.setDocumentHidden(document.hidden);
       document.addEventListener('visibilitychange', this.handleVisibilityChange, false);
     }
 
@@ -414,6 +454,7 @@ export class AsciiWebGLEngine {
         this.customUniformValues[name] = val;
       }
     }
+    this.markDirty();
   }
 
   /**
@@ -432,6 +473,7 @@ export class AsciiWebGLEngine {
       return { ok: false, error: 'WebGL context is not initialized.', line: null };
     }
 
+    this.markDirty();
     const { transformedCode, defaults } = this.transformCustomShaderSliders(code);
 
     // Zero-recompile fast path when only @slider numeric defaults changed
@@ -706,12 +748,17 @@ export class AsciiWebGLEngine {
     this.config.builtInSculpture = id;
     this.currentBuiltInSculpture = id;
     (tr as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(id);
+    this.markDirty();
   }
 
   public async load3DModel(file: File): Promise<{ name: string; clips: string[] }> {
     const tr = this.ensureThreeRenderer();
-    const name = await tr.loadModelFile(file);
-    return { name, clips: tr.getAnimationClipNames() };
+    try {
+      const name = await tr.loadModelFile(file);
+      return { name, clips: tr.getAnimationClipNames() };
+    } finally {
+      this.markDirty();
+    }
   }
 
   public async loadModelFromUrl(
@@ -723,14 +770,18 @@ export class AsciiWebGLEngine {
     if (typeof ext.loadModelFromUrl !== 'function') {
       throw new Error('URL 3D model loading is not available on ThreeModelRenderer.');
     }
-    const result = await ext.loadModelFromUrl(url, label);
-    if (typeof result === 'string') {
-      return { name: result, clips: tr.getAnimationClipNames() };
+    try {
+      const result = await ext.loadModelFromUrl(url, label);
+      if (typeof result === 'string') {
+        return { name: result, clips: tr.getAnimationClipNames() };
+      }
+      return {
+        name: result?.name || label || tr.modelName,
+        clips: result?.clips ?? tr.getAnimationClipNames(),
+      };
+    } finally {
+      this.markDirty();
     }
-    return {
-      name: result?.name || label || tr.modelName,
-      clips: result?.clips ?? tr.getAnimationClipNames(),
-    };
   }
 
   public pickAndDrag3DObject(
@@ -748,6 +799,7 @@ export class AsciiWebGLEngine {
   } | null {
     if (!this.threeRenderer) return null;
     const ext = this.threeRenderer as unknown as ExtendedThreeModelRenderer;
+    this.markDirty();
     return ext.pickAndDrag3DObject?.(uvX, uvY, dx, dy, mode, selectedId) ?? null;
   }
 
@@ -756,6 +808,7 @@ export class AsciiWebGLEngine {
     mode: 'off' | 'translate' | 'rotate' | 'scale'
   ): void {
     this.threeRenderer?.setGizmoState(selectedId, mode);
+    this.markDirty();
   }
 
   public pickGizmoAxis(ndcX: number, ndcY: number): 'x' | 'y' | 'z' | null {
@@ -764,6 +817,7 @@ export class AsciiWebGLEngine {
 
   public setGizmoActiveAxis(axis: 'x' | 'y' | 'z' | null): void {
     this.threeRenderer?.setGizmoActiveAxis(axis);
+    this.markDirty();
   }
 
   public applyViewportGizmoDrag(
@@ -775,6 +829,7 @@ export class AsciiWebGLEngine {
     axis?: 'x' | 'y' | 'z' | null
   ): Partial<SceneObject3D> | null {
     if (!this.threeRenderer) return null;
+    this.markDirty();
     return this.threeRenderer.applyViewportGizmoDrag(selectedId, dx, dy, mode, currentObj, axis);
   }
 
@@ -782,15 +837,18 @@ export class AsciiWebGLEngine {
     const tr = this.ensureThreeRenderer();
     tr.resetToDefaultHumanoid();
     this.currentBuiltInSculpture = 'cyber_humanoid';
+    this.markDirty();
     return { name: tr.modelName, clips: tr.getAnimationClipNames() };
   }
 
   public selectAnimationClip(index: number) {
     this.threeRenderer?.selectAnimationClip(index);
+    this.markDirty();
   }
 
   public syncSceneObjects3D(objects: SceneObject3D[]) {
     this.sceneObjects3D = objects;
+    this.markDirty();
     if (this.threeRenderer) {
       this.threeRenderer.syncSceneObjects(objects);
     }
@@ -805,6 +863,7 @@ export class AsciiWebGLEngine {
     this.mediaWidth = Math.max(1, width);
     this.mediaHeight = Math.max(1, height);
     this.hasUploadedMedia = Boolean(el);
+    this.markDirty();
     if (
       !this.contextLost &&
       (el instanceof HTMLImageElement || el instanceof HTMLCanvasElement) &&
@@ -819,6 +878,7 @@ export class AsciiWebGLEngine {
   public setOfflineAudioOverride(
     bands: { bass: number; mid: number; treble: number; level: number; beat: number } | null
   ): void {
+    this.markDirty();
     if (!bands) {
       this.offlineAudioOverride = null;
       return;
@@ -832,32 +892,16 @@ export class AsciiWebGLEngine {
     };
   }
 
+  /** UI-level pause: true while Paint / a fullscreen modal covers the viewport. Independent of tab visibility. */
   public setPausedOffscreen(paused: boolean) {
-    if (this.pausedOffscreen === paused) return;
-    this.pausedOffscreen = paused;
-    if (paused) {
-      this.onTelemetry?.({
-        fps: 0,
-        frameMs: 0,
-        passes: 0,
-        width: this.canvas.width,
-        height: this.canvas.height,
-        vramMb: this.estimateVramMb(),
-        pausedOffscreen: true,
-      });
-    } else {
-      const now = performance.now();
-      this.lastTs = now;
-      this.fpsFrames = 0;
-      this.fpsTimer = now;
-      this.telemetryFrames = 0;
-      this.telemetryFrameMsAcc = 0;
-      this.telemetryTimer = now;
+    if (this.pauseSources.setUiCovered(paused)) {
+      this.applyPauseChange();
     }
   }
 
   public setSimTime(t: number): void {
     this.simTime = Number.isFinite(t) ? t : 0;
+    this.markDirty();
   }
 
   public getSimTime(): number {
@@ -878,6 +922,7 @@ export class AsciiWebGLEngine {
   public updateConfig(next: StudioConfig) {
     const prevSculpture = this.config.builtInSculpture;
     this.config = { ...next };
+    this.markDirty();
     this.syncAtlases();
 
     const activeLayers = this.getActiveOverlayLayers(next);
@@ -916,11 +961,13 @@ export class AsciiWebGLEngine {
   public setPointer(normX: number, normY: number) {
     this.mouse.x = Math.min(1, Math.max(0, normX));
     this.mouse.y = Math.min(1, Math.max(0, normY));
+    this.markDirty();
   }
 
   public addOrbitDelta(deltaYaw: number, deltaPitch: number) {
     this.orbit.yaw += deltaYaw;
     this.orbit.pitch = Math.max(-0.85, Math.min(0.85, this.orbit.pitch + deltaPitch));
+    this.markDirty();
   }
 
   public getOrbit(): { yaw: number; pitch: number } {
@@ -932,11 +979,13 @@ export class AsciiWebGLEngine {
     this.orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
     this.orbit.syaw = yaw;
     this.orbit.spitch = this.orbit.pitch;
+    this.markDirty();
   }
 
   public resetOrbit() {
     this.orbit.yaw = 0;
     this.orbit.pitch = 0;
+    this.markDirty();
   }
 
   public resize() {
@@ -948,6 +997,7 @@ export class AsciiWebGLEngine {
 
     if (this.canvas.width === w && this.canvas.height === h && this.sceneFBO) return;
 
+    this.markDirty();
     this.canvas.width = w;
     this.canvas.height = h;
 
@@ -977,6 +1027,7 @@ export class AsciiWebGLEngine {
 
   public start() {
     if (this.rafId) return;
+    this.markDirty();
     this.lastTs = performance.now();
     this.fpsTimer = this.lastTs;
     this.telemetryTimer = this.lastTs;
@@ -1001,6 +1052,7 @@ export class AsciiWebGLEngine {
    */
   public renderDeterministicFrame(dt: number) {
     this.renderStep(dt, performance.now(), false);
+    this.markDirty();
   }
 
   public dispose() {
@@ -1134,7 +1186,7 @@ export class AsciiWebGLEngine {
   }
 
   private renderStep(dt: number, now = performance.now(), trackFps = false) {
-    if (trackFps && (this.pausedOffscreen || (typeof document !== 'undefined' && document.hidden))) {
+    if (trackFps && this.pauseSources.effective) {
       if (now - this.telemetryTimer >= 400) {
         this.onTelemetry?.({
           fps: 0,
@@ -1170,18 +1222,39 @@ export class AsciiWebGLEngine {
       return;
     }
 
+    const tx = this.config.interactive ? this.mouse.x : 0.5;
+    const ty = this.config.interactive ? this.mouse.y : 0.5;
+
+    // Zero idle GPU burn when user paused playback and orbit/pointer damping has settled
+    if (
+      shouldSkipFrame({
+        trackFps,
+        playing: this.config.playing,
+        dirty: this.dirtyWhilePaused,
+        settled: isSettled([
+          [this.orbit.syaw, this.orbit.yaw],
+          [this.orbit.spitch, this.orbit.pitch],
+          [this.mouse.sx, tx],
+          [this.mouse.sy, ty],
+        ]),
+        liveSource: this.hasLiveSource(),
+      })
+    ) {
+      return;
+    }
+
     const frameStart = performance.now();
     let passes = 0;
 
     if (this.config.playing || !trackFps) {
       this.simTime += dt * this.config.speed;
+    } else {
+      this.dirtyWhilePaused = false;
     }
 
     const effectiveTime = this.getEffectiveTime();
 
     const damp = 1 - Math.exp(-dt * 6.5);
-    const tx = this.config.interactive ? this.mouse.x : 0.5;
-    const ty = this.config.interactive ? this.mouse.y : 0.5;
     const prevSx = this.mouse.sx;
     const prevSy = this.mouse.sy;
     this.mouse.sx += (tx - this.mouse.sx) * damp;
@@ -1527,8 +1600,7 @@ export class AsciiWebGLEngine {
         const elapsed = Math.max(1, now - this.telemetryTimer);
         const tFps = Math.round((this.telemetryFrames * 1000) / elapsed);
         const avgFrameMs = Number((this.telemetryFrameMsAcc / Math.max(1, this.telemetryFrames)).toFixed(2));
-        const isPausedOffscreen =
-          this.pausedOffscreen || (typeof document !== 'undefined' && document.hidden);
+        const isPausedOffscreen = this.pauseSources.effective;
         this.onTelemetry?.({
           fps: tFps,
           frameMs: avgFrameMs,

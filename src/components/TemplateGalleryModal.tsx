@@ -638,7 +638,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/82 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/85"
       role="dialog"
       aria-modal="true"
       aria-label="Galleria Template Remixabili"
