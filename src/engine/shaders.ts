@@ -10,6 +10,7 @@
  *  - ASCII_POST_FRAG: Multi-Style GPU Renderer (ASCII HD 64, Halftone Dots, Pixel/Mosaic,
  *                     Atkinson Dither, Braille 2x4 Matrix) + Sobel Edge + RGB Split + Glitch
  *                     + ANSI Dual-Color + Unreal Bloom + CRT + Vignette + Split-View
+ *  - ASCII_POST_ALPHA_FRAG: transparent-background variant of ASCII_POST_FRAG (exports, ADR-010)
  *  - buildCustomGlslFragmentShader: Shadertoy-compatible Live GLSL wrapper with exact lineOffset
  */
 
@@ -844,6 +845,61 @@ export const ASCII_POST_FRAG = `
     gl_FragColor = vec4(finalCol, 1.0);
   }
 `;
+
+/**
+ * Exact-match source edits that turn ASCII_POST_FRAG into its transparent-background variant
+ * (ADR-010). Kept as replacements of the opaque source, not a second copy, so the two shaders
+ * cannot drift apart; `deriveTransparentMasterShader` fails loudly if a needle stops matching.
+ *
+ * Alpha model (premultiplied, GLSL ES 1.00 only):
+ *  - glyph pixels: coverage = glyphMask (atlas / dot / tile mask, anti-aliased edges included);
+ *  - everything else the opaque shader adds on top of black (bloom halo, glow, ANSI cell
+ *    background) is light: alpha = max(r, g, b) of the premultiplied colour;
+ *  - alpha = max(coverage, light) and rgb is the opaque colour itself, so rgb <= alpha and the
+ *    result composited over black is identical to the opaque frame.
+ */
+const TRANSPARENT_MASTER_EDITS: ReadonlyArray<readonly [string, string]> = [
+  [
+    '  void main() {',
+    [
+      '  float glyphartLightAlpha(vec3 c) {',
+      '    return max(max(c.r, c.g), c.b);',
+      '  }',
+      '',
+      '  void main() {',
+    ].join('\n'),
+  ],
+  [
+    '      gl_FragColor = vec4(clamp(tintedBloom, 0.0, 1.0), 1.0);',
+    [
+      '      vec3 haloOnly = clamp(tintedBloom, 0.0, 1.0);',
+      '      gl_FragColor = vec4(haloOnly, glyphartLightAlpha(haloOnly));',
+    ].join('\n'),
+  ],
+  [
+    '    gl_FragColor = vec4(finalCol, 1.0);',
+    '    gl_FragColor = vec4(finalCol, max(clamp(glyphMask, 0.0, 1.0), glyphartLightAlpha(finalCol)));',
+  ],
+];
+
+/** Applies TRANSPARENT_MASTER_EDITS; throws if any needle is missing or ambiguous. */
+export function deriveTransparentMasterShader(opaqueSource: string): string {
+  let out = opaqueSource;
+  for (const [needle, replacement] of TRANSPARENT_MASTER_EDITS) {
+    const first = out.indexOf(needle);
+    if (first < 0 || out.indexOf(needle, first + needle.length) >= 0) {
+      throw new Error(`Transparent master shader: expected exactly one match for "${needle.trim()}"`);
+    }
+    out = out.slice(0, first) + replacement + out.slice(first + needle.length);
+  }
+  return out;
+}
+
+/**
+ * ASCII_POST_FRAG with a transparent background (ADR-010). Compiled lazily, only when an export
+ * asks for transparency: the opaque program and its source stay untouched.
+ */
+export const ASCII_POST_ALPHA_FRAG = deriveTransparentMasterShader(ASCII_POST_FRAG);
 
 /**
  * Wraps Shadertoy-style `void mainImage(out vec4 fragColor, in vec2 fragCoord)` user code

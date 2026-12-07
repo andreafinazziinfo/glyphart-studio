@@ -248,7 +248,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
 
     // 1. listCapabilities()
     const caps = api!.listCapabilities();
-    expect(caps.version).toBe('5.5.0');
+    expect(caps.version).toBe('5.6.0');
     expect(caps.scenes).toHaveLength(9);
     expect(caps.renderStyles).toHaveLength(5);
     expect(caps.blendModes).toHaveLength(5);
@@ -418,6 +418,33 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
     mockWin.dispatchMessage({ type: 'other:event', foo: 'bar' }, mockSource);
     expect(replies).toHaveLength(beforeIgnored);
 
+    uninstall();
+  });
+
+  it('capturePng / captureSvg accept an optional { transparent: true } (API 5.6.0, ADR-010), backwards compatible', () => {
+    const { hooks } = createStudioHarness();
+    const capturePng = vi.fn(hooks.capturePng);
+    const captureSvg = vi.fn(hooks.captureSvg);
+    const uninstall = installGlyphArtAiApi({ ...hooks, capturePng, captureSvg });
+    const api = mockWin.__GLYPHART__!;
+
+    void api.capturePng();
+    expect(capturePng).toHaveBeenLastCalledWith();
+    void api.capturePng({ transparent: true });
+    expect(capturePng).toHaveBeenLastCalledWith({ transparent: true });
+    // Anything but an explicit true is ignored (untrusted callers).
+    void api.capturePng({ transparent: 'yes' } as unknown as { transparent: boolean });
+    expect(capturePng).toHaveBeenLastCalledWith();
+
+    const replies: GlyphArtRpcResponse[] = [];
+    const src = { postMessage: (msg: unknown) => void replies.push(msg as GlyphArtRpcResponse) };
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 't1', method: 'captureSvg', args: [{ transparent: true }] }, src);
+    expect(captureSvg).toHaveBeenLastCalledWith({ transparent: true });
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 't2', method: 'captureSvg', args: [] }, src);
+    expect(captureSvg).toHaveBeenLastCalledWith();
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 't3', method: 'capturePng', args: [{ transparent: 1, __proto__: {} }] }, src);
+    expect(capturePng).toHaveBeenLastCalledWith();
+    expect(replies.map((r) => r.ok)).toEqual([true, true, true]);
     uninstall();
   });
 });

@@ -8,6 +8,7 @@
  */
 import { vi } from 'vitest';
 import {
+  ASCII_POST_ALPHA_FRAG,
   ASCII_POST_FRAG,
   BLOOM_BLUR_FRAG,
   FLUID_STEP_FRAG,
@@ -303,6 +304,7 @@ export class FakeGL {
     if (fs === TRAILS_BLEND_FRAG) return 'trails';
     if (fs === BLOOM_BLUR_FRAG) return 'bloom';
     if (fs === ASCII_POST_FRAG) return 'ascii';
+    if (fs === ASCII_POST_ALPHA_FRAG) return 'ascii_alpha';
     void VERT_SHADER;
     return 'custom';
   }
@@ -407,6 +409,15 @@ export class Fake2D {
   }
   drawImage(_src: unknown, _x: number, _y: number, w: number, h: number) {
     this.ops.push(`drawImage(${w}x${h})`);
+  }
+  createImageData(w: number, h: number) {
+    return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h };
+  }
+  /** Last image written with putImageData (transparent export readback, ADR-010). */
+  lastPut: { data: Uint8ClampedArray; width: number; height: number } | null = null;
+  putImageData(img: { data: Uint8ClampedArray; width: number; height: number }) {
+    this.lastPut = img;
+    this.ops.push(`putImageData(${img.width}x${img.height})`);
   }
   getImageData(_x: number, _y: number, w: number, h: number) {
     const data = new Uint8ClampedArray(w * h * 4);

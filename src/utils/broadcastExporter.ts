@@ -1,6 +1,7 @@
 import type { AudioBufferSource } from 'mediabunny';
 import { loadGifenc, loadMediabunny, type MediabunnyModule } from './exportCodecs';
 import { logger } from './logger';
+import { applyGifTransparency, type WebmAlphaCodec } from './transparentExport';
 
 const log = logger.scope('export');
 
@@ -31,9 +32,27 @@ export interface AnimatedGifExportOptions {
   durationSec: number;
   fps: number;
   width?: number;
+  /**
+   * 1-bit transparency (ADR-010): `canvas` must carry straight alpha (the engine's transparent
+   * export canvas). Pixels with alpha < 50% use a reserved transparent palette index.
+   */
+  transparent?: boolean;
   onProgress?: (pct: number) => void;
   signal?: AbortSignal;
 }
+
+export interface OfflineWebmAlphaExportOptions {
+  /** Straight-alpha source: the engine's transparent export canvas. */
+  canvas: HTMLCanvasElement;
+  stepFrame: (dt: number) => void;
+  durationSec: number;
+  fps: number;
+  onProgress?: (pct: number) => void;
+  signal?: AbortSignal;
+}
+
+export const WEBM_ALPHA_UNAVAILABLE_ERROR_IT =
+  'Esportazione WebM con alpha non disponibile in questo browser (WebCodecs non supporta la codifica VP9/VP8). Usa PNG Seq .ZIP oppure GIF con trasparenza.';
 
 const MP4_UNAVAILABLE_ERROR_IT =
   'Esportazione MP4 offline non disponibile in questo browser (WebCodecs VideoEncoder H.264/AVC non supportato). Usa il registratore WebM live oppure l’esportazione GIF animata.';
@@ -359,7 +378,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
  * offscreen 2D canvas, quantizes to 128 colors with `gifenc`, and returns an animated GIF Blob.
  */
 export async function exportAnimatedGif(options: AnimatedGifExportOptions): Promise<Blob> {
-  const { canvas, stepFrame, durationSec, fps, width = 640, onProgress, signal } = options;
+  const { canvas, stepFrame, durationSec, fps, width = 640, transparent = false, onProgress, signal } = options;
 
   throwIfAborted(signal);
 
@@ -403,17 +422,35 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
     // Step simulation and copy the rendered WebGL frame synchronously before yielding.
     stepFrame(dt);
+    if (transparent) {
+      // drawImage composites source-over: clear first or earlier frames would show through.
+      ctx.clearRect(0, 0, targetWidth, targetHeight);
+    }
     ctx.drawImage(canvas, 0, 0, targetWidth, targetHeight);
 
     const { data } = ctx.getImageData(0, 0, targetWidth, targetHeight);
-    const palette = quantize(data, 128);
-    const index = applyPalette(data, palette);
+    if (transparent) {
+      // 127 colours + 1 reserved transparent entry; gifenc then disposes each frame to background.
+      const palette = quantize(data, 127);
+      const transparentIndex = palette.length;
+      const index = applyGifTransparency(data, applyPalette(data, palette), transparentIndex);
+      gif.writeFrame(index, targetWidth, targetHeight, {
+        palette: [...palette, [0, 0, 0]],
+        delay: delayMs,
+        repeat: 0,
+        transparent: true,
+        transparentIndex,
+      });
+    } else {
+      const palette = quantize(data, 128);
+      const index = applyPalette(data, palette);
 
-    gif.writeFrame(index, targetWidth, targetHeight, {
-      palette,
-      delay: delayMs,
-      repeat: 0,
-    });
+      gif.writeFrame(index, targetWidth, targetHeight, {
+        palette,
+        delay: delayMs,
+        repeat: 0,
+      });
+    }
 
     onProgress?.(clampProgress(((i + 1) / totalFrames) * 98));
 
@@ -428,4 +465,121 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
   onProgress?.(100);
   return new Blob([bytes], { type: 'image/gif' });
+}
+
+/**
+ * Deterministically steps the transparent export canvas frame-by-frame and encodes a WebM with an
+ * alpha channel (VP9, falling back to VP8) through `mediabunny` `alpha: 'keep'` (ADR-010): mediabunny encodes the alpha plane with a second
+ * encoder and muxes it as WebM BlockAdditions, so native WebCodecs alpha support is not required.
+ * Video only: the alpha WebM is meant for compositing, audio stays in the MP4 path.
+ */
+export async function exportOfflineWebmAlpha(options: OfflineWebmAlphaExportOptions): Promise<Blob> {
+  const { canvas, stepFrame, durationSec, fps, onProgress, signal } = options;
+
+  throwIfAborted(signal);
+
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
+    throw new Error(WEBM_ALPHA_UNAVAILABLE_ERROR_IT);
+  }
+  if (!canvas || canvas.width <= 0 || canvas.height <= 0) {
+    throw new Error(
+      'Canvas non pronto per l’esportazione WebM (dimensioni non valide). Assicurati che il viewport sia visibile e riprova.'
+    );
+  }
+
+  const safeFps = Number.isFinite(fps) && fps > 0 ? fps : 30;
+  const safeDuration = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 1;
+  const dt = 1 / safeFps;
+  const totalFrames = Math.max(1, Math.round(safeDuration * safeFps));
+
+  // VP8/VP9 use 4:2:0 chroma: even dimensions avoid encoder rejections, as for MP4.
+  const evenWidth = Math.max(2, canvas.width - (canvas.width % 2));
+  const evenHeight = Math.max(2, canvas.height - (canvas.height % 2));
+  const needsEvenStaging = evenWidth !== canvas.width || evenHeight !== canvas.height;
+
+  const mb = await loadMediabunny();
+  throwIfAborted(signal);
+
+  let codec: WebmAlphaCodec | null = null;
+  for (const candidate of ['vp9', 'vp8'] as const) {
+    const ok = await mb
+      .canEncodeVideo(candidate, {
+        width: evenWidth,
+        height: evenHeight,
+        quality: mb.QUALITY_HIGH,
+        frameRate: safeFps,
+        alpha: 'keep',
+      })
+      .catch(probeFailed);
+    if (ok) {
+      codec = candidate;
+      break;
+    }
+  }
+  if (!codec) {
+    throw new Error(WEBM_ALPHA_UNAVAILABLE_ERROR_IT);
+  }
+
+  let sourceCanvas: HTMLCanvasElement = canvas;
+  let stagingCtx: CanvasRenderingContext2D | null = null;
+  if (needsEvenStaging) {
+    const stagingCanvas = document.createElement('canvas');
+    stagingCanvas.width = evenWidth;
+    stagingCanvas.height = evenHeight;
+    stagingCtx = stagingCanvas.getContext('2d');
+    if (!stagingCtx) {
+      throw new Error('Impossibile inizializzare il canvas 2D di appoggio per l’esportazione WebM.');
+    }
+    sourceCanvas = stagingCanvas;
+  }
+
+  const target = new mb.BufferTarget();
+  const output = new mb.Output({ format: new mb.WebMOutputFormat(), target });
+  const videoSource = new mb.CanvasSource(sourceCanvas, {
+    codec,
+    quality: mb.QUALITY_HIGH,
+    alpha: 'keep',
+  });
+  output.addVideoTrack(videoSource, { frameRate: safeFps });
+
+  onProgress?.(0);
+
+  try {
+    await output.start();
+
+    for (let i = 0; i < totalFrames; i++) {
+      throwIfAborted(signal);
+      stepFrame(dt);
+      if (stagingCtx) {
+        stagingCtx.clearRect(0, 0, evenWidth, evenHeight);
+        stagingCtx.drawImage(canvas, 0, 0, evenWidth, evenHeight);
+      }
+      await videoSource.add(i * dt, dt);
+      onProgress?.(clampProgress(((i + 1) / totalFrames) * 95));
+      if ((i + 1) % 2 === 0) {
+        await yieldToEventLoop();
+      }
+    }
+
+    throwIfAborted(signal);
+    videoSource.close();
+    await output.finalize();
+
+    if (!target.buffer) {
+      throw new Error('Codifica WebM terminata senza dati video validi.');
+    }
+    onProgress?.(100);
+    return new Blob([target.buffer], { type: 'video/webm' });
+  } catch (err) {
+    if (output.state !== 'finalized' && output.state !== 'canceled') {
+      await output.cancel().catch(cancelFailed);
+    }
+    if (signal?.aborted || isAbortError(err)) {
+      throw createAbortError();
+    }
+    const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
+    throw new Error(`Errore durante la codifica WebM con alpha${detail}. Usa PNG Seq .ZIP oppure GIF con trasparenza.`, {
+      cause: err,
+    });
+  }
 }
