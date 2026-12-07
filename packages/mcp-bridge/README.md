@@ -124,7 +124,7 @@ glyphart-render <input.glyph> --format svg --out hero.svg
 | `ansi` | 24-bit TrueColor ANSI terminal preview matching scene, sculpture, text, and palette | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format ansi --cols 80 --rows 28` |
 | `svg` | Crisp vector SVG preview card matching the `.glyph` palette & metadata | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format svg --out hero.svg` |
 | `html` | Standalone `<glyph-player>` (`@glyphart/player`) embeddable HTML5 page preconfigured from `.glyph` | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format html --out embed.html` |
-| `url` | Shareable `https://glyphart.studio/#preset=<base64>` URL | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format url` |
+| `url` | Shareable `https://andreafinazziinfo.github.io/glyphart-studio/#preset=<base64>` URL | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format url` |
 | `json` | Validated normalized project summary JSON | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format json` |
 
 ### Programmatic API
@@ -228,7 +228,7 @@ Add to `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS)
   "mcpServers": {
     "glyphart": {
       "command": "node",
-      "args": ["/absolute/path/to/ascii-hub/packages/mcp-bridge/server.mjs"]
+      "args": ["/absolute/path/to/glyphart-studio/packages/mcp-bridge/server.mjs"]
     }
   }
 }
@@ -258,14 +258,14 @@ Add to your Antigravity MCP settings (`mcp_config.json`):
   "mcpServers": {
     "glyphart": {
       "command": "node",
-      "args": ["/absolute/path/to/ascii-hub/packages/mcp-bridge/server.mjs"],
+      "args": ["/absolute/path/to/glyphart-studio/packages/mcp-bridge/server.mjs"],
       "transport": "stdio"
     }
   }
 }
 ```
 
-> If installed globally (`npm i -g @glyphart/mcp-bridge`), you can replace `"command": "node", "args": [...]` with `"command": "glyphart-mcp", "args": []` (plus `glyphart-relay` and `glyphart-render`).
+> After the first npm publish (coming soon: the package is not on npm yet), if installed globally (`npm i -g @glyphart/mcp-bridge`), you can replace `"command": "node", "args": [...]` with `"command": "glyphart-mcp", "args": []` (plus `glyphart-relay` and `glyphart-render`).
 
 ---
 
