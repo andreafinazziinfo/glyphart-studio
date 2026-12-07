@@ -28,6 +28,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - MCP `resources/read` now serves the advertised `glyphart://` URIs (legacy `glyphforge://` still accepted).
 
 ### Changed
+- Engine refactor, no behaviour change (TD-003): `AsciiWebGLEngine.renderStep` is split into one private method per pass (guard, inputs/audio, sources, fluid, base layer, layer compositor, trails, bloom, master, telemetry): cyclomatic complexity 86 -> 16. `captureAsciiFrame` keeps the GPU readback and delegates TXT/SVG serialisation to the new pure module `src/engine/asciiFrameCapture.ts` (one function per style): 85 -> 7. No function in either file is above 18, enforced by an ESLint `complexity` ratchet. Characterization snapshots unchanged; local golden frames byte-identical to `main`. The frame loop allocates less (no per-frame `routed` closure or `.some` callbacks).
 - Performance (TD-012, ADR-007): three.js / VRM (`vendor-3d`, 897 kB) are no longer modulepreloaded; `ThreeModelRenderer` is imported dynamically when a `model_3d` scene or model is used. Initial JS 1,945 kB -> 992 kB raw; entry chunk 537.9 -> 482.0 kB. The engine applies the chosen sculpture and scene objects when the renderer is ready.
 - Performance: a single Draco decoder pair ships (removed a duplicated 285 kB wasm, a duplicated wrapper and the unused 719 kB `draco_decoder.js`).
 - Performance: Tailwind scans only `src/` and `index.html`; CSS targets Chrome 111 / Safari 16.4 / Firefox 128 (no `@property` fallback layer): 165.9 -> 155.4 kB.

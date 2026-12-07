@@ -32,7 +32,7 @@ Node >= 22. Non fare `npm install` che muta `package-lock.json` senza motivo: us
 
 | File / simbolo | Rischio | Perche |
 |----------------|---------|--------|
-| `AsciiWebGLEngine.renderStep` (`src/engine/`) | **CRITICO** | Passa di qui ogni export (MP4, GIF, PNG ZIP, ANSI) e il baking della timeline. Complessita ciclomatica 89. Regressione = output corrotto senza errori. |
+| `AsciiWebGLEngine.renderStep` (`src/engine/`) | **CRITICO** | Passa di qui ogni export (MP4, GIF, PNG ZIP, ANSI) e il baking della timeline. Complessita ciclomatica 16. Regressione = output corrotto senza errori. |
 | `mergeStudioConfig` | **ALTO** | 5 punti di ingresso dell'import (file `.glyph`, `#preset` URL, MCP/relay, Copilot, autosave). Un default sbagliato si propaga ovunque. |
 | `App.tsx` `updateConfig` | **ALTO** | 27 chiamanti; `App` e una funzione di ~2.150 righe con ~125 hook e nessuno store. Non aggiungere stato locale nuovo senza estrarlo. |
 | `AsciiPaintStudio` | MEDIO | Un solo componente da ~2.600 righe (82 hook). |
