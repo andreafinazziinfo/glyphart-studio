@@ -5,6 +5,11 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # TypeScript 7.0 breaks the build (PR #4) and typescript-eslint does not support it yet.
+      # Revisit when typescript-eslint declares support; minor/patch updates stay enabled.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
