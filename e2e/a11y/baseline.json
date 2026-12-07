@@ -78,6 +78,7 @@
     "color-contrast :: serious :: .tracking-wider.uppercase.text-white\\/40",
     "color-contrast :: serious :: .whitespace-nowrap.hover\\:bg-white\\/\\[0\\.08\\].hover\\:border-white\\/20:nth-child(2) > .px-1.bg-white\\/5.text-\\[9px\\]",
     "color-contrast :: serious :: .whitespace-nowrap.hover\\:bg-white\\/\\[0\\.08\\].hover\\:border-white\\/20:nth-child(3) > .px-1.bg-white\\/5.text-\\[9px\\]",
+    "color-contrast :: serious :: .whitespace-nowrap.hover\\:bg-white\\/\\[0\\.08\\].hover\\:border-white\\/20:nth-child(4) > .px-1.bg-white\\/5.text-\\[9px\\]",
     "color-contrast :: serious :: p",
     "label-title-only :: serious :: select"
   ],
