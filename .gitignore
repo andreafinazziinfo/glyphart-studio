@@ -31,3 +31,5 @@ Thumbs.db
 
 # GitNexus local index (personal use, never committed)
 .gitnexus/
+.lighthouseci/
+.lighthouseci-report/

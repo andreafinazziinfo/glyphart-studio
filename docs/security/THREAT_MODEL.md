@@ -55,6 +55,7 @@ audit "Fase 0" hardening.
 |---|---|
 | Any frame/window can call the 18 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
 | Hostile `setConfig` / `setLayers` payloads | Same schema validation as imports (section 3.4) |
+| Batches of calls in one tick (relay, Copilot, LLM) composing state the app did not expect (TD-032) | Since TD-032 each call merges into the latest config from the store, so a batch is the plain composition of its individually validated calls: no new input reaches the config, every patch still goes through `sanitizeStudioConfigPatch` / the import validation, and custom GLSL still compiles only through `setGlslShader` (engine compile check). The change removes an integrity bug (silently dropped fields), it does not widen the API |
 
 ### 3.4 Untrusted documents (`#preset=`, `.glyph`, autosave)
 
@@ -79,6 +80,19 @@ audit "Fase 0" hardening.
 | ESC/C0/C1 sequences in the project name reach the terminal (title rewrite, screen clear) | `stripControlChars` on name, kinetic text, layer fields; enum-like fields restricted |
 | `cdnUrl` breaking out of the inline module script | Backslash, quote, `<` and control chars escaped |
 | Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`; `connect-src` limited to self, data/blob, https and loopback http/ws. The single-file build adds the sha256 of its inline bundle. |
+
+### 3.7 Supply chain (dependencies, CI, release)
+
+| Threat | Mitigation |
+|---|---|
+| Vulnerable or malicious production dependency | `npm ci` from the lockfile; `npm audit --omit=dev --audit-level=high` blocks CI; Dependabot weekly (root, `packages/*`, Actions); new dependencies need licence + CVE check + ADR |
+| Unaudited workspace packages (no lockfile) | They ship with zero dependencies; `scripts/check-package-deps.mjs` fails CI if that changes without a lockfile |
+| Secret committed to git | gitleaks over the full history on every push and PR (`.gitleaks.toml` allowlist, narrow entries only); the relay token lives outside the repo |
+| Compromised third-party action or tool download | Actions pinned to full SHA; gitleaks binary verified by SHA-256; SBOM tool pinned to an exact version and not added to `package.json` |
+| Unknown composition of a released artifact | CycloneDX SBOM per release (`sbom-<tag>` artifact) and on `main` |
+| Tampered npm publish | OIDC trusted publishing with provenance (`release-npm.yml`), `npm` environment |
+
+Limits: `npm audit` only knows published advisories; the full-tree audit and the Lighthouse job are informational (non-blocking); making the new jobs required checks is a repository setting (LOCAL_ACTIONS).
 
 ## 4. Residual risks
 
