@@ -20,6 +20,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../data/presets';
+import { Modal } from './ui/Modal';
 import type {
   BuiltInSculptureId,
   CompositorLayer,
@@ -1123,17 +1124,15 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           : { label: 'Disconnesso', cls: 'bg-white/5 text-slate-400 border-white/10' };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/65"
-      role="dialog"
-      aria-modal="true"
-      aria-label="GlyphArt Studio AI Copilot"
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      label="GlyphArt Studio AI Copilot"
+      fallbackFocusSelector="#hdr-copilot, #hdr-menu"
+      overlayClassName="fixed inset-0 z-50 flex justify-end bg-black/65"
+      panelClassName="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl"
     >
-      <aside
-        className="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -1230,7 +1229,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea
+                  <textarea aria-label="Prompt per il Copilot offline"
                     value={offlinePrompt}
                     onChange={(e) => setOfflinePrompt(e.target.value)}
                     onKeyDown={(e) => {
@@ -1439,7 +1438,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea
+                  <textarea aria-label="Descrizione della scena da generare"
                     value={llmPrompt}
                     onChange={(e) => setLlmPrompt(e.target.value)}
                     rows={3}
@@ -1681,8 +1680,8 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
             </div>
           )}
         </div>
-      </aside>
-    </div>
+      </>
+    </Modal>
   );
 };
 

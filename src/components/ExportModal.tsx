@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Archive,
   Box,
@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { encodeConfigToHash } from '../data/presets';
+import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
 import {
   generateHtmlExport,
@@ -157,6 +158,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   );
   const jsonCode = useMemo(() => JSON.stringify(config, null, 2), [config]);
 
+  const titleId = useId();
+
   if (!open) return null;
 
   const activeCode =
@@ -262,21 +265,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   ).sort((a, b) => a - b);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && busyKind === null) onClose();
-      }}
+    <Modal
+      open
+      onClose={onClose}
+      dismissible={busyKind === null}
+      labelledBy={titleId}
+      fallbackFocusSelector="#hdr-export"
+      overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
+      panelClassName="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden"
     >
-      <div className="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden">
+      <>
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h2 id={titleId} className="text-sm font-semibold text-white flex items-center gap-2">
               <Download className="w-4 h-4 text-sky-400" />
               <span>Broadcast & Pro Export Center — GlyphArt Studio v6.0</span>
             </h2>
-            <p className="text-[11px] font-mono text-white/45 mt-0.5">
+            <p className="text-[11px] font-mono text-glyph-muted mt-0.5">
               MP4 H.264, GIF, PNG Sequence ZIP, Progetto .glyph, ANSI 24-Bit (.ans/.sh) e &lt;glyph-embed&gt;.
             </p>
           </div>
@@ -304,6 +310,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={busyKind !== null}
+              aria-label="Chiudi esportazione"
+              title="Chiudi"
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white"
             >
               <X className="w-4 h-4" />
@@ -362,6 +370,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11px]">
                     <select
+                      aria-label="Durata esportazione"
                       value={exportDuration}
                       onChange={(e) => setExportDuration(Number(e.target.value))}
                       disabled={busyKind !== null}
@@ -374,6 +383,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       ))}
                     </select>
                     <select
+                      aria-label="Fotogrammi al secondo"
                       value={exportFps}
                       onChange={(e) => setExportFps(Number(e.target.value))}
                       disabled={busyKind !== null}
@@ -643,7 +653,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <div className="p-3.5 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-white/65 space-y-1.5">
                 <div className="text-emerald-300 font-semibold"># Come riprodurre nel tuo terminale:</div>
                 <div>$ cat glyphart_{config.scene}.ans</div>
-                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-white/40"># Ctrl+C per uscire</span></div>
+                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-glyph-muted"># Ctrl+C per uscire</span></div>
               </div>
             </div>
           ) : (
@@ -760,11 +770,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     </div>
                   )}
 
-                  <label className="text-xs text-white/75 flex items-center gap-1.5">
-                    <Upload className="w-3.5 h-3.5 text-purple-400" />
+                  <label htmlFor="export-json-input" className="text-xs text-white/75 flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
                     <span>Oppure incolla JSON / .glyph</span>
                   </label>
                   <textarea
+                    id="export-json-input"
                     rows={3}
                     value={jsonInput}
                     onChange={(e) => setJsonInput(e.target.value)}
@@ -785,7 +796,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+      </>
+    </Modal>
   );
 };

@@ -148,7 +148,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   };
 
   return (
-    <aside className="w-68 shrink-0 border-r border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+    <aside aria-label="Sorgente e scena" className="w-68 shrink-0 border-r border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
       <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-sky-400" />
@@ -190,13 +190,13 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   className={`font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 ${
                     active
                       ? 'bg-sky-500/25 text-sky-200 border border-sky-400/40'
-                      : 'bg-white/5 text-white/45'
+                      : 'bg-white/5 text-glyph-muted'
                   }`}
                 >
                   {scene.tag}
                 </span>
               </div>
-              <p className="text-[10.5px] leading-snug text-white/50 group-hover:text-white/65">
+              <p className="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">
                 {scene.description}
               </p>
             </button>
@@ -228,11 +228,12 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         {/* Contextual Panel: Kinetic Typography */}
         {config.scene === 'kinetic_text' && (
           <div className="mt-2 p-3 rounded-xl bg-sky-500/[0.07] border border-sky-400/25 space-y-2">
-            <label className="flex items-center gap-1.5 text-[11px] font-mono text-sky-300">
-              <Type className="w-3.5 h-3.5" />
+            <label htmlFor="ls-kinetic-text" className="flex items-center gap-1.5 text-[11px] font-mono text-sky-300">
+              <Type className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Testo Animato</span>
             </label>
             <input
+              id="ls-kinetic-text"
               type="text"
               maxLength={24}
               value={config.kineticText}
@@ -321,6 +322,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     </div>
                     <input
                       type="range"
+                      aria-label="Sensibilità webcam"
                       min={0.1}
                       max={0.95}
                       step={0.05}
@@ -349,7 +351,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   <ImageIcon className="w-3 h-3 shrink-0 text-purple-300" />
                   <span className="truncate">{mediaLabel}</span>
                 </span>
-                <button type="button" onClick={onClearMedia} className="text-white/50 hover:text-white shrink-0">
+                <button type="button" onClick={onClearMedia} aria-label="Rimuovi media" title="Rimuovi media" className="text-glyph-muted hover:text-white shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -372,6 +374,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 </div>
                 <input
                   type="range"
+                  aria-label="Posizione video"
                   min={0}
                   max={videoInfo.duration}
                   step={0.05}
@@ -504,6 +507,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   </div>
                   <input
                     type="range"
+                    aria-label="Posizione audio"
                     min={0}
                     max={audioTelemetry.duration}
                     step={0.1}
@@ -512,9 +516,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     className="studio-slider"
                   />
                   <div className="flex items-center gap-1.5">
-                    <Volume2 className="w-3 h-3 text-white/50 shrink-0" />
+                    <Volume2 className="w-3 h-3 text-glyph-muted shrink-0" />
                     <input
                       type="range"
+                      aria-label="Volume audio"
                       min={0}
                       max={1}
                       step={0.05}
@@ -547,7 +552,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 className={`text-[9px] font-mono px-1.5 py-0.5 rounded ${
                   midiConnected
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30'
-                    : 'bg-white/5 text-white/45'
+                    : 'bg-white/5 text-glyph-muted'
                 }`}
               >
                 {midiConnected ? `${midiInputs.length} DEV` : 'OFF'}
@@ -566,7 +571,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center gap-1.5">
-                  <select
+                  <select aria-label="Parametro di destinazione MIDI"
                     value={selectedMidiTarget}
                     onChange={(e) => setSelectedMidiTarget(e.target.value as MidiTargetParam)}
                     className="flex-1 bg-black border border-white/15 rounded-lg px-2 py-1 text-[10px] font-mono text-sky-200 focus:outline-none"
@@ -607,7 +612,9 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                         <button
                           type="button"
                           onClick={() => onRemoveMidiMapping?.(m.id)}
-                          className="text-white/40 hover:text-red-300 shrink-0"
+                          aria-label={`Rimuovi mappatura MIDI CC${m.cc}`}
+                          title="Rimuovi mappatura MIDI"
+                          className="text-glyph-muted hover:text-red-300 shrink-0"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
