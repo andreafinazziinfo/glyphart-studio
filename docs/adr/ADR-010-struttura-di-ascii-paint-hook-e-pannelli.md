@@ -22,7 +22,7 @@
 
 ## Trade-off
 
-- Il chunk lazy `AsciiPaintStudio` cresce da 63,9 a 73,1 kB (gzip 17,6 -> 21,5 kB): i nomi delle proprieta degli oggetti restituiti dagli hook non vengono abbreviati dal minificatore. Il carico iniziale non cambia (entry 496,6 kB invariato). Debito registrato (TD-034).
+- Il chunk lazy `AsciiPaintStudio` cresce da 63,9 a 73,1 kB (gzip 17,6 -> 21,5 kB): i nomi delle proprieta degli oggetti restituiti dagli hook non vengono abbreviati dal minificatore. Il carico iniziale non cambia (entry 496,6 kB invariato). Debito registrato (TD-035).
 - I pannelli ricevono gli oggetti degli hook come props: si ri-renderizzano a ogni render di Paint, come prima (nessuna memoizzazione aggiunta, nessun cambio di comportamento).
 - Gli hook si passano oggetti (`doc`, `brush`, `view`): accoppiamento esplicito ma meno props da elencare.
 
@@ -32,4 +32,4 @@ Rivedere se: una nuova funzione di Paint richiede di alzare il ratchet di comple
 
 ## Collegamenti
 
-- [Indice ADR](./README.md) · [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-002, TD-003, TD-034)
+- [Indice ADR](./README.md) · [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-002, TD-003, TD-035)
