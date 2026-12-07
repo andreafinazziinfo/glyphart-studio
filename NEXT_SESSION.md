@@ -38,17 +38,18 @@ Verificato sui file di `main` e con `npm run check` (non sui report). Tutti i co
 ## Prossimi passi (priorita)
 
 1. **Nuovo audit di conferma** (stesse 12 sezioni, confronto col report 5,8 -> stima 7,7). Input da questo handover: 294 test, copertura ~44%, 0 violazioni axe critiche/serie, 0 avvisi lint.
-2. **PR4 Architettura** (rischio CRITICO), a passi piccoli, una PR per passo:
+2. **PR6 Performance** (baseline sopra):
+   - `vendor-3d` 897 kB fuori dal percorso critico: import dinamico di `ThreeModelRenderer`, niente `modulepreload`. Obiettivo: avvio senza 3D < 600 kB di JS totale caricato (oggi circa 2,2 MB non gzip, con vendor-3d e media), `vendor-3d` solo alla prima scena 3D.
+   - Draco: un solo decoder (da 2 a 1 `.wasm`, circa -190 o -285 kB) e wrapper unico.
+   - CSS 165 kB: verificare le classi Tailwind inutilizzate; obiettivo < 120 kB.
+   - Lighthouse CI con budget (ora assente). Aggiornare TD-012.
+   Viene prima della PR4: `vendor-3d` e in `modulepreload`, quindi ogni visitatore scarica il motore 3D; la PR e piccola e a basso rischio.
+3. **PR4 Architettura** (rischio CRITICO), a passi piccoli, una PR per passo:
    - `npx gitnexus analyze --index-only`, poi `npx gitnexus impact updateConfig`, `impact mergeStudioConfig`, `impact renderStep` (allegare l'output alla PR).
    - Passo 1: estrarre da `App.tsx` uno store per slice (config, UI/modali, export, media) con `useSyncExternalStore` o Zustand (verifica licenza e ADR); mantenere `updateConfig` come facciata per i 27 chiamanti. Una slice per PR, partendo da quella con meno dipendenze (UI/modali).
    - Passo 2: spezzare `renderStep` (CC 89) e `captureAsciiFrame` (CC 85) in pass (input, campionamento, post, output), prima senza cambiare comportamento.
    - Dopo ogni passo: `npm run check`, `npm run test:e2e` (golden frame con `PLAYWRIGHT_PORT` dedicato), `npx gitnexus detect-changes`. Obiettivo: nessuna funzione con CC > 40.
    - Poi dividere `AsciiPaintStudio` (TD-002).
-3. **PR6 Performance** (baseline sopra):
-   - `vendor-3d` 897 kB fuori dal percorso critico: import dinamico di `ThreeModelRenderer`, niente `modulepreload`. Obiettivo: avvio senza 3D < 600 kB di JS totale caricato (oggi circa 2,2 MB non gzip, con vendor-3d e media), `vendor-3d` solo alla prima scena 3D.
-   - Draco: un solo decoder (da 2 a 1 `.wasm`, circa -190 o -285 kB) e wrapper unico.
-   - CSS 165 kB: verificare le classi Tailwind inutilizzate; obiettivo < 120 kB.
-   - Lighthouse CI con budget (ora assente). Aggiornare TD-012.
 4. Backlog: i18n con inglese predefinito (TD-014); export con trasparenza (WebM alpha, PNG alpha); galleria con remix; docs in inglese; context-loss WebGL (TD-006); alias legacy da rimuovere in 7.0 (TD-019).
 
 ## Prompt per la prossima chat cloud (copia e incolla)
@@ -73,8 +74,8 @@ Come lavorare (mie preferenze):
 - Documentazione per me in italiano, codice e commit in inglese.
 Cose da fare, in ordine:
 a) Nuovo audit di conferma con voti per sezione (12 sezioni) e confronto col report precedente (5,8; stima 7,7).
-b) PR 4: refactor di App.tsx (store per slice, facciata updateConfig) e di renderStep/captureAsciiFrame,
+b) PR 6: performance (vendor-3d fuori dal modulepreload e lazy, Draco unico, CSS, Lighthouse CI) con le baseline di NEXT_SESSION.md.
+c) PR 4: refactor di App.tsx (store per slice, facciata updateConfig) e di renderStep/captureAsciiFrame,
    a passi piccoli protetti dai golden frame.
-c) PR 6: performance (vendor-3d lazy, Draco unico, CSS, Lighthouse CI) con le baseline di NEXT_SESSION.md.
 d) A fine sessione: aggiorna NEXT_SESSION.md, TECHNICAL_DEBT_LEDGER.md e LOCAL_ACTIONS.md.
 ```
