@@ -45,6 +45,7 @@ import { useAutosave } from './hooks/useAutosave';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
+import type { ConfigState } from './state/configStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
   TimelineSampleResult,
@@ -159,13 +160,26 @@ function loadInitialLoad(): { config: StudioConfig; pendingShaderCode: string | 
 }
 const INITIAL_LOAD = loadInitialLoad();
 
+// Config slice selectors: module-level so `useStore` keeps a stable snapshot function.
+const selectConfig = (s: ConfigState) => s.config;
+const selectPendingShaderCode = (s: ConfigState) => s.pendingShaderCode;
+const selectHistoryPastCount = (s: ConfigState) => s.historyPast.length;
+const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
+
 export default function App() {
-  const [config, setConfig] = useState<StudioConfig>(INITIAL_LOAD.config);
-  const [pendingShaderCode, setPendingShaderCode] = useState<string | null>(
-    INITIAL_LOAD.pendingShaderCode
-  );
-  // External per-instance stores (TD-001, ADR-008): UI slice here, config stays local for now.
-  const [stores] = useState(createAppStores);
+  // External per-instance stores (TD-001, ADR-008): UI, toast, export, config + history, telemetry.
+  const [stores] = useState(() => createAppStores(INITIAL_LOAD));
+  const config = useStore(stores.config.store, selectConfig);
+  const pendingShaderCode = useStore(stores.config.store, selectPendingShaderCode);
+  const historyPastCount = useStore(stores.config.store, selectHistoryPastCount);
+  const historyFutureCount = useStore(stores.config.store, selectHistoryFutureCount);
+  const {
+    update: updateConfig,
+    undo: handleUndo,
+    redo: handleRedo,
+    setConfig,
+    setPendingShaderCode,
+  } = stores.config.actions;
   const {
     workspaceMode,
     nodesMounted,
@@ -233,10 +247,10 @@ export default function App() {
   const [nodeRestored, setNodeRestored] = useState<NodeGraphRestoredSnapshot | null>(null);
   const restoreCounterRef = useRef<number>(0);
 
-  // Undo / Redo History (pure React 19 state updates)
-  const [historyPast, setHistoryPast] = useState<StudioConfig[]>([]);
-  const [historyFuture, setHistoryFuture] = useState<StudioConfig[]>([]);
-  const lastHistoryPushRef = useRef<number>(0);
+  // Last COMMITTED config, read by handlers that build nested patches ({ ...cur.pose, ... }).
+  // Deliberately not `stores.config.store.getState()`: several API calls in one tick (Copilot,
+  // relay batches) must keep reading the committed config, as pinned by
+  // config_import_paths.characterization.test.tsx. Switching is a behaviour change (TD-030).
   const configRef = useRef<StudioConfig>(config);
   useEffect(() => {
     configRef.current = config;
@@ -283,37 +297,6 @@ export default function App() {
   const streamRef = useRef<MediaStream | null>(null);
   const dragRef = useRef<{ active: boolean; x: number; y: number }>({ active: false, x: 0, y: 0 });
   const activeGizmoAxisRef = useRef<'x' | 'y' | 'z' | null>(null);
-
-  const updateConfig = useCallback((patch: Partial<StudioConfig>, recordHistory = true) => {
-    if (recordHistory) {
-      const now = performance.now();
-      if (now - lastHistoryPushRef.current > 350) {
-        lastHistoryPushRef.current = now;
-        const snapshot = configRef.current;
-        setHistoryPast((past) => [...past.slice(-29), snapshot]);
-        setHistoryFuture([]);
-      }
-    }
-    setConfig((prev) => ({ ...prev, ...patch }));
-  }, []);
-
-  const handleUndo = useCallback(() => {
-    if (historyPast.length === 0) return;
-    const previous = historyPast[historyPast.length - 1];
-    const current = configRef.current;
-    setHistoryPast((past) => past.slice(0, -1));
-    setHistoryFuture((fut) => [current, ...fut.slice(0, 29)]);
-    setConfig(previous);
-  }, [historyPast]);
-
-  const handleRedo = useCallback(() => {
-    if (historyFuture.length === 0) return;
-    const next = historyFuture[0];
-    const current = configRef.current;
-    setHistoryFuture((fut) => fut.slice(1));
-    setHistoryPast((past) => [...past.slice(-29), current]);
-    setConfig(next);
-  }, [historyFuture]);
 
   // Mount WebGL Engine
   useEffect(() => {
@@ -925,7 +908,7 @@ export default function App() {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [webcamActive, webcamVisionMode, webcamSensitivity]);
+  }, [webcamActive, webcamVisionMode, webcamSensitivity, setConfig]);
 
   // Dispose Vision & MIDI engines on unmount
   useEffect(() => {
@@ -985,7 +968,7 @@ export default function App() {
     } else {
       showToast(res.error ?? 'WebMIDI non supportato da questo browser');
     }
-  }, [updateConfig, showToast]);
+  }, [updateConfig, setConfig, showToast]);
 
   const handleStartMidiLearn = useCallback(
     (target: MidiTargetParam) => {
@@ -1320,7 +1303,7 @@ export default function App() {
       });
     }
     setPendingShaderCode(null);
-  }, [pendingShaderCode, updateConfig]);
+  }, [pendingShaderCode, updateConfig, setPendingShaderCode]);
 
   // Template Gallery 1-Click Remix
   const handleApplyTemplate = useCallback(
@@ -1476,7 +1459,7 @@ export default function App() {
       {
         id: 'fx_undo',
         label: 'Annulla (Undo)',
-        subtitle: `${historyPast.length} passi disponibili`,
+        subtitle: `${historyPastCount} passi disponibili`,
         category: 'VFX & Azioni',
         shortcut: '⌘Z',
         onSelect: handleUndo,
@@ -1484,7 +1467,7 @@ export default function App() {
       {
         id: 'fx_redo',
         label: 'Ripeti (Redo)',
-        subtitle: `${historyFuture.length} passi disponibili`,
+        subtitle: `${historyFutureCount} passi disponibili`,
         category: 'VFX & Azioni',
         shortcut: '⌘⇧Z',
         onSelect: handleRedo,
@@ -1541,8 +1524,8 @@ export default function App() {
     zenMode,
     showTelemetry,
     telemetry,
-    historyPast.length,
-    historyFuture.length,
+    historyPastCount,
+    historyFutureCount,
     handleUndo,
     handleRedo,
     updateConfig,
@@ -1882,8 +1865,8 @@ export default function App() {
           onUpdateConfig={updateConfig}
           fps={fps}
           frameMs={telemetry.frameMs}
-          canUndo={historyPast.length > 0}
-          canRedo={historyFuture.length > 0}
+          canUndo={historyPastCount > 0}
+          canRedo={historyFutureCount > 0}
           onUndo={handleUndo}
           onRedo={handleRedo}
           onToggleRecord={handleToggleRecord}
