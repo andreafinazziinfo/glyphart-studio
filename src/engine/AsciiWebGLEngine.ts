@@ -32,6 +32,7 @@ import {
 import type { ThreeModelRenderer } from './ThreeModelRenderer';
 import { threeModelModule } from './threeModelLoader';
 import { logger } from '../utils/logger';
+import { type AsciiCaptureInput, buildAsciiFrameText } from './asciiFrameCapture';
 
 const log = logger.scope('engine');
 
@@ -1978,6 +1979,20 @@ export class AsciiWebGLEngine {
     const c1 = hexToRgbNormalized(this.config.colors[1]);
     const c2 = hexToRgbNormalized(this.config.colors[2]);
     const c3 = hexToRgbNormalized(this.config.colors[3]);
+    const input: AsciiCaptureInput = {
+      pixels,
+      width,
+      height,
+      viewW,
+      viewH,
+      cellPx,
+      cols,
+      rows,
+      ramp,
+      palette: [c0, c1, c2, c3],
+      config: this.config,
+    };
+    if (format === 'txt') return buildAsciiFrameText(input);
 
     const BAYER4 = [
       0 / 16, 8 / 16, 2 / 16, 10 / 16,
@@ -2083,27 +2098,6 @@ export class AsciiWebGLEngine {
       }
       return shaped;
     };
-
-    if (format === 'txt') {
-      const lines: string[] = [];
-      for (let r = 0; r < rows; r++) {
-        let line = '';
-        const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
-        for (let c = 0; c < cols; c++) {
-          const px = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
-          const off = (py * width + px) * 4;
-          const lum = (pixels[off] * 0.2126 + pixels[off + 1] * 0.7152 + pixels[off + 2] * 0.0722) / 255;
-          if (!this.config.invert && lum < 0.015) {
-            line += ' ';
-            continue;
-          }
-          const shaped = computeShaped(lum, c, r, true);
-          line += ramp[Math.min(63, Math.floor(shaped * 63.999))];
-        }
-        lines.push(line);
-      }
-      return lines.join('\n');
-    }
 
     const style = this.config.renderStyle ?? 'ascii';
     const hasGlow = this.config.bloom > 0.08;
