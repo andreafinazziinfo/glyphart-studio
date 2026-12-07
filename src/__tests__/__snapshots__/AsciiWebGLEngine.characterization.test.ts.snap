@@ -1,0 +1,1351 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`captureAsciiFrame svg (golden master) > svg ascii: no glow, dithering 1`] = `
+{
+  "circle": 0,
+  "glow": false,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><style>text{font-family:'JetBrains Mono', 'Fira C",
+  "length": 73778,
+  "rect": 0,
+  "sha": "1243631e5fb0ac",
+  "text": 30,
+  "tspan": 1829,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg ascii: palette 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><style>text{font-family:'JetBrains Mono', 'Fira C",
+  "length": 56524,
+  "rect": 0,
+  "sha": "18c321cce0bdb8",
+  "text": 30,
+  "tspan": 1372,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg ascii: source colours + ansiBg + invert 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><style>text{font-family:'JetBrains Mono', 'Fira C",
+  "length": 151992,
+  "rect": 1216,
+  "sha": "154f02405ff8a7",
+  "text": 30,
+  "tspan": 1757,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg atkinson: no glow, dithering 1`] = `
+{
+  "circle": 0,
+  "glow": false,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 600" width="1064" height="600" style="background:#000"><g shape-rendering="crispEdges"><rect x="480" y",
+  "length": 358845,
+  "rect": 5286,
+  "sha": "1fbe39cfed4622",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg atkinson: palette 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 600" width="1064" height="600" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" wi",
+  "length": 359083,
+  "rect": 5286,
+  "sha": "1892b0279e8197",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg atkinson: source colours + ansiBg + invert 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 600" width="1064" height="600" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" wi",
+  "length": 489447,
+  "rect": 7248,
+  "sha": "0bc55f5660fab1",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg braille_dots: no glow, dithering 1`] = `
+{
+  "circle": 10731,
+  "glow": false,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><g><circle cx="290.0" cy="1.5" r="1.08" fill="rgb",
+  "length": 678687,
+  "rect": 0,
+  "sha": "135b046a53fa4e",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg braille_dots: palette 1`] = `
+{
+  "circle": 10674,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 675358,
+  "rect": 0,
+  "sha": "1c502c55d9401d",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg braille_dots: source colours + ansiBg + invert 1`] = `
+{
+  "circle": 13941,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 1031039,
+  "rect": 2280,
+  "sha": "1d29f710e1c1ef",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg halftone: no glow, dithering 1`] = `
+{
+  "circle": 3053,
+  "glow": false,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><g><circle cx="365" cy="5" r="4.51" fill="rgb(255",
+  "length": 180402,
+  "rect": 0,
+  "sha": "10ac379de6d6ee",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg halftone: palette 1`] = `
+{
+  "circle": 2968,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 175941,
+  "rect": 0,
+  "sha": "11eabab021d12f",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg halftone: source colours + ansiBg + invert 1`] = `
+{
+  "circle": 3420,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 430255,
+  "rect": 3420,
+  "sha": "1213b4c0fd3214",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg pixel: no glow, dithering 1`] = `
+{
+  "circle": 0,
+  "glow": false,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><g shape-rendering="crispEdges"><rect x="70" y="0",
+  "length": 212282,
+  "rect": 3090,
+  "sha": "1509694e95e92a",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg pixel: palette 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 204893,
+  "rect": 2971,
+  "sha": "144f6759a2ada2",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame svg (golden master) > svg pixel: source colours + ansiBg + invert 1`] = `
+{
+  "circle": 0,
+  "glow": true,
+  "head": "<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" style="background:#000"><defs><filter id="gf-glow" x="-15%" y="-15%" widt",
+  "length": 236710,
+  "rect": 3420,
+  "sha": "1418ee30d3d972",
+  "text": 0,
+  "tspan": 0,
+}
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: blocks ramp (custom) 1`] = `
+"                                    ████                                        
+                                    ████                                        
+                                    ████                                        
+      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓██▓▓▓▓▓▓▓▓██████▓▓▓▓██████████████
+      ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓████████▓▓▓█
+      ▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓██████▓▓▓▓
+      ▒▒▒▒▓▓▓▓▓▓▓▓▓▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓██▓▓▓▓▓
+      ▒▒▒▒▒▒▓▓▓▓▓▓▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▓▓▓▓▓▓▓▒▒▒▓████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▒▒▒▒████▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▒▒▒▒▒████▓▓▓▓▓▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▓▓▓▒▒▒▒▒▒▒▓▓▓▓▓▓▓▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▓▓▒▒▒▒▒▒▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▒▒▒▒▒▒▒▒▒▓▓▓▓▓▓▒▒▒▒▓▓▓
+      ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▓▓▓▒▒▒▒▒▒▒▓
+      ░░░▒▒▒▒▒▒▒░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░▒▒▒▒░░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░░░▒▒░░░░░░░░▒▒▒▒▒▒░░░░▒▒▒████▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░░░░░░░░░░░░░░░▒▒▒▒░░░░░░░████▒▒▒░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░████▒▒▒░░░░░▒▒▒▒▒▒▒▒▒░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░████▒▒░░░░░░░░▒▒▒▒▒▒░░░░░▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░████░░░░░░░░░░░░▒▒▒▒░░░░░░░▒▒▒▒▒▒▒░░░▒▒▒▒▒▒▒
+      ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░████░░░░░░░░░░░░░░░░░░░░░░░░░▒▒▒▒▒░░░░░▒▒▒▒▒
+      ░░░░░░    ░░░░░░░░░░░░░░░░░░░░████░░░░░░░░░░░░░░░░░░░░░░░░░░░▒▒░░░░░░░░▒▒▒
+        ░░░       ░░░░░░░   ░░░░░░░░████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                    ░░░░░     ░░░░░░████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                      ░░░       ░░░░████   ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+                                   ░████     ░░░░░░░░  ░░░░░░░░░░░░░░░░░░░░░░░░░
+                                    ████       ░░░░░      ░░░░░░░░░░░░░░░░░░░░░░
+                                    ████         ░░░        ░░░░░░    ░░░░░░░░░░"
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: contrast/brightness 1`] = `
+"                                    $$$$                                        
+                                    $$$$                                        
+                                    $$$$                                        
+      hoM&88&M*oao#W8B$$B8&MMW&B$$$$$$$$%%$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+      qdho#MM#*akkha*W8%%8W#***M&B$$$$$$&W&%$$$$$$$$BB$$$$$$$$$$$$$$$$$$$$$$$$$$
+      ZZwpho**ohkpppka#W&&W#oaha*M&%$$$$W##MW%$$$$$$%888B$$$$$$$$$$$$$$$$$$$$$$$
+      0Q0Ompkhahdqwmmqda*##*ohdddhoM$$$$M*oao#W8B$$$%&WMW&%$$$$$$$%%%$$$$$$$$$$$
+      QCJCLOmqddpwmO0OZqdhaoakpqwqpk$$$$M*ahkka*W8%%8WM***#&%$$$$B8&W&8$$$$$$$$B
+      QCUXXJLOmwqwZ0QLL0ZqdkkkpwmZZw$$$$*oakpppka*M&&W#oahao#&%BB%8WM##W8$$$$$$B
+      LJXccczJLOZZZ0LJJJC0ZwppqwZ0Q0$$$$aahdpwmwqda*#M#ohkddho#&88&W#ooo#W8B$$$%
+      JUXcunnuzULQ0QCUXzzXCQZmmmOQLC$$$$qddpqmOOOZwdhooahdqwqpko#MWM*ahkka*W8%%8
+      czzvnrjjrucUJCJUzvuuvXJQ0O0QCU$$$$0mwqwZOQLLQZwpkkkpwmZZmqka**oakpppdh*MW&
+      xuvunrft/frucXUXzvnxxnvXJLLLCX$$$$UL0ZZZ0LCJJCQZwppqwZ0QQOmpkhahkpwmmqdho#
+      (frxrjt())(trnvcvuxjffjxvzUJUX$$$$ucUCQ0QLJXzzXJQOmmmO0LCCL0mqdddqmZOOZwph
+      [1(tfft){}}{)trnnnxft((/fxvzzz$$$$jrncUCCCUzcuucXJQ0OOQCUXXJL0ZwqwmOQLLQOw
+      ~-]{)((){[??]})tjrjf/)1{1(fxuv$$$$t/trncXUXzvnxxxvzJCLLCUzcccUC0OZZ0QCJUJQ
+      l!<-]{11}]-++_?})/tt(1}[][{(fr$$$$/))(trnvccvxrffjxvzUJJXcvnnucUCQ00LJUzzX
+      ::;l<_?[[?_~ii<+?}1))1}?-_-]{($$$$(1}}{)/jxnnxjt((/fruczzcuxjjrncXJCCJXcuu
+      ,^^":l<_--_<!IIli+?[}}[?_~~~_]$$$$){[]?]})/jrjf/)1{1(fxuvvnrfttfjncXUXzvnx
+      ,\`   \`,li~~<!;,",;!~-??-+<!l!<$$$$1}[-_+_?[1(tt/){[][{(trxxrf/)))/jnvccvnr
+      ^'     ',Il!l:"'.'^;!~++~il;::$$$$][]_~iii~-[{))1}]-_-]{)tfft(1}}}1/jxnnxj
+      '.       '":;,^.   .^;lii!I:"\`$$$$+--_~!lII!~-[}}[?_~<~_]{)(/)1[]?]}1/frrf
+                 '^^\`.      ^:II;,^.$$$$Ii~~<!I:,,;!~-?]?+<!!!<_]}11{[?_+_?[1/tt
+                              \`","\` $$$$',I!!l;"\`''^:!~+_~<l;:;li_?[[]-+<i<~-[{)
+                                .'. $$$$  .":;:^'    \`:lii!I:"\`^,Ii+_-_~ilII!~_]
+                                    $$$$    .^^\`.      ^:III:^.  '"Ii~~<!I:,,;l~
+                                    $$$$       .         \`,,,\`     '"I!!!I,^''^:
+                                    $$$$                   '\`.       .":;:"'    
+                                    $$$$                                \`^^.    
+                                    $$$$                                  .     "
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: default palette 1`] = `
+"                                    $$$$                                        
+                                    $$$$                                        
+                                    $$$$                                        
+      kao*##*oahhha*#WWWW#**o*#M&8%8$$$$MMW8%B$$B%8&&&8B$$$$$$B%%B$$$$$$$$$$$$$$
+      pdkao**oahkkkha*#MM#*oaaao#M&&$$$$**#MW8%%%%8WWMW&8B$$$$B%888%$$$$$$$$BBB$
+      wwqdkhaaakdpppdha****oahkhao#M$$$$*ooo*MW&88&WM###M&8BBBB8&&W&8%$$$$$$B%%%
+      mZZmqpkkhkdpqwqpdhaooahkdddkho$$$$*aahha*#WWWWM#*o*#M&8%%8&WMMMW&%B$$B%8&&
+      ZO0OZmqpddpqwmmmwqdkhhhkdpqqpk$$$$oahkkkha*#MM#*oaaao#MW&&&W#***#W&%%%%8&W
+      ZO0QQ0OmwqpqwmZOZmwqdkkdpqwwwq$$$$aahddppdha****oahkhao#MWWM#*ooo*#W&88&WM
+      O0QLLLQ0OmwwwmZ000OZwqpppqwmZZ$$$$hhkdpqqqpdhaoooakdddkao*###*oahaa*#W&&WM
+      00QCJJJCL0OZZZO0QLLQOZwqqwmZOO$$$$pdddpwwmmwqdkhhhkdpqppkho**oahkkkha*#MMM
+      LLLCJUXXUJLQ0O00LCCCCQ0ZmmmZO0$$$$mwqpqwmZOOZwqdkkdpqwwwqpdhaaahkdppdkao**
+      UCCCJUzzzzUJLQQQLCJUUJCQ0OZOOQ$$$$0OmwwwmZO00OZwqpppqwmZZmwpdkhkdpqqqpdkao
+      cXUUUXzcvvczXJCLCJUXzzXUCQ000Q$$$$CLQOZZZO0QLLQ0ZmwqwwZOOOOmwpdddpqwmmwqdk
+      nuczXzzvunnuvzXJJJUXzcczXUCLQL$$$$XUJLQOOO0QLCCCQ0ZmmmZO0QQ0OmwqpqwmZZZZwq
+      jrxuvccvunxxxnvzXXXzcvuuvczUJC$$$$zzzXJLQQQLCJUUJCL0OZOOQLLCLQOZwwwmZO000Z
+      /tfrxuuuuxrjjrxnvczzcvunnnuczU$$$$cvvczXJCLLCJUXXXUCL000QLCJJCLQOZmZZ0QLLQ
+      (((/frxnnxrfftfjrnuvvunxrrrnuc$$$$cunnuvzXUJJUXzcccXUCLLLLJUXXUJLQ0OO0QLCC
+      )111(/fjrrjft///tjrnuunxjffjrx$$$$vunxxxnvzXUXXzvuuvcXUJCCJUXzzzXJLQQQQCJU
+      )1{}}1)/tffft()))(tjrxxrjft/tf$$$$uunrjjjxnvczzcvunxnuczXUUUzcvvvzXJCLLCJU
+      1{}[][}{)//t/(){{{1(tfjjjt/((($$$$nnxrjftfjrnuvvunxrrrxuvzXXzcvunuvcXUJJUX
+      {{}]???][{)(()1{}[}{1(/tft/)11$$$$jrrjft///tfrnuunxjjffrxuvccvunxxxnvcXXXX
+      [}[]?___-][{111{[]]][{1(//()1{$$$$/tfjft/)))(tfrxxrjftttfrxuuvunxjjjrnvczz
+      -]]?-_+~~+-][}{}[?---?]}1)))1}$$$\${)/tt/()1{{1(tfjjjf/(((/fjxnnxrjftfjrnuv
+      <+_--+~<ii<+_?][]?-+++_-]}{{{}$$$$][{)(()1{}[[}1(/tft/(111)/tjrrrft///tfrx
+      li<+++~i!ll!<+_???-+~<<~_-][}[$$$$_-?[{111{[]]][}1)//()1{}}{)/tfjft/())(/f
+      ,;li<<<i!I;;I!<+___+<i!!i~_-]]$$$$~~+-?[}{}[]?--?]}1)))1{[[[}{)/ttt()1{{1(
+      '^":I!!!l;:,,:;!i~~~<!lIIli~+-$$$$<ii<+_?][]?-_++_-]}{1{}[]??][{)(((){}[[}
+        .\`":III;:"^^^,;liii!l;::;I!<$$$$<!ll!i~_-??-+~<<~+-][}[]?-__-?[{111{}]]]
+           \`":::,"\`'.'^,;lllI;,"",:I$$$$i!I;;Ili~___+~i!!i<+-?]]?_+~~+_?[}{}[]?-"
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: detailed ramp 1`] = `
+"                                    @@@@                                        
+                                    @@@@                                        
+                                    @@@@                                        
+      ###WWWW######WWWWWWWWW#WWW&&&&@@@@WWW&&&@@&&&&&&&&@@@@@@&&&&@@@@@@@@@@@@@@
+      %%###WW########WWWWWW#####WW&&@@@@WWWWW&&&&&&WWWW&&&@@@@&&&&&&@@@@@@@@&&&@
+      %%%%######%%%%%##WWWW#######WW@@@@W###WWW&&&&WWWWWW&&&&&&&&&W&&&@@@@@@&&&&
+      xxxx%%####%%%%%%%#######%%%###@@@@W#####WWWWWWWWW#WWW&&&&&&WWWWW&&&@@&&&&&
+      xxxxxx%%%%%%%xxx%%%#####%%%%%#@@@@########WWWWWW#####WWW&&&WWWWWWW&&&&&&&W
+      xxxxxxxx%%%%%xxxxx%%%##%%%%%%%@@@@###%%%%%##WWWW#######WWWWWWW###WWW&&&&WW
+      xxx***xxxx%%%xxxxxxx%%%%%%%xxx@@@@###%%%%%%%#######%%%###WWWWW#####WWW&&WW
+      xxx******xxxxxxxx**xxx%%%%xxxx@@@@%%%%%%%xx%%%#####%%%%%###WW########WWWWW
+      ******++***xxxxx*****xxxxxxxxx@@@@x%%%%%xxxxx%%%##%%%%%%%%%######%%%%###WW
+      ******++++***xxx*******xxxxxxx@@@@xxx%%%xxxxxxx%%%%%%%xxxx%%%###%%%%%%%###
+      ++***++++++++******++++**xxxxx@@@@**xxxxxxxx**xxxx%%%%xxxxxx%%%%%%%%xx%%%#
+      ==++++++====+++****++++++***x*@@@@+***xxxxxx****xxxxxxxxxxxxxx%%%%%xxxxx%%
+      ~===++++======++++++++==+++***@@@@++++**xxx********xxxxxx****xxx%%%xxxxxxx
+      ~~~========~~===++++++=====++*@@@@++++++*******+++***xxxx******xxxxxxxx**x
+      ---~~======~~~~~===++========+@@@@+====+++****++++++********++***xxxxxx***
+      -----~~~==~~~~~~~~======~~~~==@@@@+======+++*++++==+++******+++++**xxxx***
+      -------~~~~~~-----~~====~~~~~~@@@@====~~~==++++++=====+++***+++++++*******
+      ---:::---~~~~-------~~~~~~~---@@@@====~~~~~===++========+++++++===+++****+
+      ---::::::--------:----~~~~~---@@@@~==~~~~~~~~======~~~~===++++======++++++
+      :-:::\`\`\`:::-----:::::---~~----@@@@~~~~~~~----~~====~~~~~~====+===~~~==++++
+      :::::\`\`\`\`\`:::---:::::::-------@@@@--~~~~-------~~~~~~~---~~~=====~~~~~===+
+      \`\`\`::\`\`\`''\`\`\`::::::\`\`\`\`::-----@@@@::--------::---~~~~~-----~~~===~~~~~~~==
+      ''\`\`\`\`\`'''''\`\`\`::::\`\`\`\`\`\`:::-:@@@@\`:::-----:::::---~~--------~~~~~~~----~~
+      ..''\`\`\`'''..''\`\`\`\`\`\`\`''''\`\`:::@@@@\`\`\`:::---:::::::-------:::---~~~~-------
+        ..'''''......''\`\`\`\`''''''\`\`:@@@@\`''\`\`\`::::::\`\`\`\`::-----::::::--------::-
+          ..'''...   ..''''''....''\`@@@@\`'''''\`\`::::\`\`\`\`\`\`:::-::::\`\`:::------:::
+            ......     ..''''......'@@@@'''..'''\`\`\`\`\`\`''''\`\`:::::\`\`\`\`\`\`::---::::"
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: dithering 1`] = `
+"                                    8$%$                                        
+      ' . ' . ' . ' . ' . ' . ' . ' $B$$. ' . ' . ' . ' . ' . ' . ' . ' . ' . ' 
+         .   .   .   .   .   .   .  %$8$ .   .   .   .   .   .   .   .   .   .  
+      akM*W*&o#k*h#o8M%M%#WaWoW#B8$&$$$B8M8W$B$%$8BWB&$%$$$B$$$8$%$B$$$B$$$B$$$B
+      mkwak#kodawkqad*aWa#h*pad*hM#88$%$h*aWo8WBW%M&oM*8MB8$8$&B#8MB&$%$8$%$WB8$
+      dmdqoh*k*dhqhphd#oMoWa*dok*h&#$B$$MhMaM*%WBWBM&o&#&M$%$8$8%M%WB&$$$B$B$&$8
+      Qm0qOdqaqhqdZqZdwhk*kodawdqap*%$8$h*pad*kM*8*WoMk*hMo&WBM%M&oM*8#B8$8$&B#8
+      wQw0wZkphpaqdZpmpwak*k*dhwhqhp$$$BMhopodohW#&*8*Mh#a#o8W%WBM&oW*&#$8$8$&%#
+      QOJQJOLmZpZqOwLOQm0qwhwdwp0wOp8$%$papkmpmkqah#h*koqkpod#o&oMa#dok#hW#%#&#W
+      wQOJ0C0LwZpZdZmQmQm0dwkqhwpOqZ$B$$adopkmkwkq*h#h#haqapakMoWo&o#k*h*a&M8M%#
+      C0JQzJXLU0QwQZQOJQJOCmOpOqOwLO%$8$wkwdmp0mOpZkpophpkZpmkwak#k*koqkqad*oWoM
+      0COCLzLXCUOQmQwQOJ0J0CwOqZpOmL$$$BpwkwhwqOqOqZkpapopkmdmdqok*h#kaqhphd#oWo
+      cCzCzUuzuXvJU0UQULcUcCzQCZLOL08$%$JO0q0w0mC0CZLwZdmpZqQZQwOpqhqkqdOqZdmkd*
+      UzCzLzUuXuzvCUQJ0UCcJcJX0LOLmL$B$$LJZ0w0q0ZCOCOLqZpmdmwQw0mOdqhqaqdZpZpmhd
+      fvuUuXuzrurcxzcCzJzUncnXuJX0UQ%$8$cJzLCZLOC0XCXQUOQw0m0ZJ0COLmZdZpZqQZQw0p
+      xfcuXvUvcrvrvxXcJzLzUuXuzuCUQU$$$BJcJzQCOLZL0XQULUZ0m0q0ZCOC0LwZpmdZwQmQm0
+      )f)rfvrurn/j/xtnxznzncjnjujcvJ8$%$xvxznXzLXLXCvXvUvCUOJ0JQzJzCXQLmQZQOULU0
+      f)t)xjurcrn/r/rtuxcnXnvjujnrzv$B$$XxcxcnUzCXQXJvUvXcLJ0COCLzCzCX0LZQwQOJ0J
+      })}(}t/xtxtr)/1f)jfujujn/j/r/n%$8$nvjxfujcuUvUvXxvxcxXzLXCXJuzuUvCU0J0JQzJ
+      /}(})}f/rtntj)f1t)rfnjvrn/r/j/$$$BXnvjufnjcuXvJczxcxvnUzCXQXJvUvXvCUQJOJLz
+      [1-[_}-{}t1t1/[{]1]()j(j/f{({/8$%$fnfx(f)j(rjvrvxutrtxtuxXuXuzrujvrcvJcJcU
+      (}1-}-[-1}/1f1([)]{[/)f(r/f1/{$B$$xfufr(j(f(xjvxcxufxtrfvnzuUucrvrurXvJzCz
+      -}?[~-~?~]?)[)[1-[_[_{}/{/1/[{%$8$1j(j/f{({/{t/nfnfx(t)f)rjvrvxutrtxtuxXuX
+      [-{?[~?<_~[?1[(}{-}_]-1}({t1([$$$B/)f(r/t{/{({f/xfufr(j)t(xjurcxutxtrtuxzu
+      !_<-~_l<I<I+<]+[_]<+i_i-_{?{]{8$%$+[](}({)?}-}-1{t1f)t}1[)[/)r/rtj1/1t1ftn
+      i!+<?~_l~IiI_~?_}-?<-i+i?_}?)]$B$$?+}])}/{)]{?}?){/)j(/}([1[t(j/xtj)t1/1jt
+      \`;:<l~!<:l,l,!l_i-~_l<I<I~<]+]%$8$i_i-_{?{]{_?+?+[])}({)?}-}-1}t1t)t}1[)[(
+      "'I:iI+!i:l,;"il+i?<+l<I!I+<?+$$$B_i~i?_[?1]}_]+-~}]1}/{)?{-[-1{/1f)/}([1[
+         \`';"I,I\`".".,"!;iIi,;^;^I;~8$%$I!:!:i!-~?+?!~l~l+~[_}-[~-<-<?-1]1[1-]_[
+      ' . \`':"l,;\`,.\` :"l;<I!,I^:^l;$B$$~Ii:l:<!_~]+-i+l<l_~]_{?[~?<_<]-{]([{-}_"
+`;
+
+exports[`captureAsciiFrame txt (golden master) > txt: invert 1`] = `
+"$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+$$$$$$/)1}}}}1)(((){[]??][}{1{}]-_++    []?_+<ii<+_---+<ilIIli<~~~ilI:,,:Il!i!I:
+$$$$$$jf/)1{{1)/tt/(){[[[[{1)))1}]?-    }{}[?_+~~+_?]]?-+<i!!i<+___~ilI;;I!i<<<!
+$$$$$$xxrf/())(/tffft(){}}{1)//()1}]    {111{[?-__-?][}[]-+~<<~+-??-_~i!ll!i~++~
+$$$$$$nunxrft///tjrrrjt/)11)(/tft/(1    {)(((){[]???[}{{{}]-_++_-?][]?_+<ii<~_--
+$$$$$$uvvvunrjfffjrxnnxjf/(((tfjjjft    1)(/tt/){}[[[}1)))1}]?--?][}{}[?-+~~+_-]
+$$$$$$uvczzcunrjjrxnuuunxjft/tfrrxxr    )(/tffft/){}}{1)(//)1}[]]][{111{[?-__-?]
+$$$$$$vczXXXzcunxxxnuvccvnxjffjrxnun    ///tfrrrjt/)111(/tft/(1}[[}{1)((){[]???]
+$$$$$$cczUJJJUXcvunuvczXXzvuxrrrxuvv    jftfjrxnnxjt/(((/fjjjft(1{{1)(/tt(){}[][
+$$$$$$XXXUJCLLCJXcvvvcXUUUUzcunnnuvc    nrjjjxnuuuuxrftttfjrxxrjt()))(tffft/)1{}
+$$$$$$CUUUJCQQQQCJXzzzXUJCCJUzcvuuvz    cvnxxxnuvccvuxrffjjxnuunrft///tfjrrjf/)1
+$$$$$$0LCCCLQ0OO0QLJUXUJCLQQLCUzcccz    UXzvunuvczXXzcuxrrrxnvvvunrjftfjrxnnxjf/
+$$$$$$mO0QLLQOZZZZOQLJJJCLQ00QLCUXzX    LCJXzvvvczXUUXzcunxnuvczzcvnxjjjrxuuuuxj
+$$$$$$pqmZO00OZmwwwZOQLLLQ0OZZO0QCJU    QQQLJXzzzXUJCCJUXcvuuvcXXUXzvnxxxnuvccvu
+$$$$$$kdpqmZOZZmqqpqwZO0QQ0OZmmmZ0LC    0OO0QLJUXXUJCLLLCUXccczXUJJUXzvunnuczXXz
+$$$$$$hahkdqwmmwqpdddpwmOOOZmwqqwmZ0    0ZZmZOQLCJJCLQ000LCUXzXXJCLLCJXzcvvczXUU
+$$$$$$aoooakdqqqqpdkhkdpwmZZmwqpppqm    OZmwwwZOQLCLLQ0OZO0LCJUUJCLQQQLJXzzzzUJC
+$$$$$$ao*#*oakdppdkhaaahkpqwwwqdkkkd    OZmwqpqwmO0QQ0OZmmmZ0QLCCCL0OOOQLJUXXUJC
+$$$$$$o*#MMM#*ahkkkhoo**ohkppppdkhah    mmwqpdddpwmZOOOmwqqqwZOQLLQ0OZmZO0LCJJCL
+$$$$$$**#MW&WM#*ahhao*###*ohkddkkaoo    pqqqpdkhkdpwmZZmwqpppqwZO00OZmwwwmO0LLCL
+$$$$$$###MW&88&W#*ooo*#MWMM*ohhkhao*    kdppdkhaaahkpqwwwqpdkkdqwZOOZmwqqqwmO0QQ
+$$$$$$&WWW&8%B%%&W#**#MW&&&WM*oaaao#    *ahkkkhao**ohkpqqpdkhhhkdqwmmwqpdddpqmZO
+$$$$$$B8&&&8%$$$B%8WMMMW&8%%8&M#***#    W#*aahao*###*oakdddkhoooahdpqqqpdkhhkpqm
+$$$$$$$$B%%%B$$$$$$%8&W&&%BBB%8&M###    8&W#*ooo*#MWWM#oahkhao****ahdpppdhaaahkp
+$$$$$$$$$$BBB$$$$$$$$%888%B$$$$B8&WM    %%%&W#***#M&&&WM#oaaao*#MM#*ahkdkhao*ooh
+$$$$$$$$$$$$$$$$$$$$$$$B%BB$$$$$$B8&    B$$B%&WMMMW&8%%8&M#*o*#MWWWW#*ahhha*###*
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$B    $$$$$$%8&WW&8BBBB8&M###MW&88&WM*ooo*#MWW
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$%888%B$$$$B8&WMWW8%%%%8WM#**#MW&"
+`;
+
+exports[`captureAsciiGrid (ANSI export source, golden master) > returns a grid derived from the 2D downsample with palette boost and ansiBg scaling 1`] = `
+{
+  "chars": "    l!i<~~+_--?][[$\${11))((///tttffjjjjr    ~+_-??][}}{11)$$//ttfffjjrrrxxxnnnnu    ]][}{{1))(//tf$$jrrxxxnnuuuvvvcccczz    {1)((/ttfjjrrx$$nuuvvccczzzXXXUUUUJJ    /tffjrrxxnuuvv$$zzXXXUUJJJCCCCLLLLQQ    rrxnnuvvcczzXX$$JJCCCLLQQQQ000OOOOZZ    uvcczzXUUJJCCL$$QQ00OOOZZZZmmmwwwwwq    XXUUJCCLLQQ00O$$ZZmmmwwwqqqppppddddd    CCLQQ00OOZZmmw$$qqppppdddkkkkhhhhaaa    0OOZZmmwwqqppd$$kkhhhhaaaoooo*****##    mwwqqppddkkhhh$$ooo****####MMMMWWWWW    pddkkhhaaoo***$$#MMMWWW&&&&88888%%%%    haaoo**##MMMWW$$&&888%%%%BBBB$$$$$$$    *##MMWWW&&888%$$BBB$$$$$$$$$$$$$$$$$    W&&888%%BB$$$$$$$$$$$$$$$$$$$$$$$$$$    %%BB$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    $$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$    \`\`\`\`\`\`\`\`\`\`\`\`\`\`$$\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`    \`\`\`\`\`\`\`\`\`\`\`\`\`\`$$\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`\`",
+  "sample": [
+    [
+      26,
+      0,
+      163,
+    ],
+    [
+      1,
+      0,
+      6,
+    ],
+    [
+      100,
+      100,
+      100,
+    ],
+  ],
+}
+`;
+
+exports[`renderStep pass structure (golden master) > multi-layer compositor: scene + (overlay, composite) per active layer, solo wins, max 5 layers 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 0
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 scene -> fbo[1] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1.2
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#2 composite -> fbo[2] @600x337
+    uBaseTex = 0
+    uBlendMode = 1
+    uOpacity = 0.5
+    uOverlayTex = 1
+#3 scene -> fbo[1] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1.2
+    u_scene = 6
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#4 composite -> fbo[3] @600x337
+    uBaseTex = 0
+    uBlendMode = 3
+    uOpacity = 0.5
+    uOverlayTex = 1
+#5 scene -> fbo[1] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1.2
+    u_scene = 5
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#6 composite -> fbo[2] @600x337
+    uBaseTex = 0
+    uBlendMode = 4
+    uOpacity = 0.5
+    uOverlayTex = 1
+#7 scene -> fbo[1] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1.2
+    u_scene = 3
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#8 composite -> fbo[3] @600x337
+    uBaseTex = 0
+    uBlendMode = 0
+    uOpacity = 0.5
+    uOverlayTex = 1
+#9 scene -> fbo[1] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1.2
+    u_scene = 7
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#10 composite -> fbo[2] @600x337
+    uBaseTex = 0
+    uBlendMode = 2
+    uOpacity = 0.5
+    uOverlayTex = 1
+#11 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#12 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#13 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#14 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > render style ascii drives uRenderStyle in the master pass only 1`] = `
+"#0 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > render style atkinson drives uRenderStyle in the master pass only 1`] = `
+"#0 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 3"
+`;
+
+exports[`renderStep pass structure (golden master) > render style braille_dots drives uRenderStyle in the master pass only 1`] = `
+"#0 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 4"
+`;
+
+exports[`renderStep pass structure (golden master) > render style halftone drives uRenderStyle in the master pass only 1`] = `
+"#0 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 1"
+`;
+
+exports[`renderStep pass structure (golden master) > render style pixel drives uRenderStyle in the master pass only 1`] = `
+"#0 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 2"
+`;
+
+exports[`renderStep pass structure (golden master) > scene curl_aurora 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 5
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene fluid_swirl 1`] = `
+"#0 fluid -> fbo[9] @512x512
+    u_audio = 0,0,0
+    u_intensity = 1
+    u_mouse = 0.5,0.5
+    u_mouseVel = 0,0
+    u_prev = 0
+    u_resolution = 512,512
+    u_scale = 1
+    u_time = 0.01667
+#1 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 4
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#2 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#3 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#4 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#5 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene humanoid_3d 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 0
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene kinetic_text 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 7
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene media_upload 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 8
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene model_3d 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 768,768
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 2
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene ribbons 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene sdf_torus 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 3
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`renderStep pass structure (golden master) > scene topo_waves 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 6
+    u_time = 0.01667
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii -> screen @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.01667
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
