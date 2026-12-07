@@ -5,6 +5,9 @@ import {
   SceneMeta,
   StudioConfig,
 } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('presets');
 
 export const ASCII_FONTS: Record<AsciiFontId, { name: string; stack: string }> = {
   mono: {
@@ -344,7 +347,8 @@ export function encodeConfigToHash(cfg: StudioConfig): string {
   try {
     const json = JSON.stringify(cfg);
     return btoa(unescape(encodeURIComponent(json)));
-  } catch {
+  } catch (err) {
+    log.warn('Could not encode config into share hash', err);
     return '';
   }
 }
@@ -359,7 +363,9 @@ export function decodeConfigFromHash(hash: string): Partial<StudioConfig> | null
     const json = decodeURIComponent(escape(atob(clean)));
     const parsed = JSON.parse(json);
     return typeof parsed === 'object' && parsed && !Array.isArray(parsed) ? parsed : null;
-  } catch {
+  } catch (err) {
+    // Untrusted #preset= link (bad base64/JSON): ignored, the app starts with its defaults.
+    log.debug('Ignoring invalid #preset hash', err);
     return null;
   }
 }

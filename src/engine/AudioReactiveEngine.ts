@@ -13,6 +13,9 @@
 
 import { classifyAudioError, type AudioFailureKind } from '../utils/audioFeedback';
 import type { AudioTelemetry } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('audio');
 
 const FFT_SIZE = 2048;
 const BIN_COUNT = FFT_SIZE / 2; // 1024
@@ -225,7 +228,8 @@ export class AudioReactiveEngine {
       this.ctx = new AudioCtx();
     }
     if (this.ctx.state === 'suspended') {
-      this.ctx.resume().catch((err) => {
+      this.ctx.resume().catch((err: unknown) => {
+        log.warn('AudioContext resume failed', err);
         this.lastError = formatAudioError(err, 'Failed to resume AudioContext.');
       });
     }
@@ -292,6 +296,7 @@ export class AudioReactiveEngine {
       this.label = 'Microfono Live';
       return true;
     } catch (err) {
+      log.warn('Microphone start failed', err);
       this.stop();
       this.lastError = formatAudioError(err, 'Failed to start microphone input.');
       this.lastErrorKind = classifyAudioError(err, 'mic');
@@ -327,6 +332,7 @@ export class AudioReactiveEngine {
       this.label = file.name;
       return true;
     } catch (err) {
+      log.warn('Audio file load/play failed', err);
       this.stop();
       this.lastError = formatAudioError(err, `Failed to load or play audio file "${file.name}".`);
       this.lastErrorKind = classifyAudioError(err, 'file');
@@ -340,11 +346,13 @@ export class AudioReactiveEngine {
     }
     if (this.audioEl.paused) {
       if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch((err) => {
+        this.ctx.resume().catch((err: unknown) => {
+          log.warn('AudioContext resume failed', err);
           this.lastError = formatAudioError(err, 'Failed to resume AudioContext.');
         });
       }
-      this.audioEl.play().catch((err) => {
+      this.audioEl.play().catch((err: unknown) => {
+        log.warn('Audio playback resume failed', err);
         this.lastError = formatAudioError(err, 'Failed to resume audio playback.');
       });
       return true;
@@ -445,7 +453,10 @@ export class AudioReactiveEngine {
     if (this.sourceNode) {
       try {
         this.sourceNode.disconnect();
-      } catch {}
+      } catch (err) {
+        // Node already disconnected (InvalidAccessError): nothing left to release.
+        log.debug('sourceNode.disconnect failed', err);
+      }
       this.sourceNode = null;
     }
     if (this.micStream) {
@@ -606,19 +617,28 @@ export class AudioReactiveEngine {
     if (this.monitorGain) {
       try {
         this.monitorGain.disconnect();
-      } catch {}
+      } catch (err) {
+        // Already disconnected during teardown: safe to ignore.
+        log.debug('monitorGain.disconnect failed', err);
+      }
       this.monitorGain = null;
     }
     if (this.analyser) {
       try {
         this.analyser.disconnect();
-      } catch {}
+      } catch (err) {
+        // Already disconnected during teardown: safe to ignore.
+        log.debug('analyser.disconnect failed', err);
+      }
       this.analyser = null;
     }
     this.muxDestination = null;
     this.dataArray = null;
     if (this.ctx) {
-      this.ctx.close().catch(() => {});
+      this.ctx.close().catch((err: unknown) => {
+        // Context may already be closed; teardown continues regardless.
+        log.debug('AudioContext.close failed', err);
+      });
       this.ctx = null;
     }
   }
@@ -826,6 +846,9 @@ export async function extractOfflineAudioBands(
 
     return frames;
   } finally {
-    await decodeCtx.close().catch(() => {});
+    await decodeCtx.close().catch((err: unknown) => {
+      // Offline decode context already closed: nothing to release.
+      log.debug('decode AudioContext.close failed', err);
+    });
   }
 }

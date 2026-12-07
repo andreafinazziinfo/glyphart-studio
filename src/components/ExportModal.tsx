@@ -28,6 +28,10 @@ import {
   generateReactExport,
   generateWebComponentEmbed,
 } from '../utils/codeExporter';
+import { logger } from '../utils/logger';
+import { runAsync } from '../utils/asyncHandler';
+
+const log = logger.scope('export');
 
 interface ExportModalProps {
   open: boolean;
@@ -171,7 +175,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(activeCode);
-    } catch {
+    } catch (err) {
+      // Async Clipboard API denied/unavailable: fall back to the legacy execCommand path below.
+      log.debug('navigator.clipboard unavailable, using execCommand fallback', err);
       const ta = document.createElement('textarea');
       ta.value = activeCode;
       document.body.appendChild(ta);
@@ -188,7 +194,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     const shareUrl = `${window.location.origin}${window.location.pathname}#preset=${hash}`;
     try {
       await navigator.clipboard.writeText(shareUrl);
-    } catch {}
+    } catch (err) {
+      log.warn('Copying share link to clipboard failed', err);
+      setExportError('Copia negli appunti non riuscita: il link di condivisione è comunque nella barra degli indirizzi.');
+    }
     window.history.replaceState(null, '', `#preset=${hash}`);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
@@ -247,6 +256,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       }
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
+        log.error('Export failed', err);
         setExportError(err instanceof Error ? err.message : 'Errore durante la esportazione');
       }
     } finally {
@@ -294,7 +304,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             )}
             <button
               type="button"
-              onClick={handleCopyShareLink}
+              onClick={() => runAsync(handleCopyShareLink(), 'copyShareLink')}
               className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 flex items-center gap-1.5"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-sky-300" /> : <Link2 className="w-3.5 h-3.5" />}
@@ -415,14 +425,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button
                       type="button"
-                      onClick={() => runOfflineExport('mp4')}
+                      onClick={() => runAsync(runOfflineExport('mp4'), 'export mp4')}
                       className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]"
                     >
                       MP4 H.264 ({exportDuration}s · {exportFps}fps)
                     </button>
                     <button
                       type="button"
-                      onClick={() => runOfflineExport('gif')}
+                      onClick={() => runAsync(runOfflineExport('gif'), 'export gif')}
                       className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
                     >
                       GIF ({exportDuration}s · {Math.min(exportFps, 24)}fps)
@@ -430,7 +440,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     {onExportPngZip && (
                       <button
                         type="button"
-                        onClick={() => runOfflineExport('zip')}
+                        onClick={() => runAsync(runOfflineExport('zip'), 'export zip')}
                         className="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5"
                       >
                         <Archive className="w-3.5 h-3.5" />
@@ -630,7 +640,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     </button>
                     <button
                       type="button"
-                      onClick={() => runOfflineExport('ansi')}
+                      onClick={() => runAsync(runOfflineExport('ansi'), 'export ansi')}
                       className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-2"
                     >
                       <Terminal className="w-3.5 h-3.5" />
@@ -697,7 +707,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
-                    onClick={handleCopy}
+                    onClick={() => runAsync(handleCopy(), 'copyCode')}
                     className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white flex items-center gap-1.5"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-sky-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -727,7 +737,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         type="file"
                         accept=".glyph,.json"
                         className="hidden"
-                        onChange={async (e) => {
+                        onChange={(e) => runAsync((async () => {
                           const file = e.target.files?.[0];
                           e.target.value = '';
                           if (!file) return;
@@ -737,7 +747,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                             setJsonError(null);
                             onClose();
                           }
-                        }}
+                        })(), 'loadGlyphFile')}
                       />
                       <button
                         type="button"

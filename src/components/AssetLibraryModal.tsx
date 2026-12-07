@@ -25,6 +25,9 @@ import {
   SvgIconCategory,
 } from '../data/assetLibrary';
 import { BuiltInSculptureId } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('assets');
 
 export interface AssetLibraryModalProps {
   open: boolean;
@@ -68,7 +71,9 @@ function deriveNameFromUrl(rawUrl: string): string {
     const u = new URL(rawUrl);
     const seg = u.pathname.split('/').filter(Boolean).pop() ?? 'Modello Remoto';
     return decodeURIComponent(seg).replace(/\.(glb|gltf|vrm|obj)$/i, '') || 'Modello Remoto';
-  } catch {
+  } catch (err) {
+    // Unparseable URL: a generic label is fine, the load itself reports the real error.
+    log.debug('deriveNameFromUrl fell back to default name', err);
     return 'Modello Remoto';
   }
 }
@@ -173,6 +178,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
       await onLoadGlbUrl(trimmed, name);
       onClose();
     } catch (err) {
+      log.warn('Remote model load failed', trimmed, err);
       const msg =
         err instanceof Error
           ? err.message

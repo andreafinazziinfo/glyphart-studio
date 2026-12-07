@@ -95,6 +95,8 @@ import {
   frameToAnsi24Bit,
 } from './utils/ansiAndZipExporter';
 import { exportAnimatedGif, exportOfflineMp4 } from './utils/broadcastExporter';
+import { logger } from './utils/logger';
+import { runAsync } from './utils/asyncHandler';
 import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './utils/configValidation';
 import {
   downloadGlyphProject,
@@ -140,13 +142,17 @@ function downloadBlob(blob: Blob, filename: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const log = logger.scope('app');
+
 function loadStoredPresets(): SavedPreset[] {
   try {
     const raw = readWithLegacyFallback(localStorage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
-  } catch {
+  } catch (err) {
+    // Corrupt or unreadable stored presets: start with an empty list (safe, user presets are re-creatable).
+    log.warn('Could not read stored presets', err);
     return [];
   }
 }
@@ -364,7 +370,10 @@ export default function App() {
   useEffect(() => {
     try {
       localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(savedPresets));
-    } catch {}
+    } catch (err) {
+      // Storage full or unavailable (private mode): presets stay in memory for this session only.
+      log.debug('Could not persist presets', err);
+    }
   }, [savedPresets]);
 
   // Video scrub polling
@@ -497,7 +506,8 @@ export default function App() {
         }
         const text = await file.text();
         return handleLoadGlyphRaw(text);
-      } catch {
+      } catch (err) {
+        log.warn('Reading .glyph file failed', err);
         return 'Impossibile leggere il file selezionato.';
       }
     },
@@ -623,7 +633,10 @@ export default function App() {
         video.playsInline = true;
         video.crossOrigin = 'anonymous';
         video.onloadedmetadata = () => {
-          video.play().catch(() => {});
+          video.play().catch((err: unknown) => {
+            // Autoplay can be blocked by the browser; the user can press play in the media controls.
+            log.debug('Video autoplay blocked', err);
+          });
           videoElRef.current = video;
           engineRef.current?.setMediaElement(video, video.videoWidth, video.videoHeight);
           setMediaLabel(file.name);
@@ -679,10 +692,12 @@ export default function App() {
       setMediaLabel('Webcam Live');
       engineRef.current?.setMediaElement(video, video.videoWidth || 1280, video.videoHeight || 720);
       updateConfig({ scene: 'media_upload' });
-    } catch {
+    } catch (err) {
+      log.warn('Webcam start failed', err);
       setMediaLabel('Webcam non disponibile');
+      showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000);
     }
-  }, [webcamActive, stopMediaStreams, updateConfig]);
+  }, [webcamActive, stopMediaStreams, updateConfig, showToast]);
 
   // 3D VRM / GLB / GLTF / OBJ Upload
   const handleModelFile = useCallback(
@@ -694,11 +709,13 @@ export default function App() {
         setAnimationClips(clips);
         setActiveClipIndex(clips.length > 0 ? 0 : -1);
         updateConfig({ scene: 'model_3d' });
-      } catch {
+      } catch (err) {
+        log.error('3D model load failed', file.name, err);
         setModelLabel('Errore caricamento 3D');
+        showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000);
       }
     },
-    [updateConfig]
+    [updateConfig, showToast]
   );
 
   const handleResetModel = useCallback(() => {
@@ -817,7 +834,8 @@ export default function App() {
         }
         const label = file.name.replace(/\.svg$/i, '');
         handleAddSvg3D(label, text, configRef.current.colors[1] || '#38bdf8');
-      } catch {
+      } catch (err) {
+        log.warn('SVG file read failed', file.name, err);
         showToast('Errore nella lettura del file .svg');
       }
     },
@@ -1036,10 +1054,12 @@ export default function App() {
       setRecording(true);
       setRecordSeconds(0);
       recTimerRef.current = window.setInterval(() => setRecordSeconds((s) => s + 1), 1000);
-    } catch {
+    } catch (err) {
+      log.error('Screen recording failed to start', err);
       setRecording(false);
+      showToast('Registrazione non avviata: il browser non supporta MediaRecorder o il canvas non è disponibile.', 6000);
     }
-  }, [recording, config.scene]);
+  }, [recording, config.scene, showToast]);
 
   // Helper: deterministic stepFrame that bakes Multi-Track Timeline AND Offline Audio FFT bands into offline exports!
   const createTimelineBakedStep = useCallback(
@@ -1096,7 +1116,9 @@ export default function App() {
       if (!file || !configRef.current.audioReactive) return null;
       try {
         return await extractOfflineAudioBands(file, fpsVal, durationSec);
-      } catch {
+      } catch (err) {
+        // Export continues without audio-reactive bands; the visible export still succeeds.
+        log.warn('Offline audio band extraction failed, exporting without audio reactivity', err);
         return null;
       }
     },
@@ -1260,7 +1282,7 @@ export default function App() {
         updateConfig({ customFontName: familyName });
         showToast(`Font custom "${file.name}" caricato nell'atlante GPU!`);
       } catch (err) {
-        console.error('Custom font load error:', err);
+        log.error('Custom font load failed', file.name, err);
         showToast(`Errore nel caricamento del font "${file.name}"`);
       }
     },
@@ -2114,7 +2136,7 @@ export default function App() {
               config={config}
               onChange={updateConfig}
               onMediaFile={handleMediaFile}
-              onToggleWebcam={handleToggleWebcam}
+              onToggleWebcam={() => runAsync(handleToggleWebcam(), 'handleToggleWebcam')}
               webcamActive={webcamActive}
               webcamVisionMode={webcamVisionMode}
               onChangeWebcamVisionMode={(mode) => {
@@ -2144,14 +2166,19 @@ export default function App() {
               onVideoTogglePlay={() => {
                 const v = videoElRef.current;
                 if (!v) return;
-                if (v.paused) v.play().catch(() => {});
+                if (v.paused) {
+                  v.play().catch((err: unknown) => {
+                    log.warn('Video play failed', err);
+                    showToast('Impossibile riprodurre il video.');
+                  });
+                }
                 else v.pause();
               }}
               onVideoSeek={(sec) => {
                 const v = videoElRef.current;
                 if (v) v.currentTime = sec;
               }}
-              onModelFile={handleModelFile}
+              onModelFile={(file) => runAsync(handleModelFile(file), 'handleModelFile')}
               modelLabel={modelLabel}
               onResetModel={handleResetModel}
               animationClips={animationClips}
@@ -2166,8 +2193,8 @@ export default function App() {
               audioLabel={audioLabel}
               audioLevel={audioLevel}
               audioTelemetry={audioTelemetry}
-              onToggleAudioMic={handleToggleAudioMic}
-              onAudioFile={handleAudioFile}
+              onToggleAudioMic={() => runAsync(handleToggleAudioMic(), 'handleToggleAudioMic')}
+              onAudioFile={(file) => runAsync(handleAudioFile(file), 'handleAudioFile')}
               onStopAudio={handleStopAudio}
               onAudioTogglePlay={() => engineRef.current?.audioEngine.togglePlay()}
               onAudioSeek={(sec) => engineRef.current?.audioEngine.seek(sec)}
@@ -2177,7 +2204,7 @@ export default function App() {
               midiInputs={midiInputs}
               midiMappings={midiMappings}
               midiLearningTarget={midiLearningTarget}
-              onConnectMidi={handleConnectMidi}
+              onConnectMidi={() => runAsync(handleConnectMidi(), 'handleConnectMidi')}
               onStartMidiLearn={handleStartMidiLearn}
               onCancelMidiLearn={handleCancelMidiLearn}
               onRemoveMidiMapping={handleRemoveMidiMapping}
@@ -2271,6 +2298,7 @@ export default function App() {
                 isActive={workspaceMode === 'paint' && !zenMode}
                 snapshotGetterRef={paintSnapshotGetterRef}
                 onContentChange={handlePaintContentChange}
+                onNotify={showToast}
                 restoredSnapshot={paintRestored}
               />
             </Suspense>
@@ -2409,7 +2437,7 @@ export default function App() {
                 updateConfig(DEFAULT_CONFIG);
                 engineRef.current?.resetOrbit();
               }}
-              onUploadCustomFont={handleUploadCustomFont}
+              onUploadCustomFont={(file) => runAsync(handleUploadCustomFont(file), 'handleUploadCustomFont')}
               onClearCustomFont={() => updateConfig({ customFontName: null })}
               onOpenGlslLab={() => switchWorkspace('glsl')}
             />

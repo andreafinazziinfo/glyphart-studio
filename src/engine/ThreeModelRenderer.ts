@@ -14,6 +14,9 @@ import {
   ProceduralSculptureInstance,
   SCULPTURE_LABELS,
 } from './ProceduralSculptures';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('three');
 
 type GizmoAxis = 'x' | 'y' | 'z';
 
@@ -886,8 +889,9 @@ export class ThreeModelRenderer {
               import.meta.url
             ).toString(),
           });
-        } catch {
+        } catch (err) {
           // Leave DRACOLoader's default built-in local URLs intact if dynamic resolution fails
+          log.debug('Draco decoder URL resolution failed, using loader defaults', err);
         }
       }
     }
@@ -1037,8 +1041,9 @@ export class ThreeModelRenderer {
     try {
       const parsed = new URL(trimmedUrl, window.location.href);
       pathname = parsed.pathname;
-    } catch {
-      // Fallback to raw URL pathname
+    } catch (err) {
+      // Fallback to raw URL pathname (display name only; the loader reports real network errors)
+      log.debug('Could not parse model URL, using raw path', err);
     }
 
     const fallbackName = decodeURIComponent(pathname.split('/').pop() || 'Remote 3D Model');

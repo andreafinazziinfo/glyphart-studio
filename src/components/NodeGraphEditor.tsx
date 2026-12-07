@@ -2220,7 +2220,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
     if (!isActive || hasFittedWhenActiveRef.current) return;
     hasFittedWhenActiveRef.current = true;
     const rafId = requestAnimationFrame(() => {
-      fitView({ padding: 0.14, duration: 0 });
+      void fitView({ padding: 0.14, duration: 0 });
     });
     return () => cancelAnimationFrame(rafId);
   }, [isActive, fitView]);
@@ -2636,7 +2636,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
       ]);
       onChange(recipe.config);
       requestAnimationFrame(() => {
-        fitView({ padding: 0.14, duration: 320 });
+        void fitView({ padding: 0.14, duration: 320 });
       });
     },
     [fitView, onChange, setEdges]
@@ -2647,7 +2647,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
     setEdges(FULL_PIPELINE_EDGES.map((e) => ({ ...e })));
     setActiveRecipeId(null);
     requestAnimationFrame(() => {
-      fitView({ padding: 0.14, duration: 320 });
+      void fitView({ padding: 0.14, duration: 320 });
     });
   }, [fitView, setEdges, setNodes]);
 

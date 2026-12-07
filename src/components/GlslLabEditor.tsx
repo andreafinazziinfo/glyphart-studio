@@ -19,6 +19,10 @@ import {
 } from 'lucide-react';
 import { DEFAULT_GLSL_SHADER } from '../data/presets';
 import { GLSL_STARTER_PRESETS, GlslStarterPreset } from '../data/templates';
+import { logger } from '../utils/logger';
+import { runAsync } from '../utils/asyncHandler';
+
+const log = logger.scope('glsl');
 
 export interface GlslLabEditorProps {
   code: string;
@@ -803,7 +807,8 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         updateCursorMetrics(textareaRef.current);
         syncScrollPositions();
       });
-    } catch {
+    } catch (err) {
+      log.warn('Reading .glsl file failed', err);
       showToast('Errore lettura file .glsl');
     }
   };
@@ -811,7 +816,9 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
   const handleCopyCode = async () => {
     try {
       await navigator.clipboard.writeText(code);
-    } catch {
+    } catch (err) {
+      // Async Clipboard API denied/unavailable: fall back to the legacy execCommand path below.
+      log.debug('navigator.clipboard unavailable, using execCommand fallback', err);
       const ta = document.createElement('textarea');
       ta.value = code;
       document.body.appendChild(ta);
@@ -853,7 +860,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         ref={fileInputRef}
         type="file"
         accept=".glsl,.frag,.fs,.txt"
-        onChange={handleLoadGlslFile}
+        onChange={(e) => runAsync(handleLoadGlslFile(e), 'loadGlslFile')}
         className="hidden"
         aria-hidden="true"
       />
@@ -981,7 +988,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
 
           <button
             type="button"
-            onClick={handleCopyCode}
+            onClick={() => runAsync(handleCopyCode(), 'copyGlslCode')}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
           >
             {copied ? (

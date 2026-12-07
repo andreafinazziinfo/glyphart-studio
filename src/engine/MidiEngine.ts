@@ -6,6 +6,9 @@
  */
 
 import type { MidiMapping, MidiTargetParam } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('midi');
 
 interface PendingLearnState {
   target: MidiTargetParam;
@@ -148,6 +151,7 @@ export class MidiEngine {
       const inputs = this.syncInputs();
       return { ok: true, inputs };
     } catch (err) {
+      log.warn('WebMIDI access failed', err);
       this.detachListeners();
       return {
         ok: false,
