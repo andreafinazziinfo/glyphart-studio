@@ -1615,15 +1615,19 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
 }
 `;
 
-exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > relay batch: nested merges in ONE tick read the last COMMITTED config (pins configRef semantics) 1`] = `
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > relay batch: nested merges in ONE tick build on the latest store config (TD-032) 1`] = `
 {
   "canUndo": true,
   "changedVsBefore": true,
   "configDiff": {
     "builtInSculpture": "wolf_lowpoly",
+    "customShader": {
+      "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      "enabled": false,
+    },
     "overlay": {
       "blendMode": "screen",
-      "enabled": false,
+      "enabled": true,
       "opacity": 0.2,
       "scale": 1,
       "scene": "kinetic_text",
@@ -1634,7 +1638,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
       "cameraFov": 36,
       "depthFog": 0.2,
       "haloSpeed": 1,
-      "headYaw": 0,
+      "headYaw": 0.5,
       "lightAngle": 0.8,
       "preset": "idle",
       "torsoTwist": 0,
@@ -2601,10 +2605,6 @@ exports[`import path 4: Copilot apply (offline prompt) > shader prompt followed 
       "#5eead4",
       "#ecfdf5",
     ],
-    "customShader": {
-      "code": "<string len=710 head="// Digital Matrix Rain S">",
-      "enabled": false,
-    },
     "kineticText": "CIAO",
     "paletteId": "cyber_emerald",
     "rampId": "binary_hex",

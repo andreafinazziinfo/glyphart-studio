@@ -92,7 +92,11 @@ test.describe('lazy export encoders', () => {
     await openExport(page);
     const btn = page.getByRole('button', { name: /^GIF/ });
     await btn.click();
-    await expect(page.getByText(/Impossibile scaricare il codificatore/)).toBeVisible({ timeout: 30_000 });
+    // Inline in the Export Center AND as the global toast (TD-029).
+    const encoderError = /Impossibile scaricare il codificatore/;
+    await expect(page.locator('p').filter({ hasText: encoderError })).toBeVisible({ timeout: 30_000 });
+    // CSS locator: while the modal is open the background (toast included) is `inert`, so it is not in the a11y tree.
+    await expect(page.locator('[role="status"]').filter({ hasText: encoderError })).toBeVisible();
     await expect(btn).toBeEnabled();
     fail = false;
     const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 150_000 }), btn.click()]);
