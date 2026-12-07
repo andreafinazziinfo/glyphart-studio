@@ -14,6 +14,10 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - CI: manual `npm-bootstrap.yml` workflow for the very first publish of the npm packages without a PC (environment `npm`, dry-run by default).
 - npm metadata (`repository`, `homepage`, `bugs`, `publishConfig`) and `LICENSE` in both packages.
 
+- CI/build: `scripts/check-bundle-budget.mjs` (`npm run check:bundle`, also part of `npm run check`) replaces the inline bundle step: budgets for the initial load (entry + modulepreload: raw and gzip), initial CSS and the entry chunk; fails if `vendor-3d` / `ThreeModelRenderer` / Draco files are in the initial load or if the Draco decoder is duplicated.
+- E2E: `e2e/lazy-3d.spec.ts` (no 3D chunk on first load, chunk loaded on demand, Draco GLB decodes with the single decoder) and the `tiny-pyramid-draco.glb` fixture.
+- UI: "Caricamento motore 3D" status badge while the on-demand 3D chunk downloads.
+
 ### Fixed
 - Autosave now also tracks Paint and Node Graph edits (TD-008).
 - Microphone denied / unavailable / unsupported and undecodable audio files now show a toast (TD-009).
@@ -21,6 +25,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - MCP `resources/read` now serves the advertised `glyphart://` URIs (legacy `glyphforge://` still accepted).
 
 ### Changed
+- Performance (TD-012, ADR-007): three.js / VRM (`vendor-3d`, 897 kB) are no longer modulepreloaded; `ThreeModelRenderer` is imported dynamically when a `model_3d` scene or model is used. Initial JS 1,945 kB -> 992 kB raw; entry chunk 537.9 -> 482.0 kB. The engine applies the chosen sculpture and scene objects when the renderer is ready.
+- Performance: a single Draco decoder pair ships (removed a duplicated 285 kB wasm, a duplicated wrapper and the unused 719 kB `draco_decoder.js`).
+- Performance: Tailwind scans only `src/` and `index.html`; CSS targets Chrome 111 / Safari 16.4 / Firefox 128 (no `@property` fallback layer): 165.9 -> 155.4 kB.
 - Complete rename of the legacy GlyphForge / Plety brand to GlyphArt Studio (TD-011, ADR-006). Deprecated aliases kept until 7.0: `window.__GLYPHFORGE__`, `glyphforge:*` messages, `glyphforge://` URIs, `GlyphForge*` TS exports. Exported files are now `glyphart_*`; `.glyph` is written as `glyphart-project` (old files still import); presets live under `glyphart_presets_v1` (migrated once from `plety_ascii_hub_presets_v3`).
 - Default share/embed URL is `https://andreafinazziinfo.github.io/glyphart-studio/` (TD-015).
 - README privacy wording is precise (user-initiated network calls only) and npm install instructions are marked "coming soon" until the first publish.

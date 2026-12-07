@@ -4,8 +4,6 @@ import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/examples/jsm/loaders/DRACO
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import dracoWasmUrl from 'three/examples/jsm/libs/draco/gltf/draco_decoder.wasm?url';
-import dracoWrapperUrl from 'three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js?url';
 import { VRM, VRMHumanBoneName, VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { BuiltInSculptureId, HumanoidPoseState, PrimitiveKind, SceneObject3D } from '../types/studio';
 import {
@@ -870,30 +868,9 @@ export class ThreeModelRenderer {
   private getDracoLoader(): DRACOLoader {
     if (!this.dracoLoader) {
       this.dracoLoader = new DRACOLoader();
-      if (dracoWrapperUrl && dracoWasmUrl) {
-        this.dracoLoader.setDecoderPath({
-          js: dracoWrapperUrl,
-          wasm: dracoWasmUrl,
-        });
-      } else if (DRACO_GLTF_CONFIG?.js && DRACO_GLTF_CONFIG?.wasm) {
-        this.dracoLoader.setDecoderPath(DRACO_GLTF_CONFIG);
-      } else {
-        try {
-          this.dracoLoader.setDecoderPath({
-            js: new URL(
-              '../../node_modules/three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js',
-              import.meta.url
-            ).toString(),
-            wasm: new URL(
-              '../../node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm',
-              import.meta.url
-            ).toString(),
-          });
-        } catch (err) {
-          // Leave DRACOLoader's default built-in local URLs intact if dynamic resolution fails
-          log.debug('Draco decoder URL resolution failed, using loader defaults', err);
-        }
-      }
+      // Single decoder pair (gltf flavour). The loader's other default URLs are stripped from the
+      // bundle by the `glyphart-draco-single-decoder` Vite plugin (see vite.config.ts, ADR-007).
+      this.dracoLoader.setDecoderPath(DRACO_GLTF_CONFIG);
     }
     return this.dracoLoader;
   }

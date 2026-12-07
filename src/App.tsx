@@ -1,3 +1,4 @@
+import { ThreeLoadingBadge } from './components/ThreeLoadingBadge';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
@@ -2410,6 +2411,7 @@ export default function App() {
                 aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
                 className="w-full h-full block bg-black cursor-grab active:cursor-grabbing"
               />
+              <ThreeLoadingBadge />
 
               {config.splitView && !zenMode && (
                 <>

@@ -110,6 +110,7 @@ for (const scene of [
       // presenting frames until two consecutive captures are identical (the engine has caught up).
       await callApi(page, 'setConfig', { scene, renderStyle: style, playing: false });
       await expectState(page, (s) => `${s.config.scene}|${s.config.renderStyle}|${s.config.playing}`, `${scene}|${style}|false`);
+      await page.waitForLoadState('networkidle'); // model_3d: the on-demand 3D chunk must be in before the first capture
       let frame = await captureFrame(page);
       for (let attempt = 0; attempt < 8; attempt++) {
         await page.waitForTimeout(150);

@@ -1,4 +1,7 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+/* Only scan the app sources: docs, e2e specs, packages and markdown contain class-like words that would emit dead utilities. */
+@source "../src";
+@source "../index.html";
 
 /*
  * Theme tokens (accessibility, WCAG 2.2 AA).

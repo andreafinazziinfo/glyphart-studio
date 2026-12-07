@@ -21,7 +21,8 @@
     "build:player": "node packages/player/build.mjs",
     "mcp:relay": "node packages/mcp-bridge/live-relay.mjs",
     "cli:render": "node packages/mcp-bridge/cli-render.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check:bundle": "node scripts/check-bundle-budget.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run check:bundle",
     "preview": "vite preview"
   },
   "dependencies": {
