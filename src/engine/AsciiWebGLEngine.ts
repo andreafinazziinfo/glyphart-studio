@@ -1330,51 +1330,15 @@ export class AsciiWebGLEngine {
     const activeLayers = canComposite ? this.getActiveOverlayLayers() : [];
     const useCustomShader = Boolean(this.config.customShader?.enabled && this.customShaderProg);
 
-    const needsModel3D =
-      (!useCustomShader && this.config.scene === 'model_3d') ||
-      activeLayers.some((layer) => layer.scene === 'model_3d');
-    const needsMediaUpload =
-      (!useCustomShader && this.config.scene === 'media_upload') ||
-      activeLayers.some((layer) => layer.scene === 'media_upload');
-    const needsFluid =
-      (!useCustomShader && this.config.scene === 'fluid_swirl') ||
-      activeLayers.some((layer) => layer.scene === 'fluid_swirl');
+    const needsModel3D = this.sceneInUse('model_3d', useCustomShader, activeLayers);
+    const needsMediaUpload = this.sceneInUse('media_upload', useCustomShader, activeLayers);
+    const needsFluid = this.sceneInUse('fluid_swirl', useCustomShader, activeLayers);
 
-    // Update Three.js 3D Studio canvas when active on base or overlay layers (dedicated threeTex avoids mediaTex collision)
-    if (needsModel3D && !this.threeRenderer) {
-      this.ensureThreeRenderer();
+    if (needsModel3D) {
+      this.updateThreeSource(effectiveTime, dt, trackFps);
     }
-    if (needsModel3D && this.threeRenderer && this.threeTex) {
-      this.threeRenderer.render(
-        effectiveTime,
-        this.config.playing || !trackFps ? dt * this.config.speed : 0,
-        this.orbit.syaw,
-        this.orbit.spitch,
-        effScale,
-        effIntensity,
-        audio,
-        this.config.pose,
-        audioLevel,
-        this.config.pbrEnvironment ?? true,
-        this.config.vrmLipSync ?? true
-      );
-      this.threeWidth = this.threeRenderer.canvas.width;
-      this.threeHeight = this.threeRenderer.canvas.height;
-      gl.bindTexture(gl.TEXTURE_2D, this.threeTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.threeRenderer.canvas);
-    }
-
-    // Upload live video/webcam frame if active on base or overlay layers
-    if (
-      needsMediaUpload &&
-      this.mediaSource instanceof HTMLVideoElement &&
-      this.mediaSource.readyState >= 2 &&
-      this.mediaTex
-    ) {
-      this.mediaWidth = this.mediaSource.videoWidth || this.mediaWidth;
-      this.mediaHeight = this.mediaSource.videoHeight || this.mediaHeight;
-      gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mediaSource);
+    if (needsMediaUpload) {
+      this.uploadLiveVideoFrame();
     }
 
     // PASS 0: Fluid ping-pong step
@@ -1676,6 +1640,66 @@ export class AsciiWebGLEngine {
         : this.routedAudio('kaleidoscope') > 0.35
           ? 6
           : 0;
+  }
+
+  /** True when `scene` feeds the base layer (unless a custom shader replaces it) or any active overlay layer. */
+  private sceneInUse(
+    scene: SceneId,
+    useCustomShader: boolean,
+    activeLayers: ActiveOverlayLayer[]
+  ): boolean {
+    if (!useCustomShader && this.config.scene === scene) return true;
+    for (let i = 0; i < activeLayers.length; i++) {
+      if (activeLayers[i].scene === scene) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Source: renders the Three.js 3D Studio canvas into its dedicated threeTex (avoids a
+   * mediaTex collision). Starts the lazy chunk load on first use (ADR-007).
+   */
+  private updateThreeSource(effectiveTime: number, dt: number, trackFps: boolean): void {
+    const gl = this.gl!;
+    if (!this.threeRenderer) {
+      this.ensureThreeRenderer();
+    }
+    if (!this.threeRenderer || !this.threeTex) return;
+    this.threeRenderer.render(
+      effectiveTime,
+      this.config.playing || !trackFps ? dt * this.config.speed : 0,
+      this.orbit.syaw,
+      this.orbit.spitch,
+      this.frameFx.scale,
+      this.frameFx.intensity,
+      this.frameAudio,
+      this.config.pose,
+      this.frameAudioLevel,
+      this.config.pbrEnvironment ?? true,
+      this.config.vrmLipSync ?? true
+    );
+    this.threeWidth = this.threeRenderer.canvas.width;
+    this.threeHeight = this.threeRenderer.canvas.height;
+    gl.bindTexture(gl.TEXTURE_2D, this.threeTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.threeRenderer.canvas);
+  }
+
+  /** Source: uploads the current live video/webcam frame into mediaTex once it has data. */
+  private uploadLiveVideoFrame(): void {
+    const gl = this.gl!;
+    if (
+      !(
+        this.mediaSource instanceof HTMLVideoElement &&
+        this.mediaSource.readyState >= 2 &&
+        this.mediaTex
+      )
+    ) {
+      return;
+    }
+    this.mediaWidth = this.mediaSource.videoWidth || this.mediaWidth;
+    this.mediaHeight = this.mediaSource.videoHeight || this.mediaHeight;
+    gl.bindTexture(gl.TEXTURE_2D, this.mediaTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.mediaSource);
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
