@@ -28,6 +28,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - MCP `resources/read` now serves the advertised `glyphart://` URIs (legacy `glyphforge://` still accepted).
 
 ### Changed
+- Refactor (TD-001, step 1, ADR-008): UI/panel/modal state, toasts and live WebM recording moved out of `App.tsx` into per-instance external stores (`src/state/`, built on React `useSyncExternalStore`, no new dependency); the top toolbar, viewport overlays and toast banner are now `StudioHeader`, `ViewportOverlays` and `ToastViewport`. `App.tsx` 2,727 -> 2,322 lines, `useState` 52 -> 36. `updateConfig` and config state are unchanged. No user-visible change.
 - Performance (TD-012, ADR-007): three.js / VRM (`vendor-3d`, 897 kB) are no longer modulepreloaded; `ThreeModelRenderer` is imported dynamically when a `model_3d` scene or model is used. Initial JS 1,945 kB -> 992 kB raw; entry chunk 537.9 -> 482.0 kB. The engine applies the chosen sculpture and scene objects when the renderer is ready.
 - Performance: a single Draco decoder pair ships (removed a duplicated 285 kB wasm, a duplicated wrapper and the unused 719 kB `draco_decoder.js`).
 - Performance: Tailwind scans only `src/` and `index.html`; CSS targets Chrome 111 / Safari 16.4 / Firefox 128 (no `@property` fallback layer): 165.9 -> 155.4 kB.

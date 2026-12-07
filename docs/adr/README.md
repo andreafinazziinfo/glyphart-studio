@@ -11,3 +11,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-005](./ADR-005-formato-glyph-v5-e-codifica-preset-url.md) | Formato `.glyph` v5 e codifica `#preset` |
 | [ADR-006](./ADR-006-rinomina-glyphforge-plety-in-glyphart.md) | Rinomina GlyphForge / Plety in GlyphArt |
 | [ADR-007](./ADR-007-lazy-loading-3d-e-decoder-draco-unico.md) | Chunk 3D su richiesta e decoder Draco unico |
+| [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) | Store esterni per slice al posto dei `useState` di `App.tsx` |
