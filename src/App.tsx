@@ -81,6 +81,7 @@ import {
   frameToAnsi24Bit,
 } from './utils/ansiAndZipExporter';
 import { exportAnimatedGif, exportOfflineMp4 } from './utils/broadcastExporter';
+import { ENCODER_LOAD_ERROR_IT } from './utils/exportCodecs';
 import { logger } from './utils/logger';
 import { runAsync } from './utils/asyncHandler';
 import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './utils/configValidation';
@@ -1080,6 +1081,15 @@ export default function App() {
   );
 
   // Broadcast Offline MP4 / GIF Handlers (Timeline + Offline Audio FFT Baked!)
+  // A missing encoder chunk (ADR-009) is shown inline by ExportModal AND as a global toast, so it is
+  // noticed even if the modal is closed while the chunk downloads (TD-029). The error still propagates.
+  const toastEncoderLoadError = useCallback(
+    (err: unknown) => {
+      if (err instanceof Error && err.message === ENCODER_LOAD_ERROR_IT) showToast(ENCODER_LOAD_ERROR_IT, 6000);
+    },
+    [showToast]
+  );
+
   const handleExportMp4 = useCallback(
     async (durationSec: number, fpsVal: number, onProgress: (p: number) => void, signal: AbortSignal) => {
       const canvas = canvasRef.current;
@@ -1100,12 +1110,15 @@ export default function App() {
           signal,
         });
         downloadBlob(blob, `glyphart_${config.scene}_${fpsVal}fps.mp4`);
+      } catch (err) {
+        toastEncoderLoadError(err);
+        throw err;
       } finally {
         restore();
         engine.start();
       }
     },
-    [config.scene, createTimelineBakedStep, extractOfflineAudioForExport]
+    [config.scene, createTimelineBakedStep, extractOfflineAudioForExport, toastEncoderLoadError]
   );
 
   const handleExportGif = useCallback(
@@ -1128,12 +1141,15 @@ export default function App() {
           signal,
         });
         downloadBlob(blob, `glyphart_${config.scene}.gif`);
+      } catch (err) {
+        toastEncoderLoadError(err);
+        throw err;
       } finally {
         restore();
         engine.start();
       }
     },
-    [config.scene, createTimelineBakedStep, extractOfflineAudioForExport]
+    [config.scene, createTimelineBakedStep, extractOfflineAudioForExport, toastEncoderLoadError]
   );
 
   // PNG Sequence ZIP Export (Timeline + Offline Audio FFT Baked!)
