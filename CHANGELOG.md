@@ -6,8 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed
+- 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.
+
 ### Added
 - CI: `npm audit` (blocking for production deps at high/critical, full-tree report non-blocking), gitleaks secret scan with `.gitleaks.toml` allowlist, CycloneDX SBOMs (CI artifact on `main`, `sbom-<tag>` artifact on npm releases) and a non-blocking Lighthouse budget (`.github/lighthouse/lighthouserc.json`); CI and CodeQL now run on pull requests to any base branch (stacked PRs) (TD-026, TD-021).
+- Docs: English documentation set. New `docs/README.md` (index), `docs/GETTING_STARTED.md`, `docs/ARCHITECTURE.md`, `docs/AUTOMATION_API.md` (window.__GLYPHART__, postMessage RPC, 12 MCP tools, live relay, CLI) and `docs/USER_MANUAL.en.md` (English edition of the Italian manual, linked both ways); `scripts/check-docs.mjs` (`npm run check:docs`) checks relative links, anchors and that every RPC method / MCP tool is documented.
 - UI: `PanelErrorBoundary` around the timeline, Node Graph and Paint panels: a render error in one panel is logged (`logger`) and shows a "Riprova" button instead of unmounting the app.
 - Tests: untrusted-input suites for the project codec (`project_codec_untrusted.test.ts`), `MultiTrackTimeline`, `PanelErrorBoundary` and `e2e/untrusted-timeline.spec.ts`.
 - Tests: characterization (golden master) suite for `AsciiWebGLEngine` on a recording fake WebGL2 context (77 tests, engine coverage 0.5% -> 91%, global lines 43.9% -> 55.4%, thresholds raised); CONTRIBUTING documents how baselines are regenerated in CI (TD-022, TD-023).
@@ -23,6 +27,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - UI: "Caricamento motore 3D" status badge while the on-demand 3D chunk downloads.
 
 ### Fixed
+- Docs: corrected README and package READMEs against the code: sculpture names, 6 palettes (not 8+), MIDI targets, GLSL starter list, Paint Pro tools, `capture*` examples now `await`, player size (~10.3 kB gzip), player attributes/defaults/extra options and the fact that `model_3d`/`media_upload` fall back to other scenes in the player, online models are not all CC0, `npm ci` in the quick start, "npm publish pending" notes.
 - Security/robustness (TD-031): a `.glyph`, autosave, `#preset` or relay/postMessage `loadGlyphProject` / `setKeyframes` payload with timeline keyframes missing `values` fields (e.g. `colors`) no longer crashes `MultiTrackTimeline` and unmounts the whole app. `normalizeTimeline` always returns a fully valid timeline (defaults filled, numbers clamped, invalid keyframes dropped, times sorted, duplicate ids removed); `normalizeSceneObjects` fills `position`/`rotation`/`scale`/`color` and drops unknown kinds (same crash class in the 3D renderer); Paint and Node Graph snapshots are size-capped.
 - Exports and captures of a `model_3d` scene wait for the on-demand 3D engine (`AsciiWebGLEngine.whenAssetsReady()`): MP4/GIF/PNG ZIP/ANSI exports, single-frame PNG/SVG/TXT/ANSI downloads and `capturePng/captureSvg/captureTxt/captureAnsi` (these now return a Promise: always `await` them; postMessage RPC and the live relay reply once the frame is ready).
 - E2E: the Node Graph LFO spec no longer takes 35-42 s: the live render loop starved Playwright's rAF-based click checks, so specs that only touch the DOM now pause rendering (`pauseRendering`, TD-022).

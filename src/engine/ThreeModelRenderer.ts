@@ -433,8 +433,20 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
  * VRM humanoid posing & audio lip-sync, animation clip switching, depth fog,
  * and No-Code 3D Scene Builder primitives & extruded 3D typography.
  */
+/**
+ * GPU state of the 3D layer (TD-006). `ok`: rendering normally. `lost`: the WebGL context was lost
+ * and the browser may still restore it (rendering is paused). `failed`: the context came back but
+ * the GPU resources could not be rebuilt (rendering stays off until the renderer is recreated).
+ */
+export type ThreeContextState = 'ok' | 'lost' | 'failed';
+
 export class ThreeModelRenderer {
   public readonly canvas: HTMLCanvasElement;
+  private contextState: ThreeContextState = 'ok';
+  private contextError: string | null = null;
+  private contextWaiters: Array<(ok: boolean) => void> = [];
+  /** Called after every context state change (the engine re-renders on restore). */
+  public onContextStateChange: ((state: ThreeContextState) => void) | null = null;
   private renderer: THREE.WebGLRenderer;
   private pmrem: THREE.PMREMGenerator | null = null;
   private envRT: THREE.WebGLRenderTarget | null = null;
@@ -508,11 +520,7 @@ export class ThreeModelRenderer {
     this.scene = new THREE.Scene();
 
     // PBR Studio IBL via RoomEnvironment + PMREMGenerator
-    this.pmrem = new THREE.PMREMGenerator(this.renderer);
-    const roomEnv = new RoomEnvironment();
-    this.envRT = this.pmrem.fromScene(roomEnv, 0.04);
-    roomEnv.dispose();
-    this.scene.environment = this.envRT.texture;
+    this.buildEnvironment();
 
     this.fog = new THREE.FogExp2(0x000000, DEFAULT_POSE.depthFog * 0.22);
     this.scene.fog = this.fog;
@@ -565,7 +573,103 @@ export class ThreeModelRenderer {
     this.rootGroup.add(this.gizmoGroup);
 
     this.buildProceduralHumanoid();
+
+    // Registered after three.js' own listeners (which flag the renderer as lost and call
+    // preventDefault so the browser may restore the context).
+    this.canvas.addEventListener('webglcontextlost', this.handleContextLost, false);
+    this.canvas.addEventListener('webglcontextrestored', this.handleContextRestored, false);
   }
+
+  /** Builds (or rebuilds) the PBR studio IBL map. Its render target lives in GPU memory only. */
+  private buildEnvironment(): void {
+    this.envRT?.dispose();
+    this.pmrem?.dispose();
+    this.pmrem = new THREE.PMREMGenerator(this.renderer);
+    const roomEnv = new RoomEnvironment();
+    this.envRT = this.pmrem.fromScene(roomEnv, 0.04);
+    roomEnv.dispose();
+    this.scene.environment = this.envRT.texture;
+  }
+
+  public getContextState(): ThreeContextState {
+    return this.contextState;
+  }
+
+  public isContextLost(): boolean {
+    return this.contextState !== 'ok';
+  }
+
+  public getContextError(): string | null {
+    return this.contextError;
+  }
+
+  /**
+   * Resolves true as soon as the 3D context is usable (immediately when it is), false when it is
+   * `failed` or does not come back within `timeoutMs`. Exports await this so they fail loudly
+   * instead of baking black frames.
+   */
+  public whenContextReady(timeoutMs = 3000): Promise<boolean> {
+    if (this.contextState === 'ok') return Promise.resolve(true);
+    if (this.contextState === 'failed') return Promise.resolve(false);
+    return new Promise<boolean>((resolve) => {
+      const waiter = (ok: boolean) => {
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = setTimeout(() => {
+        this.contextWaiters = this.contextWaiters.filter((w) => w !== waiter);
+        resolve(false);
+      }, timeoutMs);
+      this.contextWaiters.push(waiter);
+    });
+  }
+
+  private setContextState(next: ThreeContextState): void {
+    this.contextState = next;
+    if (next !== 'lost') {
+      const waiters = this.contextWaiters;
+      this.contextWaiters = [];
+      for (const w of waiters) w(next === 'ok');
+    }
+    this.onContextStateChange?.(next);
+  }
+
+  private readonly handleContextLost = (e: Event) => {
+    e.preventDefault();
+    log.warn('3D WebGL context lost: 3D rendering paused until it is restored');
+    this.contextError = null;
+    this.setContextState('lost');
+  };
+
+  private readonly handleContextRestored = () => {
+    try {
+      // three.js has already re-initialised its GL state (programs, buffers and textures are
+      // re-uploaded lazily on the next render). What it cannot recover is content that only ever
+      // lived on the GPU: the IBL render target. Material textures are flagged for re-upload below.
+      if (this.renderer.getContext().isContextLost()) throw new Error('context lost again during restore');
+      this.buildEnvironment();
+      this.scene.traverse((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        for (const mat of mats) {
+          if (!mat) continue;
+          mat.needsUpdate = true;
+          for (const value of Object.values(mat as unknown as Record<string, unknown>)) {
+            if (value && (value as THREE.Texture).isTexture) (value as THREE.Texture).needsUpdate = true;
+          }
+        }
+      });
+      this.renderer.shadowMap.needsUpdate = true;
+      this.contextError = null;
+      log.info('3D WebGL context restored: GPU resources rebuilt');
+      this.setContextState('ok');
+    } catch (err) {
+      this.contextError = err instanceof Error ? err.message : String(err);
+      log.error('3D WebGL context restore failed: 3D layer disabled', err);
+      this.setContextState('failed');
+    }
+  };
 
   private createViewportGizmo() {
     const root = new THREE.Group();
@@ -1785,6 +1889,7 @@ export class ThreeModelRenderer {
     pbrEnvironment = true,
     vrmLipSync = true
   ) {
+    if (this.contextState !== 'ok') return; // paused while the GPU context is lost (TD-006)
     const targetEnv = pbrEnvironment && this.envRT ? this.envRT.texture : null;
     if (this.scene.environment !== targetEnv) {
       this.scene.environment = targetEnv;
@@ -1840,6 +1945,12 @@ export class ThreeModelRenderer {
   }
 
   public dispose() {
+    this.canvas.removeEventListener('webglcontextlost', this.handleContextLost, false);
+    this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored, false);
+    const waiters = this.contextWaiters;
+    this.contextWaiters = [];
+    for (const w of waiters) w(false);
+    this.onContextStateChange = null;
     this.clearModel();
     for (const entry of this.customObjectMap.values()) {
       this.customObjectsGroup.remove(entry.object);

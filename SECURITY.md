@@ -5,7 +5,7 @@
 | Version | Supported |
 |---------|-----------|
 | 6.x     | Yes (security fixes) |
-| < 6.0   | No (legacy GlyphForge / Plety ASCII Hub) |
+| < 6.0   | No (releases before the GlyphArt rename, see ADR-006) |
 
 This applies to the Studio web app and to the npm packages `@glyphart/player` and `@glyphart/mcp-bridge`.
 
