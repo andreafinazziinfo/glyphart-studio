@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
 import { createLazyModule } from '../utils/lazyModule';
 
@@ -84,5 +84,74 @@ describe('AsciiWebGLEngine.whenAssetsReady', () => {
     const t = setup('model_3d');
     t.fake.threeRenderer = {};
     await t.run();
+  });
+
+  describe('3D context loss (TD-006)', () => {
+    it('whenAssetsReady waits for the 3D context restore and then resolves', async () => {
+      const t = setup('model_3d');
+      let ready!: (ok: boolean) => void;
+      t.fake.threeRenderer = { isContextLost: () => true, whenContextReady: () => new Promise<boolean>((r) => (ready = r)) };
+      let done = false;
+      const p = t.run().then(() => (done = true));
+      await Promise.resolve();
+      expect(done).toBe(false);
+      ready(true);
+      await p;
+      expect(done).toBe(true);
+    });
+
+    it('whenAssetsReady rejects when the 3D context does not come back (no black exports)', async () => {
+      const t = setup('model_3d');
+      t.fake.threeRenderer = { isContextLost: () => true, whenContextReady: () => Promise.resolve(false) };
+      await expect(t.run()).rejects.toThrow(/3D context lost/);
+    });
+
+    it('whenAssetsReady ignores a lost 3D context when no 3D scene is needed', async () => {
+      const t = setup('humanoid_3d');
+      t.fake.threeRenderer = { isContextLost: () => true, whenContextReady: () => Promise.resolve(false) };
+      await t.run();
+    });
+
+    function updateSource(lost: boolean, trackFps: boolean) {
+      const render = vi.fn();
+      const self = {
+        gl: { bindTexture: vi.fn(), texImage2D: vi.fn(), TEXTURE_2D: 0, RGBA: 0, UNSIGNED_BYTE: 0 },
+        threeTex: {},
+        threeRenderer: { isContextLost: () => lost, render, canvas: { width: 8, height: 8 } },
+        config: { playing: true, speed: 1, pose: {} },
+        orbit: { syaw: 0, spitch: 0 },
+        frameFx: { scale: 1, intensity: 1 },
+        frameAudio: [0, 0, 0],
+        frameAudioLevel: 0,
+      };
+      const call = () =>
+        (AsciiWebGLEngine.prototype as unknown as Record<string, (...a: unknown[]) => void>).updateThreeSource.call(
+          self,
+          0,
+          0.016,
+          trackFps
+        );
+      return { call, render, gl: self.gl };
+    }
+
+    it('live frames skip the 3D layer while lost (keeping the last good frame)', () => {
+      const t = updateSource(true, true);
+      t.call();
+      expect(t.render).not.toHaveBeenCalled();
+      expect(t.gl.texImage2D).not.toHaveBeenCalled();
+    });
+
+    it('deterministic frames (export, bake, capture) fail loudly while lost', () => {
+      const t = updateSource(true, false);
+      expect(t.call).toThrow(/3D context lost/);
+      expect(t.gl.texImage2D).not.toHaveBeenCalled();
+    });
+
+    it('renders and uploads normally once the context is ok', () => {
+      const t = updateSource(false, false);
+      t.call();
+      expect(t.render).toHaveBeenCalledTimes(1);
+      expect(t.gl.texImage2D).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed
+- 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.
+
 ### Added
 - UI: `PanelErrorBoundary` around the timeline, Node Graph and Paint panels: a render error in one panel is logged (`logger`) and shows a "Riprova" button instead of unmounting the app.
 - Tests: untrusted-input suites for the project codec (`project_codec_untrusted.test.ts`), `MultiTrackTimeline`, `PanelErrorBoundary` and `e2e/untrusted-timeline.spec.ts`.
