@@ -32,7 +32,12 @@ import {
 import type { ThreeModelRenderer } from './ThreeModelRenderer';
 import { threeModelModule } from './threeModelLoader';
 import { logger } from '../utils/logger';
-import { type AsciiCaptureInput, buildAsciiFrameText } from './asciiFrameCapture';
+import {
+  type AsciiCaptureInput,
+  buildAsciiFrameText,
+  buildHalftoneSvg,
+  buildSvgGlow,
+} from './asciiFrameCapture';
 
 const log = logger.scope('engine');
 
@@ -2100,60 +2105,12 @@ export class AsciiWebGLEngine {
     };
 
     const style = this.config.renderStyle ?? 'ascii';
-    const hasGlow = this.config.bloom > 0.08;
-    const glowStdDev = Math.max(0.8, Math.min(3.2, this.config.bloom * 2.4)).toFixed(2);
-    const glowDefs = hasGlow
-      ? `<defs><filter id="gf-glow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="${glowStdDev}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
-      : '';
-    const glowAttr = hasGlow ? ' filter="url(#gf-glow)"' : '';
+    const glow = buildSvgGlow(this.config);
+    const glowDefs = glow.defs;
+    const glowAttr = glow.attr;
 
-    // Style 1: Halftone Dots — crisp vector <circle> dots sized proportionally to cell luminance
-    if (style === 'halftone') {
-      const cellDim = 10;
-      const sqCols = Math.max(32, Math.min(140, Math.floor(viewW / cellPx)));
-      const sqRows = Math.max(18, Math.min(100, Math.floor(viewH / cellPx)));
-      const svgW = sqCols * cellDim;
-      const svgH = sqRows * cellDim;
-      const bgRects: string[] = [];
-      const dots: string[] = [];
-
-      for (let r = 0; r < sqRows; r++) {
-        const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / sqRows) * height));
-        const cy = (r + 0.5) * cellDim;
-        for (let c = 0; c < sqCols; c++) {
-          const px = Math.min(width - 1, Math.floor(((c + 0.5) / sqCols) * width));
-          const off = (py * width + px) * 4;
-          const rv = pixels[off];
-          const gv = pixels[off + 1];
-          const bv = pixels[off + 2];
-          const lum = (rv * 0.2126 + gv * 0.7152 + bv * 0.0722) / 255;
-          if (!this.config.invert && lum < 0.014) continue;
-
-          const shaped = computeShaped(lum, c, r, true);
-          if (shaped < 0.02) continue;
-
-          const rgb = resolveCellRgb(shaped, lum, rv, gv, bv);
-          if (this.config.ansiBg) {
-            bgRects.push(
-              `<rect x="${c * cellDim}" y="${r * cellDim}" width="${cellDim}" height="${cellDim}" fill="${rgbStr(rgb, shaped * 0.28)}"/>`
-            );
-          }
-
-          const radius = Math.max(0.45, Math.min(cellDim * 0.48, shaped * cellDim * 0.48));
-          const cx = (c + 0.5) * cellDim;
-          const fill = rgbStr(rgb, 0.42 + 0.88 * shaped);
-          dots.push(`<circle cx="${cx}" cy="${cy}" r="${radius.toFixed(2)}" fill="${fill}"/>`);
-        }
-      }
-
-      const parts = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
-      ];
-      if (glowDefs) parts.push(glowDefs);
-      if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
-      parts.push(`<g${glowAttr}>${dots.join('')}</g></svg>`);
-      return parts.join('');
-    }
+    // Style 1: Halftone Dots
+    if (style === 'halftone') return buildHalftoneSvg(input, glow);
 
     // Style 2 & 3: Pixel Mosaic & Atkinson 4x4 Ordered Threshold Dither — crisp vector <rect> tiles
     if (style === 'pixel' || style === 'atkinson') {

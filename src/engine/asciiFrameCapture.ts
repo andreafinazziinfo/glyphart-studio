@@ -83,3 +83,146 @@ export function buildAsciiFrameText(input: AsciiCaptureInput): string {
   }
   return lines.join('\n');
 }
+
+// ---------------------------------------------------------------------------
+// SVG shared helpers
+// ---------------------------------------------------------------------------
+
+function smoothstep(e0: number, e1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - e0) / Math.max(1e-6, e1 - e0)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Palette ramp c0 -> c1 -> mid(c1..c2, hue-biased) -> c3, as 0..255 RGB. */
+function mapPaletteRgb(palette: AsciiCaptureInput['palette'], t: number, rv: number, gv: number): Rgb {
+  const [c0, c1, c2, c3] = palette;
+  const hueBias = Math.max(0, Math.min(1, ((rv - gv) / 255) * 0.45 + 0.5));
+  const mid0 = c1[0] + (c2[0] - c1[0]) * hueBias;
+  const mid1 = c1[1] + (c2[1] - c1[1]) * hueBias;
+  const mid2 = c1[2] + (c2[2] - c1[2]) * hueBias;
+  let r: number;
+  let g: number;
+  let b: number;
+  if (t < 0.35) {
+    const f = t / 0.35;
+    r = c0[0] + (c1[0] - c0[0]) * f;
+    g = c0[1] + (c1[1] - c0[1]) * f;
+    b = c0[2] + (c1[2] - c0[2]) * f;
+  } else if (t < 0.72) {
+    const f = (t - 0.35) / 0.37;
+    r = c1[0] + (mid0 - c1[0]) * f;
+    g = c1[1] + (mid1 - c1[1]) * f;
+    b = c1[2] + (mid2 - c1[2]) * f;
+  } else {
+    const f = (t - 0.72) / 0.28;
+    r = mid0 + (c3[0] - mid0) * f;
+    g = mid1 + (c3[1] - mid1) * f;
+    b = mid2 + (c3[2] - mid2) * f;
+  }
+  return [
+    Math.max(0, Math.min(255, Math.round(r * 255))),
+    Math.max(0, Math.min(255, Math.round(g * 255))),
+    Math.max(0, Math.min(255, Math.round(b * 255))),
+  ];
+}
+
+/** Cell colour: normalised source colour with highlight lift, or the palette mapping. */
+function resolveCellRgb(
+  input: AsciiCaptureInput,
+  shaped: number,
+  rawLum: number,
+  rv: number,
+  gv: number,
+  bv: number
+): Rgb {
+  if (input.config.colorMode === 'source') {
+    const inv = 1 / Math.max(rawLum, 0.08);
+    const hi = smoothstep(0.75, 1.0, shaped) * 0.45;
+    const nr = Math.min(1, (rv / 255) * inv);
+    const ng = Math.min(1, (gv / 255) * inv);
+    const nb = Math.min(1, (bv / 255) * inv);
+    return [
+      Math.max(0, Math.min(255, Math.round((nr + (1 - nr) * hi) * 255))),
+      Math.max(0, Math.min(255, Math.round((ng + (1 - ng) * hi) * 255))),
+      Math.max(0, Math.min(255, Math.round((nb + (1 - nb) * hi) * 255))),
+    ];
+  }
+  return mapPaletteRgb(input.palette, shaped, rv, gv);
+}
+
+function rgbStr(rgb: Rgb, scale = 1): string {
+  const r = Math.max(0, Math.min(255, Math.round(rgb[0] * scale)));
+  const g = Math.max(0, Math.min(255, Math.round(rgb[1] * scale)));
+  const b = Math.max(0, Math.min(255, Math.round(rgb[2] * scale)));
+  return `rgb(${r},${g},${b})`;
+}
+
+/** Glow filter definition and the attribute that applies it (both empty when bloom is off). */
+export interface SvgGlow {
+  defs: string;
+  attr: string;
+}
+
+export function buildSvgGlow(config: StudioConfig): SvgGlow {
+  const hasGlow = config.bloom > 0.08;
+  const glowStdDev = Math.max(0.8, Math.min(3.2, config.bloom * 2.4)).toFixed(2);
+  return {
+    defs: hasGlow
+      ? `<defs><filter id="gf-glow" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="${glowStdDev}" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`
+      : '',
+    attr: hasGlow ? ' filter="url(#gf-glow)"' : '',
+  };
+}
+
+/** Black-background SVG with an optional crisp background-rect group and a glowing dot group. */
+function wrapDotSvg(svgW: number, svgH: number, glow: SvgGlow, bgRects: string[], dots: string[]): string {
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
+  ];
+  if (glow.defs) parts.push(glow.defs);
+  if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
+  parts.push(`<g${glow.attr}>${dots.join('')}</g></svg>`);
+  return parts.join('');
+}
+
+// ---------------------------------------------------------------------------
+// Style 1: Halftone Dots
+// ---------------------------------------------------------------------------
+
+/** Halftone: crisp vector <circle> dots sized proportionally to cell luminance. */
+export function buildHalftoneSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
+  const { pixels, width, height, viewW, viewH, cellPx, config } = input;
+  const cellDim = 10;
+  const sqCols = Math.max(32, Math.min(140, Math.floor(viewW / cellPx)));
+  const sqRows = Math.max(18, Math.min(100, Math.floor(viewH / cellPx)));
+  const bgRects: string[] = [];
+  const dots: string[] = [];
+
+  for (let r = 0; r < sqRows; r++) {
+    const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / sqRows) * height));
+    const cy = (r + 0.5) * cellDim;
+    for (let c = 0; c < sqCols; c++) {
+      const px = Math.min(width - 1, Math.floor(((c + 0.5) / sqCols) * width));
+      const off = (py * width + px) * 4;
+      const lum = lumaAt(pixels, off);
+      if (!config.invert && lum < 0.014) continue;
+
+      const shaped = computeShaped(config, lum, c, r, true);
+      if (shaped < 0.02) continue;
+
+      const rgb = resolveCellRgb(input, shaped, lum, pixels[off], pixels[off + 1], pixels[off + 2]);
+      if (config.ansiBg) {
+        bgRects.push(
+          `<rect x="${c * cellDim}" y="${r * cellDim}" width="${cellDim}" height="${cellDim}" fill="${rgbStr(rgb, shaped * 0.28)}"/>`
+        );
+      }
+
+      const radius = Math.max(0.45, Math.min(cellDim * 0.48, shaped * cellDim * 0.48));
+      const cx = (c + 0.5) * cellDim;
+      const fill = rgbStr(rgb, 0.42 + 0.88 * shaped);
+      dots.push(`<circle cx="${cx}" cy="${cy}" r="${radius.toFixed(2)}" fill="${fill}"/>`);
+    }
+  }
+
+  return wrapDotSvg(sqCols * cellDim, sqRows * cellDim, glow, bgRects, dots);
+}
