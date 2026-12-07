@@ -136,8 +136,13 @@ export default defineConfig(({ mode }) => {
                     },
                     {
                       name: 'vendor-media',
-                      test: /[\\/]node_modules[\\/](mediabunny|gifenc)[\\/]/,
+                      test: /[\\/]node_modules[\\/]mediabunny[\\/]/,
                       priority: 25,
+                    },
+                    {
+                      name: 'vendor-gif',
+                      test: /[\\/]node_modules[\\/]gifenc[\\/]/,
+                      priority: 24,
                     },
                   ],
                 },
