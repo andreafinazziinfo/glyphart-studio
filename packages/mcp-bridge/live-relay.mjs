@@ -13,7 +13,9 @@
  */
 
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -22,7 +24,95 @@ export const DEFAULT_RELAY_PORT = 4179;
 export const RELAY_VERSION = '6.0.0';
 
 const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
-const MAX_PAYLOAD_BYTES = 32 * 1024 * 1024; // 32 MB (supports large PNG/SVG captures)
+const MAX_PAYLOAD_BYTES = 16 * 1024 * 1024; // 16 MB once the tab has said hello (large PNG/SVG captures)
+const PRE_HELLO_MAX_PAYLOAD_BYTES = 64 * 1024; // 64 KB until the first hello frame
+const MAX_HTTP_BODY_BYTES = 1024 * 1024; // 1 MB for POST /rpc
+const DEFAULT_MAX_CLIENTS = 4;
+const DEFAULT_RATE_LIMIT_PER_SEC = 60; // inbound WS messages / second / connection
+const DEFAULT_HEARTBEAT_MS = 15000;
+const TOKEN_SUBPROTOCOL_PREFIX = 'glyphart-token.';
+
+/**
+ * Origins allowed to open the WebSocket / call the HTTP API from a browser.
+ * `:*` matches any port. Non-browser clients (no Origin header, e.g. the MCP server) are
+ * still required to present the token.
+ */
+export const DEFAULT_ALLOWED_ORIGINS = Object.freeze([
+  'http://localhost:*',
+  'http://127.0.0.1:*',
+  'http://[::1]:*',
+  'https://andreafinazziinfo.github.io',
+]);
+
+const LOOPBACK_HOSTNAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+export function defaultTokenFilePath(port) {
+  const override = process.env.GLYPHART_RELAY_TOKEN_FILE;
+  if (override) return override;
+  return path.join(os.homedir(), '.glyphart', `relay-${port}.token`);
+}
+
+/**
+ * Token the MCP server (server.mjs) uses to talk to the relay:
+ * env GLYPHART_RELAY_TOKEN, else the 0600 file written by the relay. Returns '' when unknown.
+ */
+export function readRelayTokenSync(port) {
+  const fromEnv = process.env.GLYPHART_RELAY_TOKEN;
+  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
+  try {
+    return fs.readFileSync(defaultTokenFilePath(port), 'utf8').trim();
+  } catch {
+    return '';
+  }
+}
+
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ba.length !== bb.length) {
+    crypto.timingSafeEqual(ba, ba);
+    return false;
+  }
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+/** @param {string} origin @param {readonly string[]} patterns */
+export function isOriginAllowed(origin, patterns) {
+  if (typeof origin !== 'string' || !origin || origin === 'null') return false;
+  let parsed;
+  try {
+    parsed = new URL(origin);
+  } catch {
+    return false;
+  }
+  if (parsed.origin !== origin.replace(/\/$/, '')) return false;
+  for (const pattern of patterns) {
+    if (pattern.endsWith(':*')) {
+      const base = pattern.slice(0, -2);
+      let b;
+      try {
+        b = new URL(base);
+      } catch {
+        continue;
+      }
+      if (b.protocol === parsed.protocol && b.hostname === parsed.hostname) return true;
+    } else if (pattern === parsed.origin) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isHostHeaderAllowed(hostHeader, extraHostnames) {
+  if (typeof hostHeader !== 'string' || !hostHeader) return false;
+  let hostname;
+  try {
+    hostname = new URL(`http://${hostHeader}`).hostname;
+  } catch {
+    return false;
+  }
+  return LOOPBACK_HOSTNAMES.has(hostname) || extraHostnames.has(hostname);
+}
 
 export const ALLOWED_LIVE_METHODS = Object.freeze([
   'listCapabilities',
@@ -82,12 +172,13 @@ export function encodeWsFrame(data, opcode = 0x1) {
  * extended 16/64-bit lengths, and control frames.
  */
 function createWsDecoder(handlers) {
+  let maxPayload = handlers.maxPayload ?? MAX_PAYLOAD_BYTES;
   let buffer = Buffer.alloc(0);
   let fragOpcode = null;
   let fragChunks = [];
   let fragTotalBytes = 0;
 
-  return function push(chunk) {
+  function push(chunk) {
     if (!chunk || chunk.length === 0) return;
     buffer = buffer.length === 0 ? Buffer.from(chunk) : Buffer.concat([buffer, chunk]);
 
@@ -107,7 +198,7 @@ function createWsDecoder(handlers) {
       } else if (payloadLen === 127) {
         if (buffer.length < 10) return;
         const bigLen = buffer.readBigUInt64BE(2);
-        if (bigLen > BigInt(MAX_PAYLOAD_BYTES)) {
+        if (bigLen > BigInt(maxPayload)) {
           handlers.onError(new Error('WebSocket payload exceeds maximum allowed size.'));
           return;
         }
@@ -115,7 +206,7 @@ function createWsDecoder(handlers) {
         offset = 10;
       }
 
-      if (payloadLen > MAX_PAYLOAD_BYTES) {
+      if (payloadLen > maxPayload) {
         handlers.onError(new Error('WebSocket payload exceeds maximum allowed size.'));
         return;
       }
@@ -167,7 +258,7 @@ function createWsDecoder(handlers) {
           return;
         }
         fragTotalBytes += payload.length;
-        if (fragTotalBytes > MAX_PAYLOAD_BYTES) {
+        if (fragTotalBytes > maxPayload) {
           handlers.onError(new Error('Fragmented WebSocket message exceeds maximum size.'));
           return;
         }
@@ -182,10 +273,14 @@ function createWsDecoder(handlers) {
         }
       }
     }
+  }
+  push.setMaxPayload = (n) => {
+    maxPayload = n;
   };
+  return push;
 }
 
-function readHttpJsonBody(req, maxBytes = MAX_PAYLOAD_BYTES) {
+function readHttpJsonBody(req, maxBytes = MAX_HTTP_BODY_BYTES) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
@@ -214,15 +309,15 @@ function readHttpJsonBody(req, maxBytes = MAX_PAYLOAD_BYTES) {
   });
 }
 
-function sendJson(res, statusCode, payload) {
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
   const body = JSON.stringify(payload, null, 2);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(body, 'utf8'),
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
     'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    ...(res.corsHeaders || {}),
+    ...extraHeaders,
   });
   res.end(body);
 }
@@ -233,10 +328,17 @@ function sendJson(res, statusCode, payload) {
  * @param {object} [options]
  * @param {number} [options.port=4179] Port to bind (pass 0 for ephemeral test port).
  * @param {string} [options.host='127.0.0.1'] Loopback host.
+ * @param {string} [options.token] Shared secret (default: env GLYPHART_RELAY_TOKEN, else random 192-bit hex).
+ * @param {string[]} [options.allowedOrigins] Browser Origin allowlist (default: env GLYPHART_RELAY_ORIGINS or DEFAULT_ALLOWED_ORIGINS; `:*` = any port).
+ * @param {number} [options.maxClients=4] Max simultaneous Studio tabs.
+ * @param {number} [options.rateLimitPerSec=60] Max inbound WS messages per second per connection.
+ * @param {number} [options.heartbeatMs=15000] Ping interval; a connection silent for 2 intervals is dropped.
+ * @param {string} [options.tokenFile] If set, the token is written there with mode 0600 (removed on close).
  * @returns {Promise<{
  *   server: import('node:http').Server,
  *   host: string,
  *   port: number,
+ *   token: string,
  *   wsUrl: string,
  *   httpUrl: string,
  *   rpcUrl: string,
@@ -251,6 +353,68 @@ export async function startLiveRelay(options = {}) {
     options.port !== undefined && Number.isInteger(Number(options.port)) && Number(options.port) >= 0 && Number(options.port) <= 65535
       ? Number(options.port)
       : DEFAULT_RELAY_PORT;
+
+  const envToken = (process.env.GLYPHART_RELAY_TOKEN || '').trim();
+  const token =
+    typeof options.token === 'string' && options.token.trim()
+      ? options.token.trim()
+      : envToken || crypto.randomBytes(24).toString('hex');
+  if (!/^[A-Za-z0-9._~-]{16,256}$/.test(token)) {
+    throw new Error('Relay token must be 16-256 chars of [A-Za-z0-9._~-].');
+  }
+  const envOrigins = (process.env.GLYPHART_RELAY_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+  const allowedOrigins = Array.isArray(options.allowedOrigins)
+    ? options.allowedOrigins
+    : envOrigins.length > 0
+      ? envOrigins
+      : [...DEFAULT_ALLOWED_ORIGINS];
+  const extraHostnames = new Set(
+    host && !LOOPBACK_HOSTNAMES.has(host) && host !== '0.0.0.0' ? [host] : []
+  );
+  const maxClients = Number.isInteger(options.maxClients) && options.maxClients > 0 ? options.maxClients : DEFAULT_MAX_CLIENTS;
+  const rateLimitPerSec =
+    Number.isInteger(options.rateLimitPerSec) && options.rateLimitPerSec > 0
+      ? options.rateLimitPerSec
+      : DEFAULT_RATE_LIMIT_PER_SEC;
+  const heartbeatMs =
+    Number.isInteger(options.heartbeatMs) && options.heartbeatMs >= 20 ? options.heartbeatMs : DEFAULT_HEARTBEAT_MS;
+  const tokenFile = typeof options.tokenFile === 'string' && options.tokenFile ? options.tokenFile : null;
+
+  /** Returns null when the request may proceed, or { status, error } to reject it. */
+  function checkRequestAccess(req, { requireToken, queryToken }) {
+    if (!isHostHeaderAllowed(req.headers.host, extraHostnames)) {
+      return { status: 403, error: 'Forbidden: unexpected Host header.' };
+    }
+    const origin = req.headers.origin;
+    if (origin !== undefined && !isOriginAllowed(String(origin), allowedOrigins)) {
+      return { status: 403, error: 'Forbidden: Origin is not in the relay allowlist.' };
+    }
+    if (requireToken) {
+      let supplied = '';
+      const auth = String(req.headers.authorization || '');
+      const m = /^Bearer\s+(\S+)$/i.exec(auth);
+      if (m) supplied = m[1];
+      else if (queryToken) supplied = queryToken;
+      if (!supplied || !safeEqual(supplied, token)) {
+        return { status: 401, error: 'Unauthorized: missing or invalid relay token.' };
+      }
+    }
+    return null;
+  }
+
+  function corsHeadersFor(req) {
+    const origin = req.headers.origin;
+    if (typeof origin === 'string' && isOriginAllowed(origin, allowedOrigins)) {
+      return {
+        'Access-Control-Allow-Origin': origin,
+        Vary: 'Origin',
+      };
+    }
+    return {};
+  }
 
   const startedAt = Date.now();
   let clientCounter = 0;
@@ -360,23 +524,48 @@ export async function startLiveRelay(options = {}) {
   const server = http.createServer(async (req, res) => {
     const method = (req.method || 'GET').toUpperCase();
     const urlPath = (req.url || '/').split('?')[0];
+    const cors = corsHeadersFor(req);
+    res.corsHeaders = cors;
+
+    const hostOrOriginDenied = checkRequestAccess(req, { requireToken: false });
+    if (hostOrOriginDenied) {
+      sendJson(res, hostOrOriginDenied.status, { ok: false, error: hostOrOriginDenied.error });
+      return;
+    }
 
     if (method === 'OPTIONS') {
       res.writeHead(204, {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type',
+        ...cors,
+        ...(cors['Access-Control-Allow-Origin']
+          ? {
+              'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+              'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+              'Access-Control-Max-Age': '600',
+            }
+          : {}),
       });
       res.end();
       return;
     }
 
+    const denied = checkRequestAccess(req, { requireToken: true });
+    if (denied) {
+      sendJson(res, denied.status, { ok: false, error: denied.error }, cors);
+      return;
+    }
+
     if (method === 'GET' && (urlPath === '/status' || urlPath === '/')) {
-      sendJson(res, 200, getStatus());
+      sendJson(res, 200, getStatus(), cors);
       return;
     }
 
     if (method === 'POST' && urlPath === '/rpc') {
+      const ctype = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+      if (ctype !== 'application/json') {
+        sendJson(res, 415, { ok: false, error: 'POST /rpc requires Content-Type: application/json.' }, cors);
+        req.resume();
+        return;
+      }
       let body;
       try {
         body = await readHttpJsonBody(req);
@@ -384,7 +573,7 @@ export async function startLiveRelay(options = {}) {
         sendJson(res, 400, {
           ok: false,
           error: err instanceof Error ? err.message : String(err),
-        });
+        }, cors);
         return;
       }
 
@@ -398,7 +587,7 @@ export async function startLiveRelay(options = {}) {
           ok: false,
           error: `Method "${String(rpcMethod)}" is not allowed.`,
           allowedMethods: ALLOWED_LIVE_METHODS,
-        });
+        }, cors);
         return;
       }
 
@@ -406,7 +595,7 @@ export async function startLiveRelay(options = {}) {
         sendJson(res, 400, {
           ok: false,
           error: 'RPC "args" must be an array.',
-        });
+        }, cors);
         return;
       }
 
@@ -417,13 +606,13 @@ export async function startLiveRelay(options = {}) {
             'No GlyphArt Studio browser tab connected to live relay. Open GlyphArt Studio -> AI Copilot -> Live MCP and click Connect.',
           connectedClients: 0,
           wsUrl: `ws://${host}:${actualPort}`,
-        });
+        }, cors);
         return;
       }
 
       try {
         const outcome = await callLiveStudio(rpcMethod, rpcArgs, { timeoutMs, clientId });
-        sendJson(res, 200, outcome);
+        sendJson(res, 200, outcome, cors);
       } catch (err) {
         const statusCode =
           err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number'
@@ -434,7 +623,7 @@ export async function startLiveRelay(options = {}) {
           method: rpcMethod,
           error: err instanceof Error ? err.message : String(err),
           connectedClients: clients.size,
-        });
+        }, cors);
       }
       return;
     }
@@ -442,16 +631,56 @@ export async function startLiveRelay(options = {}) {
     sendJson(res, 404, {
       ok: false,
       error: `Not found: ${method} ${urlPath}. Supported endpoints: GET /status, POST /rpc, WS /`,
-    });
+    }, cors);
   });
 
+  server.maxConnections = 64;
+
+  function rejectUpgrade(socket, status, reason) {
+    const text = { 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 503: 'Service Unavailable' }[status] || 'Error';
+    try {
+      socket.write(
+        `HTTP/1.1 ${status} ${text}\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: ${Buffer.byteLength(reason)}\r\n\r\n${reason}`
+      );
+    } catch {}
+    socket.destroy();
+  }
+
   server.on('upgrade', (req, socket, head) => {
+    socket.on('error', () => {});
     const upgradeHeader = String(req.headers.upgrade || '').toLowerCase();
     const wsKey = req.headers['sec-websocket-key'];
 
     if (upgradeHeader !== 'websocket' || typeof wsKey !== 'string' || !wsKey.trim()) {
-      socket.write('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
-      socket.destroy();
+      rejectUpgrade(socket, 400, 'Bad Request');
+      return;
+    }
+
+    // Token: Sec-WebSocket-Protocol "glyphart-token.<token>" (browser) or ?token= / Bearer (other clients)
+    let queryToken = '';
+    let tokenProtocol = '';
+    try {
+      queryToken = new URL(req.url || '/', 'http://relay.local').searchParams.get('token') || '';
+    } catch {}
+    const offered = String(req.headers['sec-websocket-protocol'] || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+    for (const proto of offered) {
+      if (proto.startsWith(TOKEN_SUBPROTOCOL_PREFIX)) {
+        tokenProtocol = proto;
+        queryToken = queryToken || proto.slice(TOKEN_SUBPROTOCOL_PREFIX.length);
+        break;
+      }
+    }
+
+    const denied = checkRequestAccess(req, { requireToken: true, queryToken });
+    if (denied) {
+      rejectUpgrade(socket, denied.status, denied.error);
+      return;
+    }
+    if (clients.size >= maxClients) {
+      rejectUpgrade(socket, 503, `Too many Studio connections (max ${maxClients}).`);
       return;
     }
 
@@ -465,6 +694,7 @@ export async function startLiveRelay(options = {}) {
       'Upgrade: websocket',
       'Connection: Upgrade',
       `Sec-WebSocket-Accept: ${acceptKey}`,
+      ...(tokenProtocol ? [`Sec-WebSocket-Protocol: ${tokenProtocol}`] : []),
       '',
       '',
     ].join('\r\n');
@@ -483,7 +713,13 @@ export async function startLiveRelay(options = {}) {
     };
     clients.set(clientId, clientRecord);
 
+    let windowStart = Date.now();
+    let windowCount = 0;
+    let hbTimer = null;
+
     const cleanupClient = () => {
+      if (hbTimer) clearInterval(hbTimer);
+      hbTimer = null;
       if (!clients.has(clientId)) return;
       clients.delete(clientId);
       for (const [callId, pending] of pendingCalls.entries()) {
@@ -497,9 +733,41 @@ export async function startLiveRelay(options = {}) {
       }
     };
 
+    hbTimer = setInterval(() => {
+      if (Date.now() - clientRecord.lastSeen > heartbeatMs * 2) {
+        socket.destroy();
+        cleanupClient();
+        return;
+      }
+      try {
+        socket.write(encodeWsFrame(Buffer.alloc(0), 0x9));
+      } catch {}
+    }, heartbeatMs);
+    hbTimer.unref?.();
+
+    function rateLimited() {
+      const now = Date.now();
+      if (now - windowStart >= 1000) {
+        windowStart = now;
+        windowCount = 0;
+      }
+      windowCount++;
+      if (windowCount > rateLimitPerSec) {
+        try {
+          socket.write(encodeWsFrame(Buffer.concat([Buffer.from([0x03, 0xf0]), Buffer.from('rate limit')]), 0x8));
+        } catch {}
+        socket.destroy();
+        cleanupClient();
+        return true;
+      }
+      return false;
+    }
+
     const pushChunk = createWsDecoder({
+      maxPayload: PRE_HELLO_MAX_PAYLOAD_BYTES,
       onMessage(opcode, payload) {
         clientRecord.lastSeen = Date.now();
+        if (rateLimited()) return;
         if (opcode !== 0x1) return;
         let msg;
         try {
@@ -512,6 +780,7 @@ export async function startLiveRelay(options = {}) {
         if (msg.type === 'glyphart:hello' || msg.type === 'glyphforge:hello') {
           const prefix = msg.type === 'glyphart:hello' ? 'glyphart' : 'glyphforge';
           clientRecord.protocolPrefix = prefix;
+          pushChunk.setMaxPayload(MAX_PAYLOAD_BYTES);
           clientRecord.clientInfo =
             msg.clientInfo && typeof msg.clientInfo === 'object' ? msg.clientInfo : null;
           try {
@@ -531,7 +800,7 @@ export async function startLiveRelay(options = {}) {
 
         if ((msg.type === 'glyphart:result' || msg.type === 'glyphforge:result') && typeof msg.id === 'string') {
           const pending = pendingCalls.get(msg.id);
-          if (!pending) return;
+          if (!pending || pending.clientId !== clientId) return;
           clearTimeout(pending.timer);
           pendingCalls.delete(msg.id);
           pending.resolve({
@@ -545,6 +814,7 @@ export async function startLiveRelay(options = {}) {
       },
       onPing(payload) {
         clientRecord.lastSeen = Date.now();
+        if (rateLimited()) return;
         try {
           socket.write(encodeWsFrame(payload, 0x0a));
         } catch {}
@@ -587,7 +857,20 @@ export async function startLiveRelay(options = {}) {
     });
   });
 
+  if (tokenFile) {
+    fs.mkdirSync(path.dirname(tokenFile), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(tokenFile, `${token}\n`, { mode: 0o600 });
+    try {
+      fs.chmodSync(tokenFile, 0o600);
+    } catch {}
+  }
+
   async function close() {
+    if (tokenFile) {
+      try {
+        fs.rmSync(tokenFile, { force: true });
+      } catch {}
+    }
     for (const [, pending] of pendingCalls.entries()) {
       clearTimeout(pending.timer);
       pending.reject(new Error('Live relay shutting down.'));
@@ -611,6 +894,8 @@ export async function startLiveRelay(options = {}) {
     server,
     host,
     port: actualPort,
+    token,
+    allowedOrigins,
     wsUrl: `ws://${host}:${actualPort}`,
     httpUrl: `http://${host}:${actualPort}`,
     rpcUrl: `http://${host}:${actualPort}/rpc`,
@@ -624,6 +909,7 @@ function parseCliArgs(argv) {
   const envPort = process.env.GLYPHART_RELAY_PORT || process.env.GLYPHFORGE_RELAY_PORT;
   let port = envPort ? Number.parseInt(envPort, 10) : DEFAULT_RELAY_PORT;
   let host = DEFAULT_RELAY_HOST;
+  const origins = [];
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -635,12 +921,17 @@ function parseCliArgs(argv) {
       host = argv[++i];
     } else if (arg.startsWith('--host=')) {
       host = arg.slice('--host='.length);
+    } else if (arg === '--allow-origin' && argv[i + 1]) {
+      origins.push(argv[++i]);
+    } else if (arg.startsWith('--allow-origin=')) {
+      origins.push(arg.slice('--allow-origin='.length));
     }
   }
 
   return {
     port: Number.isInteger(port) && port >= 0 && port <= 65535 ? port : DEFAULT_RELAY_PORT,
     host,
+    origins,
   };
 }
 
@@ -648,17 +939,28 @@ const isDirectExecution =
   process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 
 if (isDirectExecution) {
-  const { port, host } = parseCliArgs(process.argv.slice(2));
-  startLiveRelay({ port, host })
+  const { port, host, origins } = parseCliArgs(process.argv.slice(2));
+  const tokenFile = defaultTokenFilePath(port === 0 ? 'ephemeral' : port);
+  startLiveRelay({
+    port,
+    host,
+    tokenFile,
+    ...(origins.length > 0 ? { allowedOrigins: [...DEFAULT_ALLOWED_ORIGINS, ...origins] } : {}),
+  })
     .then((relay) => {
       console.log(`GlyphArt Studio Live MCP Relay v${RELAY_VERSION} listening`);
       console.log(`  WebSocket (Studio tab): ${relay.wsUrl}`);
       console.log(`  HTTP Status:            ${relay.httpUrl}/status`);
       console.log(`  HTTP RPC Bridge:        ${relay.rpcUrl}`);
-      console.log('Open GlyphArt Studio -> AI Copilot -> Live MCP -> Connect.');
+      console.log(`  Allowed browser origins: ${relay.allowedOrigins.join(', ')}`);
+      console.log('');
+      console.log(`  Relay token: ${relay.token}`);
+      console.log(`  (also saved to ${tokenFile}, mode 0600; the MCP server reads it automatically,`);
+      console.log('   or set GLYPHART_RELAY_TOKEN to pin a fixed token)');
+      console.log('Open GlyphArt Studio -> AI Copilot -> Live MCP, paste the token and click Connect.');
 
       const shutdown = async () => {
-        await relay.close();
+        await relay.close().catch(() => {});
         process.exit(0);
       };
       process.on('SIGINT', shutdown);

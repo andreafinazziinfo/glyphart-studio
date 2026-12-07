@@ -254,6 +254,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
     const relayMod = await dynamicImport<{
       startLiveRelay: (opts?: { port?: number; host?: string }) => Promise<{
         port: number;
+        token: string;
         close: () => Promise<void>;
       }>;
     }>('../../packages/mcp-bridge/live-relay.mjs');
@@ -261,13 +262,15 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
     const relay = await relayMod.startLiveRelay({ port: 0, host: '127.0.0.1' });
     try {
       // Initially 0 browser tabs connected
+      // Security hardening: every endpoint now requires the per-start relay token.
+      const authHeaders = { Authorization: `Bearer ${relay.token}` };
       const statusBefore = (await (
-        await fetch(`http://127.0.0.1:${relay.port}/status`)
+        await fetch(`http://127.0.0.1:${relay.port}/status`, { headers: authHeaders })
       ).json()) as { connectedClients: number };
       expect(statusBefore.connectedClients).toBe(0);
 
       // Connect a real RFC 6455 WebSocket client (Node 22 native global WebSocket)
-      const ws = new WebSocket(`ws://127.0.0.1:${relay.port}`);
+      const ws = new WebSocket(`ws://127.0.0.1:${relay.port}`, [`glyphart-token.${relay.token}`]);
       await new Promise<void>((resolve, reject) => {
         ws.addEventListener('open', () => resolve());
         ws.addEventListener('error', (err) => reject(err));
@@ -293,7 +296,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
       });
 
       const statusAfter = (await (
-        await fetch(`http://127.0.0.1:${relay.port}/status`)
+        await fetch(`http://127.0.0.1:${relay.port}/status`, { headers: authHeaders })
       ).json()) as { connectedClients: number };
       expect(statusAfter.connectedClients).toBe(1);
 
@@ -301,7 +304,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
       const rpcRes = (await (
         await fetch(`http://127.0.0.1:${relay.port}/rpc`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', ...authHeaders },
           body: JSON.stringify({ method: 'selectSculpture', args: ['dragon_coil'] }),
         })
       ).json()) as { ok: boolean; result: { echoedMethod: string; args: string[] } };
