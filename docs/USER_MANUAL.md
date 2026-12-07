@@ -1,5 +1,7 @@
 # Manuale Utente — GlyphArt Studio v6.0
 
+> English edition: [USER_MANUAL.en.md](./USER_MANUAL.en.md). Indice di tutta la documentazione: [docs/README.md](./README.md).
+
 Benvenuto nel manuale completo di **GlyphArt Studio v6.0**, lo studio creativo **100% client-side** con accelerazione GPU (**WebGL2 HDR** con fallback automatico WebGL1) per creare animazioni **ASCII HD 64, Halftone, Pixel, Atkinson e Braille**, sculture 3D con Draco locale, ombre morbide e Gizmo XYZ per asse, grafi visuali modulari con meter live, animazioni ASCII frame-by-frame con onion-skin bicolore, shader GLSL con `@slider` uniform live a 0 ms, Timeline a tracce indipendenti con curve Cubic Bézier trascinabili, autosave anti-crash IndexedDB, pannello opzionale **AI Copilot & Live MCP Relay**, ed export broadcast con **FFT Audio Offline sincronizzato**.
 
 > **Nota sulla privacy e sulle prestazioni:** Tutto il rendering 3D, l'analisi audio FFT 2048, la computer vision della webcam, l'autosave IndexedDB e la codifica MP4/GIF/ZIP avvengono **interamente in locale sul tuo dispositivo**. Nessun tuo file viene caricato su server esterni e non c'è telemetria. Le uniche chiamate di rete avvengono solo su tua azione: il download di un modello dal catalogo `.glb` CC0 remoto (o da un URL che inserisci) e l'AI Copilot BYOK opzionale (endpoint OpenAI-compatibile o Ollama locale), che invia il prompt solo quando premi invio. Il motore Copilot offline non richiede API key né rete.

@@ -1,11 +1,11 @@
 # `@glyphart/player`
 
-Lightweight, zero-dependency WebGL1 runtime (`~30 KB` minified / `~9.5 KB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
+Lightweight, zero-dependency WebGL1 runtime (`~34 kB` raw / `~10.3 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
 
 ## Features
 
 - **Zero dependencies** — pure TypeScript + WebGL1 + Canvas2D glyph atlas
-- **All 9 GlyphArt Studio scenes** (`humanoid_3d`, `ribbons`, `model_3d`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`)
+- **7 procedural scenes**: `humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`. The Studio scene ids `model_3d` and `media_upload` are accepted (so a Studio config can be passed through) but the player has no Three.js, model loader or media input: `model_3d` renders `humanoid_3d` and `media_upload` renders `ribbons`.
 - **All 5 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`)
 - **Multi-pass VFX** — motion trails FBO, separable bloom, RGB chromatic split, ASCII glitch, seamless looping
 - **Embed Pro ergonomics** — `IntersectionObserver` auto-pause offscreen, scroll-reactive phase/orbit, pointer hover boost, and leak-free `destroy()`
@@ -15,7 +15,14 @@ Lightweight, zero-dependency WebGL1 runtime (`~30 KB` minified / `~9.5 KB` gzip)
 
 ## Installation
 
-> **Coming soon.** `@glyphart/player` has not been published to npm yet; the command below will work after the first publish. Until then, build it from this repository (`npm run build:player`).
+> **Not published yet.** `@glyphart/player` is not on npm: the first publish is pending an owner action (see [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md)). The command below will work after that. Until then build it from this repository:
+>
+> ```bash
+> git clone https://github.com/andreafinazziinfo/glyphart-studio.git && cd glyphart-studio
+> npm ci && npm run build:player   # emits packages/player/dist/{index.mjs,index.cjs,index.d.ts}
+> ```
+>
+> Requires Node.js `>= 18` to use the package; building from the repository requires Node.js `>= 22`.
 
 ```bash
 npm install @glyphart/player   # available after the first npm publish
@@ -50,6 +57,10 @@ npm install @glyphart/player   # available after the first npm publish
   style="display:block;width:100%;height:540px;border-radius:16px;overflow:hidden;"
 ></glyph-player>
 ```
+
+Attributes (all observed, so changing one at runtime updates the player): `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`.
+
+Boolean attributes are true when present with no value (or any value other than `false` / `0`). `auto-pause`, `scroll-reactive` and `hover-boost` default to **on**, so to turn one off write `auto-pause="false"`; removing the attribute does not disable it. `seamless-loop` defaults to off. The element also exposes `setOptions(patch)`, `play()` and `pause()`. If WebGL is unavailable the player does nothing (no error is thrown).
 
 ---
 
@@ -192,6 +203,7 @@ addPropertyControls(GlyphArtPlayer, {
 1. Open **Site Settings → Custom Code → Footer Code** (or a Page's **Before `</body>` tag**) and load the element module:
    ```html
    <script type="module">
+     // Works only after @glyphart/player is published to npm; until then host dist/index.mjs yourself
      import { registerGlyphPlayerElement } from 'https://esm.sh/@glyphart/player@6.0.0';
      registerGlyphPlayerElement();
    </script>
@@ -221,10 +233,10 @@ addPropertyControls(GlyphArtPlayer, {
 | `scene` | `GlyphSceneId` | `'humanoid_3d'` | Active procedural/fluid/typography scene |
 | `renderStyle` | `GlyphRenderStyle` | `'ascii'` | `'ascii' \| 'halftone' \| 'pixel' \| 'atkinson' \| 'braille_dots'` |
 | `colors` | `[string, string, string, string]` | `['#1638b8', '#38bdf8', '#a855f7', '#ffffff']` | 4-stop gradient palette (dark → highlight) |
-| `cellSize` | `number` | `8` | Character / dot / mosaic cell width in CSS px |
-| `speed` | `number` | `1.0` | Simulation speed multiplier |
-| `intensity` | `number` | `1.0` | Scene energy / luminance intensity |
-| `bloom` | `number` | `0.55` | Multi-pass bloom intensity (`0..1`) |
+| `cellSize` | `number` | `8` | Character / dot / mosaic cell width in CSS px (clamped to `3..32`) |
+| `speed` | `number` | `1.0` | Simulation speed multiplier (`0..5`) |
+| `intensity` | `number` | `1.0` | Scene energy / luminance intensity (`0.1..3`) |
+| `bloom` | `number` | `0.55` | Multi-pass bloom intensity (`0..1.5`) |
 | `trails` | `number` | `0.25` | Temporal motion trail persistence (`0..0.92`) |
 | `rgbSplit` | `number` | `0.12` | Chromatic aberration amount (`0..1`) |
 | `glitch` | `number` | `0.0` | Row-tear + glyph jitter intensity (`0..1`) |
@@ -234,6 +246,13 @@ addPropertyControls(GlyphArtPlayer, {
 | `scrollReactive` | `boolean` | `true` | Couples page scroll to phase & 3D orbit yaw |
 | `hoverBoost` | `boolean` | `true` | Boosts speed, intensity & bloom on pointer hover |
 | `kineticText` | `string` | `'GLYPHART'` | Text displayed when `scene: 'kinetic_text'` |
+| `ramp` | `string` | 64-level default ramp | Characters ordered from dark to light |
+| `fontStack` | `string` | system monospace stack | CSS font stack used to build the glyph atlas |
+| `interactive` | `boolean` | `true` | Pointer drag orbits the camera / drives fluid scenes |
+| `scale` | `number` | `1.0` | Scene scale multiplier |
+| `edgeDetection` | `boolean` | `true` | Directional Sobel edge glyphs |
+
+`ramp`, `fontStack`, `interactive`, `scale` and `edgeDetection` are options of `mountGlyphPlayer` / `setOptions` only; they have no `<glyph-player>` attribute. Defaults are exported as `DEFAULT_GLYPH_PLAYER_OPTIONS`.
 
 ### `GlyphPlayerHandle`
 
