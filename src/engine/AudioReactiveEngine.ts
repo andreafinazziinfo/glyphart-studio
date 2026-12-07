@@ -1,5 +1,5 @@
 /**
- * Web Audio API Real-Time FFT Analyzer & Pro Audio Engine for GlyphForge ASCII Hub.
+ * Web Audio API Real-Time FFT Analyzer & Pro Audio Engine for GlyphArt Studio.
  * Features:
  * - 2048-point FFT (1024 frequency bins) with sample-rate-calibrated logarithmic bands
  *   (Bass: 20–250 Hz, Mid: 250–2,000 Hz, Treble: 2,000–16,000 Hz)
@@ -11,6 +11,7 @@
  * - Deterministic offline 2048-point FFT band extractor for frame-accurate MP4/GIF exports
  */
 
+import { classifyAudioError, type AudioFailureKind } from '../utils/audioFeedback';
 import type { AudioTelemetry } from '../types/studio';
 
 const FFT_SIZE = 2048;
@@ -201,6 +202,7 @@ export class AudioReactiveEngine {
   private smoothSpectrum: number[] = new Array<number>(SPECTRUM_BARS).fill(0);
   private volume = 1.0;
   private lastError: string | null = null;
+  private lastErrorKind: AudioFailureKind | null = null;
 
   // Beat detection & Auto-BPM state
   private fluxHistory: number[] = [];
@@ -265,9 +267,15 @@ export class AudioReactiveEngine {
     return this.lastError;
   }
 
+  /** Classified reason of the last failed startMic()/startAudioFile() call (null when the last call succeeded). */
+  public getLastErrorKind(): AudioFailureKind | null {
+    return this.lastErrorKind;
+  }
+
   public async startMic(): Promise<boolean> {
     this.stop();
     this.lastError = null;
+    this.lastErrorKind = null;
     try {
       if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
         throw new Error('Microphone capture is not supported in this browser.');
@@ -286,6 +294,7 @@ export class AudioReactiveEngine {
     } catch (err) {
       this.stop();
       this.lastError = formatAudioError(err, 'Failed to start microphone input.');
+      this.lastErrorKind = classifyAudioError(err, 'mic');
       return false;
     }
   }
@@ -293,6 +302,7 @@ export class AudioReactiveEngine {
   public async startAudioFile(file: File): Promise<boolean> {
     this.stop();
     this.lastError = null;
+    this.lastErrorKind = null;
     try {
       this.ensureContext();
       const url = URL.createObjectURL(file);
@@ -319,6 +329,7 @@ export class AudioReactiveEngine {
     } catch (err) {
       this.stop();
       this.lastError = formatAudioError(err, `Failed to load or play audio file "${file.name}".`);
+      this.lastErrorKind = classifyAudioError(err, 'file');
       return false;
     }
   }

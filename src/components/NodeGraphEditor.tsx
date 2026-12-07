@@ -81,6 +81,8 @@ export interface NodeGraphEditorProps {
   snapshotGetterRef?: React.MutableRefObject<(() => NodeGraphSnapshot) | null>;
   getSnapshotRef?: React.MutableRefObject<(() => NodeGraphSnapshot) | null>;
   onSnapshotChange?: (snapshot: NodeGraphSnapshot) => void;
+  /** Lightweight dirty signal (no serialization) fired after nodes/edges change; used to trigger autosave. */
+  onContentChange?: () => void;
   restoredSnapshot?: NodeGraphRestoredSnapshot | null;
 }
 
@@ -466,7 +468,7 @@ const NODE_RECIPES: NodeRecipe[] = [
       dithering: false,
       temporalSmooth: 0.2,
       colorMode: 'palette',
-      paletteId: 'plety_cosmic',
+      paletteId: 'glyphart_cosmic',
       colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
     },
   },
@@ -865,7 +867,7 @@ const SourceNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
         id="out"
         type="source"
         position={Position.Right}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
     </NodeCardShell>
   );
@@ -908,7 +910,7 @@ const GeometryWarpNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }
         id="in"
         type="target"
         position={Position.Left}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
 
       {!geometryConnected && (
@@ -965,7 +967,7 @@ const GeometryWarpNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }
         id="out"
         type="source"
         position={Position.Right}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
     </NodeCardShell>
   );
@@ -1150,7 +1152,7 @@ const AudioFftRouterNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected
         id="out"
         type="source"
         position={Position.Right}
-        className="plety-handle plety-handle-purple"
+        className="glyphart-handle glyphart-handle-purple"
       />
     </NodeCardShell>
   );
@@ -1194,14 +1196,14 @@ const ProVfxStackNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         type="target"
         position={Position.Left}
         style={{ top: '34%' }}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
       <Handle
         id="audio-in"
         type="target"
         position={Position.Left}
         style={{ top: '78%' }}
-        className="plety-handle plety-handle-purple"
+        className="glyphart-handle glyphart-handle-purple"
       />
 
       {!vfxConnected && (
@@ -1275,7 +1277,7 @@ const ProVfxStackNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         id="out"
         type="source"
         position={Position.Right}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
     </NodeCardShell>
   );
@@ -1316,7 +1318,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         id="in"
         type="target"
         position={Position.Left}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
 
       {/* v4.0 Motore Stile GPU Quick Selector */}
@@ -1428,7 +1430,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         id="out"
         type="source"
         position={Position.Right}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
     </NodeCardShell>
   );
@@ -1527,7 +1529,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         id="in"
         type="target"
         position={Position.Left}
-        className="plety-handle plety-handle-sky"
+        className="glyphart-handle glyphart-handle-sky"
       />
 
       <div className="space-y-1">
@@ -1907,7 +1909,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
           id="out"
           type="source"
           position={Position.Right}
-          className="plety-handle plety-handle-emerald"
+          className="glyphart-handle glyphart-handle-emerald"
         />
       </NodeCardShell>
     );
@@ -2123,6 +2125,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
   snapshotGetterRef,
   getSnapshotRef,
   onSnapshotChange,
+  onContentChange,
   restoredSnapshot,
 }) => {
   const { fitView } = useReactFlow();
@@ -2183,11 +2186,24 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
     onSnapshotChangeRef.current = onSnapshotChange;
   }, [onSnapshotChange]);
 
+  const onContentChangeRef = useRef(onContentChange);
+  const contentChangeSkippedRef = useRef(false);
+  useEffect(() => {
+    onContentChangeRef.current = onContentChange;
+  }, [onContentChange]);
+
   useEffect(() => {
     nodesRef.current = nodes;
     edgesRef.current = edges;
-    if (!onSnapshotChangeRef.current) return;
-    onSnapshotChangeRef.current(serializeNodeGraphSnapshot(nodes, edges));
+    if (onSnapshotChangeRef.current) {
+      onSnapshotChangeRef.current(serializeNodeGraphSnapshot(nodes, edges));
+    }
+    // Skip the initial mount: only real edits mark the project dirty.
+    if (!contentChangeSkippedRef.current) {
+      contentChangeSkippedRef.current = true;
+      return;
+    }
+    onContentChangeRef.current?.();
   }, [nodes, edges]);
 
   const getSnapshot = useCallback(
@@ -2666,62 +2682,62 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
     <div className="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
       {/* Scoped dark React Flow theme & glowing handle/edge aesthetics */}
       <style>{`
-        .plety-node-flow .react-flow__node {
+        .glyphart-node-flow .react-flow__node {
           background: transparent;
           border: none;
           padding: 0;
         }
-        .plety-node-flow .react-flow__handle.plety-handle {
+        .glyphart-node-flow .react-flow__handle.glyphart-handle {
           width: 12px;
           height: 12px;
           border-radius: 999px;
           border: 2px solid #05060a;
           transition: transform 150ms ease, box-shadow 150ms ease;
         }
-        .plety-node-flow .react-flow__handle.plety-handle-sky {
+        .glyphart-node-flow .react-flow__handle.glyphart-handle-sky {
           background: #38bdf8;
           box-shadow: 0 0 12px rgba(56, 189, 248, 0.9), 0 0 4px #ffffff;
         }
-        .plety-node-flow .react-flow__handle.plety-handle-purple {
+        .glyphart-node-flow .react-flow__handle.glyphart-handle-purple {
           background: #a855f7;
           box-shadow: 0 0 12px rgba(168, 85, 247, 0.9), 0 0 4px #ffffff;
         }
-        .plety-node-flow .react-flow__handle.plety-handle-emerald {
+        .glyphart-node-flow .react-flow__handle.glyphart-handle-emerald {
           background: #34d399;
           box-shadow: 0 0 12px rgba(52, 211, 153, 0.9), 0 0 4px #ffffff;
         }
-        .plety-node-flow .react-flow__handle.plety-handle:hover {
+        .glyphart-node-flow .react-flow__handle.glyphart-handle:hover {
           transform: scale(1.3);
         }
-        .plety-node-flow .react-flow__edge.selected .react-flow__edge-path {
+        .glyphart-node-flow .react-flow__edge.selected .react-flow__edge-path {
           stroke: #ffffff !important;
           stroke-width: 3.2px !important;
           filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.9)) !important;
         }
-        .plety-node-flow .react-flow__connection-path {
+        .glyphart-node-flow .react-flow__connection-path {
           stroke: #38bdf8;
           stroke-width: 2.5;
           filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
         }
-        .plety-node-flow .react-flow__controls {
+        .glyphart-node-flow .react-flow__controls {
           background: rgba(10, 13, 22, 0.92);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 12px;
           overflow: hidden;
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
         }
-        .plety-node-flow .react-flow__controls-button {
+        .glyphart-node-flow .react-flow__controls-button {
           background: transparent;
           border-bottom: 1px solid rgba(255, 255, 255, 0.08);
           color: rgba(255, 255, 255, 0.72);
           fill: rgba(255, 255, 255, 0.72);
         }
-        .plety-node-flow .react-flow__controls-button:hover {
+        .glyphart-node-flow .react-flow__controls-button:hover {
           background: rgba(56, 189, 248, 0.16);
           color: #ffffff;
           fill: #ffffff;
         }
-        .plety-node-flow .react-flow__minimap {
+        .glyphart-node-flow .react-flow__minimap {
           background: rgba(8, 10, 18, 0.92);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 12px;
@@ -2832,7 +2848,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
       </div>
 
       {/* Interactive Node Flow Canvas */}
-      <div className="relative flex-1 min-h-0 plety-node-flow">
+      <div className="relative flex-1 min-h-0 glyphart-node-flow">
         {/* Subtle ambient cosmic glow */}
         <div
           className="pointer-events-none absolute inset-0"

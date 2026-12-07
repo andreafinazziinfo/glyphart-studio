@@ -1,10 +1,13 @@
-import type { GlyphProjectFile } from '../types/project';
+import { GLYPH_FORMAT, LEGACY_GLYPH_FORMAT, type GlyphProjectFile } from '../types/project';
 
-const DB_NAME = 'glyphforge_autosave_v1';
+const DB_NAME = 'glyphart_autosave_v1';
+/** Legacy (GlyphForge-era) names: read-only fallbacks, never modified or deleted by the migration. */
+const LEGACY_DB_NAME = 'glyphforge_autosave_v1';
+const LEGACY_LOCAL_STORAGE_KEY = 'glyphforge_autosave_v1:latest';
 const DB_VERSION = 1;
 const STORE_NAME = 'projects';
 const LATEST_KEY = 'latest';
-const LOCAL_STORAGE_KEY = 'glyphforge_autosave_v1:latest';
+const LOCAL_STORAGE_KEY = 'glyphart_autosave_v1:latest';
 
 export interface AutosaveEntry {
   savedAt: number;
@@ -22,7 +25,8 @@ function isValidAutosaveEntry(value: unknown): value is AutosaveEntry {
   }
   if (!isRecord(value.project)) return false;
   return (
-    value.project.format === 'glyphforge-project' &&
+    (value.project.format === GLYPH_FORMAT ||
+      (value.project.format as unknown) === LEGACY_GLYPH_FORMAT) &&
     isRecord(value.project.config)
   );
 }
@@ -49,17 +53,36 @@ function getLocalStorage(): Storage | null {
   return null;
 }
 
-function openAutosaveDb(factory: IDBFactory): Promise<IDBDatabase> {
+/** Normalises an entry written by an older version (legacy `format` identifier) to the current shape. */
+function normalizeAutosaveEntry(entry: AutosaveEntry): AutosaveEntry {
+  if (entry.project.format === GLYPH_FORMAT) return entry;
+  return { ...entry, project: { ...entry.project, format: GLYPH_FORMAT } };
+}
+
+function openAutosaveDb(
+  factory: IDBFactory,
+  dbName: string = DB_NAME,
+  createIfMissing = true
+): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let req: IDBOpenDBRequest;
     try {
-      req = factory.open(DB_NAME, DB_VERSION);
+      req = factory.open(dbName, DB_VERSION);
     } catch (err) {
       reject(err);
       return;
     }
 
     req.onupgradeneeded = () => {
+      if (!createIfMissing) {
+        // The database did not exist: do not leave an empty legacy database behind.
+        try {
+          req.transaction?.abort();
+        } catch {
+          // ignore
+        }
+        return;
+      }
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE_NAME)) {
         db.createObjectStore(STORE_NAME);
@@ -110,13 +133,15 @@ async function saveToIndexedDb(entry: AutosaveEntry): Promise<boolean> {
   }
 }
 
-async function loadFromIndexedDb(): Promise<AutosaveEntry | null> {
+async function loadFromIndexedDb(legacy = false): Promise<AutosaveEntry | null> {
   const factory = getIndexedDb();
   if (!factory) return null;
 
   let db: IDBDatabase | null = null;
   try {
-    db = await openAutosaveDb(factory);
+    db = legacy
+      ? await openAutosaveDb(factory, LEGACY_DB_NAME, false)
+      : await openAutosaveDb(factory);
     const activeDb = db;
     const raw = await new Promise<unknown>((resolve, reject) => {
       const tx = activeDb.transaction(STORE_NAME, 'readonly');
@@ -125,7 +150,7 @@ async function loadFromIndexedDb(): Promise<AutosaveEntry | null> {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error ?? new Error('IndexedDB read request failed.'));
     });
-    return isValidAutosaveEntry(raw) ? raw : null;
+    return isValidAutosaveEntry(raw) ? normalizeAutosaveEntry(raw) : null;
   } catch {
     return null;
   } finally {
@@ -179,14 +204,14 @@ function saveToLocalStorage(entry: AutosaveEntry): boolean {
   }
 }
 
-function loadFromLocalStorage(): AutosaveEntry | null {
+function loadFromLocalStorage(key: string = LOCAL_STORAGE_KEY): AutosaveEntry | null {
   const storage = getLocalStorage();
   if (!storage) return null;
   try {
-    const raw = storage.getItem(LOCAL_STORAGE_KEY);
+    const raw = storage.getItem(key);
     if (!raw) return null;
     const parsed: unknown = JSON.parse(raw);
-    return isValidAutosaveEntry(parsed) ? parsed : null;
+    return isValidAutosaveEntry(parsed) ? normalizeAutosaveEntry(parsed) : null;
   } catch {
     return null;
   }
@@ -203,7 +228,7 @@ function clearFromLocalStorage(): void {
 }
 
 /**
- * Persists the latest GlyphProjectFile snapshot to IndexedDB (`glyphforge_autosave_v1` / `projects` / `'latest'`),
+ * Persists the latest GlyphProjectFile snapshot to IndexedDB (`glyphart_autosave_v1` / `projects` / `'latest'`),
  * automatically falling back to `localStorage` when IndexedDB is unavailable or fails.
  */
 export async function saveAutosaveProject(project: GlyphProjectFile): Promise<boolean> {
@@ -230,7 +255,14 @@ export async function loadAutosaveProject(): Promise<AutosaveEntry | null> {
     return idbEntry;
   }
 
-  return loadFromLocalStorage();
+  const lsEntry = loadFromLocalStorage();
+  if (lsEntry) {
+    return lsEntry;
+  }
+
+  // One-time migration path: fall back to data written by pre-rename versions (left untouched);
+  // the next autosave writes it under the new names.
+  return (await loadFromIndexedDb(true)) ?? loadFromLocalStorage(LEGACY_LOCAL_STORAGE_KEY);
 }
 
 /**

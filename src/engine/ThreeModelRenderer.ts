@@ -426,7 +426,7 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
 }
 
 /**
- * Offscreen Three.js 3D Studio Renderer for Plety ASCII Hub 3.0.
+ * Offscreen Three.js 3D Studio Renderer for GlyphArt Studio.
  * Renders a built-in articulated Cyber-Humanoid OR user-uploaded .vrm / .glb / .gltf / .obj
  * with RoomEnvironment PBR IBL, Draco/Meshopt decoding, dynamic 3-point studio lighting,
  * VRM humanoid posing & audio lip-sync, animation clip switching, depth fog,
@@ -500,7 +500,9 @@ export class ThreeModelRenderer {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
     this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // three.js >= r186 removed PCFSoftShadowMap: PCFShadowMap now does filtered (Vogel-disk) PCF and
+    // its softness is controlled by `light.shadow.radius` (set below).
+    this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
     this.scene = new THREE.Scene();
 
@@ -534,6 +536,7 @@ export class ThreeModelRenderer {
     this.keyLight.shadow.camera.bottom = -shadowBound;
     this.keyLight.shadow.bias = -0.0005;
     this.keyLight.shadow.normalBias = 0.02;
+    this.keyLight.shadow.radius = 3; // soft penumbra (PCF filter radius in shadow-map texels)
     this.scene.add(this.keyLight);
 
     this.rimCyan = new THREE.DirectionalLight(0x38bdf8, 2.1);

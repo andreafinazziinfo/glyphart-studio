@@ -34,10 +34,10 @@ import {
 } from '../utils/projectCodec';
 import {
   getPostMessageAllowedOrigins,
-  installGlyphForgeAiApi,
+  installGlyphArtAiApi,
   normalizeOrigin,
   setPostMessageAllowedOrigins,
-  type GlyphForgeAutomationHooks,
+  type GlyphArtAutomationHooks,
 } from '../utils/aiAutomationApi';
 import { GLYPH_PROJECT_VERSION } from '../types/project';
 
@@ -74,7 +74,7 @@ describe('config validation (mergeStudioConfig / sanitizeStudioConfigPatch)', ()
 
     const cfg = mergeStudioConfig({ ...TEMPLATES[7].config, kineticText: 'ROUND TRIP' });
     const raw = serializeGlyphProject({
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: GLYPH_PROJECT_VERSION,
       name: 'rt',
       savedAt: 1,
@@ -188,12 +188,12 @@ describe('config validation (mergeStudioConfig / sanitizeStudioConfigPatch)', ()
   });
 
   it('rejects oversized .glyph payloads and sanitises project names (evil.glyph / esc.glyph)', () => {
-    const huge = `{"format":"glyphforge-project","version":1,"name":"${'a'.repeat(LIMITS.MAX_GLYPH_BYTES + 1)}"}`;
+    const huge = `{"format":"glyphart-project","version":1,"name":"${'a'.repeat(LIMITS.MAX_GLYPH_BYTES + 1)}"}`;
     const res = parseGlyphProject(huge);
     expect(res.ok).toBe(false);
 
     const evil = parseGlyphProject(
-      '{"format":"glyphforge-project","version":1,"name":"</title><script>alert(1)</script>","config":{"sceneId":"x\\"><script>1</script>","colors":["\\"><img src=x onerror=alert(1)>"]}}'
+      '{"format":"glyphart-project","version":1,"name":"</title><script>alert(1)</script>","config":{"sceneId":"x\\"><script>1</script>","colors":["\\"><img src=x onerror=alert(1)>"]}}'
     );
     expect(evil.ok).toBe(true);
     if (evil.ok) {
@@ -201,7 +201,7 @@ describe('config validation (mergeStudioConfig / sanitizeStudioConfigPatch)', ()
       expect(Object.keys(evil.project.config)).not.toContain('sceneId');
     }
     const esc = parseGlyphProject(
-      '{"format":"glyphforge-project","version":1,"name":"a\\u001b]0;PWNED\\u0007b\\u001b[2Jc","config":{}}'
+      '{"format":"glyphart-project","version":1,"name":"a\\u001b]0;PWNED\\u0007b\\u001b[2Jc","config":{}}'
     );
     expect(esc.ok && esc.project.name).toBe('a]0;PWNEDb[2Jc');
   });
@@ -306,11 +306,11 @@ describe('postMessage bridge origin policy', () => {
   let storage: Map<string, string>;
   const originalStorage = (globalThis as { localStorage?: unknown }).localStorage;
 
-  const hooks = (): GlyphForgeAutomationHooks =>
+  const hooks = (): GlyphArtAutomationHooks =>
     ({
       getState: () => ({ workspace: 'studio', config: DEFAULT_CONFIG, sceneObjects: [], keyframes: [], timelineDuration: 8 }),
       setConfig: () => undefined,
-    }) as unknown as GlyphForgeAutomationHooks;
+    }) as unknown as GlyphArtAutomationHooks;
 
   beforeEach(() => {
     listeners = new Set();
@@ -341,7 +341,7 @@ describe('postMessage bridge origin policy', () => {
   }
 
   it('same-origin is accepted and the reply targets the sender origin (never "*")', () => {
-    const un = installGlyphForgeAiApi(hooks());
+    const un = installGlyphArtAiApi(hooks());
     const replies = send('https://studio.test');
     expect(replies).toHaveLength(1);
     expect(replies[0].target).toBe('https://studio.test');
@@ -350,7 +350,7 @@ describe('postMessage bridge origin policy', () => {
   });
 
   it('cross-origin, opaque ("null") and missing origins are ignored silently', () => {
-    const un = installGlyphForgeAiApi(hooks());
+    const un = installGlyphArtAiApi(hooks());
     expect(send('https://evil.example')).toHaveLength(0);
     expect(send('null')).toHaveLength(0);
     expect(send('')).toHaveLength(0);
@@ -360,7 +360,7 @@ describe('postMessage bridge origin policy', () => {
   });
 
   it('opt-in origins (option or persisted allowlist) are accepted and replied to precisely', () => {
-    const un = installGlyphForgeAiApi(hooks(), { allowedOrigins: ['https://agent.example/'] });
+    const un = installGlyphArtAiApi(hooks(), { allowedOrigins: ['https://agent.example/'] });
     expect(send('https://agent.example')[0].target).toBe('https://agent.example');
     expect(send('https://other.example')).toHaveLength(0);
 
@@ -392,7 +392,7 @@ describe('cli-render ANSI sanitisation (esc.glyph)', () => {
     expect(mod.stripControlChars('a\u001b]0;x\u0007b\u009bc\u2028d')).toBe('a]0;xbcd');
 
     const raw = JSON.stringify({
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: 1,
       name: 'a\u001b]0;PWNED\u0007b\u001b[2Jc',
       config: { kineticText: 'k\u001b[31m', layers: [{ id: 'x', name: 'l\u001b[2J', scene: 'ribbons', blendMode: 'add' }] },

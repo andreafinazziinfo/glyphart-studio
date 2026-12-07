@@ -74,8 +74,8 @@ export const ASCII_RAMPS: Record<
 
 export const PALETTE_PRESETS: PalettePreset[] = [
   {
-    id: 'plety_cosmic',
-    name: 'Plety Cosmic',
+    id: 'glyphart_cosmic',
+    name: 'GlyphArt Cosmic',
     colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
   },
   {
@@ -256,7 +256,7 @@ export const DEFAULT_CONFIG: StudioConfig = {
   temporalSmooth: 0.15,
 
   colorMode: 'palette',
-  paletteId: 'plety_cosmic',
+  paletteId: 'glyphart_cosmic',
   colors: ['#1638b8', '#38bdf8', '#a855f7', '#ffffff'],
   contrast: 1.12,
   brightness: 0.0,

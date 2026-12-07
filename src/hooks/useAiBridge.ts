@@ -1,29 +1,29 @@
 import { useEffect, useRef } from 'react';
 import {
-  GlyphForgeAutomationHooks,
-  installGlyphForgeAiApi,
+  GlyphArtAutomationHooks,
+  installGlyphArtAiApi,
 } from '../utils/aiAutomationApi';
 
 /**
- * Installs `window.__GLYPHFORGE__` and the allowlisted `postMessage` RPC bridge once on mount,
+ * Installs `window.__GLYPHART__` and the allowlisted `postMessage` RPC bridge once on mount,
  * delegating every call through a ref-backed dispatcher that always reads fresh React state.
  */
-export function useAiBridge(hooks: GlyphForgeAutomationHooks): void {
-  const hooksRef = useRef<GlyphForgeAutomationHooks | null>(null);
+export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
+  const hooksRef = useRef<GlyphArtAutomationHooks | null>(null);
 
   useEffect(() => {
     hooksRef.current = hooks;
   }, [hooks]);
 
   useEffect(() => {
-    const requireHooks = (): GlyphForgeAutomationHooks => {
+    const requireHooks = (): GlyphArtAutomationHooks => {
       if (!hooksRef.current) {
-        throw new Error('GlyphForge Studio hooks are not initialized yet.');
+        throw new Error('GlyphArt Studio hooks are not initialized yet.');
       }
       return hooksRef.current;
     };
 
-    return installGlyphForgeAiApi({
+    return installGlyphArtAiApi({
       getState: () => requireHooks().getState(),
       setConfig: (patch) => requireHooks().setConfig(patch),
       setWorkspace: (mode) => requireHooks().setWorkspace(mode),

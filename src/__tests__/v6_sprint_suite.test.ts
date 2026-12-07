@@ -101,10 +101,10 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
     expect(sampleAt1s?.patch.colors).toBeUndefined();
   });
 
-  it('generates 5-layer cached-uniform CodeExporter bundles with clean GlyphForge branding', () => {
+  it('generates 5-layer cached-uniform CodeExporter bundles with clean GlyphArt branding', () => {
     const multiLayerCfg = {
       ...DEFAULT_CONFIG,
-      kineticText: 'GLYPHFORGE',
+      kineticText: 'GLYPHART',
       layers: [
         {
           id: 'l1',
@@ -152,7 +152,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
 
   it('preserves custom Paint cols & rows in .glyph projectCodec and clamps out-of-range values', () => {
     const project: GlyphProjectFile = {
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: GLYPH_PROJECT_VERSION,
       name: 'PaintResizeTest',
       savedAt: Date.now(),
@@ -220,7 +220,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
 
     try {
       const proj: GlyphProjectFile = {
-        format: 'glyphforge-project',
+        format: 'glyphart-project',
         version: GLYPH_PROJECT_VERSION,
         name: 'AutosaveCheck',
         savedAt: 1700000001000,
@@ -338,12 +338,12 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
       }) => Promise<{ ok: boolean; format: string; output: string; outPath?: string | null }>;
     }>('../../packages/mcp-bridge/cli-render.mjs');
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'glyphforge-cli-'));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'glyphart-cli-'));
     const inputPath = path.join(tmpDir, 'demo.glyph');
     const outSvgPath = path.join(tmpDir, 'demo.svg');
 
     const proj: GlyphProjectFile = {
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: GLYPH_PROJECT_VERSION,
       name: 'CLI Wolf Demo',
       savedAt: Date.now(),

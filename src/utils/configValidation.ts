@@ -264,7 +264,8 @@ export function sanitizeStudioConfigPatch(raw: unknown): Partial<StudioConfig> {
     raw.paletteId.length <= LIMITS.MAX_PALETTE_ID &&
     SAFE_ID.test(raw.paletteId)
   ) {
-    out.paletteId = raw.paletteId;
+    // Legacy palette id from pre-rename projects / presets / #preset links.
+    out.paletteId = raw.paletteId === 'plety_cosmic' ? 'glyphart_cosmic' : raw.paletteId;
   }
   const colors = sanitizeColors(raw.colors);
   if (colors) out.colors = colors;

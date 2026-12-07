@@ -120,7 +120,7 @@ export function buildKineticTextCanvas(text: string): HTMLCanvasElement {
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  const label = (text.trim() || 'PLETY').slice(0, 24);
+  const label = (text.trim() || 'GLYPHART').slice(0, 24);
   const len = label.length;
   const fontSize = Math.max(76, Math.min(220, Math.floor(860 / Math.max(len * 0.62, 1))));
 

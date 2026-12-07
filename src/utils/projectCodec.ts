@@ -1,6 +1,8 @@
 import { DEFAULT_CONFIG } from '../data/presets';
 import {
   GLYPH_PROJECT_VERSION,
+  GLYPH_FORMAT,
+  LEGACY_GLYPH_FORMAT,
   type GlyphProjectFile,
   type NodeGraphProjectSnapshot,
   type PaintProjectSnapshot,
@@ -97,7 +99,7 @@ function sanitizeProjectFilename(rawName: string): string {
     .replace(/[^a-zA-Z0-9._-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^[-.]+|[-.]+$/g, '');
-  return `${safe || 'glyphforge-project'}.glyph`;
+  return `${safe || 'glyphart-project'}.glyph`;
 }
 
 /**
@@ -160,11 +162,11 @@ export function parseGlyphProject(
     };
   }
 
-  if (parsed.format === 'glyphforge-project') {
+  if (parsed.format === GLYPH_FORMAT || parsed.format === LEGACY_GLYPH_FORMAT) {
     const name =
       typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? cleanText(parsed.name.trim(), 120) || 'Progetto GlyphForge'
-        : 'Progetto GlyphForge';
+        ? cleanText(parsed.name.trim(), 120) || 'Progetto GlyphArt'
+        : 'Progetto GlyphArt';
     const savedAt =
       typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt)
         ? parsed.savedAt
@@ -174,7 +176,7 @@ export function parseGlyphProject(
     );
 
     const project: GlyphProjectFile = {
-      format: 'glyphforge-project',
+      format: GLYPH_FORMAT,
       version: GLYPH_PROJECT_VERSION,
       name,
       savedAt,
@@ -202,7 +204,7 @@ export function parseGlyphProject(
         : 'Progetto Importato (Legacy)';
 
     const project: GlyphProjectFile = {
-      format: 'glyphforge-project',
+      format: GLYPH_FORMAT,
       version: GLYPH_PROJECT_VERSION,
       name: legacyName,
       savedAt: Date.now(),
@@ -234,7 +236,7 @@ export function downloadGlyphProject(
   project: GlyphProjectFile,
   filename?: string
 ): void {
-  const safeName = sanitizeProjectFilename(filename ?? project.name ?? 'glyphforge-project');
+  const safeName = sanitizeProjectFilename(filename ?? project.name ?? 'glyphart-project');
   const json = serializeGlyphProject(project);
   const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);

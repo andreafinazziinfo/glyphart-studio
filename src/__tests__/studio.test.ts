@@ -12,6 +12,14 @@ import {
   lerpHex,
 } from '../data/presets';
 import { TEMPLATES } from '../data/templates';
+import { classifyAudioError, describeAudioFailure } from '../utils/audioFeedback';
+import { loadAutosaveProject } from '../utils/autosaveDb';
+import { parseGlyphProject } from '../utils/projectCodec';
+import {
+  LEGACY_PRESETS_STORAGE_KEY,
+  PRESETS_STORAGE_KEY,
+  readWithLegacyFallback,
+} from '../utils/storageMigration';
 import { normalizeRamp64 } from '../engine/glyphAtlas';
 import {
   buildTerminalShellScript,
@@ -95,7 +103,7 @@ describe('Shareable URL Preset Codec', () => {
       renderStyle: 'halftone' as const,
       kaleidoscope: 6,
       glitch: 0.44,
-      kineticText: 'GLYPHFORGE',
+      kineticText: 'GLYPHART',
       colors: ['#112233', '#38bdf8', '#a855f7', '#ffffff'] as [string, string, string, string],
     };
     const encoded = encodeConfigToHash(custom);
@@ -106,7 +114,7 @@ describe('Shareable URL Preset Codec', () => {
     expect(decoded?.renderStyle).toBe('halftone');
     expect(decoded?.kaleidoscope).toBe(6);
     expect(decoded?.glitch).toBe(0.44);
-    expect(decoded?.kineticText).toBe('GLYPHFORGE');
+    expect(decoded?.kineticText).toBe('GLYPHART');
     expect(decoded?.colors).toEqual(custom.colors);
   });
 
@@ -215,7 +223,7 @@ describe('v5.0 Sprint 1: Unified .glyph Project Codec & Legacy JSON Fallback', (
     const { serializeGlyphProject, parseGlyphProject } = await import('../utils/projectCodec');
     const { GLYPH_PROJECT_VERSION } = await import('../types/project');
     const serialized = serializeGlyphProject({
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: GLYPH_PROJECT_VERSION,
       name: 'cyber_demo',
       savedAt: 1700000000000,
@@ -395,10 +403,104 @@ describe('v5.0 Sprint 2-6: Faithful CodeExporter (GLSL + Multi-Layer + Seamless 
     midi.dispose();
   });
 
-  it('exports mountGlyphPlayer & registerGlyphPlayerElement from standalone @glyphforge/player package', async () => {
+  it('exports mountGlyphPlayer & registerGlyphPlayerElement from standalone @glyphart/player package', async () => {
     const playerMod = await import('../../packages/player/index');
     expect(typeof playerMod.mountGlyphPlayer).toBe('function');
     expect(typeof playerMod.registerGlyphPlayerElement).toBe('function');
     expect(playerMod.DEFAULT_GLYPH_PLAYER_OPTIONS.renderStyle).toBe('ascii');
+  });
+});
+
+describe('GlyphForge/Plety -> GlyphArt rename: backward compatibility (ADR-006)', () => {
+  it('still imports a .glyph written by an old version (format "glyphforge-project")', () => {
+    const oldPayload = JSON.stringify({
+      format: 'glyphforge-project',
+      version: '5.0',
+      name: 'Vecchio Progetto',
+      savedAt: 1700000000000,
+      config: { ...DEFAULT_CONFIG, paletteId: 'plety_cosmic', kineticText: 'PLETY' },
+      timeline: { duration: 8, keyframes: [] },
+      sceneObjects: [],
+      paint: { frames: [{ id: 'f1', layers: [] }], fps: 8, activeFrameIdx: 0 },
+      nodeGraph: { nodes: [], edges: [] },
+    });
+    const res = parseGlyphProject(oldPayload);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.isLegacyConfig).toBe(false);
+      expect(res.project.format).toBe('glyphart-project');
+      expect(res.project.name).toBe('Vecchio Progetto');
+      expect(res.project.config.paletteId).toBe('glyphart_cosmic');
+      expect(res.project.paint?.fps).toBe(8);
+      expect(res.project.timeline.duration).toBe(8);
+    }
+  });
+
+  it('new exports use the glyphart-project format and re-import cleanly', () => {
+    const res = parseGlyphProject(
+      JSON.stringify({ format: 'glyphart-project', version: '5.0', config: { ...DEFAULT_CONFIG } })
+    );
+    expect(res.ok).toBe(true);
+  });
+
+  it('migrates presets from the legacy localStorage key once, keeping the old entry untouched', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => (store.has(k) ? (store.get(k) as string) : null),
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
+    store.set(LEGACY_PRESETS_STORAGE_KEY, '[{"id":"p1"}]');
+    expect(readWithLegacyFallback(storage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY)).toBe('[{"id":"p1"}]');
+    expect(store.get(PRESETS_STORAGE_KEY)).toBe('[{"id":"p1"}]');
+    expect(store.get(LEGACY_PRESETS_STORAGE_KEY)).toBe('[{"id":"p1"}]');
+    // New key wins once present.
+    store.set(PRESETS_STORAGE_KEY, '[{"id":"p2"}]');
+    expect(readWithLegacyFallback(storage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY)).toBe('[{"id":"p2"}]');
+    expect(PRESETS_STORAGE_KEY).toBe('glyphart_presets_v1');
+    expect(LEGACY_PRESETS_STORAGE_KEY).toBe('plety_ascii_hub_presets_v3');
+  });
+
+  it('returns null when neither key exists', () => {
+    const storage = { getItem: () => null, setItem: () => {} };
+    expect(readWithLegacyFallback(storage, 'a', 'b')).toBeNull();
+  });
+
+  it('reads a legacy autosave entry (old localStorage key + old format) without touching it', async () => {
+    const store = new Map<string, string>();
+    (globalThis as { localStorage?: unknown }).localStorage = {
+      getItem: (k: string) => (store.has(k) ? (store.get(k) as string) : null),
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    };
+    try {
+      const legacyJson = JSON.stringify({
+        savedAt: 123,
+        project: { format: 'glyphforge-project', version: '5.0', name: 'x', savedAt: 1, config: DEFAULT_CONFIG,
+          timeline: { duration: 5, keyframes: [] }, sceneObjects: [], paint: null, nodeGraph: null },
+      });
+      store.set('glyphforge_autosave_v1:latest', legacyJson);
+      const entry = await loadAutosaveProject();
+      expect(entry?.project.format).toBe('glyphart-project');
+      expect(entry?.savedAt).toBe(123);
+      expect(store.get('glyphforge_autosave_v1:latest')).toBe(legacyJson);
+    } finally {
+      delete (globalThis as { localStorage?: unknown }).localStorage;
+    }
+  });
+});
+
+describe('Audio failure feedback messages (TD-009)', () => {
+  it('classifies microphone and file errors and builds a visible message', () => {
+    const denied = Object.assign(new Error('x'), { name: 'NotAllowedError' });
+    expect(classifyAudioError(denied, 'mic')).toBe('denied');
+    expect(describeAudioFailure('denied', 'mic')).toMatch(/Microfono negato/);
+    expect(classifyAudioError(Object.assign(new Error('x'), { name: 'NotFoundError' }), 'mic')).toBe('no_device');
+    expect(describeAudioFailure('no_device', 'mic')).toMatch(/Nessun microfono/);
+    expect(classifyAudioError(new Error('Microphone capture is not supported in this browser.'), 'mic')).toBe('unsupported');
+    expect(describeAudioFailure('unsupported', 'mic')).toMatch(/non supportata/);
+    const decode = Object.assign(new Error('The element has no supported sources.'), { name: 'NotSupportedError' });
+    expect(classifyAudioError(decode, 'file')).toBe('decode');
+    expect(describeAudioFailure('decode', 'file', 'rotto.mp3')).toMatch(/"rotto\.mp3"/);
+    expect(classifyAudioError(new Error('boom'), 'mic')).toBe('other');
   });
 });

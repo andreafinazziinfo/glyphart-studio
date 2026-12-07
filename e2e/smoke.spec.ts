@@ -138,7 +138,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('v6.0 AI automation API (__GLYPHFORGE__), 5-layer stack, 3D sculpture, GLSL, and AI Copilot', async ({
+  test('v6.0 AI automation API (__GLYPHART__), 5-layer stack, 3D sculpture, GLSL, and AI Copilot', async ({
     page,
   }) => {
     const pageErrors: string[] = [];
@@ -147,7 +147,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
 
     const apiReport = await page.evaluate(() => {
-      const api = window.__GLYPHART__ ?? window.__GLYPHFORGE__;
+      const api = window.__GLYPHART__ ?? window.__GLYPHART__;
       if (!api) return { present: false };
       const caps = api.listCapabilities();
       const scOk = api.selectSculpture('wolf_lowpoly');
@@ -199,7 +199,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     expect(apiReport.methods).toBe(18);
     expect(apiReport.scOk).toBe(true);
     expect(apiReport.shaderOk).toBe(true);
-    expect(apiReport.exportedFormat).toBe('glyphforge-project');
+    expect(apiReport.exportedFormat).toBe('glyphart-project');
     expect(apiReport.pngOk).toBe(true);
     expect(apiReport.svgOk).toBe(true);
     expect(apiReport.ansiOk).toBe(true);

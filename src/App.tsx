@@ -59,11 +59,18 @@ import { WebcamVisionEngine } from './engine/WebcamVisionEngine';
 import { loadCustomFontFile } from './engine/glyphAtlas';
 import { useAiBridge } from './hooks/useAiBridge';
 import { useAutosave } from './hooks/useAutosave';
+import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
+import { describeAudioFailure } from './utils/audioFeedback';
 import {
   TimelineSampleResult,
   sampleTimelineAt,
 } from './hooks/useTimeline';
-import { GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/project';
+import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/project';
+import {
+  LEGACY_PRESETS_STORAGE_KEY,
+  PRESETS_STORAGE_KEY,
+  readWithLegacyFallback,
+} from './utils/storageMigration';
 import {
   AspectRatioId,
   AudioTelemetry,
@@ -80,7 +87,7 @@ import {
   WebcamVisionMode,
   WorkspaceMode,
 } from './types/studio';
-import type { GlyphForgeAutomationHooks } from './utils/aiAutomationApi';
+import type { GlyphArtAutomationHooks } from './utils/aiAutomationApi';
 import {
   AsciiGridFrame,
   buildTerminalShellScript,
@@ -116,7 +123,6 @@ const AiCopilotDrawer = lazy(() =>
   import('./components/AiCopilotDrawer').then((m) => ({ default: m.AiCopilotDrawer }))
 );
 
-const STORAGE_KEY = 'plety_ascii_hub_presets_v3';
 
 const ASPECT_CLASSES: Record<AspectRatioId, string> = {
   full: 'w-full h-full',
@@ -136,7 +142,7 @@ function downloadBlob(blob: Blob, filename: string) {
 
 function loadStoredPresets(): SavedPreset[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = readWithLegacyFallback(localStorage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -204,10 +210,10 @@ export default function App() {
   const toastTimerRef = useRef<number | null>(null);
   const audioFileRef = useRef<File | null>(null);
 
-  const showToast = useCallback((msg: string) => {
+  const showToast = useCallback((msg: string, durationMs = 2800) => {
     setToastMessage(msg);
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2800);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), durationMs);
   }, []);
 
   const switchWorkspace = useCallback((mode: WorkspaceMode) => {
@@ -357,7 +363,7 @@ export default function App() {
   // Persist presets
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedPresets));
+      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(savedPresets));
     } catch {}
   }, [savedPresets]);
 
@@ -390,7 +396,7 @@ export default function App() {
   // Unified .glyph Project Snapshot Builder (Config + Timeline + 3D Objects + Paint Pro + Node Graph)
   const buildCurrentGlyphProject = useCallback(
     (): GlyphProjectFile => ({
-      format: 'glyphforge-project',
+      format: GLYPH_FORMAT,
       version: GLYPH_PROJECT_VERSION,
       name: `glyphart_${configRef.current.scene}`,
       savedAt: Date.now(),
@@ -407,9 +413,22 @@ export default function App() {
   );
 
   // Crash-Recovery IndexedDB Autosave
+  // Paint and Node Graph own their data (read through snapshot getters), so their edits are signalled via revisions.
+  const [paintRevision, setPaintRevision] = useState<number>(0);
+  const [nodeGraphRevision, setNodeGraphRevision] = useState<number>(0);
+  const handlePaintContentChange = useCallback(() => setPaintRevision(bumpRevision), []);
+  const handleNodeGraphContentChange = useCallback(() => setNodeGraphRevision(bumpRevision), []);
   const autosaveChangeKey = useMemo(
-    () => ({ config, keyframes, timelineDuration, sceneObjects }),
-    [config, keyframes, timelineDuration, sceneObjects]
+    () =>
+      buildAutosaveChangeKey({
+        config,
+        keyframes,
+        timelineDuration,
+        sceneObjects,
+        paintRevision,
+        nodeGraphRevision,
+      }),
+    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision]
   );
   const { recoverableEntry, dismissRecovery, consumeRecovery } = useAutosave({
     buildProject: buildCurrentGlyphProject,
@@ -708,9 +727,10 @@ export default function App() {
       setAudioLabel(ae.label);
       updateConfig({ audioReactive: true }, false);
     } else {
-      setAudioLabel('Microfono negato');
+      setAudioLabel('Microfono non disponibile');
+      showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'mic'), 6000);
     }
-  }, [audioMode, updateConfig]);
+  }, [audioMode, updateConfig, showToast]);
 
   const handleAudioFile = useCallback(
     async (file: File) => {
@@ -722,9 +742,11 @@ export default function App() {
         setAudioMode('file');
         setAudioLabel(ae.label);
         updateConfig({ audioReactive: true }, false);
+      } else {
+        showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'file', file.name), 6000);
       }
     },
-    [updateConfig]
+    [updateConfig, showToast]
   );
 
   const handleStopAudio = useCallback(() => {
@@ -1629,8 +1651,8 @@ export default function App() {
     });
   };
 
-  // Modular AI-Native Browser Automation Bridge (window.__GLYPHFORGE__ + structured postMessage RPC)
-  const aiHooks = useMemo<GlyphForgeAutomationHooks>(
+  // Modular AI-Native Browser Automation Bridge (window.__GLYPHART__ + structured postMessage RPC)
+  const aiHooks = useMemo<GlyphArtAutomationHooks>(
     () => ({
       getState: () => ({
         workspace: workspaceMode,
@@ -1777,7 +1799,10 @@ export default function App() {
 
       {/* Toast Notification Banner */}
       {toastMessage && (
-        <div className="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-[#090d18]/95 border border-sky-400/40 shadow-[0_8px_32px_rgba(0,0,0,0.7)] font-mono text-xs text-sky-100">
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-3.5 py-2 rounded-xl bg-[#090d18]/95 border border-sky-400/40 shadow-[0_8px_32px_rgba(0,0,0,0.7)] font-mono text-xs text-sky-100">
           {toastMessage}
         </div>
       )}
@@ -2182,6 +2207,7 @@ export default function App() {
                 isActive={workspaceMode === 'nodes' && !zenMode}
                 audioLevel={audioLevel}
                 snapshotGetterRef={nodeSnapshotGetterRef}
+                onContentChange={handleNodeGraphContentChange}
                 restoredSnapshot={nodeRestored}
               />
             </Suspense>
@@ -2244,6 +2270,7 @@ export default function App() {
                 onBackToStudio={() => switchWorkspace('studio')}
                 isActive={workspaceMode === 'paint' && !zenMode}
                 snapshotGetterRef={paintSnapshotGetterRef}
+                onContentChange={handlePaintContentChange}
                 restoredSnapshot={paintRestored}
               />
             </Suspense>

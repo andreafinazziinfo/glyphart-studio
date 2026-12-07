@@ -8,7 +8,7 @@ type Api = {
 };
 declare global {
   interface Window {
-    __GLYPHFORGE__?: Api;
+    __GLYPHART__?: Api;
   }
 }
 
@@ -32,12 +32,12 @@ async function waitFrames(page: Page, n = 6) {
 test.describe('Zero idle GPU pause', () => {
   test('@slider change while playback is paused still updates the viewport', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => Boolean(window.__GLYPHFORGE__));
+    await page.waitForFunction(() => Boolean(window.__GLYPHART__));
 
-    const ok = await page.evaluate((code) => window.__GLYPHFORGE__!.setGlslShader(code, true).ok, SHADER);
+    const ok = await page.evaluate((code) => window.__GLYPHART__!.setGlslShader(code, true).ok, SHADER);
     expect(ok).toBe(true);
-    await page.evaluate(() => window.__GLYPHFORGE__!.setConfig({ playing: false }));
-    await page.evaluate(() => window.__GLYPHFORGE__!.setWorkspace('glsl'));
+    await page.evaluate(() => window.__GLYPHART__!.setConfig({ playing: false }));
+    await page.evaluate(() => window.__GLYPHART__!.setWorkspace('glsl'));
 
     const slider = page.getByLabel('BRIGHT shader parameter');
     await expect(slider).toBeVisible({ timeout: 15_000 });
@@ -57,11 +57,11 @@ test.describe('Zero idle GPU pause', () => {
 
   test('tab visibility toggle while Paint is open keeps the engine paused', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => Boolean(window.__GLYPHFORGE__));
+    await page.waitForFunction(() => Boolean(window.__GLYPHART__));
 
-    await page.evaluate(() => window.__GLYPHFORGE__!.setWorkspace('paint'));
+    await page.evaluate(() => window.__GLYPHART__!.setWorkspace('paint'));
     await expect
-      .poll(() => page.evaluate(() => window.__GLYPHFORGE__!.getState().gpuTelemetry?.pausedOffscreen), {
+      .poll(() => page.evaluate(() => window.__GLYPHART__!.getState().gpuTelemetry?.pausedOffscreen), {
         timeout: 10_000,
       })
       .toBe(true);
@@ -76,7 +76,7 @@ test.describe('Zero idle GPU pause', () => {
     });
 
     await page.waitForTimeout(1200);
-    const paused = await page.evaluate(() => window.__GLYPHFORGE__!.getState().gpuTelemetry?.pausedOffscreen);
+    const paused = await page.evaluate(() => window.__GLYPHART__!.getState().gpuTelemetry?.pausedOffscreen);
     expect(paused).toBe(true);
   });
 });

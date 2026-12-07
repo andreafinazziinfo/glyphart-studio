@@ -771,12 +771,12 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'glyphforge_shader.glsl';
+    link.download = 'glyphart_shader.glsl';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('Salvato glyphforge_shader.glsl');
+    showToast('Salvato glyphart_shader.glsl');
   };
 
   const handleLoadGlslFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -963,7 +963,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             type="button"
             onClick={handleSaveGlslFile}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Scarica lo shader corrente come glyphforge_shader.glsl"
+            title="Scarica lo shader corrente come glyphart_shader.glsl"
           >
             <Download className="w-3.5 h-3.5 text-white/60" />
             <span>Salva .glsl</span>

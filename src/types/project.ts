@@ -2,6 +2,11 @@ import type { SceneObject3D, StudioConfig, TimelineKeyframe } from './studio';
 
 export const GLYPH_PROJECT_VERSION = '5.0' as const;
 
+/** Magic identifier written into `.glyph` files. */
+export const GLYPH_FORMAT = 'glyphart-project' as const;
+/** Magic identifier written by versions <= 6.x (GlyphForge); still accepted on import. */
+export const LEGACY_GLYPH_FORMAT = 'glyphforge-project' as const;
+
 export interface PaintProjectSnapshot {
   frames: unknown[];
   fps: number;
@@ -16,7 +21,7 @@ export interface NodeGraphProjectSnapshot {
 }
 
 export interface GlyphProjectFile {
-  format: 'glyphforge-project';
+  format: typeof GLYPH_FORMAT;
   version: '5.0';
   name: string;
   savedAt: number;

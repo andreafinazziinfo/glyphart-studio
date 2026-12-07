@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG, decodeConfigFromHash } from '../data/presets';
 import { TEMPLATES } from '../data/templates';
 import { GLYPH_PROJECT_VERSION, type GlyphProjectFile } from '../types/project';
@@ -12,11 +12,15 @@ import type {
 } from '../types/studio';
 import {
   ALLOWED_RPC_METHODS,
+  GLYPHART_API_VERSION,
+  installGlyphArtAiApi,
   GLYPHFORGE_API_VERSION,
+  createGlyphForgeApi,
   installGlyphForgeAiApi,
-  type GlyphForgeAutomationHooks,
-  type GlyphForgePublicApi,
-  type GlyphForgeRpcResponse,
+  createGlyphArtApi,
+  type GlyphArtAutomationHooks,
+  type GlyphArtPublicApi,
+  type GlyphArtRpcResponse,
 } from '../utils/aiAutomationApi';
 import { parseGlyphProject } from '../utils/projectCodec';
 
@@ -57,7 +61,9 @@ interface JsonRpcResponse {
 type MessageListener = (event: MessageEvent) => void;
 
 interface MockWindow {
-  __GLYPHFORGE__?: GlyphForgePublicApi;
+  __GLYPHART__?: GlyphArtPublicApi;
+  /** Deprecated alias (accessor installed by installGlyphArtAiApi). */
+  __GLYPHFORGE__?: GlyphArtPublicApi;
   addEventListener(type: string, listener: MessageListener): void;
   removeEventListener(type: string, listener: MessageListener): void;
   location: { origin: string };
@@ -108,7 +114,7 @@ function createStudioHarness() {
   let timelineDuration = 8;
   let objCounter = 0;
 
-  const hooks: GlyphForgeAutomationHooks = {
+  const hooks: GlyphArtAutomationHooks = {
     getState: () => ({
       workspace,
       config,
@@ -194,7 +200,7 @@ function createStudioHarness() {
       return { ok: true };
     },
     exportGlyphProject: (): GlyphProjectFile => ({
-      format: 'glyphforge-project',
+      format: 'glyphart-project',
       version: GLYPH_PROJECT_VERSION,
       name: 'Harness Project',
       savedAt: 1700000000000,
@@ -214,7 +220,7 @@ function createStudioHarness() {
   return { hooks };
 }
 
-describe('AI Automation Browser API (window.__GLYPHFORGE__ & postMessage RPC)', () => {
+describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', () => {
   const originalWindow = (globalThis as { window?: unknown }).window;
   let mockWin: MockWindow;
 
@@ -231,13 +237,13 @@ describe('AI Automation Browser API (window.__GLYPHFORGE__ & postMessage RPC)', 
     }
   });
 
-  it('installs window.__GLYPHFORGE__, exposes full capabilities, executes studio actions, and cleans up on uninstall()', () => {
+  it('installs window.__GLYPHART__, exposes full capabilities, executes studio actions, and cleans up on uninstall()', () => {
     const { hooks } = createStudioHarness();
-    const uninstall = installGlyphForgeAiApi(hooks);
+    const uninstall = installGlyphArtAiApi(hooks);
 
-    const api = mockWin.__GLYPHFORGE__;
+    const api = mockWin.__GLYPHART__;
     expect(api).toBeDefined();
-    expect(api?.version).toBe(GLYPHFORGE_API_VERSION);
+    expect(api?.version).toBe(GLYPHART_API_VERSION);
     expect(mockWin.listenerCount()).toBe(1);
 
     // 1. listCapabilities()
@@ -312,7 +318,7 @@ describe('AI Automation Browser API (window.__GLYPHFORGE__ & postMessage RPC)', 
 
     // 7. exportGlyphProject & loadGlyphProject round-trip + captures
     const exported = api!.exportGlyphProject();
-    expect(exported.format).toBe('glyphforge-project');
+    expect(exported.format).toBe('glyphart-project');
     const loadRes = api!.loadGlyphProject(JSON.stringify(exported));
     expect(loadRes.ok).toBe(true);
     expect(api!.loadGlyphProject('{invalid-json').ok).toBe(false);
@@ -324,18 +330,42 @@ describe('AI Automation Browser API (window.__GLYPHFORGE__ & postMessage RPC)', 
 
     // 8. uninstall() cleanup
     uninstall();
+    expect(mockWin.__GLYPHART__).toBeUndefined();
     expect(mockWin.__GLYPHFORGE__).toBeUndefined();
     expect(mockWin.listenerCount()).toBe(0);
   });
 
+  it('keeps window.__GLYPHFORGE__ as a deprecated alias that warns once and is removed on uninstall()', () => {
+    const { hooks } = createStudioHarness();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const uninstall = installGlyphArtAiApi(hooks);
+    try {
+      expect(warn).not.toHaveBeenCalled();
+      expect(mockWin.__GLYPHFORGE__).toBe(mockWin.__GLYPHART__);
+      expect(mockWin.__GLYPHFORGE__).toBe(mockWin.__GLYPHART__);
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain('deprecated');
+    } finally {
+      uninstall();
+      warn.mockRestore();
+    }
+    expect(mockWin.__GLYPHFORGE__).toBeUndefined();
+  });
+
+  it('keeps the deprecated GlyphForge* function aliases exported', () => {
+    expect(installGlyphForgeAiApi).toBe(installGlyphArtAiApi);
+    expect(createGlyphForgeApi).toBe(createGlyphArtApi);
+    expect(GLYPHFORGE_API_VERSION).toBe(GLYPHART_API_VERSION);
+  });
+
   it('handles allowlisted postMessage RPC calls safely and blocks disallowed methods', () => {
     const { hooks } = createStudioHarness();
-    const uninstall = installGlyphForgeAiApi(hooks);
+    const uninstall = installGlyphArtAiApi(hooks);
 
-    const replies: GlyphForgeRpcResponse[] = [];
+    const replies: GlyphArtRpcResponse[] = [];
     const mockSource = {
       postMessage: (msg: unknown) => {
-        replies.push(msg as GlyphForgeRpcResponse);
+        replies.push(msg as GlyphArtRpcResponse);
       },
     };
 
@@ -392,8 +422,8 @@ describe('AI Automation Browser API (window.__GLYPHFORGE__ & postMessage RPC)', 
   });
 });
 
-describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio Integration', () => {
-  it('exposes all 10 tools, MCP resources, and executes all 6 new tools via real JSON-RPC stdio', async () => {
+describe('@glyphart/mcp-bridge (12 Tools + Resources) Stdio Integration', () => {
+  it('exposes all 12 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
     const cpSpecifier = 'node:child_process';
     const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
     const serverPath = decodeURIComponent(
@@ -515,8 +545,13 @@ describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio In
       const resources = (resList.result?.resources as { uri: string }[] | undefined) ?? [];
       expect(resources.length).toBeGreaterThanOrEqual(4);
       const readTemplates = await rpcCall('resources/read', {
+        uri: 'glyphart://catalog/templates',
+      });
+      // Legacy glyphforge:// URIs remain readable as aliases.
+      const readLegacy = await rpcCall('resources/read', {
         uri: 'glyphforge://catalog/templates',
       });
+      expect(readLegacy.error).toBeUndefined();
       expect(readTemplates.error).toBeUndefined();
       const readText = (
         readTemplates.result?.contents as { uri: string; text: string }[] | undefined
@@ -596,7 +631,7 @@ describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio In
       expect(composed.hash.startsWith('#preset=')).toBe(true);
       expect(composed.url).toContain(composed.hash);
 
-      // Verify projectJson is 100% compatible with GlyphForge's own parseGlyphProject() codec!
+      // Verify projectJson is 100% compatible with GlyphArt's own parseGlyphProject() codec!
       const parsedBack = parseGlyphProject(composed.projectJson);
       expect(parsedBack.ok).toBe(true);
       if (parsedBack.ok) {
@@ -626,7 +661,7 @@ describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio In
         };
       }>('inspect_glyph_project', { rawJson: composed.projectJson });
       expect(inspected.valid).toBe(true);
-      expect(inspected.format).toBe('glyphforge-project');
+      expect(inspected.format).toBe('glyphart-project');
       expect(inspected.summary.scene).toBe('model_3d');
       expect(inspected.summary.builtInSculpture).toBe('dragon_coil');
       expect(inspected.summary.layerCount).toBe(2);
@@ -659,7 +694,7 @@ describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio In
         byteLength: number;
       }>('generate_ansi_banner', {
         text: 'GLYPH',
-        paletteId: 'plety_cosmic',
+        paletteId: 'glyphart_cosmic',
         width: 48,
         height: 11,
         includeBg: true,
@@ -683,10 +718,10 @@ describe('Upgraded @glyphforge/mcp-bridge v5.5.0 (10 Tools + Resources) Stdio In
         recipes: unknown[];
       }>('get_ai_automation_guide', { topic: 'all' });
       expect(guide.version).toBe('6.0.0');
-      expect(guide.browserApi.globalObject).toBe('window.__GLYPHFORGE__');
+      expect(guide.browserApi.globalObject).toBe('window.__GLYPHART__');
       expect(guide.browserApi.methods.length).toBe(18);
-      expect(guide.postMessageRpc.requestFormat.type).toBe('glyphforge:call');
-      expect(guide.glyphSchema.format).toBe('glyphforge-project');
+      expect(guide.postMessageRpc.requestFormat.type).toBe('glyphart:call');
+      expect(guide.glyphSchema.format).toBe('glyphart-project');
       expect(guide.mcpTools).toHaveLength(12);
       expect(guide.recipes.length).toBeGreaterThanOrEqual(3);
 
