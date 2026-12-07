@@ -30,3 +30,12 @@ Rimuovere l'alias quando: migrazione `localStorage` implementata e rilasciata, b
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)
 
+
+## Aggiornamento 2026-12-07 (PR 3)
+
+Rinomina completata nel codice, nei pacchetti e nella documentazione. Compatibilita mantenuta fino alla 7.0:
+- `window.__GLYPHFORGE__` e un getter deprecato di `window.__GLYPHART__` (`console.warn` una sola volta); le funzioni/tipi `GlyphForge*` sono re-export deprecati.
+- Messaggi `glyphforge:*` e URI `glyphforge://` restano accettati come alias; `GLYPHFORGE_RELAY_PORT` e ancora letto.
+- Chiave `localStorage` `plety_ascii_hub_presets_v3` -> `glyphart_presets_v1` con migrazione in lettura una tantum (la chiave vecchia non viene toccata); autosave `glyphforge_autosave_v1` (IndexedDB / localStorage) letto come fallback.
+- Il formato `.glyph` scrive `glyphart-project` e continua a importare `glyphforge-project`; il paletteId `plety_cosmic` e l'id template `saas_plety_flagship` sono mappati ai nuovi nomi.
+- File esportati `glyphforge_*` -> `glyphart_*`.

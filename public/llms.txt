@@ -1,6 +1,6 @@
 # GlyphArt Studio (v6.0)
 
-> 100% client-side, AI-native GPU-accelerated ASCII, Halftone, Pixel, Atkinson & Braille 3D Animation Studio built with React 19, TypeScript, Vite 8, WebGL2 HDR (with WebGL1 fallback), Three.js (local Draco + PCFSoftShadowMap + per-axis XYZ Gizmo), and WebCodecs. Designed for both human creators and AI agents.
+> 100% client-side, AI-native GPU-accelerated ASCII, Halftone, Pixel, Atkinson & Braille 3D Animation Studio built with React 19, TypeScript, Vite 8, WebGL2 HDR (with WebGL1 fallback), Three.js (local Draco + PCF soft shadows + per-axis XYZ Gizmo), and WebCodecs. Designed for both human creators and AI agents.
 
 ## Core Capabilities
 
