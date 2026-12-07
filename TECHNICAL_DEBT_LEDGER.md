@@ -1,7 +1,7 @@
 # Technical Debt Ledger
 
 Registro dei compromessi architetturali e dell'attrito di collaborazione/tooling di GlyphArt Studio. Formato del framework Operational Engineering.
-**Seed**: audit del 2026-12-06 (tier ASSESSMENT) · **Ultima revisione**: 2026-12-06 · **Revisione periodica**: ogni 30 giorni o a inizio sprint.
+**Seed**: audit del 2026-12-06 (tier ASSESSMENT) · **Ultima revisione**: 2026-12-07 · **Revisione periodica**: ogni 30 giorni o a inizio sprint.
 **Owner** = Andrea (@andreafinazziinfo); area = parte del codice interessata.
 
 | ID | Categoria | Descrizione | Impatto | Trigger revisione | Owner | Data |
@@ -15,6 +15,9 @@ Registro dei compromessi architetturali e dell'attrito di collaborazione/tooling
 | TD-014 | Architetturale | **i18n**: UI in italiano, documentazione tecnica in inglese, nessun sistema di traduzione. Area: trasversale | Basso | Se arrivano utenti non italiani o contributori; decisione di lingua della UI | Andrea | 2026-12-06 |
 | TD-016 | Collaborazione/Tooling | **Test su GPU reale, webcam, microfono e MIDI mai eseguiti**: le sessioni cloud usano WebGL software (SwiftShader) e non hanno periferiche | Medio | Dopo il merge del PR sicurezza; azione locale n. 9 in LOCAL_ACTIONS | Andrea | 2026-12-06 |
 | TD-017 | Collaborazione/Tooling | **GitNexus (PolyForm Noncommercial)** non e utilizzabile in CI ne da terzi: l'analisi d'impatto dipende da un indice locale per sessione (`.gitnexus/` fuori da git) | Basso | Se il progetto diventa commerciale o riceve contributori esterni: sostituire con alternativa a licenza permissiva | Andrea | 2026-12-06 |
+| TD-019 | Architetturale | **Alias legacy GlyphForge**: 28 occorrenze in `src`/`packages` (`__GLYPHFORGE__`, tipi/funzioni `GlyphForge*` in `aiAutomationApi.ts`, magic id e chiavi di storage in lettura). Da rimuovere in 7.0 (ADR-006) | Basso | Al bump a 7.0 | Andrea | 2026-12-07 |
+| TD-020 | Architetturale | **`vendor-3d` in `modulepreload`**: l'`index.html` precarica `vendor-3d` (897 kB) anche senza scene 3D; il decoder Draco e duplicato (2 wasm + 2 wrapper). Dettaglio di TD-012. Area: `vite.config.ts` | Medio | PR 6 | Andrea | 2026-12-07 |
+| TD-021 | Collaborazione/Tooling | **Nessun budget Lighthouse in CI** e nessuna misura di prestazioni di avvio; il budget CI copre solo il chunk principale (537,88 kB su 750) | Basso | PR 6 | Andrea | 2026-12-07 |
 
 ## Chiusi
 
