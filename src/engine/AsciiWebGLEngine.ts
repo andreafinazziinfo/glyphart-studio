@@ -192,6 +192,12 @@ export class AsciiWebGLEngine {
   private readonly pauseSources = new PauseSources(false);
   private dirtyWhilePaused = true;
 
+  // Per-frame state shared by the renderStep passes. Scalars and a reused object:
+  // the passes must not allocate per frame on the hot path.
+  private frameAudio: [number, number, number] = [0, 0, 0];
+  private frameAudioLevel = 0;
+  private readonly frameFx = { intensity: 0, scale: 0, bloom: 0, glitch: 0, rgbSplit: 0, kaleido: 0 };
+
   private onFps?: (fps: number) => void;
   private onAudioLevel?: (level: number) => void;
   private onTelemetry?: (t: GpuTelemetry) => void;
@@ -1299,70 +1305,24 @@ export class AsciiWebGLEngine {
     const frameStart = performance.now();
     let passes = 0;
 
-    if (this.config.playing || !trackFps) {
-      this.simTime += dt * this.config.speed;
-    } else {
-      this.dirtyWhilePaused = false;
-    }
-
+    this.advanceSimClock(dt, trackFps);
     const effectiveTime = this.getEffectiveTime();
+    this.dampPointerAndOrbit(dt, tx, ty);
 
-    const damp = 1 - Math.exp(-dt * 6.5);
-    const prevSx = this.mouse.sx;
-    const prevSy = this.mouse.sy;
-    this.mouse.sx += (tx - this.mouse.sx) * damp;
-    this.mouse.sy += (ty - this.mouse.sy) * damp;
-    this.mouse.vx = this.mouse.sx - prevSx;
-    this.mouse.vy = this.mouse.sy - prevSy;
-
-    this.orbit.syaw += (this.orbit.yaw - this.orbit.syaw) * damp;
-    this.orbit.spitch += (this.orbit.pitch - this.orbit.spitch) * damp;
-
-    // Sample Audio FFT (or consume deterministic offline FFT override when exporting)
-    let audio: [number, number, number];
-    let audioLevel: number;
-    if (this.offlineAudioOverride) {
-      const safeGain =
-        Number.isFinite(this.config.audioGain) && this.config.audioGain >= 0
-          ? this.config.audioGain
-          : 1.0;
-      const o = this.offlineAudioOverride;
-      const bass = Math.min(1.5, o.bass * safeGain);
-      const mid = Math.min(1.5, o.mid * safeGain);
-      const treble = Math.min(1.5, o.treble * safeGain);
-      audio = [bass, mid, treble];
-      audioLevel = Math.min(1, Math.max(o.level * safeGain, o.beat * 0.5));
-    } else if (this.config.audioReactive) {
-      audio = this.audioEngine.sample(this.config.audioGain, dt);
-      audioLevel = Math.min(1, audio[0] * 0.65 + audio[1] * 0.35);
-    } else {
-      audio = [0, 0, 0];
-      audioLevel = 0;
-    }
-
+    this.sampleFrameAudio(dt);
+    const audio = this.frameAudio;
+    const audioLevel = this.frameAudioLevel;
     if (trackFps && this.onAudioLevel && this.fpsFrames % 3 === 0) {
       this.onAudioLevel(audioLevel);
     }
 
-    const routed = (target: AudioTarget): number => {
-      let sum = 0;
-      if (this.config.audioRouting.bass === target) sum += audio[0];
-      if (this.config.audioRouting.mid === target) sum += audio[1];
-      if (this.config.audioRouting.treble === target) sum += audio[2];
-      return sum;
-    };
-
-    const effIntensity = Math.min(2.6, this.config.intensity + routed('intensity') * 0.65);
-    const effScale = Math.min(2.4, this.config.scale + routed('scale') * 0.35);
-    const effBloom = Math.min(1.3, this.config.bloom + routed('bloom') * 0.55);
-    const effGlitch = Math.min(1.0, this.config.glitch + routed('glitch') * 0.65);
-    const effRgbSplit = Math.min(1.0, this.config.rgbSplit + routed('rgbSplit') * 0.6);
-    const effKaleido =
-      this.config.kaleidoscope >= 2
-        ? this.config.kaleidoscope
-        : routed('kaleidoscope') > 0.35
-          ? 6
-          : 0;
+    this.computeEffectiveParams();
+    const effIntensity = this.frameFx.intensity;
+    const effScale = this.frameFx.scale;
+    const effBloom = this.frameFx.bloom;
+    const effGlitch = this.frameFx.glitch;
+    const effRgbSplit = this.frameFx.rgbSplit;
+    const effKaleido = this.frameFx.kaleido;
 
     const canComposite = Boolean(
       this.overlayFBO && this.compositeFBOs[0] && this.compositeFBOs[1] && this.compositeProg
@@ -1641,6 +1601,81 @@ export class AsciiWebGLEngine {
     if (trackFps) {
       this.reportFrameTelemetry(now, frameMs);
     }
+  }
+
+  /** Simulation clock: advances for deterministic frames or while playing; a paused live frame clears the dirty flag. */
+  private advanceSimClock(dt: number, trackFps: boolean): void {
+    if (this.config.playing || !trackFps) {
+      this.simTime += dt * this.config.speed;
+    } else {
+      this.dirtyWhilePaused = false;
+    }
+  }
+
+  /** Exponential damping of pointer (with velocity) and orbit toward their targets. */
+  private dampPointerAndOrbit(dt: number, tx: number, ty: number): void {
+    const damp = 1 - Math.exp(-dt * 6.5);
+    const prevSx = this.mouse.sx;
+    const prevSy = this.mouse.sy;
+    this.mouse.sx += (tx - this.mouse.sx) * damp;
+    this.mouse.sy += (ty - this.mouse.sy) * damp;
+    this.mouse.vx = this.mouse.sx - prevSx;
+    this.mouse.vy = this.mouse.sy - prevSy;
+
+    this.orbit.syaw += (this.orbit.yaw - this.orbit.syaw) * damp;
+    this.orbit.spitch += (this.orbit.pitch - this.orbit.spitch) * damp;
+  }
+
+  /**
+   * Samples the audio FFT (or consumes the deterministic offline override when exporting)
+   * into frameAudio / frameAudioLevel. Allocates exactly what the inline code did.
+   */
+  private sampleFrameAudio(dt: number): void {
+    if (this.offlineAudioOverride) {
+      const safeGain =
+        Number.isFinite(this.config.audioGain) && this.config.audioGain >= 0
+          ? this.config.audioGain
+          : 1.0;
+      const o = this.offlineAudioOverride;
+      const bass = Math.min(1.5, o.bass * safeGain);
+      const mid = Math.min(1.5, o.mid * safeGain);
+      const treble = Math.min(1.5, o.treble * safeGain);
+      this.frameAudio = [bass, mid, treble];
+      this.frameAudioLevel = Math.min(1, Math.max(o.level * safeGain, o.beat * 0.5));
+    } else if (this.config.audioReactive) {
+      const audio = this.audioEngine.sample(this.config.audioGain, dt);
+      this.frameAudio = audio;
+      this.frameAudioLevel = Math.min(1, audio[0] * 0.65 + audio[1] * 0.35);
+    } else {
+      this.frameAudio = [0, 0, 0];
+      this.frameAudioLevel = 0;
+    }
+  }
+
+  /** Sum of the audio bands routed to `target` for the current frame. */
+  private routedAudio(target: AudioTarget): number {
+    const audio = this.frameAudio;
+    let sum = 0;
+    if (this.config.audioRouting.bass === target) sum += audio[0];
+    if (this.config.audioRouting.mid === target) sum += audio[1];
+    if (this.config.audioRouting.treble === target) sum += audio[2];
+    return sum;
+  }
+
+  /** Config values boosted by routed audio and clamped, written into the reused frameFx. */
+  private computeEffectiveParams(): void {
+    const fx = this.frameFx;
+    fx.intensity = Math.min(2.6, this.config.intensity + this.routedAudio('intensity') * 0.65);
+    fx.scale = Math.min(2.4, this.config.scale + this.routedAudio('scale') * 0.35);
+    fx.bloom = Math.min(1.3, this.config.bloom + this.routedAudio('bloom') * 0.55);
+    fx.glitch = Math.min(1.0, this.config.glitch + this.routedAudio('glitch') * 0.65);
+    fx.rgbSplit = Math.min(1.0, this.config.rgbSplit + this.routedAudio('rgbSplit') * 0.6);
+    fx.kaleido =
+      this.config.kaleidoscope >= 2
+        ? this.config.kaleidoscope
+        : this.routedAudio('kaleidoscope') > 0.35
+          ? 6
+          : 0;
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
