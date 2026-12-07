@@ -49,6 +49,7 @@ import {
   Wand2,
   ZoomIn,
 } from 'lucide-react';
+import { logger } from '../utils/logger';
 // @ts-expect-error gifenc does not ship TypeScript declaration files
 import { GIFEncoder as rawGIFEncoder, applyPalette as rawApplyPalette, quantize as rawQuantize } from 'gifenc';
 import {
@@ -126,6 +127,8 @@ export interface AsciiPaintStudioProps {
   onSnapshotChange?: (snapshot: AsciiPaintSnapshot) => void;
   /** Lightweight dirty signal (no serialization) fired after the artwork changes; used to trigger autosave. */
   onContentChange?: () => void;
+  /** Optional user-visible notice (toast) for failures such as clipboard errors. */
+  onNotify?: (msg: string) => void;
   restoredSnapshot?: AsciiPaintRestoredSnapshot | null;
 }
 
@@ -1150,6 +1153,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   getSnapshotRef,
   onSnapshotChange,
   onContentChange,
+  onNotify,
   restoredSnapshot,
 }) => {
   const resolvedPalette = useMemo<[string, string, string, string]>(() => {
@@ -2518,11 +2522,18 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
 
   const handleCopyText = () => {
     const text = buildCompositedPlainText();
+    const confirmCopied = () => {
+      setCopyFeedback(true);
+      window.setTimeout(() => setCopyFeedback(false), 1600);
+    };
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).catch(() => {});
+      navigator.clipboard.writeText(text).then(confirmCopied, (err: unknown) => {
+        logger.scope('paint').warn('Copying paint text to clipboard failed', err);
+        onNotify?.('Copia negli appunti non riuscita: usa "Scarica .txt" in alternativa.');
+      });
+    } else {
+      onNotify?.('Appunti non disponibili in questo browser: usa "Scarica .txt".');
     }
-    setCopyFeedback(true);
-    window.setTimeout(() => setCopyFeedback(false), 1600);
   };
 
   const handleDownloadTxt = () => {

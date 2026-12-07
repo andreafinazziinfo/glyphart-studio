@@ -1,4 +1,7 @@
 import type { WebcamVisionMode } from '../types/studio';
+import { logger } from '../utils/logger';
+
+const log = logger.scope('webcam');
 
 /**
  * Real-time pose estimation output extracted from client-side webcam vision.
@@ -120,6 +123,7 @@ class OneEuroFilter {
  * - Outputs a crisp 512x384 canvas ready for AsciiWebGLEngine live media texture sampling.
  */
 export class WebcamVisionEngine {
+  private frameFailureLogged = false;
   private _mode: WebcamVisionMode = 'off';
   private sensitivity = DEFAULT_SENSITIVITY;
   private disposed = false;
@@ -322,7 +326,12 @@ export class WebcamVisionEngine {
     try {
       this.drawMirroredCoverFrame(video);
       frameData = this.procCtx.getImageData(0, 0, PROC_W, PROC_H).data;
-    } catch {
+    } catch (err) {
+      // Video not ready / canvas tainted for this frame: skip it. Logged once to avoid per-frame spam.
+      if (!this.frameFailureLogged) {
+        this.frameFailureLogged = true;
+        log.debug('Webcam frame read failed (further failures suppressed)', err);
+      }
       return null;
     }
 

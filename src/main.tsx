@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { logger } from './utils/logger';
 
 interface ErrorBoundaryState {
   error: Error | null;
@@ -18,7 +19,7 @@ class RootErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('[GlyphArt Studio] Uncaught React error:', error, info);
+    logger.scope('react').error('Uncaught React error', error, info.componentStack ?? '');
   }
 
   render() {

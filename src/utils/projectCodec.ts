@@ -9,6 +9,9 @@ import {
 } from '../types/project';
 import { cleanText, LIMITS, sanitizeStudioConfigPatch } from './configValidation';
 import type { SceneObject3D, StudioConfig, TimelineKeyframe } from '../types/studio';
+import { logger } from './logger';
+
+const log = logger.scope('project');
 
 const DEFAULT_TIMELINE_DURATION = 8;
 
@@ -148,7 +151,9 @@ export function parseGlyphProject(
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (err) {
+    // Untrusted user file: the caller shows the Italian error below to the user.
+    log.debug('Project JSON.parse failed', err);
     return {
       ok: false,
       error: 'JSON non valido: impossibile leggere il file di progetto.',
