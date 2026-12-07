@@ -34,6 +34,7 @@ import {
   CommandPaletteModal,
 } from './components/CommandPaletteModal';
 import { ExportModal } from './components/ExportModal';
+import { HeaderOverflowMenu } from './components/HeaderOverflowMenu';
 import { LeftSidebar } from './components/LeftSidebar';
 import { MultiTrackTimeline } from './components/MultiTrackTimeline';
 import type {
@@ -557,6 +558,8 @@ export default function App() {
       ) {
         return;
       }
+      // Single-letter shortcuts must not fire while a dialog or menu has focus.
+      if (target?.closest('[role="dialog"], [role="menu"]')) return;
 
       // Never steal Undo/Redo or single-letter shortcuts from Paint Pro or GLSL Lab!
       if (workspaceMode === 'paint' || workspaceMode === 'glsl') {
@@ -1787,6 +1790,20 @@ export default function App() {
         if (file) void handleGlobalFileDrop(file);
       }}
     >
+      {/* Skip link (first tab stop) */}
+      <a
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          (document.getElementById('main-content')?.offsetParent
+            ? document.getElementById('main-content')
+            : document.getElementById('workspace-root'))?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
+      >
+        Vai al contenuto principale
+      </a>
+
       {/* Global Drag & Drop Overlay */}
       {globalDragActive && (
         <div className="pointer-events-none fixed inset-0 z-50 bg-black/80 backdrop-blur-md border-2 border-dashed border-sky-400/70 m-3 rounded-2xl flex flex-col items-center justify-center gap-2">
@@ -1863,25 +1880,32 @@ export default function App() {
         </div>
       )}
 
-      {/* TOP TOOLBAR */}
+      {/* TOP TOOLBAR — responsive: secondary actions collapse into the overflow menu below 900 px */}
       {!zenMode && (
-        <header className="h-12 shrink-0 px-3 border-b border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex items-center justify-between gap-2 z-30">
+        <header
+          aria-label="Barra strumenti GlyphArt Studio"
+          className="h-12 shrink-0 px-2 sm:px-3 border-b border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex items-center justify-between gap-1.5 z-30"
+        >
+          <h1 className="sr-only">GlyphArt Studio</h1>
           {/* Left: Panel Toggle + Brand + Workspace Mode Switcher */}
           <div className="flex items-center gap-1.5 min-w-0">
             {workspaceMode === 'studio' && (
               <button
                 type="button"
                 onClick={() => setLeftOpen((v) => !v)}
-                className={`p-1.5 rounded-lg border transition-colors ${
-                  leftOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/50 hover:text-white'
+                aria-label="Pannello sinistro"
+                title="Mostra/Nascondi pannello sinistro"
+                aria-pressed={leftOpen}
+                className={`p-1.5 rounded-lg border transition-colors shrink-0 ${
+                  leftOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
                 }`}
               >
-                <PanelLeft className="w-4 h-4" />
+                <PanelLeft className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="w-7 h-7 rounded-lg bg-white/5 border border-sky-400/30 flex items-center justify-center">
+              <div className="w-7 h-7 rounded-lg bg-white/5 border border-sky-400/30 hidden sm:flex items-center justify-center" aria-hidden="true">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
                   <defs>
                     <linearGradient id="hubLogoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
@@ -1894,123 +1918,140 @@ export default function App() {
                   <path d="M9.5 16.2V8H13.1C14.7 8 15.9 9.2 15.9 10.8C15.9 12.4 14.7 13.6 13.1 13.6H9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               </div>
-              <span className="text-xs font-semibold hidden sm:inline">
-                GlyphArt Studio <span className="text-sky-400 font-mono">v6.0</span>
+              <span className="text-xs font-semibold hidden min-[1100px]:inline">
+                GlyphArt Studio <span className="text-sky-300 font-mono">v6.0</span>
               </span>
             </div>
 
-            {/* 4 No-Code & Code Workspace Modes */}
-            <div className="flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 ml-1">
+            {/* 4 No-Code & Code Workspace Modes (icon-only on phones, labelled from 700 px) */}
+            <nav
+              aria-label="Workspace"
+              className="flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 sm:ml-1 shrink-0"
+            >
               {[
-                { id: 'studio' as WorkspaceMode, label: '3D Studio', icon: <Layers className="w-3 h-3" /> },
-                { id: 'nodes' as WorkspaceMode, label: 'Node Graph', icon: <GitBranch className="w-3 h-3" /> },
-                { id: 'paint' as WorkspaceMode, label: 'Paint Pro', icon: <Brush className="w-3 h-3" /> },
-                { id: 'glsl' as WorkspaceMode, label: 'GLSL Lab', icon: <Code2 className="w-3 h-3" /> },
+                { id: 'studio' as WorkspaceMode, label: '3D Studio', icon: <Layers className="w-3.5 h-3.5" aria-hidden="true" /> },
+                { id: 'nodes' as WorkspaceMode, label: 'Node Graph', icon: <GitBranch className="w-3.5 h-3.5" aria-hidden="true" /> },
+                { id: 'paint' as WorkspaceMode, label: 'Paint Pro', icon: <Brush className="w-3.5 h-3.5" aria-hidden="true" /> },
+                { id: 'glsl' as WorkspaceMode, label: 'GLSL Lab', icon: <Code2 className="w-3.5 h-3.5" aria-hidden="true" /> },
               ].map((m) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => switchWorkspace(m.id)}
-                  className={`px-2 py-1 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition-all ${
+                  aria-current={workspaceMode === m.id ? 'page' : undefined}
+                  title={m.label}
+                  className={`min-w-8 h-8 justify-center px-2 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition-all ${
                     workspaceMode === m.id
                       ? 'bg-gradient-to-r from-blue-600/45 via-sky-500/35 to-purple-600/45 text-white border border-sky-400/40'
-                      : 'text-white/55 hover:text-white border border-transparent'
+                      : 'text-white/70 hover:text-white border border-transparent'
                   }`}
                 >
                   {m.icon}
-                  <span className="hidden md:inline">{m.label}</span>
+                  <span className="sr-only min-[700px]:not-sr-only min-[900px]:sr-only min-[1280px]:not-sr-only">{m.label}</span>
                 </button>
               ))}
-            </div>
+            </nav>
 
             {/* 60 Remixable Templates Gallery Button */}
             <button
+              id="hdr-templates"
               type="button"
               onClick={() => setTemplatesOpen(true)}
-              className="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 flex items-center gap-1.5 transition-colors shrink-0"
+              className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 items-center gap-1.5 transition-colors shrink-0"
               title="Apri Galleria 60 Template con Preview Live [T]"
             >
-              <LayoutGrid className="w-3.5 h-3.5 text-purple-300" />
-              <span className="hidden 2xl:inline">Templates (60)</span>
+              <LayoutGrid className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
+              <span className="sr-only 2xl:not-sr-only">Templates (60)</span>
             </button>
 
             {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
             <button
+              id="hdr-assets"
               type="button"
               onClick={() => setAssetLibraryOpen(true)}
-              className="px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 flex items-center gap-1.5 transition-colors shrink-0"
+              className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 items-center gap-1.5 transition-colors shrink-0"
               title="Apri Libreria Asset 3D (Animali, Oggetti, SVG → 3D, CC0) [A]"
             >
-              <Boxes className="w-3.5 h-3.5 text-sky-300" />
-              <span className="hidden 2xl:inline">Asset 3D</span>
+              <Boxes className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
+              <span className="sr-only 2xl:not-sr-only">Asset 3D</span>
             </button>
 
             {/* Optional AI Copilot & Live MCP Relay Drawer Button */}
             <button
+              id="hdr-copilot"
               type="button"
               onClick={() => setCopilotOpen((v) => !v)}
-              className={`px-2 py-1 rounded-lg border text-[11px] font-mono flex items-center gap-1.5 transition-colors shrink-0 ${
+              aria-expanded={copilotOpen}
+              aria-haspopup="dialog"
+              className={`hidden min-[900px]:flex px-2 py-1.5 rounded-lg border text-[11px] font-mono items-center gap-1.5 transition-colors shrink-0 ${
                 copilotOpen
                   ? 'bg-emerald-500/25 border-emerald-400/55 text-emerald-100'
                   : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-400/30 text-emerald-200'
               }`}
               title="AI Copilot (Offline Prompt, BYOK/Ollama & Live MCP Relay)"
             >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-              <span className="hidden 2xl:inline">AI Copilot</span>
+              <Sparkles className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+              <span className="sr-only 2xl:not-sr-only">AI Copilot</span>
             </button>
 
             {/* Command Palette Button (Cmd+K) */}
             <button
+              id="hdr-palette"
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
-              className="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 font-mono text-[10px] text-white/65 hover:text-white transition-colors shrink-0"
+              className="hidden min-[1100px]:flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 font-mono text-[10px] text-white/70 hover:text-white transition-colors shrink-0"
               title="Command Palette (Cmd+K / Ctrl+K)"
             >
-              <Command className="w-3 h-3 text-sky-400" />
+              <Command className="w-3 h-3 text-sky-400" aria-hidden="true" />
+              <span className="sr-only">Command Palette</span>
               <span>⌘K</span>
             </button>
           </div>
 
           {/* Center: Undo/Redo + Playback + Aspect + Split + Telemetry */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="hidden sm:flex items-center gap-0.5">
+            <div className="hidden min-[900px]:flex items-center gap-0.5">
               <button
                 type="button"
                 disabled={historyPast.length === 0}
                 onClick={handleUndo}
                 title="Annulla (Ctrl+Z)"
-                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-30 border border-white/10 text-white/75"
+                aria-label="Annulla"
+                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
               >
-                <Undo2 className="w-3.5 h-3.5" />
+                <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 disabled={historyFuture.length === 0}
                 onClick={handleRedo}
                 title="Ripeti (Ctrl+Shift+Z)"
-                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-30 border border-white/10 text-white/75"
+                aria-label="Ripeti"
+                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
               >
-                <Redo2 className="w-3.5 h-3.5" />
+                <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => updateConfig({ playing: !config.playing }, false)}
+              aria-label={config.playing ? 'Pausa animazione' : 'Riproduci animazione'}
+              title={config.playing ? 'Pausa (Spazio)' : 'Riproduci (Spazio)'}
               className="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-mono text-white flex items-center gap-1"
             >
-              {config.playing ? <Pause className="w-3.5 h-3.5 text-sky-400" /> : <Play className="w-3.5 h-3.5 text-sky-400" />}
+              {config.playing ? <Pause className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" /> : <Play className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />}
             </button>
 
-            <div className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
+            <div role="group" aria-label="Proporzioni" className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
               {(['full', '16:9', '1:1', '9:16'] as AspectRatioId[]).map((ratio) => (
                 <button
                   key={ratio}
                   type="button"
                   onClick={() => updateConfig({ aspectRatio: ratio })}
+                  aria-pressed={config.aspectRatio === ratio}
                   className={`px-2 py-1 rounded-md ${
-                    config.aspectRatio === ratio ? 'bg-sky-500/25 text-white' : 'text-white/50 hover:text-white'
+                    config.aspectRatio === ratio ? 'bg-sky-500/25 text-white' : 'text-white/60 hover:text-white'
                   }`}
                 >
                   {ratio === 'full' ? 'FULL' : ratio}
@@ -2022,83 +2063,114 @@ export default function App() {
               type="button"
               onClick={() => updateConfig({ splitView: !config.splitView })}
               title="Split-View Originale vs ASCII"
-              className={`px-2 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1 ${
+              aria-label="Split-View Originale vs ASCII"
+              aria-pressed={config.splitView}
+              className={`hidden min-[900px]:flex px-2 py-1.5 rounded-lg border text-xs font-mono items-center gap-1 ${
                 config.splitView
                   ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                  : 'bg-white/[0.04] border-white/10 text-white/65 hover:text-white'
+                  : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white'
               }`}
             >
-              <Columns2 className="w-3.5 h-3.5" />
+              <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => setShowTelemetry((v) => !v)}
               title="Mostra/Nascondi GPU Telemetry HUD"
-              className={`hidden lg:flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors ${
+              aria-pressed={showTelemetry}
+              className={`hidden min-[1280px]:flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors ${
                 showTelemetry
                   ? 'bg-sky-500/15 border-sky-400/40 text-sky-200'
                   : 'bg-black border-white/10 text-sky-300/80 hover:text-white'
               }`}
             >
-              <Activity className="w-3 h-3 text-sky-400" />
+              <span className="sr-only">Telemetria GPU</span>
+              <Activity className="w-3 h-3 text-sky-400" aria-hidden="true" />
               <span>{fps} FPS</span>
-              <span className="text-white/40">·</span>
+              <span className="text-white/60" aria-hidden="true">·</span>
               <span className="text-white/70">{telemetry.frameMs.toFixed(1)}ms</span>
             </button>
           </div>
 
-          {/* Right: Record, Zen, Export, Inspector */}
-          <div className="flex items-center gap-1.5">
+          {/* Right: Record, Zen, Export, Overflow menu, Inspector */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={handleToggleRecord}
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-mono flex items-center gap-1.5 ${
+              aria-pressed={recording}
+              className={`${recording ? 'flex' : 'hidden min-[900px]:flex'} px-2.5 py-1.5 rounded-lg border text-xs font-mono items-center gap-1.5 ${
                 recording
-                  ? 'bg-red-500/25 border-red-400/60 text-red-200 animate-pulse'
+                  ? 'bg-red-500/25 border-red-400/60 text-red-100 animate-pulse'
                   : 'bg-white/[0.04] border-white/10 text-white/75 hover:text-white'
               }`}
             >
-              <Radio className={`w-3.5 h-3.5 ${recording ? 'text-red-400' : 'text-purple-400'}`} />
-              <span className="hidden sm:inline">{recording ? `REC ${recordSeconds}s` : 'REC'}</span>
+              <Radio className={`w-3.5 h-3.5 ${recording ? 'text-red-300' : 'text-purple-300'}`} aria-hidden="true" />
+              <span className="sr-only min-[700px]:not-sr-only">{recording ? `REC ${recordSeconds}s` : 'REC'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleSaveGlyphProject}
               title="Salva Progetto Completo .glyph (Cmd+S)"
-              className="hidden sm:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-white"
+              aria-label="Salva progetto .glyph"
+              className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-white"
             >
-              <Save className="w-4 h-4" />
+              <Save className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={() => setZenMode(true)}
               title="Zen Mode [H]"
-              className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white"
+              aria-label="Modalità Zen"
+              className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white"
             >
-              <EyeOff className="w-4 h-4" />
+              <EyeOff className="w-4 h-4" aria-hidden="true" />
             </button>
 
             <button
+              id="hdr-export"
               type="button"
               onClick={() => setExportOpen(true)}
-              className="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-black text-xs font-semibold flex items-center gap-1.5"
+              aria-haspopup="dialog"
+              title="Esporta (Ctrl+E)"
+              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-black text-xs font-semibold flex items-center gap-1.5"
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Esporta</span>
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="sr-only min-[700px]:not-sr-only">Esporta</span>
             </button>
+
+            <HeaderOverflowMenu
+              triggerId="hdr-menu"
+              className="min-[900px]:hidden"
+              items={[
+                { id: 'templates', label: 'Template (60)', icon: <LayoutGrid className="w-4 h-4" />, shortcut: 'T', onSelect: () => setTemplatesOpen(true) },
+                { id: 'assets', label: 'Libreria Asset 3D', icon: <Boxes className="w-4 h-4" />, shortcut: 'A', onSelect: () => setAssetLibraryOpen(true) },
+                { id: 'copilot', label: 'AI Copilot', icon: <Sparkles className="w-4 h-4" />, onSelect: () => setCopilotOpen(true) },
+                { id: 'palette', label: 'Command Palette', icon: <Command className="w-4 h-4" />, shortcut: 'Ctrl+K', onSelect: () => setCommandPaletteOpen(true) },
+                { id: 'undo', label: 'Annulla', icon: <Undo2 className="w-4 h-4" />, disabled: historyPast.length === 0, onSelect: handleUndo },
+                { id: 'redo', label: 'Ripeti', icon: <Redo2 className="w-4 h-4" />, disabled: historyFuture.length === 0, onSelect: handleRedo },
+                { id: 'split', label: 'Split-View Originale vs ASCII', icon: <Columns2 className="w-4 h-4" />, checked: config.splitView, onSelect: () => updateConfig({ splitView: !config.splitView }) },
+                { id: 'telemetry', label: 'Telemetria GPU', icon: <Activity className="w-4 h-4" />, checked: showTelemetry, onSelect: () => setShowTelemetry((v) => !v) },
+                { id: 'rec', label: recording ? `Ferma registrazione (${recordSeconds}s)` : 'Registra (REC)', icon: <Radio className="w-4 h-4" />, onSelect: handleToggleRecord },
+                { id: 'save', label: 'Salva progetto .glyph', icon: <Save className="w-4 h-4" />, shortcut: 'Ctrl+S', onSelect: handleSaveGlyphProject },
+                { id: 'zen', label: 'Modalità Zen', icon: <EyeOff className="w-4 h-4" />, shortcut: 'H', onSelect: () => setZenMode(true) },
+              ]}
+            />
 
             {workspaceMode === 'studio' && (
               <button
                 type="button"
                 onClick={() => setRightOpen((v) => !v)}
+                aria-label="Pannello destro"
+                title="Mostra/Nascondi pannello destro"
+                aria-pressed={rightOpen}
                 className={`p-1.5 rounded-lg border transition-colors ${
-                  rightOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/50 hover:text-white'
+                  rightOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
                 }`}
               >
-                <PanelRight className="w-4 h-4" />
+                <PanelRight className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -2106,7 +2178,7 @@ export default function App() {
       )}
 
       {/* MAIN WORKSPACE */}
-      <div className="flex-1 flex min-h-0 relative overflow-hidden">
+      <div id="workspace-root" tabIndex={-1} className="flex-1 flex min-h-0 relative overflow-hidden focus:outline-none">
         {/* Left Sidebar (Studio mode — slide-over drawer on mobile/tablet, docked on lg+) */}
         {!zenMode && workspaceMode === 'studio' && leftOpen && (
           <div className="fixed inset-y-12 left-0 z-30 lg:static lg:z-auto h-[calc(100vh-3rem)] lg:h-full shadow-2xl lg:shadow-none">
@@ -2279,6 +2351,9 @@ export default function App() {
 
         {/* Live GPU WebGL Viewport (Full in Studio, Live Split Preview in Nodes & GLSL, hidden in Paint without unmounting GL context!) */}
         <main
+          id="main-content"
+          tabIndex={-1}
+          aria-label="Anteprima GPU live"
           className={`${
             workspaceMode === 'paint' && !zenMode
               ? 'hidden'
@@ -2303,6 +2378,8 @@ export default function App() {
                   engineRef.current?.resetOrbit();
                   setOrbitReadout({ yaw: 0, pitch: 0 });
                 }}
+                role="img"
+                aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
                 className="w-full h-full block bg-black cursor-grab active:cursor-grabbing"
               />
 
