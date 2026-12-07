@@ -67,9 +67,8 @@ test.describe('Mobile viewport smoke (390x844)', () => {
     expect(errors).toEqual([]);
   });
 
-  // TD-010: the header is unusable at 390 px and overflows horizontally. Another PR fixes the header;
-  // remove `fixme` when it lands (the assertion below is the acceptance criterion).
-  test.fixme('no horizontal overflow at 390 px (TD-010)', async ({ page }) => {
+  // TD-010 (closed): the responsive header must not overflow horizontally at 390 px.
+  test('no horizontal overflow at 390 px (TD-010)', async ({ page }) => {
     await openStudio(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);

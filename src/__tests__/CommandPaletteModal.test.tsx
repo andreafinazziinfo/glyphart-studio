@@ -96,7 +96,7 @@ describe('CommandPaletteModal', () => {
     const { user, fns, onClose } = setup();
     await user.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Chiudi Command Palette' }));
+    await user.click(screen.getByRole('button', { name: /chiudi Command Palette/i }));
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(Object.values(fns).every((f) => f.mock.calls.length === 0)).toBe(true);
 
