@@ -7,6 +7,8 @@ src/
   App.tsx            root component: workspaces, shortcuts, import/export wiring (hot spot)
   components/        UI: StudioHeader, LeftSidebar, RightInspector, MultiTrackTimeline,
                      NodeGraphEditor, AsciiPaintStudio, GlslLabEditor, ExportModal, AiCopilotDrawer...
+    paint/           ASCII Paint internals (ADR-010): pure modules (shapes, flood fill, box drawing,
+                     compositing, snapshot codec, exporters), hooks and presentational panels
   engine/            AsciiWebGLEngine (render loop), shaders, glyph atlas, AudioReactiveEngine,
                      MidiEngine, WebcamVisionEngine, ThreeModelRenderer (lazy), ProceduralSculptures
   state/             external store slices (createStore, ui/toast/export/config/telemetry)

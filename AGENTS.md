@@ -35,7 +35,7 @@ Node >= 22. Non fare `npm install` che muta `package-lock.json` senza motivo: us
 | `AsciiWebGLEngine.renderStep` (`src/engine/`) | **CRITICO** | Passa di qui ogni export (MP4, GIF, PNG ZIP, ANSI) e il baking della timeline. Complessita ciclomatica 16. Regressione = output corrotto senza errori. |
 | `mergeStudioConfig` | **ALTO** | 5 punti di ingresso dell'import (file `.glyph`, `#preset` URL, MCP/relay, Copilot, autosave). Un default sbagliato si propaga ovunque. |
 | `App.tsx` `updateConfig` | **ALTO** | 29 chiamanti diretti; `App.tsx` ha ~2.310 righe e 30 `useState`; UI, toast, export, config + cronologia e telemetria sono gia in store per slice (ADR-008). Non aggiungere stato locale nuovo: usa o crea una slice in `src/state/`. |
-| `AsciiPaintStudio` | MEDIO | File da ~4.000 righe; il componente principale ~2.900 righe, 90 hook, complessita 74 (TD-002). |
+| `AsciiPaintStudio` + `src/components/paint/` | MEDIO | Diviso (TD-002, ADR-010): moduli puri, hook e pannelli; ratchet ESLint `complexity: 21`. Comportamento fissato da `AsciiPaintStudio.characterization.test.tsx`: uno snapshot che cambia = comportamento cambiato, non aggiornarlo alla cieca. |
 | `ThreeModelRenderer` | MEDIO | Nessuna gestione di context-loss (TD-006). |
 | `packages/mcp-bridge/live-relay.mjs` | **CRITICO (sicurezza)** | Relay WebSocket su loopback che pilota le tab aperte. Vedi [SECURITY.md](./SECURITY.md) e [runbooks/relay-mcp-compromesso.md](./runbooks/relay-mcp-compromesso.md). |
 
