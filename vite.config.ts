@@ -1,7 +1,49 @@
-import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+
+const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i;
+
+/**
+ * index.html carries a strict CSP <meta>. The dev server needs inline scripts (React refresh
+ * preamble), so the meta is removed there; in the single-file build the inlined bundle is allowed
+ * by adding its sha256 hash to script-src (no 'unsafe-inline' for scripts).
+ */
+function cspPlugin(isSingleFile: boolean): Plugin[] {
+  let outDir = 'dist';
+  return [
+    {
+      name: 'glyphart-csp-dev',
+      apply: 'serve',
+      transformIndexHtml: (html) => html.replace(CSP_META, ''),
+    },
+    {
+      name: 'glyphart-csp-singlefile',
+      apply: 'build',
+      enforce: 'post',
+      configResolved(config) {
+        outDir = path.resolve(config.root, config.build.outDir);
+      },
+      closeBundle() {
+        if (!isSingleFile) return;
+        const file = path.join(outDir, 'index.html');
+        if (!existsSync(file)) return;
+        let html = readFileSync(file, 'utf8');
+        const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(
+          (m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`
+        );
+        if (hashes.length > 0) {
+          html = html.replace(/(script-src[^;"]*)/, `$1 ${hashes.join(' ')}`);
+          writeFileSync(file, html);
+        }
+      },
+    },
+  ];
+}
 
 export default defineConfig(({ mode }) => {
   const isSingleFile = mode === 'singlefile';
@@ -10,6 +52,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      ...cspPlugin(isSingleFile),
       ...(isSingleFile ? [viteSingleFile()] : []),
     ],
     build: {
