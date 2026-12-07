@@ -86,7 +86,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | # | Tool Name | Key Arguments | Returns |
 | :-: | :--- | :--- | :--- |
 | 1 | **`list_scenes`** | *(none)* — Lists all 9 GPU scenes, 5 render styles, 5 blend modes, and 6 built-in 4-stop palettes. | `{ scenes, renderStyles, blendModes, palettes }` |
-| 2 | **`list_sculptures_and_assets`** | Optional: `sculptureCategory`, `svgCategory`, `onlineCategory` — Lists the 16 offline 3D sculptures, 16 `SVG → 3D` emblems, and 12 CC0/Open online `.glb`/`.gltf` models. | `{ counts, catalogTotals, sculptures, svgIcons, onlineModels }` |
+| 2 | **`list_sculptures_and_assets`** | Optional: `sculptureCategory`, `svgCategory`, `onlineCategory` — Lists the 16 offline 3D sculptures, 16 `SVG → 3D` emblems, and 12 Khronos sample `.glb`/`.gltf` models (each with its own license, not all CC0). | `{ counts, catalogTotals, sculptures, svgIcons, onlineModels }` |
 | 3 | **`list_templates`** | Optional: `category`, `renderStyle`, `scene`, `search` — Searches and filters all 60 curated live-preview templates across 8 categories. | `{ total, matched, categories, templates }` |
 | 4 | **`compose_glyph_project`** | Optional: `name`, `scene`, `builtInSculpture`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `scale`, `kineticText`, `bloom`, `trails`, `glitch`, `rgbSplit`, `scanlines`, `seamlessLoop`, `loopDuration`, `layers` (up to 5), `sceneObjects`, `keyframes`, `timelineDuration`, `customShaderCode`, `baseUrl` — Composes a validated `.glyph` v5.0 project + live share URL. | `{ project, projectJson, hash, url, validation }` |
 | 5 | **`create_preset_url`** | Optional: `scene`, `renderStyle`, `colors`, `bloom`, `glitch`, `kineticText`, `seamlessLoop`, `loopDuration`, `overlay`, `baseUrl` — Encodes a `#preset=<base64>` shareable URL hash and normalized `StudioConfig`. | `{ hash, url, config }` |
@@ -95,8 +95,8 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | 8 | **`generate_ansi_banner`** | Optional: `text`, `pattern`, `colors`, `paletteId`, `width`, `height`, `includeBg`, `ramp` — Renders a 24-bit TrueColor ANSI terminal banner + plain-text fallback. | `{ ansi, plainText, cols, rows, pattern, colors, includeBg, byteLength }` |
 | 9 | **`inspect_glyph_project`** | **Required:** `rawJson` — Parses and validates an existing `.glyph` (or legacy `StudioConfig`) JSON string with detailed structural summary. | `{ valid, format, version, name, errors, warnings, summary }` |
 | 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 12 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
-| 11 | **`live_studio_status`** | Optional: `relayPort` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
-| 12 | **`live_studio_call`** | **Required:** `method` (one of the 18 allowlisted API methods); Optional: `args`, `relayPort`, `timeoutMs` — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures). | `{ ok, method, result, error }` |
+| 11 | **`live_studio_status`** | Optional: `port` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
+| 12 | **`live_studio_call`** | **Required:** `method` (one of the 18 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures). | `{ ok, method, result, error }` |
 
 ---
 
@@ -128,9 +128,11 @@ When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` insta
 1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
 2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
 
-### 2.1 Complete `window.__GLYPHART__` API Reference
+### 3.1 Complete `window.__GLYPHART__` API Reference
 
 ```ts
+type MaybePromise<T> = T | Promise<T>;
+
 export interface GlyphArtPublicApi {
   readonly version: '5.5.0';
 
@@ -163,10 +165,15 @@ export interface GlyphArtPublicApi {
   exportGlyphProject(): GlyphProjectFile;
 
   // Frame & Text Capture
-  capturePng(): string | null | Promise<string | null>; // (await it: waits for the on-demand 3D engine)  Data URL "data:image/png;base64,..."
-  captureSvg(): string | null; // Multi-style vector SVG string
-  captureTxt(): string | null; // Plain-text ASCII frame
-  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null | Promise<string | null>; // (await it)  24-bit ANSI string
+  // All capture* methods return MaybePromise<string | null> (string | null | Promise<string | null>):
+  // ALWAYS `await` them. They wait for the on-demand 3D engine and reject if the 3D WebGL context is lost.
+  capturePng(): MaybePromise<string | null>; // Data URL "data:image/png;base64,..."
+  captureSvg(): MaybePromise<string | null>; // Multi-style vector SVG string
+  captureTxt(): MaybePromise<string | null>; // Plain-text ASCII frame
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>; // 24-bit ANSI string
+
+  // Diagnostics only (not an RPC method): last ~200 log entries, secrets redacted.
+  getLogs?(): readonly LogEntry[];
 }
 ```
 
@@ -188,14 +195,14 @@ export interface GlyphArtPublicApi {
 | `setKeyframes(kfs, duration?)` | `TimelineKeyframe[], number?` | Replaces timeline keyframes and optionally updates timeline duration (`> 0`). |
 | `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` v5.0 JSON (or legacy `StudioConfig` JSON). |
 | `exportGlyphProject()` | — | Returns the full live `GlyphProjectFile` object. |
-| `capturePng()` | — | Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). |
-| `captureSvg()` | — | Captures the current frame as a multi-style vector `<svg>` document string. |
-| `captureTxt()` | — | Captures the current frame as plain-text ASCII art. |
-| `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | Captures a 24-bit TrueColor ANSI frame (`\x1b[38;2;R;G;Bm...`). |
+| `capturePng()` | — | **Async: `await` it.** Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). |
+| `captureSvg()` | — | **Async: `await` it.** Captures the current frame as a multi-style vector `<svg>` document string. |
+| `captureTxt()` | — | **Async: `await` it.** Captures the current frame as plain-text ASCII art. |
+| `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | **Async: `await` it.** Captures a 24-bit TrueColor ANSI frame (`\x1b[38;2;R;G;Bm...`). |
 
 ---
 
-### 2.2 Structured `window.postMessage` RPC Protocol
+### 3.2 Structured `window.postMessage` RPC Protocol
 
 When embedding GlyphArt inside an `<iframe>` or driving it from a parent orchestrator window, send structured messages matching this exact envelope:
 
@@ -233,10 +240,19 @@ Only the **18 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`
 
 #### Minimal Parent-Frame RPC Helper
 ```ts
-function callGlyphArt(targetWin: Window, method: string, args: unknown[] = []): Promise<unknown> {
+// `studioOrigin` is the exact origin of the Studio, e.g. 'https://andreafinazziinfo.github.io' or
+// 'http://localhost:5173'. Never use '*': the call and the reply must stay between the two origins.
+// Cross-origin callers must also be opted in from AI Copilot -> Live MCP -> "Allowed postMessage origins".
+function callGlyphArt(
+  targetWin: Window,
+  studioOrigin: string,
+  method: string,
+  args: unknown[] = [],
+): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const onMessage = (e: MessageEvent) => {
+      if (e.origin !== studioOrigin || e.source !== targetWin) return; // ignore anyone else
       if (e.data?.type === 'glyphart:result' && e.data?.id === id) {
         window.removeEventListener('message', onMessage);
         if (e.data.ok) resolve(e.data.result);
@@ -244,14 +260,14 @@ function callGlyphArt(targetWin: Window, method: string, args: unknown[] = []): 
       }
     };
     window.addEventListener('message', onMessage);
-    targetWin.postMessage({ type: 'glyphart:call', id, method, args }, '*');
+    targetWin.postMessage({ type: 'glyphart:call', id, method, args }, studioOrigin);
   });
 }
 ```
 
 ---
 
-### 2.3 Runnable Playwright / Browser-Agent Automation Script
+### 3.3 Runnable Playwright / Browser-Agent Automation Script
 
 This complete script opens GlyphArt, loads the `wolf_lowpoly` sculpture, extrudes a custom SVG emblem, adds an N-Layer aurora backdrop + 2 timeline keyframes, tests a custom WebGL1 GLSL shader, and saves **PNG**, **SVG**, **24-bit ANSI `.ans`**, and **`.glyph`** artifacts to disk:
 
@@ -337,12 +353,12 @@ try {
   await page.waitForTimeout(350);
 
   // 3. Capture PNG, SVG, 24-bit ANSI, and full .glyph project
-  const outputs = await page.evaluate(() => {
+  const outputs = await page.evaluate(async () => {
     const gf = window.__GLYPHART__;
     return {
-      png: gf.capturePng(),
-      svg: gf.captureSvg(),
-      ansi: gf.captureAnsi(90, 34, true),
+      png: await gf.capturePng(), // capture* may return a Promise: always await
+      svg: await gf.captureSvg(),
+      ansi: await gf.captureAnsi(90, 34, true),
       project: gf.exportGlyphProject(),
     };
   });
@@ -385,11 +401,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
 ---
 
-## Path 3: Generating `.glyph` Files Directly (Schema & Ready-to-Use Recipes)
+## Path 5: Generating `.glyph` Files Directly (Schema & Ready-to-Use Recipes)
 
 A `.glyph` file is a UTF-8 JSON document parsed by `parseGlyphProject()` (`src/utils/projectCodec.ts`). Any omitted fields inside `config` are automatically merged with `DEFAULT_CONFIG`, making hand-crafted or AI-generated `.glyph` files resilient and concise.
 
-### 3.1 `.glyph` JSON Schema Summary
+### 5.1 `.glyph` JSON Schema Summary
 
 ```ts
 interface GlyphProjectFile {
@@ -420,7 +436,7 @@ interface GlyphProjectFile {
 
 ---
 
-### 3.2 Recipe 1 — Cyber Wolf 3D + N-Layer Aurora
+### 5.2 Recipe 1 — Cyber Wolf 3D + N-Layer Aurora
 
 Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphArt window (or load via `window.__GLYPHART__.loadGlyphProject()`):
 
@@ -515,7 +531,7 @@ Save as `cyber-wolf-aurora.glyph` and drop directly onto the GlyphArt window (or
 
 ---
 
-### 3.3 Recipe 2 — Custom Shadertoy GLSL + Audio Reactive
+### 5.3 Recipe 2 — Custom Shadertoy GLSL + Audio Reactive
 
 Save as `audio-plasma-glsl.glyph` — includes live `@slider` uniforms, `u_audio` bass/mid/treble reactivity, and WebGL1-safe math:
 
@@ -561,7 +577,7 @@ Save as `audio-plasma-glsl.glyph` — includes live `@slider` uniforms, `u_audio
 
 ---
 
-### 3.4 Recipe 3 — Brand Logo `SVG → 3D` + Seamless Loop
+### 5.4 Recipe 3 — Brand Logo `SVG → 3D` + Seamless Loop
 
 Save as `brand-logo-svg3d-loop.glyph` — extrudes a geometric emblem into a PBR 3D mesh with continuous 6-second seamless looping ready for GIF/MP4/Web Embed export:
 
