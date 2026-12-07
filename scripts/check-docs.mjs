@@ -15,11 +15,19 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
   .split('\n')
   .filter((f) => f && !f.startsWith('node_modules/'));
 
+/** Drops inline HTML tags, repeating until stable so nested/overlapping tags cannot survive. */
+function stripTags(text) {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(/<[^<>]*>/g, '');
+  } while (current !== previous);
+  return current.replace(/[<>]/g, '');
+}
+
 const slug = (heading) =>
-  heading
-    .trim()
-    .toLowerCase()
-    .replace(/<[^>]+>/g, '')
+  stripTags(heading.trim().toLowerCase())
     .replace(/[`*_~]/g, '')
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
     .replace(/\s/g, '-');
