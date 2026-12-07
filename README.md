@@ -14,14 +14,18 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-f43f5e?style=flat-square)](LICENSE)
 [![CodeQL](https://github.com/andreafinazziinfo/glyphart-studio/actions/workflows/codeql.yml/badge.svg)](https://github.com/andreafinazziinfo/glyphart-studio/actions/workflows/codeql.yml)
 
-<sub>**Sicurezza / Contribuire**: [SECURITY.md](./SECURITY.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [CHANGELOG.md](./CHANGELOG.md)</sub>
+<sub>**Documentation**: [Docs index](./docs/README.md) · [Getting started](./docs/GETTING_STARTED.md) · **Project**: [SECURITY.md](./SECURITY.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [CHANGELOG.md](./CHANGELOG.md)</sub>
 
 <h3>
   <a href="https://andreafinazziinfo.github.io/glyphart-studio/"><strong>🚀 Launch GlyphArt Studio Live</strong></a>
   &nbsp;·&nbsp;
-  <a href="./docs/USER_MANUAL.md"><strong>📖 Manuale Utente (IT)</strong></a>
+  <a href="./docs/GETTING_STARTED.md"><strong>📖 Getting Started</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./docs/USER_MANUAL.en.md"><strong>User Manual (EN)</strong></a> / <a href="./docs/USER_MANUAL.md"><strong>(IT)</strong></a>
   &nbsp;·&nbsp;
   <a href="./docs/AI_AGENT_GUIDE.md"><strong>🤖 AI Agent &amp; MCP Guide</strong></a>
+  &nbsp;·&nbsp;
+  <a href="./docs/README.md"><strong>Docs index</strong></a>
   &nbsp;·&nbsp;
   <a href="./public/llms.txt"><strong>📄 llms.txt</strong></a>
 </h3>
@@ -47,8 +51,8 @@
   - [2. Visual Node Graph, 3 Modular LFOs & Live Signal Meters (`2`)](#2-visual-node-graph-3-modular-lfos--live-signal-meters-2)
   - [3. ASCII Paint Pro — Multi-Layer Frame-by-Frame Animator (`3`)](#3-ascii-paint-pro--multi-layer-frame-by-frame-animator-3)
   - [4. Live GLSL / Shadertoy Lab & 0ms `@slider` Uniforms (`4`)](#4-live-glsl--shadertoy-lab--0ms-slider-uniforms-4)
-  - [5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 CC0 GLBs (`A`)](#5-3d-asset-library--16-offline-sculptures-svg--3d--12-cc0-glbs-a)
-  - [6. Galleria 60 Template Remixabili (`T`)](#6-galleria-60-template-remixabili-t)
+  - [5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 Sample GLBs (`A`)](#5-3d-asset-library--16-offline-sculptures-svg--3d--12-sample-glbs-a)
+  - [6. 60 Remixable Templates Gallery (`T`)](#6-60-remixable-templates-gallery-t)
   - [7. Broadcast & Pro Export Center (`Cmd/Ctrl + E`)](#7-broadcast--pro-export-center-cmdctrl--e)
   - [8. AI Copilot Drawer, 12-Tool MCP Bridge, Live WS Relay & CLI](#8-ai-copilot-drawer-12-tool-mcp-bridge-live-ws-relay--cli)
   - [9. Independent-Track Timeline, Cubic Bézier Editor, `Cmd+K` & Autosave](#9-independent-track-timeline-cubic-bézier-editor-cmdk--autosave)
@@ -90,7 +94,7 @@ The primary workspace (`[1]`) combines a **left Scene & 3D Sources sidebar**, a 
   - `Atkinson Dither` (classic 1984 Macintosh error-diffusion look)
   - `Braille Matrix` (ultra-dense `2×4` Unicode Braille dot grid)
 - **N-Layer 5× GPU Compositor (`Scena` tab):** Stack up to **5 simultaneous GPU layers** with per-layer opacity, scale, solo isolation (`S`), mute/visibility, and 5 blend modes (`Normal`, `Add`, `Screen`, `Difference`, `Mask`).
-- **Color Grading & Post-FX (`Colori` & `VFX` tabs):** 8+ curated multi-stop palettes, true-color `Source RGB` mode, dual-pass 9-tap **Unreal Bloom**, **Motion Trails**, **Temporal Anti-Flicker**, **RGB Chromatic Split**, **ASCII Glitch**, **3D Particles**, **CRT Scanlines**, **Bayer Dither**, **Before/After Split-View**, **Zen Mode (`H`)**, and a live **GPU Telemetry HUD** (FPS, frame time ms, active GPU passes, canvas resolution, estimated VRAM MB, and automatic 0% GPU idle pause when paused or covered by fullscreen modals).
+- **Color Grading & Post-FX (`Colori` & `VFX` tabs):** 6 curated 4-stop palettes plus custom colour pickers, true-color `Source RGB` mode, dual-pass 9-tap **Unreal Bloom**, **Motion Trails**, **Temporal Anti-Flicker**, **RGB Chromatic Split**, **ASCII Glitch**, **3D Particles**, **CRT Scanlines**, **Bayer Dither**, **Before/After Split-View**, **Zen Mode (`H`)**, and a live **GPU Telemetry HUD** (FPS, frame time ms, active GPU passes, canvas resolution, estimated VRAM MB, and automatic 0% GPU idle pause when paused or covered by fullscreen modals).
 
 ---
 
@@ -118,8 +122,8 @@ Switch to **Node Graph (`[2]`)** to patch and rewire the live GPU pipeline visua
 
 Switch to **Paint Pro (`[3]`)** for a full standalone frame-by-frame ASCII & ANSI art studio (inspired by REXPaint + Aseprite) that also feeds directly into the GPU shader stack:
 
-- **Multi-Layer, Multi-Frame Canvas:** Configurable grid dimensions (`20×12` up to `120×60`), `75%–150%` canvas zoom, `4 / 8 / 12 / 24 FPS` playback, independent layers (add, rename, toggle visibility, reorder, merge), and isolated Undo/Redo history (`Cmd/Ctrl + Z`) that never collides with 3D Studio.
-- **9 Drawing Tools + Smart Box-Draw (`X`):** Brush (`B`), Eraser (`E`), Flood Fill (`G`), Line (`L`), Rectangle (`R`), Text (`T`), Eyedropper (`I`), Move/Nudge, and **Smart Box-Draw (`X`)** that automatically joins single (`┌─┐│└─┘`) and double (`╔═╗║╚═╝`) Unicode box corners and T-junctions as you drag.
+- **Multi-Layer, Multi-Frame Canvas:** Grid presets (`40×20`, `60×30`, `80×24`, `100×40`; projects may use up to `120×60`), `75%–150%` canvas zoom, `4 / 8 / 12 / 24 FPS` playback, independent layers (add, rename, toggle visibility, reorder, merge), and isolated Undo/Redo history (`Cmd/Ctrl + Z`) that never collides with 3D Studio.
+- **9 Drawing Tools + Smart Box-Draw (`X`):** Brush (`B`), Eraser (`E`), Flood Fill (`G`), Line (`L`), Rectangle (`R`), Circle (`C`), Text (`T`), Eyedropper (`I`), and **Smart Box-Draw (`X`)** that automatically joins single (`┌─┐│└─┘`) and double (`╔═╗║╚═╝`) Unicode box corners and T-junctions as you drag.
 - **Dual FG + BG Color Cells & Symmetry:** Independent foreground + background 24-bit color palettes, horizontal `Symmetry X` mirror drawing, and **colored Previous/Next Onion-Skinning** (`Red` previous frame / `Cyan` next frame) with Frame Copy/Paste (`Copy` / `Paste` / `Duplicate`).
 - **Direct Exports & GPU Bridge:** Export directly to **Animated GIF**, **PNG Spritesheet**, **24-bit TrueColor ANSI (`.ans`)**, **Self-Playing Bash Script (`.sh`)**, or plain `.txt` — or click **"Invia al Motore GPU"** to send your hand-drawn animation straight into the 3D WebGL2 Bloom/Glitch/CRT compositor!
 
@@ -133,27 +137,27 @@ Switch to **GLSL Lab (`[4]`)** to write custom **Shadertoy-compatible WebGL1 GLS
 
 - **Shadertoy Signature & Built-In Uniforms:** Write standard `void mainImage(out vec4 fragColor, in vec2 fragCoord)` with `iTime`, `iResolution`, `iMouse`, `iFrame`, and live audio-reactive `u_audio` (`vec3(bass, mid, treble)`).
 - **Zero-Recompile 0ms `@slider` Uniforms:** Annotate any `#define` with `// @slider min max` (e.g. `#define SPEED 1.2 // @slider 0.1 5.0`) to automatically generate real-time UI sliders that update live WebGL uniforms in **0ms without recompiling the shader**, plus one-click **Bake to Code** to freeze tweaked values back into your GLSL source.
-- **IDE Productivity:** Syntax highlighting, auto-compile (`Ctrl+Enter`), exact line-mapped WebGL compiler error diagnostics, one-click snippet inserters (`+ UV Centrate`, `+ Rot 2D`, `+ Glow Ring`, `+ Mouse Offset`, `+ Neon Mix`, `+ @slider`), `.glsl` file import/export, and 5 starter shaders (*Plasma Rings*, *Cyber Tunnel Warp*, *Black Hole Accretion*, *DNA Helix Field*, *Liquid Chrome*).
+- **IDE Productivity:** Syntax highlighting, auto-compile (`Ctrl+Enter`), exact line-mapped WebGL compiler error diagnostics, one-click snippet inserters (`+ UV Centrate`, `+ Rot 2D`, `+ Glow Ring`, `+ Mouse Offset`, `+ Neon Mix`, `+ @slider`), `.glsl` file import/export, and 5 starter shaders (*Plasma Rings*, *Cyber Tunnel Warp*, *Black Hole Accretion*, *DNA Helix Field*, *Matrix Digital Rain*).
 
 ---
 
-### 5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 CC0 GLBs (`A`)
+### 5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 Sample GLBs (`A`)
 
-<a href="./docs/media/asset-library.png" alt="GlyphArt Studio — 3D Asset Library with 16 Instant Offline Sculptures, SVG to 3D Extruder, and 12 CC0 Online GLB Models" width="100%" />
+<a href="./docs/media/asset-library.png" alt="GlyphArt Studio — 3D Asset Library with 16 Instant Offline Sculptures, SVG to 3D Extruder, and 12 Online GLB Sample Models" width="100%" />
 
 Press **`A`** (or click the **Asset 3D** cube icon) to open the 3-tab 3D Asset Library — zero network wait for offline assets and zero external CDN lock-in:
 
-1. **Sculture 3D Offline (`16` Instant Procedural Models):**
+1. **Offline 3D Sculptures (`16` Instant Procedural Models):**
    - *Animali (5):* `Lupo Low-Poly`, `Farfalla Alata` (animated flapping wings), `Medusa Bioluminescente`, `Squalo Meccanico`, `Drago Orientale`.
-   - *Sci-Fi (5):* `Umanoide Cyber`, `Teschio Cyber`, `Razzo Spaziale`, `Occhio Cyber`, `Drone Mech`.
+   - *Sci-Fi (5):* `Umanoide Cyber`, `Teschio Cyber`, `Razzo Spaziale`, `Occhio Bionico`, `Drone Meccanico`.
    - *Natura (3):* `Albero Bonsai`, `Pianeta Saturno`, `Cristallo Fluttuante`.
-   - *Arte & Simboli (3):* `Busto Classico`, `Cuore Pulsante`, `Elica DNA`.
+   - *Arte & Simboli (3):* `Busto Classico`, `Cuore Pulsante`, `Doppia Elica DNA`.
 2. **`SVG → 3D` Instant Extruder (`16` Built-In Emblems + Custom SVG Upload/Paste):** Turn any brand logo or vector icon into an extruded 3D PBR mesh in one click with live depth, bevel, roughness, metalness, wireframe, and auto-spin controls.
-3. **Catalogo `.GLB` Online CC0 & Local Importer (`12` Curated Khronos CC0 Models + URL + Drag & Drop):** Load `.vrm`, `.glb`, `.gltf`, or `.obj` locally (with bundled offline **DRACO & Meshopt WASM** decoders) or from any remote CORS-enabled URL, complete with **VRM Audio Lip-Sync**, **Auto-Blink**, skeletal animation clip selector, and **per-axis 3D Viewport Gizmo**.
+3. **Online `.GLB` Catalog & Local Importer (`12` Curated Khronos glTF Sample Models + URL + Drag & Drop):** each catalog entry shows its own license (most are CC0, a few are not: e.g. Damaged Helmet is CC BY-NC, Duck is SCEA), so check it before using a model commercially. Load `.vrm`, `.glb`, `.gltf`, or `.obj` locally (with bundled offline **DRACO & Meshopt WASM** decoders) or from any remote CORS-enabled URL, complete with **VRM Audio Lip-Sync**, **Auto-Blink**, skeletal animation clip selector, and **per-axis 3D Viewport Gizmo**.
 
 ---
 
-### 6. Galleria 60 Template Remixabili (`T`)
+### 6. 60 Remixable Templates Gallery (`T`)
 
 <a href="./docs/media/templates-60.png" alt="GlyphArt Studio — 60 Live-Preview Remixable Templates Gallery across 8 Categories and 5 GPU Styles" width="100%" />
 
@@ -208,7 +212,7 @@ Click the **AI Copilot** sparkles button in the top bar (100% opt-in, zero backg
 ### 10. Real-Time Inputs — Audio FFT 2048, WebMIDI & Webcam MoCap
 
 - **Audio FFT 2048 & Auto-BPM:** Load local audio tracks (`.mp3/.wav/.ogg`) or enable live microphone input with calibrated logarithmic `Bass`/`Mid`/`Treble` bands, automatic BPM detection (`60–190 BPM`), Tap-Tempo, Beat pulses, and **Offline Deterministic Audio FFT Baking** so audio-reactive visuals stay 100% frame-locked inside exported MP4/GIF videos.
-- **WebMIDI Live VJ:** Connect any hardware MIDI controller with **1-click MIDI Learn** across 11 studio targets (Bloom, Glitch, Speed, Scale, Intensity, RGB Split, Cell Size, Wave Warp, Twist, Kaleidoscope, Camera Orbit) plus Note-On beat triggers.
+- **WebMIDI Live VJ:** Connect any hardware MIDI controller with **1-click MIDI Learn** across 11 studio targets (Bloom, Glitch, RGB Split, Motion Trails, Intensity, Speed, Scale, Cell Size, Wave Warp, Kaleidoscope, Layer 2 Opacity) plus Note-On beat triggers.
 - **Webcam Silhouette & 3D MoCap:** Real-time browser computer vision with adaptive background silhouette isolation and **One-Euro filtered 3D Humanoid Motion Capture** driving head/torso/arms live in ASCII/Braille.
 
 ---
@@ -370,13 +374,19 @@ flowchart TB
 
 ## Documentation & Packages
 
+Everything public-facing is in English; owner/governance documents (handover, technical-debt ledger, ADRs, audits, runbooks) are in Italian. The full map is the **[Docs index](./docs/README.md)**.
+
 | Resource | Audience | Description |
 | :--- | :--- | :--- |
-| **[User Manual (Italiano)](./docs/USER_MANUAL.md)** | Humans & Creators | Complete step-by-step guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts |
+| **[Getting Started](./docs/GETTING_STARTED.md)** | New users | Open the studio, make a first animation, export it, install it as an offline app |
+| **[User Manual (English)](./docs/USER_MANUAL.en.md)** · [(Italiano)](./docs/USER_MANUAL.md) | Humans & Creators | Complete guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts. The app UI itself is in Italian (see [Getting Started](./docs/GETTING_STARTED.md#interface-language)) |
+| **[Architecture Overview](./docs/ARCHITECTURE.md)** | Contributors | Render pipeline, state slices, lazy chunks, project format, security model |
+| **[Automation API Reference](./docs/AUTOMATION_API.md)** | Integrators | `window.__GLYPHART__`, `postMessage` RPC, MCP tools, live relay, CLI renderer |
 | **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
+| **[Threat model](./docs/security/THREAT_MODEL.md)** · [SECURITY.md](./SECURITY.md) | Security reviewers | Relay, `postMessage` bridge, untrusted documents, exporters |
 | **[`public/llms.txt`](./public/llms.txt)** | LLMs & Crawlers | Machine-readable index of capabilities, APIs, MCP tools, CLI renderer, and project formats |
-| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~10 KB` gzip) & `<glyph-player>` Web Component for React, Next.js, Framer, Webflow, and HTML. *npm publish: coming soon (build from this repo for now).* |
-| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *npm publish: coming soon (run from this repo for now).* |
+| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~10 kB` gzip) & `<glyph-player>` Web Component for React, Next.js, Framer, Webflow, and HTML. *Not yet published to npm (pending owner action): build it from this repository for now.* |
+| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *Not yet published to npm (pending owner action): run it from this repository for now.* |
 
 ---
 
@@ -388,12 +398,12 @@ Requires **Node.js `>= 22`** and **npm `>= 10`**.
 # 1. Clone & install
 git clone https://github.com/andreafinazziinfo/glyphart-studio.git
 cd glyphart-studio
-npm install
+npm ci
 
 # 2. Start local dev studio  (production build: installable as an app / works offline — "Installa come app" from the browser menu)
 npm run dev
 
-# 3. Full quality gate (TypeScript strict + ESLint + Vitest unit tests + Production build)
+# 3. Full quality gate (TypeScript strict + ESLint + Vitest unit tests + Production build + bundle budget)
 npm run check
 
 # 4. Build compiled standalone @glyphart/player (ESM + CJS + d.ts < 30 kB gzip)
@@ -408,8 +418,8 @@ npm run mcp:relay
 # 7. Render any .glyph project headlessly from the CLI
 npm run cli:render -- my-scene.glyph --format ansi --cols 80 --rows 28
 
-# 8. Run Playwright Chromium WebGL E2E smoke suite
-npx playwright test
+# 8. Run Playwright Chromium WebGL E2E smoke suite (first time: npx playwright install chromium)
+npm run test:e2e
 ```
 
 ### Connect Your AI Agent via MCP (Claude Desktop / Cursor / Antigravity)
@@ -436,9 +446,13 @@ npx playwright test
 | `Cmd/Ctrl + E` | Open Broadcast & Pro Export Center |
 | `1` / `2` / `3` / `4` | Switch workspace: **3D Studio** · **Node Graph** · **Paint Pro** · **GLSL Lab** |
 | `T` / `A` | Toggle **60 Templates Gallery** / **3D Asset Library** |
-| `Space` / `H` | Play/Pause animation / Toggle **Zen Mode** (fullscreen clean viewport) |
-| `Cmd/Ctrl + Z` / `Shift + Z` | Undo / Redo (isolated per workspace so Paint Pro never collides with Studio) |
+| `Space` / `H` | Play/Pause animation (3D Studio workspace only) / Toggle **Zen Mode** (fullscreen clean viewport) |
+| `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` (or `Ctrl + Y`) | Undo / Redo (isolated per workspace so Paint Pro never collides with Studio) |
 | `Double-Click Canvas` | Reset 3D Orbit Camera |
+| `B` `X` `L` `R` `C` `G` `I` `T` `E` | Paint Pro tools: Brush, Smart Box-Draw, Line, Rect, Circle, Fill, Picker, Text, Eraser |
+| `Ctrl/Cmd + Enter` | GLSL Lab: compile now |
+
+Single-letter shortcuts are suspended while typing in a text field, inside dialogs/menus, and (except `Cmd/Ctrl + K/S/E`) in Paint Pro and GLSL Lab. The full list is in the [User Manual](./docs/USER_MANUAL.en.md#9-keyboard-shortcuts--quick-troubleshooting).
 
 ---
 
