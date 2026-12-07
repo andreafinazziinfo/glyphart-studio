@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import {
   Archive,
   Box,
@@ -31,6 +31,7 @@ import {
 } from '../utils/codeExporter';
 import { logger } from '../utils/logger';
 import { runAsync } from '../utils/asyncHandler';
+import { gifencModule, mediabunnyModule } from '../utils/exportCodecs';
 
 const log = logger.scope('export');
 
@@ -125,6 +126,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [busyKind, setBusyKind] = useState<'mp4' | 'gif' | 'zip' | 'ansi' | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const [exportError, setExportError] = useState<string | null>(null);
+  // On-demand encoder chunk (ADR-009): shown instead of "0%" while it downloads.
+  const mediabunnyStatus = useSyncExternalStore(mediabunnyModule.subscribe, mediabunnyModule.getStatus);
+  const gifencStatus = useSyncExternalStore(gifencModule.subscribe, gifencModule.getStatus);
+  const encoderLoading =
+    (busyKind === 'mp4' && mediabunnyStatus === 'loading') || (busyKind === 'gif' && gifencStatus === 'loading');
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -412,8 +418,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       <span className="flex items-center gap-2">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
                         <span>
-                          Rendering {busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind.toUpperCase()}...{' '}
-                          {Math.round(progress)}%
+                          {encoderLoading
+                            ? `Caricamento codificatore ${busyKind.toUpperCase()}...`
+                            : `Rendering ${busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind.toUpperCase()}... ${Math.round(progress)}%`}
                         </span>
                       </span>
                       <button

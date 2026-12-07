@@ -43,6 +43,19 @@ describe('bundle budget guard', () => {
     expect(parse(HTML(['vendor-react-B.js']))).toEqual(['index-A.js', 'vendor-react-B.js']);
   });
 
+  it('fails when the on-demand encoder chunks (vendor-media / vendor-gif) are preloaded', () => {
+    const dir = fakeDist(HTML(['vendor-react-B.js', 'vendor-media-C.js', 'vendor-gif-D.js']), {
+      'index-A.js': 1000,
+      'vendor-react-B.js': 1000,
+      'vendor-media-C.js': 1000,
+      'vendor-gif-D.js': 1000,
+      'index-A.css': 1000,
+    });
+    const failures = analyze(dir).failures;
+    expect(failures.some((f) => f.includes('vendor-media-C.js'))).toBe(true);
+    expect(failures.some((f) => f.includes('vendor-gif-D.js'))).toBe(true);
+  });
+
   it('passes a lean initial load', () => {
     const dir = fakeDist(HTML(['vendor-react-B.js']), { 'index-A.js': 1000, 'vendor-react-B.js': 1000, 'index-A.css': 1000 });
     expect(analyze(dir).failures).toEqual([]);

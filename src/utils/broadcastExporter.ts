@@ -1,15 +1,5 @@
-import {
-  AudioBufferSource,
-  BufferTarget,
-  CanvasSource,
-  Mp4OutputFormat,
-  Output,
-  QUALITY_HIGH,
-  canEncodeAudio,
-  canEncodeVideo,
-} from 'mediabunny';
-// @ts-expect-error gifenc does not ship TypeScript declaration files
-import { GIFEncoder as rawGIFEncoder, applyPalette as rawApplyPalette, quantize as rawQuantize } from 'gifenc';
+import type { AudioBufferSource } from 'mediabunny';
+import { loadGifenc, loadMediabunny, type MediabunnyModule } from './exportCodecs';
 import { logger } from './logger';
 
 const log = logger.scope('export');
@@ -24,45 +14,6 @@ const probeFailed = (err: unknown): false => {
 const cancelFailed = (err: unknown): void => {
   log.debug('output.cancel() during cleanup failed', err);
 };
-
-type GifColor = [number, number, number] | [number, number, number, number];
-type GifPalette = GifColor[];
-
-interface GifWriteFrameOptions {
-  palette?: GifPalette | null;
-  first?: boolean;
-  transparent?: boolean;
-  transparentIndex?: number;
-  delay?: number;
-  repeat?: number;
-  colorDepth?: number;
-  dispose?: number;
-}
-
-interface GifEncoderInstance {
-  writeFrame: (index: Uint8Array, width: number, height: number, opts?: GifWriteFrameOptions) => void;
-  finish: () => void;
-  bytes: () => Uint8Array<ArrayBuffer>;
-  bytesView: () => Uint8Array<ArrayBuffer>;
-  reset: () => void;
-}
-
-const GIFEncoder = rawGIFEncoder as (opts?: {
-  initialCapacity?: number;
-  auto?: boolean;
-}) => GifEncoderInstance;
-
-const quantize = rawQuantize as (
-  rgba: Uint8Array | Uint8ClampedArray,
-  maxColors: number,
-  options?: { format?: 'rgb565' | 'rgb444' | 'rgba4444' }
-) => GifPalette;
-
-const applyPalette = rawApplyPalette as (
-  rgba: Uint8Array | Uint8ClampedArray,
-  palette: GifPalette,
-  format?: 'rgb565' | 'rgb444' | 'rgba4444'
-) => Uint8Array;
 
 export interface OfflineMp4ExportOptions {
   canvas: HTMLCanvasElement;
@@ -119,6 +70,7 @@ interface PreparedAudioTrack {
 }
 
 async function prepareMuxAudioTrack(
+  mb: MediabunnyModule,
   audioFile: File,
   durationSec: number
 ): Promise<PreparedAudioTrack | null> {
@@ -167,20 +119,20 @@ async function prepareMuxAudioTrack(
     const sampleRate = Math.round(trimmed.sampleRate);
 
     if (
-      await canEncodeAudio('aac', {
+      await mb.canEncodeAudio('aac', {
         numberOfChannels,
         sampleRate,
-        quality: QUALITY_HIGH,
+        quality: mb.QUALITY_HIGH,
       }).catch(probeFailed)
     ) {
       return { buffer: trimmed, codec: 'aac' };
     }
 
     if (
-      await canEncodeAudio('opus', {
+      await mb.canEncodeAudio('opus', {
         numberOfChannels,
         sampleRate,
-        quality: QUALITY_HIGH,
+        quality: mb.QUALITY_HIGH,
       }).catch(probeFailed)
     ) {
       return { buffer: trimmed, codec: 'opus' };
@@ -188,10 +140,10 @@ async function prepareMuxAudioTrack(
 
     if (
       sampleRate !== 48000 &&
-      (await canEncodeAudio('opus', {
+      (await mb.canEncodeAudio('opus', {
         numberOfChannels,
         sampleRate: 48000,
-        quality: QUALITY_HIGH,
+        quality: mb.QUALITY_HIGH,
       }).catch(probeFailed))
     ) {
       return { buffer: trimmed, codec: 'opus', resampleRate: 48000 };
@@ -238,12 +190,16 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
   const evenHeight = Math.max(2, canvas.height - (canvas.height % 2));
   const needsEvenStaging = evenWidth !== canvas.width || evenHeight !== canvas.height;
 
+  // Load the on-demand encoder chunk (ADR-009): nothing below may run without it.
+  const mb = await loadMediabunny();
+  throwIfAborted(signal);
+
   let avcSupported: boolean;
   try {
-    avcSupported = await canEncodeVideo('avc', {
+    avcSupported = await mb.canEncodeVideo('avc', {
       width: evenWidth,
       height: evenHeight,
-      quality: QUALITY_HIGH,
+      quality: mb.QUALITY_HIGH,
       frameRate: safeFps,
     });
   } catch (err) {
@@ -275,7 +231,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
   let preparedAudio: PreparedAudioTrack | null = null;
   if (audioFile) {
     try {
-      preparedAudio = await prepareMuxAudioTrack(audioFile, safeDuration);
+      preparedAudio = await prepareMuxAudioTrack(mb, audioFile, safeDuration);
     } catch (audioErr) {
       log.warn('Audio decode/probe failed, continuing video-only', audioErr);
       preparedAudio = null;
@@ -283,15 +239,15 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
     throwIfAborted(signal);
   }
 
-  let target = new BufferTarget();
-  let output = new Output({
-    format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
+  let target = new mb.BufferTarget();
+  let output = new mb.Output({
+    format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }),
     target,
   });
 
-  let videoSource = new CanvasSource(sourceCanvas, {
+  let videoSource = new mb.CanvasSource(sourceCanvas, {
     codec: 'avc',
-    quality: QUALITY_HIGH,
+    quality: mb.QUALITY_HIGH,
   });
 
   output.addVideoTrack(videoSource, { frameRate: safeFps });
@@ -299,9 +255,9 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
   let audioSource: AudioBufferSource | null = null;
   if (preparedAudio) {
     try {
-      audioSource = new AudioBufferSource({
+      audioSource = new mb.AudioBufferSource({
         codec: preparedAudio.codec,
-        quality: QUALITY_HIGH,
+        quality: mb.QUALITY_HIGH,
         ...(preparedAudio.resampleRate
           ? { transform: { sampleRate: preparedAudio.resampleRate } }
           : {}),
@@ -332,14 +288,14 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
         if (output.state !== 'finalized' && output.state !== 'canceled') {
           await output.cancel().catch(cancelFailed);
         }
-        target = new BufferTarget();
-        output = new Output({
-          format: new Mp4OutputFormat({ fastStart: 'in-memory' }),
+        target = new mb.BufferTarget();
+        output = new mb.Output({
+          format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }),
           target,
         });
-        videoSource = new CanvasSource(sourceCanvas, {
+        videoSource = new mb.CanvasSource(sourceCanvas, {
           codec: 'avc',
-          quality: QUALITY_HIGH,
+          quality: mb.QUALITY_HIGH,
         });
         output.addVideoTrack(videoSource, { frameRate: safeFps });
         audioSource = null;
@@ -421,6 +377,10 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
   const targetWidth = Math.max(16, Math.round(Number.isFinite(width) && width > 0 ? width : 640));
   const targetHeight = Math.max(16, Math.round((targetWidth * canvas.height) / canvas.width));
+
+  // Load the on-demand GIF encoder chunk (ADR-009) before any frame is stepped.
+  const { GIFEncoder, quantize, applyPalette } = await loadGifenc();
+  throwIfAborted(signal);
 
   const offscreen = document.createElement('canvas');
   offscreen.width = targetWidth;

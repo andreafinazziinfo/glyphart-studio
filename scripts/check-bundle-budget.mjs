@@ -2,7 +2,7 @@
 /**
  * Bundle size guard (TD-012 / TD-021). Reads dist/index.html + dist/assets and checks:
  *  - initial load (entry script + modulepreload chunks): raw and gzip budgets;
- *  - the on-demand 3D chunk (vendor-3d, three.js) is NOT part of the initial load;
+ *  - the on-demand chunks (vendor-3d / three.js, vendor-media / mediabunny, vendor-gif / gifenc) are NOT part of the initial load;
  *  - a single Draco decoder pair ships (no duplicated wasm / wrapper, no draco_decoder.js);
  *  - the entry chunk and the CSS stay under their budgets.
  * Zero dependencies. Usage: node scripts/check-bundle-budget.mjs [distDir]
@@ -12,18 +12,18 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 
-/** Budgets in kB (1 kB = 1000 bytes, like Vite's reporter). Measured 2026-12-07 after PR 6: see TD-012. */
+/** Budgets in kB (1 kB = 1000 bytes, like Vite's reporter). Measured 2026-12-07 after the lazy export encoders (ADR-009): initial JS 749.7 kB / 211.3 kB gzip, +5% headroom. */
 export const BUDGETS = {
   entryKb: 750,
-  initialJsKb: 1050,
-  initialJsGzipKb: 300,
+  initialJsKb: 790,
+  initialJsGzipKb: 222,
   cssKb: 160,
   dracoWasmMax: 1,
   dracoWrapperMax: 1,
 };
 
 /** Chunks that must only be loaded on demand. */
-export const LAZY_ONLY = [/^vendor-3d-/, /^ThreeModelRenderer-/, /^draco_/];
+export const LAZY_ONLY = [/^vendor-3d-/, /^ThreeModelRenderer-/, /^draco_/, /^vendor-media-/, /^vendor-gif-/];
 
 const gzipSize = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
 
