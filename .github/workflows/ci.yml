@@ -184,7 +184,7 @@ jobs:
         run: npx playwright install chromium --with-deps
 
       - name: Run Playwright E2E (smoke, sections, golden frames, export golden, axe ratchet)
-        run: npx playwright test e2e/sections/paint.spec.ts --retries=0 --reporter=list
+        run: npx playwright test e2e/sections/paint.spec.ts --retries=0 --reporter=list --repeat-each=5 -g 'stroke, layer'
 
       - name: Upload Playwright report & traces on failure
         if: ${{ !cancelled() && failure() }}

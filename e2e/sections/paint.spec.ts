@@ -60,7 +60,14 @@ test.describe('Paint Pro', () => {
     const strokePixels = await diffPixels(page, '__empty');
 
     // Undo returns the previous drawing, redo brings the stroke back.
-    await page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)').click();
+    const undoB = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
+    const redoB = page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)');
+    console.log('DBG pre-click undoDisabled', await undoB.isDisabled(), 'redoDisabled', await redoB.isDisabled(), 'stroke', strokePixels);
+    await undoB.click();
+    for (const t of [0, 200, 1000]) {
+      await page.waitForTimeout(t);
+      console.log('DBG +', t, 'undoDisabled', await undoB.isDisabled(), 'redoDisabled', await redoB.isDisabled(), 'vsEmpty', await diffPixels(page, '__empty'), 'vsPainted', await diffPixels(page, '__painted'));
+    }
     // Undo removes the stroke. Measured on CI's Chromium: ~27% of the stroke's pixels can still differ
     // afterwards because the hover/cursor cell overlay of the last stroke cell stays drawn there, so the
     // check is "most of the stroke is gone" rather than a bit-exact match (exact locally).
