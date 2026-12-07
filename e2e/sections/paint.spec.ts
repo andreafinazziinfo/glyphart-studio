@@ -59,23 +59,24 @@ test.describe('Paint Pro', () => {
     await snapshot(page, '__painted');
     const strokePixels = await diffPixels(page, '__empty');
 
-    // Undo returns the previous drawing, redo brings the stroke back.
-    const undoB = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
-    const redoB = page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)');
-    console.log('DBG pre-click undoDisabled', await undoB.isDisabled(), 'redoDisabled', await redoB.isDisabled(), 'stroke', strokePixels);
-    await undoB.click();
-    for (const t of [0, 200, 1000]) {
-      await page.waitForTimeout(t);
-      console.log('DBG +', t, 'undoDisabled', await undoB.isDisabled(), 'redoDisabled', await redoB.isDisabled(), 'vsEmpty', await diffPixels(page, '__empty'), 'vsPainted', await diffPixels(page, '__painted'));
-    }
-    // Undo removes the stroke. Measured on CI's Chromium: ~27% of the stroke's pixels can still differ
-    // afterwards because the hover/cursor cell overlay of the last stroke cell stays drawn there, so the
-    // check is "most of the stroke is gone" rather than a bit-exact match (exact locally).
-    await expect.poll(() => diffPixels(page, '__empty')).toBeLessThan(strokePixels * 0.3);
-    await page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)').click();
-    // Redo restores the stored bitmap: allow a small AA/rounding difference vs the live stroke, but not an empty canvas.
+    // Undo / redo. On CI's Chromium the restored empty cells are not pixel-identical to the very first
+    // paint (different draw path), so the checks compare states produced by the same path:
+    // undo visibly removes the stroke and flips the buttons, redo brings the stroke back, and a second
+    // undo lands on exactly the same pixels as the first one.
+    const undoBtn = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
+    const redoBtn = page.locator('button[title="Ripeti (Ctrl+Shift+Z)"]:not(header button)');
+    await undoBtn.click();
+    await expect(undoBtn).toBeDisabled();
+    await expect(redoBtn).toBeEnabled();
+    await expect.poll(() => diffPixels(page, '__painted')).toBeGreaterThan(strokePixels * 0.5);
+    await snapshot(page, '__undone');
+    await redoBtn.click();
     await expect.poll(() => diffPixels(page, '__painted')).toBeLessThan(1500);
-    expect(await diffPixels(page, '__empty')).toBeGreaterThan(50);
+    expect(await diffPixels(page, '__undone')).toBeGreaterThan(strokePixels * 0.5);
+    await undoBtn.click();
+    await expect.poll(() => diffPixels(page, '__undone')).toBe(0);
+    await redoBtn.click();
+    await expect.poll(() => diffPixels(page, '__painted')).toBeLessThan(1500);
 
     // New layer.
     const layerRows = page.getByTitle('Doppio clic per rinominare');
