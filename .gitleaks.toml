@@ -1,0 +1,11 @@
+# gitleaks configuration (CI job "Secret scan"). Extends the default ruleset.
+title = "GlyphArt Studio gitleaks config"
+
+[extend]
+useDefault = true
+
+# Known false positives. Keep every entry narrow (path + regex) and justified.
+[[allowlists]]
+description = "Fixed RFC 6455 handshake key used as a literal in the relay security test (not a credential)"
+paths = ['''src/__tests__/security_relay\.test\.ts''']
+regexes = ['''Sec-WebSocket-Key''']

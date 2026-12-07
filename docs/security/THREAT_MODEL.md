@@ -71,6 +71,8 @@ audit "Fase 0" hardening.
 |---|---|
 | Config strings interpolated raw into `<title>`, HTML comments, JSX header comment, attributes | `safeLabel` (allow-list charset) for comment/title text, `escapeHtml` for element content, numeric coercion for attributes |
 | Inline JSON breaking out of `<script>` | `safeScriptJson` escapes `<`, `>`, `&`, U+2028, U+2029 (`\uXXXX`), so `</script>` and `<!--` cannot appear; runtime value is unchanged |
+| `capturePng` / `captureSvg` options from untrusted callers (postMessage, relay, Copilot; API 5.6.0, ADR-010) | `parseExportFrameOptions` accepts only a plain object with `transparent === true` and copies nothing else (no prototype keys, no other fields); any other value falls back to the previous opaque call. Allowlist unchanged (18 methods), relay payload limits unchanged |
+| Resource exhaustion through transparent captures (extra RGBA8 target + readback per call) | Same cost class as the existing captures: one target sized like the canvas, created once and reused, released on `dispose` and context restore; no size argument is accepted from callers |
 
 ### 3.6 CLI renderer and app shell
 
@@ -79,6 +81,19 @@ audit "Fase 0" hardening.
 | ESC/C0/C1 sequences in the project name reach the terminal (title rewrite, screen clear) | `stripControlChars` on name, kinetic text, layer fields; enum-like fields restricted |
 | `cdnUrl` breaking out of the inline module script | Backslash, quote, `<` and control chars escaped |
 | Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`; `connect-src` limited to self, data/blob, https and loopback http/ws. The single-file build adds the sha256 of its inline bundle. |
+
+### 3.7 Supply chain (dependencies, CI, release)
+
+| Threat | Mitigation |
+|---|---|
+| Vulnerable or malicious production dependency | `npm ci` from the lockfile; `npm audit --omit=dev --audit-level=high` blocks CI; Dependabot weekly (root, `packages/*`, Actions); new dependencies need licence + CVE check + ADR |
+| Unaudited workspace packages (no lockfile) | They ship with zero dependencies; `scripts/check-package-deps.mjs` fails CI if that changes without a lockfile |
+| Secret committed to git | gitleaks over the full history on every push and PR (`.gitleaks.toml` allowlist, narrow entries only); the relay token lives outside the repo |
+| Compromised third-party action or tool download | Actions pinned to full SHA; gitleaks binary verified by SHA-256; SBOM tool pinned to an exact version and not added to `package.json` |
+| Unknown composition of a released artifact | CycloneDX SBOM per release (`sbom-<tag>` artifact) and on `main` |
+| Tampered npm publish | OIDC trusted publishing with provenance (`release-npm.yml`), `npm` environment |
+
+Limits: `npm audit` only knows published advisories; the full-tree audit and the Lighthouse job are informational (non-blocking); making the new jobs required checks is a repository setting (LOCAL_ACTIONS).
 
 ## 4. Residual risks
 
