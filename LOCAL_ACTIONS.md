@@ -1,175 +1,252 @@
 # Azioni locali — GlyphArt Studio
 
-**Cosa e**: le azioni che una sessione cloud non puo fare, perche servono il tuo PC Windows 11, le impostazioni di GitHub/npm o una decisione tua. Tutto il resto e gia nel repo.
+**Cosa e**: le azioni che una sessione cloud non puo fare (impostazioni GitHub/npm, decisioni tue, hardware reale). Tutto il resto e gia nel repo.
 **Quando cancellarlo**: quando tutte le caselle sono spuntate. Non e un artefatto permanente.
-**Ultimo aggiornamento**: 2026-12-06
+
+## Stato
+
+- 2026-12-07: PR #1, #2 e #3 (fix funzionali, governance + release, sicurezza fase 0) sono in `main`. Le voci "ordine di merge" e "test del PR sicurezza" della versione precedente sono chiuse o spostate sotto.
+- 2026-12-07: **non hai il PC**, quindi la parte 1 e pensata per essere fatta *solo dal telefono* (Android: browser + app GitHub). La parte 2 aspetta il PC.
+- I pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` **non sono ancora su npm**; lo scope `glyphart` non e ancora riservato.
+- 2026-12-07: PR #5-#10 unite; manca solo la PR di recupero della #6 (voce 0).
+- Ultimo aggiornamento: 2026-12-07
 
 Ogni voce: **perche**, **come**, **come verifico**.
 
 ---
 
-## 1. URGENTE: riserva lo scope npm `glyphart`
+# Parte 1 — Dal telefono (app GitHub / browser)
 
-- [ ] Fatto
+## 0. Unisci la PR di recupero e pulisci i branch
 
-**Perche**: i pacchetti si chiamano `@glyphart/player` e `@glyphart/mcp-bridge`. Oggi rispondono 404 su npm: chiunque puo registrare l'organizzazione `glyphart` prima di te e occupare il nome (con rischio di confusione/typosquatting sul bridge, che gira sul tuo PC).
+- [ ] PR "PWA e npm su main (recupero di #6)" unita
+- [ ] Branch gia uniti cancellati: `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`
 
-**Come** (gratis, pacchetti pubblici):
-1. Entra su <https://www.npmjs.com> con il tuo account (attiva la 2FA se non c'e: Account -> Two-Factor Authentication).
-2. Clic sull'avatar -> **Add Organization** -> nome `glyphart` -> piano **Unlimited public packages (free)**.
-3. Se `glyphart` e gia preso: scegli un altro scope (es. `glyphart-studio`) e dillo alla prossima sessione, che aggiorna `name` nei due `package.json`, README, CHANGELOG e `release-npm.yml`.
+**Perche**: le PR #5-#10 sono unite; la #6 era finita in un branch intermedio e torna su `main` con la PR di recupero. I branch rimasti non servono piu e la sessione cloud non puo cancellarli.
 
-**Verifica**: <https://www.npmjs.com/org/glyphart> esiste ed e tuo.
+**Come** (app GitHub): Pull requests → la PR di recupero → **Merge pull request**. Poi repo → **Branches** → cestino accanto a ciascun branch elencato (non `main`).
+
+**Verifica**: su `main` esistono `src/pwa/register.ts` e `.github/workflows/npm-bootstrap.yml`; la CI di `main` e verde; in Branches resta solo `main` (piu eventuali branch di Dependabot).
 
 ---
 
-## 2. Primo publish di ciascun pacchetto dal tuo PC
+> Per le pagine di impostazioni GitHub e npmjs.com apri il browser del telefono e attiva **Sito desktop** (menu ⋮ di Chrome -> *Sito desktop*): le versioni mobili nascondono diverse opzioni. L'app GitHub apre le Impostazioni solo in parte, usa il browser.
 
+## 1. URGENTE: crea l'organizzazione npm `glyphart`
+
+- [ ] Fatto
+
+**Perche**: oggi `@glyphart/*` risponde 404 su npm: chiunque puo registrare l'organizzazione `glyphart` prima di te e occupare il nome (rischio typosquatting sul bridge, che gira sul tuo PC).
+
+**Come** (gratis, pacchetti pubblici):
+1. Browser -> <https://www.npmjs.com/login>, accedi (o crea l'account). Usa *Sito desktop*.
+2. Avatar in alto a destra -> **Account** -> **Two-Factor Authentication** -> attiva la 2FA (app authenticator, o passkey/YubiKey via NFC). Salva i codici di recupero.
+3. Avatar -> **+ Add Organization** -> nome `glyphart` -> piano **Unlimited public packages (Free)** -> **Create**.
+4. Se `glyphart` e gia preso: scegli un altro scope (es. `glyphart-studio`) e dillo alla prossima sessione, che aggiorna `name` nei due `package.json`, README, CHANGELOG e `release-npm.yml`.
+
+**Verifica**: <https://www.npmjs.com/org/glyphart> si apre e ti elenca come owner.
+
+---
+
+## 2. Crea un token granulare npm (a scadenza breve)
+
+- [ ] Creato (non incollarlo in chat ne in file)
+
+**Perche**: il Trusted Publishing non puo *creare* un pacchetto che non esiste: il primo publish usa un token usa-e-getta, poi lo elimini (punto 5).
+
+**Come** (browser, Sito desktop):
+1. npmjs.com -> avatar -> **Access Tokens** -> **Generate New Token** -> **Granular Access Token**.
+2. Token name: `glyphart-bootstrap`. Expiration: **7 days**.
+3. **Packages and scopes**: permessi **Read and write**, *All packages*  (il pacchetto non esiste ancora, quindi non puoi sceglierlo per nome).
+4. **Organizations**: seleziona `glyphart` con permesso **Read and write**.
+5. **Generate token**, conferma con la 2FA e **copia subito il token** (si vede una volta sola, tienilo negli appunti).
+
+**Verifica**: il token compare in *Access Tokens* con scadenza tra 7 giorni.
+
+---
+
+## 3. Environment GitHub `npm` + secret
+
+- [ ] Environment `npm` con te come revisore
+- [ ] Secret `NPM_BOOTSTRAP_TOKEN` aggiunto
+
+**Perche**: il workflow usa `environment: npm`; con un revisore obbligatorio nessun publish parte senza il tuo tap. Il token vive solo come secret dell'environment.
+
+**Come** (browser, Sito desktop, repo `andreafinazziinfo/glyphart-studio`):
+1. **Settings** -> **Environments** -> **New environment** -> nome `npm` -> **Configure environment**.
+2. **Required reviewers** -> spunta, cerca il tuo utente, **Save protection rules**.
+3. (Opzionale) *Deployment branches and tags*: lascia *No restriction* per ora (il bootstrap parte da `main`; `release-npm.yml` parte dai tag).
+4. Sezione **Environment secrets** -> **Add environment secret** -> Name `NPM_BOOTSTRAP_TOKEN` -> Value: incolla il token -> **Add secret**.
+
+**Verifica**: l'environment `npm` elenca te come reviewer e il secret `NPM_BOOTSTRAP_TOKEN` (valore nascosto).
+
+---
+
+## 4. Lancia "npm bootstrap" (prima in prova, poi per davvero)
+
+- [ ] Dry run ok
 - [ ] `@glyphart/player` pubblicato
 - [ ] `@glyphart/mcp-bridge` pubblicato
 
-**Perche**: il Trusted Publishing (OIDC) di npm non puo *creare* un pacchetto nuovo: il primo publish va fatto a mano. Dopo, le release partono dai tag.
+**Perche**: pubblica la prima versione di entrambi i pacchetti dal cloud, senza PC, con provenance. Il workflow salta i pacchetti gia presenti sul registry.
 
-**Come** (PowerShell, dopo il merge di questa PR e delle precedenti; Node >= 22):
+**Come** (richiede che il PR di distribuzione sia mergiato in `main`):
+1. App GitHub o browser -> repo -> **Actions** -> workflow **npm bootstrap** (nella lista a sinistra; sul telefono: icona menu).
+2. **Run workflow** -> Branch `main`, `package` = `both`, `dry_run` = **true** -> **Run workflow**.
+3. Apri il run: tocca **Review deployments** -> spunta `npm` -> **Approve and deploy**. Attendi il verde e apri il log dello step *Publish*: devi vedere i due pacchetti con la lista dei file (LICENSE, README, dist/ o i 3 `.mjs`) e `dry-run`.
+4. Se tutto torna: **Run workflow** di nuovo con `dry_run` = **false**, approva di nuovo l'environment.
+
+**Verifica**: <https://www.npmjs.com/package/@glyphart/player> e <https://www.npmjs.com/package/@glyphart/mcp-bridge> mostrano `6.0.0` con il badge **Provenance**. Se uno step fallisce, copia l'errore alla prossima sessione (il token non compare mai nei log).
+
+Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette di creare pacchetti nuovi con un token granulare "solo stage" e approvare dal sito npm; usalo se non vuoi dare al token il diritto di pubblicare direttamente.
+
+---
+
+## 5. Trusted Publisher, poi elimina token e secret
+
+- [ ] Trusted Publisher su `@glyphart/player`
+- [ ] Trusted Publisher su `@glyphart/mcp-bridge`
+- [ ] "Require 2FA and disallow tokens" su entrambi
+- [ ] Token npm eliminato
+- [ ] Secret GitHub eliminato
+
+**Perche**: da qui in poi solo il workflow `release-npm.yml` di questa repo puo pubblicare, senza token a lunga durata.
+
+**Come**:
+1. npmjs.com -> pacchetto -> **Settings** -> **Trusted Publisher** -> **GitHub Actions**: Organization or user `andreafinazziinfo`, Repository `glyphart-studio`, Workflow filename `release-npm.yml`, Environment name `npm` -> **Set up connection**. Ripeti per l'altro pacchetto.
+2. Stessa pagina, **Publishing access** -> **Require two-factor authentication and disallow tokens** -> **Update Package Settings**.
+3. npmjs.com -> avatar -> **Access Tokens** -> `glyphart-bootstrap` -> **Delete**.
+4. GitHub -> Settings -> Environments -> `npm` -> **NPM_BOOTSTRAP_TOKEN** -> cestino -> conferma.
+
+**Verifica**: Settings del pacchetto mostra il Trusted Publisher; *Access Tokens* non contiene piu `glyphart-bootstrap`; l'environment non ha secret.
+
+---
+
+## 6. Release future dal telefono
+
+- [ ] Provata una release di prova (patch)
+
+**Perche**: l'app GitHub non crea tag con `git push`, ma una *Release* crea il tag e fa partire `release-npm.yml` (trigger sui tag `player-v*` / `mcp-bridge-v*`).
+
+**Come**:
+1. Alza la versione in `packages/player/package.json` (es. `6.0.1`) e aggiorna `CHANGELOG.md`: da browser (matita sul file) o chiedendolo a una sessione; PR e merge in `main`.
+2. Repo -> **Releases** -> **Draft a new release** -> **Choose a tag** -> scrivi `player-v6.0.1` -> **Create new tag: player-v6.0.1 on publish**; Target `main`; titolo `player 6.0.1` -> **Publish release**. (Per il bridge: `mcp-bridge-v6.0.1`.)
+3. **Actions** -> **Release npm packages** -> approva l'environment `npm`.
+
+**Verifica**: `npm view @glyphart/player version` (o la pagina npm) mostra la nuova versione con "Built and signed on GitHub Actions". Il workflow rifiuta il tag se la versione nel `package.json` non coincide.
+
+---
+
+## 7. Impostazioni GitHub (browser, Sito desktop)
+
+- [ ] Secret scanning + push protection
+- [ ] Private vulnerability reporting
+- [ ] Branch protection su `main` con check obbligatori
+- [ ] Discussions attive
+
+**Perche**: difendono la repo (segreti, merge non verificati) e abilitano il canale di [SECURITY.md](./SECURITY.md).
+
+**Come** (repo -> Settings):
+1. **Code security** (o *Advanced Security*): *Secret scanning* **Enable**, *Push protection* **Enable**, *Private vulnerability reporting* **Enable**, *Dependabot alerts* e *security updates* **Enable**.
+2. **Branches** -> **Add branch ruleset** per `main`: *Require a pull request before merging*, *Require status checks to pass* con `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Suite (Chromium SwiftShader, shard 1/2)`, `E2E WebGL Suite (Chromium SwiftShader, shard 2/2)`, `Analyze (javascript-typescript)` (compaiono dopo il primo run), *Block force pushes*. Se sei l'unico sviluppatore tieni 0 approvazioni ma i check obbligatori.
+3. **General** -> Features -> spunta **Discussions**.
+
+**Verifica**: una PR con check rossi non e unibile; Security -> "Report a vulnerability" e visibile.
+
+---
+
+## 7bis. Chiudi la PR Dependabot #4 (TypeScript 7)
+
+- [ ] PR #4 chiusa (non unita)
+
+**Perche**: porta TypeScript 7, che rompe `npm run check` (typecheck/build): unirla manda `main` in rosso.
+
+**Come** (app GitHub o browser): repo -> **Pull requests** -> #4 -> in fondo **Close pull request**. Per non rivederla subito, commenta `@dependabot ignore this major version` prima di chiudere.
+
+**Verifica**: la PR risulta *Closed* e Dependabot non la riapre.
+
+---
+
+## 8. Decisione dominio
+
+- [ ] Deciso: compro `glyphart.studio` / uso GitHub Pages
+
+**Perche**: l'URL di condivisione predefinito `https://glyphart.studio` oggi non risolve (TD-015): i link condivisi sono rotti.
+
+**Come**: (a) compra `glyphart.studio` da un registrar (anche dal telefono), poi repo Settings -> Pages -> Custom domain e record DNS (CNAME verso `andreafinazziinfo.github.io`), *Enforce HTTPS*; oppure (b) usa `https://andreafinazziinfo.github.io/glyphart-studio/` e chiedi alla prossima sessione di cambiare il default.
+
+**Verifica**: l'URL scelto apre lo Studio e un link `#preset=...` condiviso si carica.
+
+---
+
+## 9. Installa lo Studio come app sul telefono (facoltativo)
+
+- [ ] Installato
+
+**Perche**: dopo il merge del PR PWA lo Studio funziona anche offline.
+
+**Come**: Chrome Android -> <https://andreafinazziinfo.github.io/glyphart-studio/> -> menu ⋮ -> **Installa app** (o *Aggiungi a schermata Home*). Quando appare "Nuova versione disponibile — Ricarica" tocca *Ricarica* quando non stai lavorando (mai durante un export). Se l'app resta bloccata su una versione vecchia, apri `.../glyphart-studio/?sw=off` per disinstallare il service worker e svuotare la cache, poi riapri l'URL normale.
+
+**Verifica**: l'icona "GlyphArt" si apre a schermo intero; con modalita aereo lo Studio parte comunque.
+
+---
+
+# Parte 2 — Dal PC (quando lo avrai)
+
+## A. Test relay MCP con Claude Desktop (Windows 11)
+
+- [ ] Provato
+
+**Perche**: il relay ora richiede un token: la configurazione reale del client non si prova in cloud.
+
+**Come**: avvia `npm run mcp:relay` (crea il token in `~/.glyphart/relay-4179.token`, cioe `C:\Users\<tu>\.glyphart\relay-4179.token`). Nel file di configurazione di Claude Desktop, nella voce del server MCP, aggiungi `"env": { "GLYPHART_RELAY_TOKEN": "<contenuto del file token>" }`; incolla lo stesso token nel pannello Live MCP dello Studio. Segui [packages/mcp-bridge/README.md](./packages/mcp-bridge/README.md), riavvia Claude Desktop e chiedi di cambiare una scena. Prova anche un token sbagliato (deve essere rifiutato).
+
+**Verifica**: la tab reagisce ai comandi col token giusto e li ignora con uno sbagliato. Anomalie: [runbooks/relay-mcp-compromesso.md](./runbooks/relay-mcp-compromesso.md).
+
+## B. Webcam, microfono, MIDI
+
+- [ ] Webcam (Webcam Vision)
+- [ ] Microfono / file audio
+- [ ] MIDI
+
+**Perche**: i test cloud usano WebGL software e non hanno periferiche (TD-016).
+
+**Come**: Chrome/Edge sul PC, concedi i permessi e prova ciascuna sorgente; annota anche i fallimenti silenziosi (TD-009).
+
+**Verifica**: ogni sorgente muove i parametri attesi; problemi alla prossima sessione.
+
+## C. Prestazioni con GPU reale
+
+- [ ] FPS misurati per template
+
+**Come**: apri la Galleria (`T`), per alcuni template (almeno uno leggero, uno con 3D, uno con GLSL) guarda gli FPS (overlay dello Studio o DevTools -> Performance) e fai un export MP4 di 10 s.
+
+**Verifica**: tabella template/FPS da passare alla prossima sessione.
+
+## D. Installa la PWA sul PC
+
+- [ ] Installata
+
+**Come**: Chrome/Edge -> apri il sito su GitHub Pages -> icona *Installa* nella barra indirizzi. **Verifica**: finestra standalone, funziona offline (spegni il Wi-Fi e riapri).
+
+## E. (Facoltativo) Primo publish dal PC
+
+- [ ] Solo se non usi il workflow "npm bootstrap"
+
+**Come** (PowerShell, Node >= 22):
 ```powershell
 git clone https://github.com/andreafinazziinfo/glyphart-studio.git
 cd glyphart-studio
 npm login
 npm ci
 npm run build:player
-
 cd packages\player
-npm pack --dry-run          # controlla: LICENSE, README.md, dist/*
+npm pack --dry-run
 npm publish --access public
-cd ..\..
-
-cd packages\mcp-bridge
-npm pack --dry-run          # controlla: LICENSE, README.md, 3 file .mjs
+cd ..\mcp-bridge
+npm pack --dry-run
 npm publish --access public
-cd ..\..
 ```
-`npm publish` chiede il codice 2FA. Il primo publish dal PC non avra la provenance: e normale, la avranno le release da GitHub.
-
-Alternativa solo se preferisci: un *granular access token* (scope limitato a `@glyphart`, scadenza breve) da usare una volta, poi revocarlo. Non tenerlo come secret nel repo: il workflow usa OIDC e non ne ha bisogno.
+`npm publish` chiede il codice 2FA; il publish dal PC non ha provenance. Poi continua dal punto 5 della Parte 1 (Trusted Publisher; niente token da eliminare).
 
 **Verifica**: `npm view @glyphart/player version` e `npm view @glyphart/mcp-bridge version` restituiscono `6.0.0`.
-
----
-
-## 3. Trusted Publisher su npmjs.com (per ogni pacchetto)
-
-- [ ] `@glyphart/player` configurato
-- [ ] `@glyphart/mcp-bridge` configurato
-- [ ] "Require 2FA and disallow tokens" attivo su entrambi
-
-**Perche**: cosi solo il workflow `release-npm.yml` di questa repo puo pubblicare, senza token a lunga durata, e ogni versione ha la provenance.
-
-**Come** (per ciascun pacchetto): npmjs.com -> pacchetto -> **Settings** -> **Trusted Publisher** -> **GitHub Actions** e compila:
-- Organization or user: `andreafinazziinfo`
-- Repository: `glyphart-studio`
-- Workflow filename: `release-npm.yml`
-- Environment name: `npm`
-
-Poi, nella stessa pagina Settings -> **Publishing access** -> **Require two-factor authentication and disallow tokens** -> Update.
-
-**Verifica**: la pagina Settings mostra il Trusted Publisher; il punto 5 (release di prova) pubblica con il badge "Provenance".
-
----
-
-## 4. Environment GitHub `npm`
-
-- [ ] Creato con revisore obbligatorio
-
-**Perche**: il workflow di release usa `environment: npm`; con un revisore obbligatorio nessun publish parte senza il tuo clic.
-
-**Come**: GitHub -> repo -> **Settings** -> **Environments** -> **New environment** -> nome `npm` -> **Required reviewers** -> aggiungi te stesso -> Save. (Opzionale: **Deployment branches and tags** -> limita ai tag `player-v*` e `mcp-bridge-v*`.)
-
-**Verifica**: alla prima release il run resta in "Waiting" finche non approvi.
-
----
-
-## 5. Release future
-
-- [ ] Provata una release di prova (es. patch)
-
-**Perche**: processo ripetibile senza PC e senza token.
-
-**Come**:
-```powershell
-# 1) alza la versione in packages/player/package.json (es. 6.0.1), aggiorna CHANGELOG.md, PR e merge
-git checkout main; git pull
-git tag player-v6.0.1
-git push origin player-v6.0.1      # idem mcp-bridge-v6.0.1 per l'altro pacchetto
-```
-Poi approva il run in Actions -> **Release npm packages**. Il workflow verifica che la versione nel `package.json` coincida col tag e pubblica con `--provenance`. Alternativa: Actions -> Release npm packages -> Run workflow, campo `tag`.
-
-**Verifica**: `npm view @glyphart/player version` mostra la nuova versione; la pagina npm mostra "Built and signed on GitHub Actions".
-
----
-
-## 6. Impostazioni GitHub
-
-- [ ] Secret scanning + push protection
-- [ ] Branch protection su `main`
-- [ ] Discussions attive
-- [ ] Private vulnerability reporting attivo
-
-**Perche**: difendono la repo (segreti, merge non verificati) e abilitano il canale descritto in [SECURITY.md](./SECURITY.md).
-
-**Come** (Settings della repo):
-1. **Code security** -> *Secret scanning* **Enable**, *Push protection* **Enable**; *Private vulnerability reporting* **Enable**; *Dependabot alerts* e *security updates* **Enable**.
-2. **Branches** -> **Add branch ruleset** (o classic rule) per `main`: *Require a pull request before merging*, *Require status checks to pass* con `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Smoke Suite (Chromium SwiftShader)` e `Analyze (javascript-typescript)` (compaiono dopo il primo run), *Block force pushes*. Se sei l'unico sviluppatore e ti blocca, lascia 0 approvazioni richieste ma i check obbligatori.
-3. **General** -> Features -> **Discussions** spunta.
-
-**Verifica**: una PR di prova senza check verdi non e unibile; Security -> "Report a vulnerability" e visibile.
-
----
-
-## 7. Decisione dominio
-
-- [ ] Deciso: compro `glyphart.studio` / uso GitHub Pages
-
-**Perche**: l'URL di condivisione predefinito `https://glyphart.studio` oggi non risolve (TD-015): i link condivisi sono rotti.
-
-**Come**: (a) compra `glyphart.studio` da un registrar, poi repo Settings -> Pages -> Custom domain e record DNS (CNAME verso `andreafinazziinfo.github.io`), HTTPS forzato; oppure (b) usa `https://andreafinazziinfo.github.io/glyphart-studio/` e chiedi alla prossima sessione di cambiare il default.
-
-**Verifica**: l'URL scelto apre lo Studio e un link `#preset=...` condiviso si carica.
-
----
-
-## 8. Test relay MCP con Claude Desktop (Windows)
-
-- [ ] Provato dopo il merge del PR sicurezza
-
-**Perche**: il PR sicurezza introduce il token del relay: la configurazione reale del client non si puo provare in cloud.
-
-**Come**: dopo il merge, segui la sezione relay di [packages/mcp-bridge/README.md](./packages/mcp-bridge/README.md): avvia `npm run mcp:relay`, imposta il token nel client (file di configurazione di Claude Desktop) e nella tab dello Studio, poi chiedi a Claude di cambiare una scena. Prova anche con un token sbagliato (deve rifiutare).
-
-**Verifica**: la tab reagisce ai comandi con token giusto e ignora quelli con token sbagliato. Se qualcosa e anomalo: [runbooks/relay-mcp-compromesso.md](./runbooks/relay-mcp-compromesso.md).
-
----
-
-## 9. Test su hardware reale
-
-- [ ] Webcam
-- [ ] Microfono / file audio
-- [ ] MIDI
-- [ ] Prestazioni con GPU reale
-
-**Perche**: i test cloud usano WebGL software (SwiftShader) e non hanno periferiche (TD-016).
-
-**Come**: apri lo Studio (Chrome/Edge) dal tuo PC, concedi i permessi e prova: Webcam Vision, reattivita al microfono e a un file audio, un controller MIDI; esporta un MP4 di 10 s e controlla gli FPS (DevTools -> Performance, o l'overlay dello Studio).
-
-**Verifica**: annota problemi (anche i fallimenti silenziosi, TD-009) e passali alla prossima sessione.
-
----
-
-## 10. Ordine di merge delle PR aperte
-
-- [ ] Merge nell'ordine
-
-**Perche**: le PR toccano file in parte sovrapposti; questo ordine riduce i conflitti.
-
-**Come**: 1) PR dei fix funzionali; 2) PR sicurezza (relay, token, threat model); 3) questa PR (governance + release). Rebase/aggiorna ciascuna su `main` dopo il merge della precedente e attendi la CI verde. Dopo il merge: punti 6, 4 e 3 sopra, poi la release.
-
-**Verifica**: `main` ha CI verde (Quality Node 22/24, E2E, CodeQL) e il deploy Pages e andato a buon fine.

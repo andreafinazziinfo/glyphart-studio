@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { registerServiceWorker } from './pwa/register';
 import { logger } from './utils/logger';
 
 interface ErrorBoundaryState {
@@ -57,3 +58,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </RootErrorBoundary>
   </React.StrictMode>
 );
+
+registerServiceWorker();
