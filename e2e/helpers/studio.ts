@@ -43,6 +43,17 @@ export async function openStudio(page: Page, path = '/'): Promise<void> {
   await expect(page.locator('main canvas').first()).toBeVisible();
 }
 
+/**
+ * Stops the render loop (config.playing = false: the engine then skips redundant frames).
+ * Use it in specs that exercise plain DOM interactions (React Flow, forms) and do not need live frames:
+ * with SwiftShader every frame costs hundreds of ms of main-thread time, which starves the rAF-based
+ * actionability checks of Playwright (a single click took ~6 s, see TD-022).
+ */
+export async function pauseRendering(page: Page): Promise<void> {
+  await callApi(page, 'setConfig', { playing: false });
+  await expectState(page, (s) => s.config.playing, false);
+}
+
 /** Calls a method of window.__GLYPHART__ and returns its (JSON-serialisable) result. */
 export async function callApi<T = unknown>(page: Page, method: keyof StudioApi, ...args: unknown[]): Promise<T> {
   return page.evaluate(
