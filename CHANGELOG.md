@@ -7,6 +7,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ## [Unreleased]
 
 ### Added
+- CI: `npm audit` (blocking for production deps at high/critical, full-tree report non-blocking), gitleaks secret scan with `.gitleaks.toml` allowlist, CycloneDX SBOMs (CI artifact on `main`, `sbom-<tag>` artifact on npm releases) and a non-blocking Lighthouse budget (`.github/lighthouse/lighthouserc.json`); CI and CodeQL now run on pull requests to any base branch (stacked PRs) (TD-026, TD-021).
 - UI: `PanelErrorBoundary` around the timeline, Node Graph and Paint panels: a render error in one panel is logged (`logger`) and shows a "Riprova" button instead of unmounting the app.
 - Tests: untrusted-input suites for the project codec (`project_codec_untrusted.test.ts`), `MultiTrackTimeline`, `PanelErrorBoundary` and `e2e/untrusted-timeline.spec.ts`.
 - Tests: characterization (golden master) suite for `AsciiWebGLEngine` on a recording fake WebGL2 context (77 tests, engine coverage 0.5% -> 91%, global lines 43.9% -> 55.4%, thresholds raised); CONTRIBUTING documents how baselines are regenerated in CI (TD-022, TD-023).

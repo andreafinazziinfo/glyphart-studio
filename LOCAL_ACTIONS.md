@@ -230,6 +230,12 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 **Come**: Chrome/Edge -> apri il sito su GitHub Pages -> icona *Installa* nella barra indirizzi. **Verifica**: finestra standalone, funziona offline (spegni il Wi-Fi e riapri).
 
+## F. Check richiesti per i nuovi job CI
+
+- [ ] Impostazioni GitHub (non eseguibili da sessione cloud)
+
+**Come**: GitHub, Settings, Branches (o Rulesets), regola su `main`, "Require status checks": aggiungi `Supply chain (audit, SBOM)` e `Secret scan (gitleaks)` dopo che sono comparsi in una run. Lascia `Lighthouse budget (non-blocking)` fuori finche le soglie non sono tarate (TD-021). **Verifica**: una PR con un `npm audit` rosso o un segreto finto non e mergeabile.
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"

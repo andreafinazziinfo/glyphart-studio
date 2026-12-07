@@ -29,7 +29,7 @@ npm run build:player   # only if you touched packages/player
 npm run test:e2e    # Playwright WebGL smoke suite (needs: npx playwright install chromium)
 ```
 
-CI runs the same checks on Node 22 and 24, plus the E2E suite and CodeQL.
+CI runs the same checks on Node 22 and 24, plus the E2E suite, CodeQL, `npm audit`, a gitleaks secret scan, CycloneDX SBOM generation and a non-blocking Lighthouse budget. Workflows run on pull requests to any base branch (stacked PRs get CI) and on pushes to `main`. A false positive of the secret scan goes in `.gitleaks.toml` (narrow path + regex, with a reason).
 
 Engine behaviour is also locked by unit-level characterization tests (`src/__tests__/AsciiWebGLEngine.characterization.test.ts`, recording fake WebGL in `src/__tests__/helpers/fakeWebGL.ts`, snapshots in `src/__tests__/__snapshots__/`). A snapshot diff there means observable engine behaviour changed: review it, and only run `npx vitest run -u` for an intended change.
 

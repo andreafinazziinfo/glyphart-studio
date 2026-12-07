@@ -40,6 +40,15 @@ Out of scope:
 - Findings in third-party dependencies with no demonstrable impact on GlyphArt Studio (report those upstream; Dependabot tracks them here).
 - Social engineering and physical attacks.
 
+## Supply-chain controls
+
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests to **any** base branch (stacked PRs included):
+
+- `npm audit --omit=dev --audit-level=high` blocks on high/critical advisories in production dependencies; a full-tree audit is reported without blocking. `packages/player` and `packages/mcp-bridge` have no lockfile and no dependencies: `scripts/check-package-deps.mjs` fails if either declares one without adding a lockfile, so the audit cannot silently lose coverage.
+- Secret scan: gitleaks (binary pinned by version and SHA-256) over the full history; known false positives live in `.gitleaks.toml`, each narrowed by path and pattern.
+- SBOM: CycloneDX 1.6 for the app and both packages (`scripts/generate-sbom.mjs`, `@cyclonedx/cyclonedx-npm` pinned and run through `npx`, not a project dependency), uploaded as the `sbom-cyclonedx` artifact on `main` and, at release, as `sbom-<tag>` in `release-npm.yml`.
+- Actions are pinned to full SHA; Dependabot covers `/`, `packages/player`, `packages/mcp-bridge` and GitHub Actions.
+
 ## Safe harbour
 
 Good-faith research that respects the scope above and avoids privacy violations and service disruption will not be pursued legally.
