@@ -1,31 +1,5 @@
 import { ThreeLoadingBadge } from './components/ThreeLoadingBadge';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Activity,
-  Boxes,
-  Brush,
-  Code2,
-  Columns2,
-  Command,
-  Download,
-  Eye,
-  EyeOff,
-  GitBranch,
-  Layers,
-  LayoutGrid,
-  Maximize2,
-  Move,
-  PanelLeft,
-  PanelRight,
-  Pause,
-  Play,
-  Radio,
-  Redo2,
-  RotateCw,
-  Save,
-  Sparkles,
-  Undo2,
-} from 'lucide-react';
 import type {
   AsciiPaintRestoredSnapshot,
   AsciiPaintSnapshot,
@@ -35,7 +9,6 @@ import {
   CommandPaletteModal,
 } from './components/CommandPaletteModal';
 import { ExportModal } from './components/ExportModal';
-import { HeaderOverflowMenu } from './components/HeaderOverflowMenu';
 import { LeftSidebar } from './components/LeftSidebar';
 import { MultiTrackTimeline } from './components/MultiTrackTimeline';
 import type {
@@ -43,6 +16,13 @@ import type {
   NodeGraphSnapshot,
 } from './components/NodeGraphEditor';
 import { RightInspector } from './components/RightInspector';
+import { StudioHeader } from './components/StudioHeader';
+import {
+  GizmoModeToolbar,
+  GlobalDropOverlay,
+  TelemetryHud,
+  ZenExitButton,
+} from './components/ViewportOverlays';
 import { SCULPTURE_CATALOG } from './data/assetLibrary';
 import {
   DEFAULT_CONFIG,
@@ -62,6 +42,8 @@ import { loadCustomFontFile } from './engine/glyphAtlas';
 import { useAiBridge } from './hooks/useAiBridge';
 import { useAutosave } from './hooks/useAutosave';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
+import { AppStoresContext, createAppStores } from './state/appStores';
+import { useStore } from './state/createStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
   TimelineSampleResult,
@@ -87,7 +69,6 @@ import {
   TimelineKeyframe,
   TimelineTrackId,
   WebcamVisionMode,
-  WorkspaceMode,
 } from './types/studio';
 import type { GlyphArtAutomationHooks } from './utils/aiAutomationApi';
 import {
@@ -182,10 +163,39 @@ export default function App() {
   const [pendingShaderCode, setPendingShaderCode] = useState<string | null>(
     INITIAL_LOAD.pendingShaderCode
   );
-  const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('studio');
-  // Keep heavy authoring workspaces mounted once opened so tab switching NEVER loses Paint/Node state!
-  const [nodesMounted, setNodesMounted] = useState<boolean>(false);
-  const [paintMounted, setPaintMounted] = useState<boolean>(false);
+  // External per-instance stores (TD-001, ADR-008): UI slice here, config stays local for now.
+  const [stores] = useState(createAppStores);
+  const {
+    workspaceMode,
+    nodesMounted,
+    paintMounted,
+    zenMode,
+    leftOpen,
+    rightOpen,
+    showTelemetry,
+    gizmoMode,
+    globalDragActive,
+    templatesOpen,
+    assetLibraryOpen,
+    commandPaletteOpen,
+    copilotOpen,
+    exportOpen,
+  } = useStore(stores.ui.store);
+  const {
+    switchWorkspace,
+    setWorkspaceMode,
+    setNodesMounted,
+    setPaintMounted,
+    setZenMode,
+    setShowTelemetry,
+    setGizmoMode,
+    setGlobalDragActive,
+    setTemplatesOpen,
+    setAssetLibraryOpen,
+    setCommandPaletteOpen,
+    setCopilotOpen,
+    setExportOpen,
+  } = stores.ui.actions;
 
   const [fps, setFps] = useState<number>(60);
   const [telemetry, setTelemetry] = useState<GpuTelemetry>({
@@ -197,23 +207,8 @@ export default function App() {
     vramMb: 18,
     pausedOffscreen: false,
   });
-  const [showTelemetry, setShowTelemetry] = useState<boolean>(true);
-  const [templatesOpen, setTemplatesOpen] = useState<boolean>(false);
-  const [assetLibraryOpen, setAssetLibraryOpen] = useState<boolean>(false);
-  const [commandPaletteOpen, setCommandPaletteOpen] = useState<boolean>(false);
-  const [copilotOpen, setCopilotOpen] = useState<boolean>(false);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [glslError, setGlslError] = useState<{ error: string; line: number | null } | null>(null);
-  const [zenMode, setZenMode] = useState<boolean>(false);
-  const [leftOpen, setLeftOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
-  const [rightOpen, setRightOpen] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
-  );
-  const [gizmoMode, setGizmoMode] = useState<'off' | 'translate' | 'rotate' | 'scale'>('off');
-  const [exportOpen, setExportOpen] = useState<boolean>(false);
-  const [globalDragActive, setGlobalDragActive] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const audioFileRef = useRef<File | null>(null);
@@ -234,12 +229,6 @@ export default function App() {
     },
     [showToast]
   );
-
-  const switchWorkspace = useCallback((mode: WorkspaceMode) => {
-    if (mode === 'nodes') setNodesMounted(true);
-    if (mode === 'paint') setPaintMounted(true);
-    setWorkspaceMode(mode);
-  }, []);
 
   // .glyph Persistence Refs for Paint Pro & Node Graph
   const paintSnapshotGetterRef = useRef<(() => AsciiPaintSnapshot) | null>(null);
@@ -502,7 +491,7 @@ export default function App() {
       );
       return null;
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, setNodesMounted, setPaintMounted]
   );
 
   const handleRestoreAutosave = useCallback(() => {
@@ -616,7 +605,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode]);
+  }, [handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode, setAssetLibraryOpen, setCommandPaletteOpen, setExportOpen, setTemplatesOpen, setZenMode]);
 
   const stopMediaStreams = useCallback(() => {
     if (streamRef.current) {
@@ -681,7 +670,7 @@ export default function App() {
       updateConfig({ scene: 'media_upload', colorMode: 'source', cellSize: 8 });
       setWorkspaceMode('studio');
     },
-    [stopMediaStreams, updateConfig]
+    [stopMediaStreams, updateConfig, setWorkspaceMode]
   );
 
   const handleToggleWebcam = useCallback(async () => {
@@ -806,7 +795,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Scultura 3D "${name}" caricata nello Studio!`);
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, setAssetLibraryOpen]
   );
 
   const handleAddSvg3D = useCallback(
@@ -836,7 +825,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`SVG "${name}" estruso in 3D con PBR & Auto-Spin!`);
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, setAssetLibraryOpen, setGizmoMode]
   );
 
   const handleUploadSvgFile = useCallback(
@@ -872,7 +861,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Modello CC0 "${res.name}" caricato!`);
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, setAssetLibraryOpen]
   );
 
   // Sync active 3D Gizmo overlay to ThreeModelRenderer
@@ -1394,7 +1383,7 @@ export default function App() {
       setTemplatesOpen(false);
       showToast(`Template "${tpl.name}" applicato!`);
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, setTemplatesOpen]
   );
 
   const handleResetAll = useCallback(() => {
@@ -1598,6 +1587,11 @@ export default function App() {
     updateConfig,
     activeTemplateId,
     handleApplyTemplate,
+    setAssetLibraryOpen,
+    setExportOpen,
+    setShowTelemetry,
+    setTemplatesOpen,
+    setZenMode,
   ]);
 
   // Canvas Pointer + 360° Drag Orbit OR Interactive Per-Axis 3D Viewport Gizmo Drag
@@ -1823,6 +1817,7 @@ export default function App() {
   useAiBridge(aiHooks);
 
   return (
+    <AppStoresContext.Provider value={stores}>
     <div
       className="w-screen h-screen bg-black text-white flex flex-col overflow-hidden select-none relative"
       onDragOver={(e) => {
@@ -1856,14 +1851,7 @@ export default function App() {
       </a>
 
       {/* Global Drag & Drop Overlay */}
-      {globalDragActive && (
-        <div className="pointer-events-none fixed inset-0 z-50 bg-black/80 backdrop-blur-md border-2 border-dashed border-sky-400/70 m-3 rounded-2xl flex flex-col items-center justify-center gap-2">
-          <div className="text-sm font-semibold text-white">Rilascia il file per caricarlo subito</div>
-          <div className="font-mono text-[11px] text-sky-300">
-            .glyph / .json · .SVG → 3D Estruso · Font (.ttf/.woff2) · 3D (.glb/.vrm/.obj) · Audio · Foto / Video
-          </div>
-        </div>
-      )}
+      {globalDragActive && <GlobalDropOverlay />}
 
       {/* Toast Notification Banner */}
       {toastMessage && (
@@ -1933,299 +1921,22 @@ export default function App() {
 
       {/* TOP TOOLBAR — responsive: secondary actions collapse into the overflow menu below 900 px */}
       {!zenMode && (
-        <header
-          aria-label="Barra strumenti GlyphArt Studio"
-          className="h-12 shrink-0 px-2 sm:px-3 border-b border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex items-center justify-between gap-1.5 z-30"
-        >
-          <h1 className="sr-only">GlyphArt Studio</h1>
-          {/* Left: Panel Toggle + Brand + Workspace Mode Switcher */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            {workspaceMode === 'studio' && (
-              <button
-                type="button"
-                onClick={() => setLeftOpen((v) => !v)}
-                aria-label="Pannello sinistro"
-                title="Mostra/Nascondi pannello sinistro"
-                aria-pressed={leftOpen}
-                className={`p-1.5 rounded-lg border transition-colors shrink-0 ${
-                  leftOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
-                }`}
-              >
-                <PanelLeft className="w-4 h-4" aria-hidden="true" />
-              </button>
-            )}
-
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="w-7 h-7 rounded-lg bg-white/5 border border-sky-400/30 hidden sm:flex items-center justify-center" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-                  <defs>
-                    <linearGradient id="hubLogoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="45%" stopColor="#38bdf8" />
-                      <stop offset="100%" stopColor="#a855f7" />
-                    </linearGradient>
-                  </defs>
-                  <path d="M12 2.75L20 7.25V16.75L12 21.25L4 16.75V7.25L12 2.75Z" stroke="url(#hubLogoGrad)" strokeWidth="1.8" />
-                  <path d="M9.5 16.2V8H13.1C14.7 8 15.9 9.2 15.9 10.8C15.9 12.4 14.7 13.6 13.1 13.6H9.5" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
-                </svg>
-              </div>
-              <span className="text-xs font-semibold hidden min-[1100px]:inline">
-                GlyphArt Studio <span className="text-sky-300 font-mono">v6.0</span>
-              </span>
-            </div>
-
-            {/* 4 No-Code & Code Workspace Modes (icon-only on phones, labelled from 700 px) */}
-            <nav
-              aria-label="Workspace"
-              className="flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 sm:ml-1 shrink-0"
-            >
-              {[
-                { id: 'studio' as WorkspaceMode, label: '3D Studio', icon: <Layers className="w-3.5 h-3.5" aria-hidden="true" /> },
-                { id: 'nodes' as WorkspaceMode, label: 'Node Graph', icon: <GitBranch className="w-3.5 h-3.5" aria-hidden="true" /> },
-                { id: 'paint' as WorkspaceMode, label: 'Paint Pro', icon: <Brush className="w-3.5 h-3.5" aria-hidden="true" /> },
-                { id: 'glsl' as WorkspaceMode, label: 'GLSL Lab', icon: <Code2 className="w-3.5 h-3.5" aria-hidden="true" /> },
-              ].map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => switchWorkspace(m.id)}
-                  aria-current={workspaceMode === m.id ? 'page' : undefined}
-                  title={m.label}
-                  className={`min-w-8 h-8 justify-center px-2 rounded-md text-[11px] font-medium flex items-center gap-1.5 transition-all ${
-                    workspaceMode === m.id
-                      ? 'bg-gradient-to-r from-blue-600/45 via-sky-500/35 to-purple-600/45 text-white border border-sky-400/40'
-                      : 'text-white/70 hover:text-white border border-transparent'
-                  }`}
-                >
-                  {m.icon}
-                  <span className="sr-only min-[700px]:not-sr-only min-[900px]:sr-only min-[1280px]:not-sr-only">{m.label}</span>
-                </button>
-              ))}
-            </nav>
-
-            {/* 60 Remixable Templates Gallery Button */}
-            <button
-              id="hdr-templates"
-              type="button"
-              onClick={() => setTemplatesOpen(true)}
-              className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 items-center gap-1.5 transition-colors shrink-0"
-              title="Apri Galleria 60 Template con Preview Live [T]"
-            >
-              <LayoutGrid className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
-              <span className="sr-only 2xl:not-sr-only">Templates (60)</span>
-            </button>
-
-            {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
-            <button
-              id="hdr-assets"
-              type="button"
-              onClick={() => setAssetLibraryOpen(true)}
-              className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 items-center gap-1.5 transition-colors shrink-0"
-              title="Apri Libreria Asset 3D (Animali, Oggetti, SVG → 3D, CC0) [A]"
-            >
-              <Boxes className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-              <span className="sr-only 2xl:not-sr-only">Asset 3D</span>
-            </button>
-
-            {/* Optional AI Copilot & Live MCP Relay Drawer Button */}
-            <button
-              id="hdr-copilot"
-              type="button"
-              onClick={() => setCopilotOpen((v) => !v)}
-              aria-expanded={copilotOpen}
-              aria-haspopup="dialog"
-              className={`hidden min-[900px]:flex px-2 py-1.5 rounded-lg border text-[11px] font-mono items-center gap-1.5 transition-colors shrink-0 ${
-                copilotOpen
-                  ? 'bg-emerald-500/25 border-emerald-400/55 text-emerald-100'
-                  : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-400/30 text-emerald-200'
-              }`}
-              title="AI Copilot (Offline Prompt, BYOK/Ollama & Live MCP Relay)"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
-              <span className="sr-only 2xl:not-sr-only">AI Copilot</span>
-            </button>
-
-            {/* Command Palette Button (Cmd+K) */}
-            <button
-              id="hdr-palette"
-              type="button"
-              onClick={() => setCommandPaletteOpen(true)}
-              className="hidden min-[1100px]:flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 font-mono text-[10px] text-white/70 hover:text-white transition-colors shrink-0"
-              title="Command Palette (Cmd+K / Ctrl+K)"
-            >
-              <Command className="w-3 h-3 text-sky-400" aria-hidden="true" />
-              <span className="sr-only">Command Palette</span>
-              <span>⌘K</span>
-            </button>
-          </div>
-
-          {/* Center: Undo/Redo + Playback + Aspect + Split + Telemetry */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <div className="hidden min-[900px]:flex items-center gap-0.5">
-              <button
-                type="button"
-                disabled={historyPast.length === 0}
-                onClick={handleUndo}
-                title="Annulla (Ctrl+Z)"
-                aria-label="Annulla"
-                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
-              >
-                <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                disabled={historyFuture.length === 0}
-                onClick={handleRedo}
-                title="Ripeti (Ctrl+Shift+Z)"
-                aria-label="Ripeti"
-                className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
-              >
-                <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => updateConfig({ playing: !config.playing }, false)}
-              aria-label={config.playing ? 'Pausa animazione' : 'Riproduci animazione'}
-              title={config.playing ? 'Pausa (Spazio)' : 'Riproduci (Spazio)'}
-              className="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-mono text-white flex items-center gap-1"
-            >
-              {config.playing ? <Pause className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" /> : <Play className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />}
-            </button>
-
-            <div role="group" aria-label="Proporzioni" className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
-              {(['full', '16:9', '1:1', '9:16'] as AspectRatioId[]).map((ratio) => (
-                <button
-                  key={ratio}
-                  type="button"
-                  onClick={() => updateConfig({ aspectRatio: ratio })}
-                  aria-pressed={config.aspectRatio === ratio}
-                  className={`px-2 py-1 rounded-md ${
-                    config.aspectRatio === ratio ? 'bg-sky-500/25 text-white' : 'text-white/60 hover:text-white'
-                  }`}
-                >
-                  {ratio === 'full' ? 'FULL' : ratio}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => updateConfig({ splitView: !config.splitView })}
-              title="Split-View Originale vs ASCII"
-              aria-label="Split-View Originale vs ASCII"
-              aria-pressed={config.splitView}
-              className={`hidden min-[900px]:flex px-2 py-1.5 rounded-lg border text-xs font-mono items-center gap-1 ${
-                config.splitView
-                  ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                  : 'bg-white/[0.04] border-white/10 text-white/70 hover:text-white'
-              }`}
-            >
-              <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowTelemetry((v) => !v)}
-              title="Mostra/Nascondi GPU Telemetry HUD"
-              aria-pressed={showTelemetry}
-              className={`hidden min-[1280px]:flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors ${
-                showTelemetry
-                  ? 'bg-sky-500/15 border-sky-400/40 text-sky-200'
-                  : 'bg-black border-white/10 text-sky-300/80 hover:text-white'
-              }`}
-            >
-              <span className="sr-only">Telemetria GPU</span>
-              <Activity className="w-3 h-3 text-sky-400" aria-hidden="true" />
-              <span>{fps} FPS</span>
-              <span className="text-white/60" aria-hidden="true">·</span>
-              <span className="text-white/70">{telemetry.frameMs.toFixed(1)}ms</span>
-            </button>
-          </div>
-
-          {/* Right: Record, Zen, Export, Overflow menu, Inspector */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleToggleRecord}
-              aria-pressed={recording}
-              className={`${recording ? 'flex' : 'hidden min-[900px]:flex'} px-2.5 py-1.5 rounded-lg border text-xs font-mono items-center gap-1.5 ${
-                recording
-                  ? 'bg-red-500/25 border-red-400/60 text-red-100 animate-pulse'
-                  : 'bg-white/[0.04] border-white/10 text-white/75 hover:text-white'
-              }`}
-            >
-              <Radio className={`w-3.5 h-3.5 ${recording ? 'text-red-300' : 'text-purple-300'}`} aria-hidden="true" />
-              <span className="sr-only min-[700px]:not-sr-only">{recording ? `REC ${recordSeconds}s` : 'REC'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleSaveGlyphProject}
-              title="Salva Progetto Completo .glyph (Cmd+S)"
-              aria-label="Salva progetto .glyph"
-              className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-white"
-            >
-              <Save className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setZenMode(true)}
-              title="Zen Mode [H]"
-              aria-label="Modalità Zen"
-              className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white"
-            >
-              <EyeOff className="w-4 h-4" aria-hidden="true" />
-            </button>
-
-            <button
-              id="hdr-export"
-              type="button"
-              onClick={() => setExportOpen(true)}
-              aria-haspopup="dialog"
-              title="Esporta (Ctrl+E)"
-              className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-black text-xs font-semibold flex items-center gap-1.5"
-            >
-              <Download className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="sr-only min-[700px]:not-sr-only">Esporta</span>
-            </button>
-
-            <HeaderOverflowMenu
-              triggerId="hdr-menu"
-              className="min-[900px]:hidden"
-              items={[
-                { id: 'templates', label: 'Template (60)', icon: <LayoutGrid className="w-4 h-4" />, shortcut: 'T', onSelect: () => setTemplatesOpen(true) },
-                { id: 'assets', label: 'Libreria Asset 3D', icon: <Boxes className="w-4 h-4" />, shortcut: 'A', onSelect: () => setAssetLibraryOpen(true) },
-                { id: 'copilot', label: 'AI Copilot', icon: <Sparkles className="w-4 h-4" />, onSelect: () => setCopilotOpen(true) },
-                { id: 'palette', label: 'Command Palette', icon: <Command className="w-4 h-4" />, shortcut: 'Ctrl+K', onSelect: () => setCommandPaletteOpen(true) },
-                { id: 'undo', label: 'Annulla', icon: <Undo2 className="w-4 h-4" />, disabled: historyPast.length === 0, onSelect: handleUndo },
-                { id: 'redo', label: 'Ripeti', icon: <Redo2 className="w-4 h-4" />, disabled: historyFuture.length === 0, onSelect: handleRedo },
-                { id: 'split', label: 'Split-View Originale vs ASCII', icon: <Columns2 className="w-4 h-4" />, checked: config.splitView, onSelect: () => updateConfig({ splitView: !config.splitView }) },
-                { id: 'telemetry', label: 'Telemetria GPU', icon: <Activity className="w-4 h-4" />, checked: showTelemetry, onSelect: () => setShowTelemetry((v) => !v) },
-                { id: 'rec', label: recording ? `Ferma registrazione (${recordSeconds}s)` : 'Registra (REC)', icon: <Radio className="w-4 h-4" />, onSelect: handleToggleRecord },
-                { id: 'save', label: 'Salva progetto .glyph', icon: <Save className="w-4 h-4" />, shortcut: 'Ctrl+S', onSelect: handleSaveGlyphProject },
-                { id: 'zen', label: 'Modalità Zen', icon: <EyeOff className="w-4 h-4" />, shortcut: 'H', onSelect: () => setZenMode(true) },
-              ]}
-            />
-
-            {workspaceMode === 'studio' && (
-              <button
-                type="button"
-                onClick={() => setRightOpen((v) => !v)}
-                aria-label="Pannello destro"
-                title="Mostra/Nascondi pannello destro"
-                aria-pressed={rightOpen}
-                className={`p-1.5 rounded-lg border transition-colors ${
-                  rightOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
-                }`}
-              >
-                <PanelRight className="w-4 h-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </header>
+        <StudioHeader
+          playing={config.playing}
+          aspectRatio={config.aspectRatio}
+          splitView={config.splitView}
+          onUpdateConfig={updateConfig}
+          fps={fps}
+          frameMs={telemetry.frameMs}
+          canUndo={historyPast.length > 0}
+          canRedo={historyFuture.length > 0}
+          onUndo={handleUndo}
+          onRedo={handleRedo}
+          recording={recording}
+          recordSeconds={recordSeconds}
+          onToggleRecord={handleToggleRecord}
+          onSaveGlyphProject={handleSaveGlyphProject}
+        />
       )}
 
       {/* MAIN WORKSPACE */}
@@ -2453,83 +2164,14 @@ export default function App() {
               )}
 
               {/* Floating 3D Viewport Gizmo Mode Selector (when custom 3D/SVG objects exist) */}
-              {!zenMode && config.scene === 'model_3d' && sceneObjects.length > 0 && (
-                <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1 p-1 rounded-xl bg-black/80 backdrop-blur-md border border-sky-400/35 shadow-[0_8px_28px_rgba(0,0,0,0.65)] font-mono text-[10px]">
-                  <span className="px-1.5 text-sky-300/80 hidden sm:inline">GIZMO 3D:</span>
-                  {(
-                    [
-                      { id: 'off', label: 'Orbita', icon: null },
-                      { id: 'translate', label: 'Sposta', icon: <Move className="w-3 h-3" /> },
-                      { id: 'rotate', label: 'Ruota', icon: <RotateCw className="w-3 h-3" /> },
-                      { id: 'scale', label: 'Scala', icon: <Maximize2 className="w-3 h-3" /> },
-                    ] as const
-                  ).map((g) => (
-                    <button
-                      key={g.id}
-                      type="button"
-                      onClick={() => setGizmoMode(g.id)}
-                      className={`px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
-                        gizmoMode === g.id
-                          ? 'bg-sky-500/30 text-white border border-sky-400/60'
-                          : 'text-white/60 hover:text-white border border-transparent'
-                      }`}
-                    >
-                      {g.icon}
-                      <span>{g.label}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              {!zenMode && config.scene === 'model_3d' && sceneObjects.length > 0 && <GizmoModeToolbar />}
 
               {/* GPU Performance Telemetry HUD */}
-              {showTelemetry && !zenMode && (
-                <div className="pointer-events-none absolute bottom-3 left-3 px-2.5 py-1.5 rounded-xl bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] text-white/75 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <span className="text-sky-300 font-semibold">{telemetry.fps} FPS</span>
-                  <span className="text-white/55">{telemetry.frameMs.toFixed(1)} ms</span>
-                  <span className="text-white/55">{telemetry.passes} pass GPU</span>
-                  <span className="text-white/55">
-                    {telemetry.width}×{telemetry.height}
-                  </span>
-                  <span className="text-purple-300">~{telemetry.vramMb.toFixed(1)} MB VRAM</span>
-                  <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 uppercase">
-                    {config.renderStyle}
-                  </span>
-                  {config.layers.length > 0 ? (
-                    <span className="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 uppercase">
-                      {config.layers.filter((l) => l.enabled).length + 1}-LAYER STACK
-                    </span>
-                  ) : (
-                    config.overlay.enabled && (
-                      <span className="px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-200 uppercase">
-                        2-LAYER · {config.overlay.blendMode}
-                      </span>
-                    )
-                  )}
-                  {config.seamlessLoop && (
-                    <span className="px-1.5 py-0.2 rounded bg-amber-500/25 text-amber-200 uppercase">
-                      LOOP {config.loopDuration}s
-                    </span>
-                  )}
-                  {config.customShader.enabled && (
-                    <span className="px-1.5 py-0.2 rounded bg-emerald-500/25 text-emerald-200 uppercase">
-                      GLSL LIVE
-                    </span>
-                  )}
-                </div>
-              )}
+              {showTelemetry && !zenMode && <TelemetryHud telemetry={telemetry} config={config} />}
             </div>
           </div>
 
-          {zenMode && (
-            <button
-              type="button"
-              onClick={() => setZenMode(false)}
-              className="fixed top-4 right-4 z-30 px-3 py-1.5 rounded-full bg-black/70 hover:bg-white/10 backdrop-blur-md border border-white/15 text-xs font-mono text-sky-200 flex items-center gap-1.5"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Mostra Studio [H]</span>
-            </button>
-          )}
+          {zenMode && <ZenExitButton />}
         </main>
 
         {/* Right Inspector (Studio mode — slide-over drawer on mobile/tablet, docked on lg+) */}
@@ -2723,5 +2365,6 @@ export default function App() {
         onToggleRecord={handleToggleRecord}
       />
     </div>
+    </AppStoresContext.Provider>
   );
 }
