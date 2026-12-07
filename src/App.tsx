@@ -247,14 +247,11 @@ export default function App() {
   const [nodeRestored, setNodeRestored] = useState<NodeGraphRestoredSnapshot | null>(null);
   const restoreCounterRef = useRef<number>(0);
 
-  // Last COMMITTED config, read by handlers that build nested patches ({ ...cur.pose, ... }).
-  // Deliberately not `stores.config.store.getState()`: several API calls in one tick (Copilot,
-  // relay batches) must keep reading the committed config, as pinned by
-  // config_import_paths.characterization.test.tsx. Switching is a behaviour change (TD-032).
-  const configRef = useRef<StudioConfig>(config);
-  useEffect(() => {
-    configRef.current = config;
-  }, [config]);
+  // Latest config, read at call time by handlers that derive a patch from the current value
+  // ({ ...cur.pose, ... }, toggles). The store is updated synchronously, so several calls in one
+  // tick (Copilot, LLM, relay batches, window.__GLYPHART__) each see the previous one; the rendered
+  // `config` (or a ref synced after commit) would lose all but the last update (TD-032).
+  const latestConfig = useCallback(() => stores.config.store.getState().config, [stores]);
 
   // Media / 3D / Audio / Vision / MIDI State
   const [webcamActive, setWebcamActive] = useState<boolean>(false);
@@ -388,21 +385,24 @@ export default function App() {
 
   // Unified .glyph Project Snapshot Builder (Config + Timeline + 3D Objects + Paint Pro + Node Graph)
   const buildCurrentGlyphProject = useCallback(
-    (): GlyphProjectFile => ({
-      format: GLYPH_FORMAT,
-      version: GLYPH_PROJECT_VERSION,
-      name: `glyphart_${configRef.current.scene}`,
-      savedAt: Date.now(),
-      config: configRef.current,
-      timeline: {
-        duration: timelineDuration,
-        keyframes,
-      },
-      sceneObjects,
-      paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
-      nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
-    }),
-    [timelineDuration, keyframes, sceneObjects]
+    (): GlyphProjectFile => {
+      const cfg = latestConfig();
+      return {
+        format: GLYPH_FORMAT,
+        version: GLYPH_PROJECT_VERSION,
+        name: `glyphart_${cfg.scene}`,
+        savedAt: Date.now(),
+        config: cfg,
+        timeline: {
+          duration: timelineDuration,
+          keyframes,
+        },
+        sceneObjects,
+        paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
+        nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
+      };
+    },
+    [latestConfig, timelineDuration, keyframes, sceneObjects]
   );
 
   // Crash-Recovery IndexedDB Autosave
@@ -582,12 +582,12 @@ export default function App() {
       else if (e.key === '4') switchWorkspace('glsl');
       else if (e.code === 'Space' && workspaceMode === 'studio') {
         e.preventDefault();
-        updateConfig({ playing: !configRef.current.playing }, false);
+        updateConfig({ playing: !latestConfig().playing }, false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode, setAssetLibraryOpen, setCommandPaletteOpen, setExportOpen, setTemplatesOpen, setZenMode]);
+  }, [latestConfig, handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode, setAssetLibraryOpen, setCommandPaletteOpen, setExportOpen, setTemplatesOpen, setZenMode]);
 
   const stopMediaStreams = useCallback(() => {
     if (streamRef.current) {
@@ -772,12 +772,12 @@ export default function App() {
       updateConfig({
         scene: 'model_3d',
         builtInSculpture: id,
-        customShader: { ...configRef.current.customShader, enabled: false },
+        customShader: { ...latestConfig().customShader, enabled: false },
       });
       setAssetLibraryOpen(false);
       showToast(`Scultura 3D "${name}" caricata nello Studio!`);
     },
-    [updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
   );
 
   const handleAddSvg3D = useCallback(
@@ -801,13 +801,13 @@ export default function App() {
       setSceneObjects((prev) => [...prev, nextObj]);
       updateConfig({
         scene: 'model_3d',
-        customShader: { ...configRef.current.customShader, enabled: false },
+        customShader: { ...latestConfig().customShader, enabled: false },
       });
       setGizmoMode('translate');
       setAssetLibraryOpen(false);
       showToast(`SVG "${name}" estruso in 3D con PBR & Auto-Spin!`);
     },
-    [updateConfig, showToast, setAssetLibraryOpen, setGizmoMode]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode]
   );
 
   const handleUploadSvgFile = useCallback(
@@ -819,13 +819,13 @@ export default function App() {
           return;
         }
         const label = file.name.replace(/\.svg$/i, '');
-        handleAddSvg3D(label, text, configRef.current.colors[1] || '#38bdf8');
+        handleAddSvg3D(label, text, latestConfig().colors[1] || '#38bdf8');
       } catch (err) {
         log.warn('SVG file read failed', file.name, err);
         showToast('Errore nella lettura del file .svg');
       }
     },
-    [handleAddSvg3D, showToast]
+    [latestConfig, handleAddSvg3D, showToast]
   );
 
   const handleLoadGlbUrl = useCallback(
@@ -838,12 +838,12 @@ export default function App() {
       setActiveClipIndex(res.clips.length > 0 ? 0 : -1);
       updateConfig({
         scene: 'model_3d',
-        customShader: { ...configRef.current.customShader, enabled: false },
+        customShader: { ...latestConfig().customShader, enabled: false },
       });
       setAssetLibraryOpen(false);
       showToast(`Modello CC0 "${res.name}" caricato!`);
     },
-    [updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
   );
 
   // Sync active 3D Gizmo overlay to ThreeModelRenderer
@@ -1018,7 +1018,7 @@ export default function App() {
   // Helper: deterministic stepFrame that bakes Multi-Track Timeline AND Offline Audio FFT bands into offline exports!
   const createTimelineBakedStep = useCallback(
     (engine: AsciiWebGLEngine, offlineAudioFrames?: OfflineAudioBandFrame[] | null) => {
-      const baseCfg = configRef.current;
+      const baseCfg = latestConfig();
       const baseOrbit = engine.getOrbit();
       const baseSimTime = engine.getSimTime();
       const kfs = keyframes;
@@ -1058,7 +1058,7 @@ export default function App() {
 
       return { stepFrame, restore };
     },
-    [keyframes, timelineDuration]
+    [latestConfig, keyframes, timelineDuration]
   );
 
   const extractOfflineAudioForExport = useCallback(
@@ -1067,7 +1067,7 @@ export default function App() {
       fpsVal: number
     ): Promise<OfflineAudioBandFrame[] | null> => {
       const file = audioFileRef.current;
-      if (!file || !configRef.current.audioReactive) return null;
+      if (!file || !latestConfig().audioReactive) return null;
       try {
         return await extractOfflineAudioBands(file, fpsVal, durationSec);
       } catch (err) {
@@ -1076,7 +1076,7 @@ export default function App() {
         return null;
       }
     },
-    []
+    [latestConfig]
   );
 
   // Broadcast Offline MP4 / GIF Handlers (Timeline + Offline Audio FFT Baked!)
@@ -1305,11 +1305,11 @@ export default function App() {
     } else {
       setGlslError(null);
       updateConfig({
-        customShader: { ...configRef.current.customShader, code: pendingShaderCode, enabled: true },
+        customShader: { ...latestConfig().customShader, code: pendingShaderCode, enabled: true },
       });
     }
     setPendingShaderCode(null);
-  }, [pendingShaderCode, updateConfig, setPendingShaderCode]);
+  }, [latestConfig, pendingShaderCode, updateConfig, setPendingShaderCode]);
 
   // Template Gallery 1-Click Remix
   const handleApplyTemplate = useCallback(
@@ -1427,7 +1427,7 @@ export default function App() {
         subtitle: 'Confronto in tempo reale prima/dopo',
         category: 'VFX & Azioni',
         active: config.splitView,
-        onSelect: () => updateConfig({ splitView: !config.splitView }),
+        onSelect: () => updateConfig({ splitView: !latestConfig().splitView }),
       },
       {
         id: 'fx_loop',
@@ -1435,7 +1435,7 @@ export default function App() {
         subtitle: `Ciclo perfetto senza stacchi (${config.loopDuration}s)`,
         category: 'VFX & Azioni',
         active: config.seamlessLoop,
-        onSelect: () => updateConfig({ seamlessLoop: !config.seamlessLoop }),
+        onSelect: () => updateConfig({ seamlessLoop: !latestConfig().seamlessLoop }),
       },
       {
         id: 'fx_overlay',
@@ -1443,7 +1443,10 @@ export default function App() {
         subtitle: `Layer 2: ${config.overlay.scene} (${config.overlay.blendMode})`,
         category: 'VFX & Azioni',
         active: config.overlay.enabled,
-        onSelect: () => updateConfig({ overlay: { ...config.overlay, enabled: !config.overlay.enabled } }),
+        onSelect: () => {
+          const { overlay } = latestConfig();
+          updateConfig({ overlay: { ...overlay, enabled: !overlay.enabled } });
+        },
       },
       {
         id: 'fx_zen',
@@ -1508,7 +1511,7 @@ export default function App() {
       keywords: `${sc.category} ${sc.tag}`,
       active: config.scene === sc.id,
       onSelect: () => {
-        updateConfig({ scene: sc.id, customShader: { ...config.customShader, enabled: false } });
+        updateConfig({ scene: sc.id, customShader: { ...latestConfig().customShader, enabled: false } });
         if (workspaceMode !== 'studio') switchWorkspace('studio');
       },
     }));
@@ -1525,6 +1528,7 @@ export default function App() {
 
     return [...baseActions, ...styleActions, ...sceneActions, ...templateActions];
   }, [
+    latestConfig,
     workspaceMode,
     switchWorkspace,
     handleSaveGlyphProject,
@@ -1647,7 +1651,7 @@ export default function App() {
     () => ({
       getState: () => ({
         workspace: workspaceMode,
-        config: configRef.current,
+        config: latestConfig(),
         sceneObjects,
         keyframes,
         timelineDuration,
@@ -1656,7 +1660,7 @@ export default function App() {
       setConfig: (patch) => {
         // Untrusted channel (postMessage / live relay): validate, then merge nested objects.
         const clean = sanitizeStudioConfigPatch(patch);
-        const cur = configRef.current;
+        const cur = latestConfig();
         updateConfig({
           ...clean,
           ...(clean.pose ? { pose: { ...cur.pose, ...clean.pose } } : {}),
@@ -1699,13 +1703,13 @@ export default function App() {
         setSceneObjects((prev) => [...prev, nextObj]);
         updateConfig({
           scene: 'model_3d',
-          customShader: { ...configRef.current.customShader, enabled: false },
+          customShader: { ...latestConfig().customShader, enabled: false },
         });
         return nextObj;
       },
       setSceneObjects: (objects) => setSceneObjects(objects),
       extrudeSvg: (name, svgMarkup, color) => {
-        handleAddSvg3D(name, svgMarkup, color ?? configRef.current.colors[1] ?? '#38bdf8');
+        handleAddSvg3D(name, svgMarkup, color ?? latestConfig().colors[1] ?? '#38bdf8');
         return true;
       },
       setGlslShader: (code, enable = true) => {
@@ -1716,7 +1720,7 @@ export default function App() {
         if (res.ok) {
           setGlslError(null);
           updateConfig({
-            customShader: { ...configRef.current.customShader, code, enabled: enable },
+            customShader: { ...latestConfig().customShader, code, enabled: enable },
           });
         } else {
           setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
@@ -1759,6 +1763,7 @@ export default function App() {
       },
     }),
     [
+      latestConfig,
       workspaceMode,
       sceneObjects,
       keyframes,
@@ -2018,19 +2023,21 @@ export default function App() {
                 enabled={config.customShader.enabled}
                 compileError={glslError}
                 onChangeCode={(code) =>
-                  updateConfig({ customShader: { ...config.customShader, code } }, false)
+                  updateConfig({ customShader: { ...latestConfig().customShader, code } }, false)
                 }
                 onUniformChange={(uniforms) => {
                   engineRef.current?.setCustomShaderUniforms(uniforms);
                 }}
                 onToggleEnabled={(enabled) => {
-                  updateConfig({ customShader: { ...config.customShader, enabled } });
-                  if (enabled) handleCompileCustomShader(config.customShader.code);
+                  const shader = latestConfig().customShader;
+                  updateConfig({ customShader: { ...shader, enabled } });
+                  if (enabled) handleCompileCustomShader(shader.code);
                 }}
                 onCompileNow={(code) => {
                   handleCompileCustomShader(code);
-                  if (!config.customShader.enabled) {
-                    updateConfig({ customShader: { code, enabled: true } });
+                  const shader = latestConfig().customShader;
+                  if (!shader.enabled) {
+                    updateConfig({ customShader: { ...shader, code, enabled: true } });
                   }
                 }}
                 onBackToStudio={() => switchWorkspace('studio')}
