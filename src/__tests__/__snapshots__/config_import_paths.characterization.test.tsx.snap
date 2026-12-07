@@ -1,0 +1,2932 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "empty" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Errore progetto: Il file di progetto è vuoto.",
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "full" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "ansiBg": true,
+    "aspectRatio": "16:9",
+    "audioGain": 2,
+    "audioReactive": true,
+    "audioRouting": {
+      "bass": "scale",
+      "mid": "glitch",
+      "treble": "bloom",
+    },
+    "bloom": 1.2,
+    "brightness": 0.1,
+    "builtInSculpture": "wolf_lowpoly",
+    "cellSize": 12,
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "contrast": 1.4,
+    "customRamp": " .:#",
+    "customShader": {
+      "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      "enabled": true,
+    },
+    "dithering": true,
+    "edgeDetection": false,
+    "edgeThreshold": 0.5,
+    "glitch": 0.2,
+    "glow": 0.6,
+    "intensity": 0.6,
+    "interactive": false,
+    "invert": true,
+    "kaleidoscope": 3,
+    "kineticText": "FULL CONFIG",
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "l1",
+        "name": "Aurora",
+        "opacity": 0.5,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 1,
+      },
+    ],
+    "loopDuration": 10,
+    "mirrorX": true,
+    "mirrorY": true,
+    "overlay": {
+      "blendMode": "add",
+      "enabled": true,
+      "opacity": 0.4,
+      "scale": 1.2,
+      "scene": "ribbons",
+      "speed": 0.7,
+    },
+    "paletteId": "cyber_emerald",
+    "particles": 0.7,
+    "pbrEnvironment": false,
+    "playing": false,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 50,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.4,
+      "lightAngle": 0.8,
+      "preset": "wave",
+      "torsoTwist": 0,
+    },
+    "rampId": "binary_hex",
+    "renderStyle": "halftone",
+    "rgbSplit": 0.3,
+    "scale": 1.3,
+    "scanlines": 0.3,
+    "scene": "sdf_torus",
+    "seamlessLoop": true,
+    "speed": 1.7,
+    "splitPos": 0.3,
+    "splitView": true,
+    "temporalSmooth": 0.4,
+    "trails": 0.5,
+    "twist": 0.2,
+    "vignette": 0.5,
+    "vrmLipSync": false,
+    "waveWarp": 0.4,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "hostile" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 2,
+    "customFontName": "Evil;}body{background:url(x)}",
+    "customRamp": "<string len=256 head="xxxxxxxxxxxxxxxxxxxxxxxx">",
+    "customShader": {
+      "code": "<DEFAULT_GLSL>",
+      "enabled": true,
+    },
+    "intensity": 10,
+    "kaleidoscope": 64,
+    "kineticText": "<string len=200 head="<img src=x onerror=alert">",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 1,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 120,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "speed": 0,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "b",
+          "kind": "cube",
+          "name": "B",
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "ok",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "b",
+      "kind": "cube",
+      "name": "B",
+    },
+  ],
+  "timelineDuration": 8,
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "invalidJson" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Errore progetto: JSON non valido: impossibile leggere il file di progetto.",
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "jsonArray" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Errore progetto: Payload non valido: il file deve contenere un oggetto JSON.",
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "legacyBareConfig" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Preset JSON caricato!",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "legacyGlyphForgeFormat" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "partial" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.3,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.25,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "fluid_swirl",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Progetto "Progetto GlyphArt" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "shaderSyntaxError" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "customShader": {
+      "code": "SYNTAX_ERROR here",
+      "enabled": true,
+    },
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "SYNTAX_ERROR here",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file "unknownFormat" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Errore progetto: Formato non riconosciuto: carica un file .glyph v5.0 oppure un preset StudioConfig JSON.",
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "full" 1`] = `
+{
+  "afterEnable": {
+    "canUndo": true,
+    "changedVsBefore": true,
+    "configDiff": {
+      "ansiBg": true,
+      "aspectRatio": "16:9",
+      "audioGain": 2,
+      "audioReactive": true,
+      "audioRouting": {
+        "bass": "scale",
+        "mid": "glitch",
+        "treble": "bloom",
+      },
+      "bloom": 1.2,
+      "brightness": 0.1,
+      "builtInSculpture": "wolf_lowpoly",
+      "cellSize": 12,
+      "colors": [
+        "#022c22",
+        "#10b981",
+        "#5eead4",
+        "#ecfdf5",
+      ],
+      "contrast": 1.4,
+      "customRamp": " .:#",
+      "customShader": {
+        "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+        "enabled": true,
+      },
+      "dithering": true,
+      "edgeDetection": false,
+      "edgeThreshold": 0.5,
+      "glitch": 0.2,
+      "glow": 0.6,
+      "intensity": 0.6,
+      "interactive": false,
+      "invert": true,
+      "kaleidoscope": 3,
+      "kineticText": "FULL CONFIG",
+      "layers": [
+        {
+          "blendMode": "screen",
+          "enabled": true,
+          "id": "l1",
+          "name": "Aurora",
+          "opacity": 0.5,
+          "scale": 1,
+          "scene": "curl_aurora",
+          "speed": 1,
+        },
+      ],
+      "loopDuration": 10,
+      "mirrorX": true,
+      "mirrorY": true,
+      "overlay": {
+        "blendMode": "add",
+        "enabled": true,
+        "opacity": 0.4,
+        "scale": 1.2,
+        "scene": "ribbons",
+        "speed": 0.7,
+      },
+      "paletteId": "cyber_emerald",
+      "particles": 0.7,
+      "pbrEnvironment": false,
+      "playing": false,
+      "pose": {
+        "armsRaise": 0,
+        "cameraFov": 50,
+        "depthFog": 0.2,
+        "haloSpeed": 1,
+        "headYaw": 0.4,
+        "lightAngle": 0.8,
+        "preset": "wave",
+        "torsoTwist": 0,
+      },
+      "rampId": "binary_hex",
+      "renderStyle": "halftone",
+      "rgbSplit": 0.3,
+      "scale": 1.3,
+      "scanlines": 0.3,
+      "scene": "sdf_torus",
+      "seamlessLoop": true,
+      "speed": 1.7,
+      "splitPos": 0.3,
+      "splitView": true,
+      "temporalSmooth": 0.4,
+      "trails": 0.5,
+      "twist": 0.2,
+      "vignette": 0.5,
+      "vrmLipSync": false,
+      "waveWarp": 0.4,
+    },
+    "engineCalls": [
+      [
+        "compileCustomShader",
+        "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+    ],
+    "engineSeesSameConfig": true,
+    "keyframeIds": [],
+    "pendingShaderBanner": false,
+    "prototypePolluted": false,
+    "sceneObjects": [],
+    "timelineDuration": 8,
+    "toast": null,
+    "undo": {
+      "canRedo": true,
+      "restoresPrevious": true,
+      "undoAvailable": true,
+    },
+    "workspace": "studio",
+  },
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {
+      "ansiBg": true,
+      "aspectRatio": "16:9",
+      "audioGain": 2,
+      "audioReactive": true,
+      "audioRouting": {
+        "bass": "scale",
+        "mid": "glitch",
+        "treble": "bloom",
+      },
+      "bloom": 1.2,
+      "brightness": 0.1,
+      "builtInSculpture": "wolf_lowpoly",
+      "cellSize": 12,
+      "colors": [
+        "#022c22",
+        "#10b981",
+        "#5eead4",
+        "#ecfdf5",
+      ],
+      "contrast": 1.4,
+      "customRamp": " .:#",
+      "dithering": true,
+      "edgeDetection": false,
+      "edgeThreshold": 0.5,
+      "glitch": 0.2,
+      "glow": 0.6,
+      "intensity": 0.6,
+      "interactive": false,
+      "invert": true,
+      "kaleidoscope": 3,
+      "kineticText": "FULL CONFIG",
+      "layers": [
+        {
+          "blendMode": "screen",
+          "enabled": true,
+          "id": "l1",
+          "name": "Aurora",
+          "opacity": 0.5,
+          "scale": 1,
+          "scene": "curl_aurora",
+          "speed": 1,
+        },
+      ],
+      "loopDuration": 10,
+      "mirrorX": true,
+      "mirrorY": true,
+      "overlay": {
+        "blendMode": "add",
+        "enabled": true,
+        "opacity": 0.4,
+        "scale": 1.2,
+        "scene": "ribbons",
+        "speed": 0.7,
+      },
+      "paletteId": "cyber_emerald",
+      "particles": 0.7,
+      "pbrEnvironment": false,
+      "playing": false,
+      "pose": {
+        "armsRaise": 0,
+        "cameraFov": 50,
+        "depthFog": 0.2,
+        "haloSpeed": 1,
+        "headYaw": 0.4,
+        "lightAngle": 0.8,
+        "preset": "wave",
+        "torsoTwist": 0,
+      },
+      "rampId": "binary_hex",
+      "renderStyle": "halftone",
+      "rgbSplit": 0.3,
+      "scale": 1.3,
+      "scanlines": 0.3,
+      "scene": "sdf_torus",
+      "seamlessLoop": true,
+      "speed": 1.7,
+      "splitPos": 0.3,
+      "splitView": true,
+      "temporalSmooth": 0.4,
+      "trails": 0.5,
+      "twist": 0.2,
+      "vignette": 0.5,
+      "vrmLipSync": false,
+      "waveWarp": 0.4,
+    },
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": "Shader GLSL dal link non attivatoIl link contiene uno shader personalizzato (80 caratteri). Attivalo solo se ti fidi della fonte.AttivaIgnora",
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "full" then "Ignora" drops the pending shader without touching the config 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {
+    "ansiBg": true,
+    "aspectRatio": "16:9",
+    "audioGain": 2,
+    "audioReactive": true,
+    "audioRouting": {
+      "bass": "scale",
+      "mid": "glitch",
+      "treble": "bloom",
+    },
+    "bloom": 1.2,
+    "brightness": 0.1,
+    "builtInSculpture": "wolf_lowpoly",
+    "cellSize": 12,
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "contrast": 1.4,
+    "customRamp": " .:#",
+    "dithering": true,
+    "edgeDetection": false,
+    "edgeThreshold": 0.5,
+    "glitch": 0.2,
+    "glow": 0.6,
+    "intensity": 0.6,
+    "interactive": false,
+    "invert": true,
+    "kaleidoscope": 3,
+    "kineticText": "FULL CONFIG",
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "l1",
+        "name": "Aurora",
+        "opacity": 0.5,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 1,
+      },
+    ],
+    "loopDuration": 10,
+    "mirrorX": true,
+    "mirrorY": true,
+    "overlay": {
+      "blendMode": "add",
+      "enabled": true,
+      "opacity": 0.4,
+      "scale": 1.2,
+      "scene": "ribbons",
+      "speed": 0.7,
+    },
+    "paletteId": "cyber_emerald",
+    "particles": 0.7,
+    "pbrEnvironment": false,
+    "playing": false,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 50,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.4,
+      "lightAngle": 0.8,
+      "preset": "wave",
+      "torsoTwist": 0,
+    },
+    "rampId": "binary_hex",
+    "renderStyle": "halftone",
+    "rgbSplit": 0.3,
+    "scale": 1.3,
+    "scanlines": 0.3,
+    "scene": "sdf_torus",
+    "seamlessLoop": true,
+    "speed": 1.7,
+    "splitPos": 0.3,
+    "splitView": true,
+    "temporalSmooth": 0.4,
+    "trails": 0.5,
+    "twist": 0.2,
+    "vignette": 0.5,
+    "vrmLipSync": false,
+    "waveWarp": 0.4,
+  },
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": null,
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "hostile" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {},
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "invalidBase64" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {},
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "legacy" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {
+      "bloom": 0.8,
+      "cellSize": 10,
+      "colors": [
+        "#000000",
+        "#ff00ff",
+        "#00ffff",
+        "#ffffff",
+      ],
+      "kineticText": "GLYPHFORGE",
+      "scene": "topo_waves",
+    },
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "notAnObject" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {},
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "oversized" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {},
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "partial" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {
+      "bloom": 0.3,
+      "pose": {
+        "armsRaise": 0,
+        "cameraFov": 36,
+        "depthFog": 0.2,
+        "haloSpeed": 1,
+        "headYaw": 0.25,
+        "lightAngle": 0.8,
+        "preset": "idle",
+        "torsoTwist": 0,
+      },
+      "scene": "fluid_swirl",
+    },
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 2: #preset= URL hash (initial load + pending shader banner) > hash "shaderNotEnabled" 1`] = `
+{
+  "afterEnable": null,
+  "atMount": {
+    "canUndo": false,
+    "configDiff": {
+      "scene": "ribbons",
+    },
+    "engineCallsAtMount": [
+      [
+        "compileCustomShader",
+        "<DEFAULT_GLSL>",
+      ],
+      [
+        "start",
+      ],
+      [
+        "updateConfig",
+        "<config>",
+      ],
+      [
+        "syncSceneObjects3D",
+        [],
+      ],
+      [
+        "setGizmoState",
+        null,
+        "off",
+      ],
+    ],
+    "engineCtorConfigMatches": true,
+    "pendingShaderBanner": null,
+    "prototypePolluted": false,
+  },
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "full" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "ansiBg": true,
+    "aspectRatio": "16:9",
+    "audioGain": 2,
+    "audioReactive": true,
+    "audioRouting": {
+      "bass": "scale",
+      "mid": "glitch",
+      "treble": "bloom",
+    },
+    "bloom": 1.2,
+    "brightness": 0.1,
+    "builtInSculpture": "wolf_lowpoly",
+    "cellSize": 12,
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "contrast": 1.4,
+    "customRamp": " .:#",
+    "customShader": {
+      "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      "enabled": true,
+    },
+    "dithering": true,
+    "edgeDetection": false,
+    "edgeThreshold": 0.5,
+    "glitch": 0.2,
+    "glow": 0.6,
+    "intensity": 0.6,
+    "interactive": false,
+    "invert": true,
+    "kaleidoscope": 3,
+    "kineticText": "FULL CONFIG",
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "l1",
+        "name": "Aurora",
+        "opacity": 0.5,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 1,
+      },
+    ],
+    "loopDuration": 10,
+    "mirrorX": true,
+    "mirrorY": true,
+    "overlay": {
+      "blendMode": "add",
+      "enabled": true,
+      "opacity": 0.4,
+      "scale": 1.2,
+      "scene": "ribbons",
+      "speed": 0.7,
+    },
+    "paletteId": "cyber_emerald",
+    "particles": 0.7,
+    "pbrEnvironment": false,
+    "playing": false,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 50,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.4,
+      "lightAngle": 0.8,
+      "preset": "wave",
+      "torsoTwist": 0,
+    },
+    "rampId": "binary_hex",
+    "renderStyle": "halftone",
+    "rgbSplit": 0.3,
+    "scale": 1.3,
+    "scanlines": 0.3,
+    "scene": "sdf_torus",
+    "seamlessLoop": true,
+    "speed": 1.7,
+    "splitPos": 0.3,
+    "splitView": true,
+    "temporalSmooth": 0.4,
+    "trails": 0.5,
+    "twist": 0.2,
+    "vignette": 0.5,
+    "vrmLipSync": false,
+    "waveWarp": 0.4,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "ok": true,
+  },
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "hostile" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 2,
+    "customFontName": "Evil;}body{background:url(x)}",
+    "customRamp": "<string len=256 head="xxxxxxxxxxxxxxxxxxxxxxxx">",
+    "customShader": {
+      "code": "<DEFAULT_GLSL>",
+      "enabled": true,
+    },
+    "intensity": 10,
+    "kaleidoscope": 64,
+    "kineticText": "<string len=200 head="<img src=x onerror=alert">",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 1,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 120,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "speed": 0,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "b",
+          "kind": "cube",
+          "name": "B",
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "ok",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "ok": true,
+  },
+  "sceneObjects": [
+    {
+      "id": "b",
+      "kind": "cube",
+      "name": "B",
+    },
+  ],
+  "timelineDuration": 8,
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "invalidJson" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "error": "JSON non valido: impossibile leggere il file di progetto.",
+    "ok": false,
+  },
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "legacyBareConfig" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "ok": true,
+  },
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Preset JSON caricato!",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "legacyGlyphForgeFormat" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "ok": true,
+  },
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > loadGlyphProject "partial" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.3,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.25,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "fluid_swirl",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "result": {
+    "ok": true,
+  },
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Progetto "Progetto GlyphArt" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > relay batch: nested merges in ONE tick read the last COMMITTED config (pins configRef semantics) 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "builtInSculpture": "wolf_lowpoly",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 0.2,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0.7,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "model_3d",
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+    ],
+    [
+      "setBuiltInSculpture",
+      "wolf_lowpoly",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Scultura 3D "Lupo Low-Poly" caricata nello Studio!",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > relay batch: same calls in SEPARATE ticks 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": true,
+      "opacity": 0.2,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0.7,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.5,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > relay batch: several nested setConfig + setLayers + setGlslShader in ONE tick 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.9,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.25,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "fluid_swirl",
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "outcomes": [
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "ok": true,
+      "result": {
+        "error": null,
+        "line": null,
+        "ok": true,
+      },
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+    {
+      "error": "Method "notAllowed" is not allowed.",
+      "ok": false,
+    },
+    {
+      "ok": true,
+      "result": {
+        "ok": true,
+      },
+    },
+    {
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "Progetto "Progetto GlyphArt" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > same-origin postMessage RPC setConfig + loadGlyphProject 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 2,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "customFontName": "Evil;}body{background:url(x)}",
+    "customRamp": "<string len=256 head="xxxxxxxxxxxxxxxxxxxxxxxx">",
+    "customShader": {
+      "code": "<DEFAULT_GLSL>",
+      "enabled": true,
+    },
+    "intensity": 10,
+    "kaleidoscope": 64,
+    "kineticText": "LEGACY RPC",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 1,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 120,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "topo_waves",
+    "speed": 0,
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "full" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "ansiBg": true,
+    "aspectRatio": "16:9",
+    "audioGain": 2,
+    "audioReactive": true,
+    "audioRouting": {
+      "bass": "scale",
+      "mid": "glitch",
+      "treble": "bloom",
+    },
+    "bloom": 1.2,
+    "brightness": 0.1,
+    "builtInSculpture": "wolf_lowpoly",
+    "cellSize": 12,
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "contrast": 1.4,
+    "customRamp": " .:#",
+    "customShader": {
+      "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      "enabled": true,
+    },
+    "dithering": true,
+    "edgeDetection": false,
+    "edgeThreshold": 0.5,
+    "glitch": 0.2,
+    "glow": 0.6,
+    "intensity": 0.6,
+    "interactive": false,
+    "invert": true,
+    "kaleidoscope": 3,
+    "kineticText": "FULL CONFIG",
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "l1",
+        "name": "Aurora",
+        "opacity": 0.5,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 1,
+      },
+    ],
+    "loopDuration": 10,
+    "mirrorX": true,
+    "mirrorY": true,
+    "overlay": {
+      "blendMode": "add",
+      "enabled": true,
+      "opacity": 0.4,
+      "scale": 1.2,
+      "scene": "ribbons",
+      "speed": 0.7,
+    },
+    "paletteId": "cyber_emerald",
+    "particles": 0.7,
+    "pbrEnvironment": false,
+    "playing": false,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 50,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.4,
+      "lightAngle": 0.8,
+      "preset": "wave",
+      "torsoTwist": 0,
+    },
+    "rampId": "binary_hex",
+    "renderStyle": "halftone",
+    "rgbSplit": 0.3,
+    "scale": 1.3,
+    "scanlines": 0.3,
+    "scene": "sdf_torus",
+    "seamlessLoop": true,
+    "speed": 1.7,
+    "splitPos": 0.3,
+    "splitView": true,
+    "temporalSmooth": 0.4,
+    "trails": 0.5,
+    "twist": 0.2,
+    "vignette": 0.5,
+    "vrmLipSync": false,
+    "waveWarp": 0.4,
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "hostile" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 2,
+    "customFontName": "Evil;}body{background:url(x)}",
+    "customRamp": "<string len=256 head="xxxxxxxxxxxxxxxxxxxxxxxx">",
+    "customShader": {
+      "code": "<DEFAULT_GLSL>",
+      "enabled": true,
+    },
+    "intensity": 10,
+    "kaleidoscope": 64,
+    "kineticText": "<string len=200 head="<img src=x onerror=alert">",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 1,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 120,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "speed": 0,
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "legacy" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "notAnObject" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "nullPatch" 1`] = `
+{
+  "canUndo": false,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "undoAvailable": false,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAction, postMessage) > setConfig "partialNested" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.3,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 36,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.25,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "scene": "fluid_swirl",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "threw": null,
+  "timelineDuration": 8,
+  "toast": null,
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "lupo cyber con bloom viola e stile braille" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.85,
+    "builtInSculpture": "wolf_lowpoly",
+    "colors": [
+      "#2e1065",
+      "#7c3aed",
+      "#c084fc",
+      "#f5f3ff",
+    ],
+    "glow": 0.55,
+    "paletteId": "ultraviolet",
+    "renderStyle": "braille_dots",
+    "scene": "model_3d",
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "setBuiltInSculpture",
+      "wolf_lowpoly",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 3/3 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "matrix con 3 layer e timeline keyframe" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "customShader": {
+      "code": "<string len=710 head="// Digital Matrix Rain S">",
+      "enabled": true,
+    },
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "copilot_l1",
+        "name": "Aurora Atmosfera",
+        "opacity": 0.45,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 0.85,
+      },
+      {
+        "blendMode": "add",
+        "enabled": true,
+        "id": "copilot_l2",
+        "name": "Liquid Ribbons",
+        "opacity": 0.35,
+        "scale": 1.1,
+        "scene": "ribbons",
+        "speed": 1.15,
+      },
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "copilot_l3",
+        "name": "Topo Data Grid",
+        "opacity": 0.3,
+        "scale": 0.9,
+        "scene": "topo_waves",
+        "speed": 0.75,
+      },
+    ],
+    "paletteId": "cyber_emerald",
+    "rampId": "binary_hex",
+    "scanlines": 0.24,
+    "trails": 0.55,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<string len=710 head="// Digital Matrix Rain S">",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "kf_copilot_0",
+    "kf_copilot_1",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 4/4 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "qualcosa di creativo" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.7,
+    "scene": "curl_aurora",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 1/1 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "reset" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": false,
+  "configDiff": {},
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 5/5 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "testo 3D HELLO WORLD" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "kineticText": "HELLO WORLD",
+    "scene": "model_3d",
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "id": "obj_<id>",
+          "kind": "text3d",
+          "metalness": 0.65,
+          "name": "3D Text: HELLO WORLD",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "roughness": 0.25,
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "HELLO WORLD",
+          "visible": true,
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      "obj_<id>",
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "obj_<id>",
+      "kind": "text3d",
+      "name": "3D Text: HELLO WORLD",
+    },
+  ],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 4/4 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > prompt "vaporwave" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "colors": [
+      "#3b0764",
+      "#ec4899",
+      "#38bdf8",
+      "#ffffff",
+    ],
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 1/1 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 4: Copilot apply (offline prompt) > shader prompt followed by a 3D text prompt (custom shader state carried across actions) 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "customShader": {
+      "code": "<string len=710 head="// Digital Matrix Rain S">",
+      "enabled": false,
+    },
+    "kineticText": "CIAO",
+    "paletteId": "cyber_emerald",
+    "rampId": "binary_hex",
+    "scanlines": 0.24,
+    "scene": "model_3d",
+    "trails": 0.55,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "id": "obj_<id>",
+          "kind": "text3d",
+          "metalness": 0.65,
+          "name": "3D Text: CIAO",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "roughness": 0.25,
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "CIAO",
+          "visible": true,
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      "obj_<id>",
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "obj_<id>",
+      "kind": "text3d",
+      "name": "3D Text: CIAO",
+    },
+  ],
+  "timelineDuration": 8,
+  "toast": "AI Copilot: 4/4 azioni eseguite",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 5: autosave restore > restore "full" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "ansiBg": true,
+    "aspectRatio": "16:9",
+    "audioGain": 2,
+    "audioReactive": true,
+    "audioRouting": {
+      "bass": "scale",
+      "mid": "glitch",
+      "treble": "bloom",
+    },
+    "bloom": 1.2,
+    "brightness": 0.1,
+    "builtInSculpture": "wolf_lowpoly",
+    "cellSize": 12,
+    "colors": [
+      "#022c22",
+      "#10b981",
+      "#5eead4",
+      "#ecfdf5",
+    ],
+    "contrast": 1.4,
+    "customRamp": " .:#",
+    "customShader": {
+      "code": "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+      "enabled": true,
+    },
+    "dithering": true,
+    "edgeDetection": false,
+    "edgeThreshold": 0.5,
+    "glitch": 0.2,
+    "glow": 0.6,
+    "intensity": 0.6,
+    "interactive": false,
+    "invert": true,
+    "kaleidoscope": 3,
+    "kineticText": "FULL CONFIG",
+    "layers": [
+      {
+        "blendMode": "screen",
+        "enabled": true,
+        "id": "l1",
+        "name": "Aurora",
+        "opacity": 0.5,
+        "scale": 1,
+        "scene": "curl_aurora",
+        "speed": 1,
+      },
+    ],
+    "loopDuration": 10,
+    "mirrorX": true,
+    "mirrorY": true,
+    "overlay": {
+      "blendMode": "add",
+      "enabled": true,
+      "opacity": 0.4,
+      "scale": 1.2,
+      "scene": "ribbons",
+      "speed": 0.7,
+    },
+    "paletteId": "cyber_emerald",
+    "particles": 0.7,
+    "pbrEnvironment": false,
+    "playing": false,
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 50,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0.4,
+      "lightAngle": 0.8,
+      "preset": "wave",
+      "torsoTwist": 0,
+    },
+    "rampId": "binary_hex",
+    "renderStyle": "halftone",
+    "rgbSplit": 0.3,
+    "scale": 1.3,
+    "scanlines": 0.3,
+    "scene": "sdf_torus",
+    "seamlessLoop": true,
+    "speed": 1.7,
+    "splitPos": 0.3,
+    "splitView": true,
+    "temporalSmooth": 0.4,
+    "trails": 0.5,
+    "twist": 0.2,
+    "vignette": 0.5,
+    "vrmLipSync": false,
+    "waveWarp": 0.4,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "void mainImage(out vec4 fragColor, in vec2 fragCoord) { fragColor = vec4(1.0); }",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 5: autosave restore > restore "hostile" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 2,
+    "customFontName": "Evil;}body{background:url(x)}",
+    "customRamp": "<string len=256 head="xxxxxxxxxxxxxxxxxxxxxxxx">",
+    "customShader": {
+      "code": "<DEFAULT_GLSL>",
+      "enabled": true,
+    },
+    "intensity": 10,
+    "kaleidoscope": 64,
+    "kineticText": "<string len=200 head="<img src=x onerror=alert">",
+    "overlay": {
+      "blendMode": "screen",
+      "enabled": false,
+      "opacity": 1,
+      "scale": 1,
+      "scene": "kinetic_text",
+      "speed": 1,
+    },
+    "pose": {
+      "armsRaise": 0,
+      "cameraFov": 120,
+      "depthFog": 0.2,
+      "haloSpeed": 1,
+      "headYaw": 0,
+      "lightAngle": 0.8,
+      "preset": "idle",
+      "torsoTwist": 0,
+    },
+    "speed": 0,
+  },
+  "engineCalls": [
+    [
+      "compileCustomShader",
+      "<DEFAULT_GLSL>",
+    ],
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "b",
+          "kind": "cube",
+          "name": "B",
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "ok",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "b",
+      "kind": "cube",
+      "name": "B",
+    },
+  ],
+  "timelineDuration": 8,
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
+
+exports[`import path 5: autosave restore > restore "legacyGlyphForgeKey" 1`] = `
+{
+  "canUndo": true,
+  "changedVsBefore": true,
+  "configDiff": {
+    "bloom": 0.8,
+    "cellSize": 10,
+    "colors": [
+      "#000000",
+      "#ff00ff",
+      "#00ffff",
+      "#ffffff",
+    ],
+    "kineticText": "GLYPHFORGE",
+    "scene": "topo_waves",
+  },
+  "engineCalls": [
+    [
+      "updateConfig",
+      "<config>",
+    ],
+    [
+      "syncSceneObjects3D",
+      [
+        {
+          "id": "o1",
+          "kind": "torus",
+          "name": "Torus",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+        },
+      ],
+    ],
+    [
+      "setGizmoState",
+      null,
+      "off",
+    ],
+  ],
+  "engineSeesSameConfig": true,
+  "keyframeIds": [
+    "k1",
+    "k2",
+  ],
+  "pendingShaderBanner": false,
+  "prototypePolluted": false,
+  "sceneObjects": [
+    {
+      "id": "o1",
+      "kind": "torus",
+      "name": "Torus",
+    },
+  ],
+  "timelineDuration": 6,
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "undo": {
+    "canRedo": true,
+    "restoresPrevious": true,
+    "undoAvailable": true,
+  },
+  "workspace": "studio",
+}
+`;
