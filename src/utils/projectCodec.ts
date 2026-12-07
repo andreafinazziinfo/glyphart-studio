@@ -7,8 +7,21 @@ import {
   type NodeGraphProjectSnapshot,
   type PaintProjectSnapshot,
 } from '../types/project';
-import { cleanText, LIMITS, sanitizeStudioConfigPatch } from './configValidation';
-import type { SceneObject3D, StudioConfig, TimelineKeyframe } from '../types/studio';
+import {
+  cleanText,
+  LIMITS,
+  NUMBER_RANGES,
+  sanitizeHexColor,
+  sanitizeStudioConfigPatch,
+} from './configValidation';
+import type {
+  EasingType,
+  PrimitiveKind,
+  SceneObject3D,
+  StudioConfig,
+  TimelineKeyframe,
+  TimelineTrackId,
+} from '../types/studio';
 import { logger } from './logger';
 
 const log = logger.scope('project');
@@ -19,36 +32,225 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function normalizeTimeline(raw: unknown): GlyphProjectFile['timeline'] {
+const EASING_IDS: readonly EasingType[] = ['linear', 'easeInOut', 'elastic', 'spring', 'bezier'];
+const TRACK_IDS: readonly TimelineTrackId[] = ['camera', 'motion', 'vfx', 'palette'];
+const PRIMITIVE_KINDS: readonly PrimitiveKind[] = [
+  'sphere',
+  'capsule',
+  'torus',
+  'box',
+  'octahedron',
+  'ring',
+  'text3d',
+  'svg3d',
+];
+
+export const PROJECT_LIMITS = {
+  MAX_KEYFRAMES: 2000,
+  /** Upper bound on raw array entries inspected, so a hostile 10 MB array cannot burn CPU. */
+  MAX_RAW_ENTRIES: 20_000,
+  MAX_TIMELINE_SECONDS: 3600,
+  MAX_ID_CHARS: 64,
+  MAX_LABEL_CHARS: 80,
+  MAX_SCENE_OBJECTS: 500,
+  MAX_OBJECT_NAME_CHARS: 120,
+  MAX_OBJECT_TEXT_CHARS: 500,
+  MAX_SVG_CHARS: 512 * 1024,
+  MAX_PAINT_FRAMES: 1000,
+  MAX_PAINT_FPS: 120,
+  MAX_GRAPH_NODES: 1000,
+  MAX_GRAPH_EDGES: 2000,
+} as const;
+
+/** Numeric keyframe fields -> [min, max]; ranges mirror the config sanitizer where the field exists there. */
+const KEYFRAME_NUMBER_KEYS = [
+  'speed',
+  'intensity',
+  'scale',
+  'cellSize',
+  'bloom',
+  'trails',
+  'glitch',
+  'rgbSplit',
+  'kaleidoscope',
+  'waveWarp',
+] as const;
+const ORBIT_YAW_RANGE: [number, number] = [-1000, 1000];
+const ORBIT_PITCH_RANGE: [number, number] = [-0.85, 0.85]; // engine clamps pitch to the same band
+
+function finiteOr(value: unknown, min: number, max: number, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, value));
+}
+
+function optionalNumber(value: unknown, min: number, max: number): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.min(max, Math.max(min, value))
+    : undefined;
+}
+
+function normalizeKeyframeValues(raw: Record<string, unknown>): TimelineKeyframe['values'] {
+  const fallbackColors = DEFAULT_CONFIG.colors;
+  const rawColors = Array.isArray(raw.colors) ? raw.colors : [];
+  const colors = [0, 1, 2, 3].map(
+    (i) => sanitizeHexColor(rawColors[i]) ?? fallbackColors[i]
+  ) as [string, string, string, string];
+
+  const out = { colors } as TimelineKeyframe['values'];
+  for (const key of KEYFRAME_NUMBER_KEYS) {
+    const [min, max] = NUMBER_RANGES[key];
+    out[key] = finiteOr(raw[key], min, max, DEFAULT_CONFIG[key]);
+  }
+  out.orbitYaw = finiteOr(raw.orbitYaw, ORBIT_YAW_RANGE[0], ORBIT_YAW_RANGE[1], 0);
+  out.orbitPitch = finiteOr(raw.orbitPitch, ORBIT_PITCH_RANGE[0], ORBIT_PITCH_RANGE[1], 0);
+  return out;
+}
+
+function normalizeCubicBezier(raw: unknown): [number, number, number, number] | undefined {
+  if (!Array.isArray(raw) || raw.length !== 4) return undefined;
+  if (!raw.every((n) => typeof n === 'number' && Number.isFinite(n))) return undefined;
+  const [x1, y1, x2, y2] = raw as number[];
+  return [
+    Math.min(1, Math.max(0, x1)),
+    Math.min(3, Math.max(-2, y1)),
+    Math.min(1, Math.max(0, x2)),
+    Math.min(3, Math.max(-2, y2)),
+  ];
+}
+
+function normalizeTrackMask(raw: unknown): TimelineTrackId[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<TimelineTrackId>();
+  for (const item of raw.slice(0, 64)) {
+    if (typeof item === 'string' && (TRACK_IDS as readonly string[]).includes(item)) {
+      seen.add(item as TimelineTrackId);
+    }
+  }
+  return seen.size > 0 ? TRACK_IDS.filter((t) => seen.has(t)) : undefined;
+}
+
+/**
+ * Validates an untrusted timeline and always returns a fully valid one: every keyframe has all
+ * `values` fields (defaults filled, numbers clamped, `colors` a 4-tuple of hex strings), times are
+ * finite, clamped into [0, duration] and sorted, ids are unique. Keyframes that cannot be repaired
+ * (not an object, no id, no finite time, `values` not an object) are dropped. Never throws.
+ */
+export function normalizeTimeline(raw: unknown): GlyphProjectFile['timeline'] {
   if (!isRecord(raw)) {
     return { duration: DEFAULT_TIMELINE_DURATION, keyframes: [] };
   }
   const duration =
     typeof raw.duration === 'number' && Number.isFinite(raw.duration) && raw.duration > 0
-      ? Math.min(raw.duration, 3600)
+      ? Math.min(raw.duration, PROJECT_LIMITS.MAX_TIMELINE_SECONDS)
       : DEFAULT_TIMELINE_DURATION;
-  const keyframes = Array.isArray(raw.keyframes)
-    ? (raw.keyframes.filter(
-        (item) =>
-          isRecord(item) &&
-          typeof item.id === 'string' &&
-          typeof item.time === 'number' &&
-          Number.isFinite(item.time) &&
-          isRecord(item.values)
-      ).slice(0, 2000) as unknown as TimelineKeyframe[])
-    : [];
+
+  const keyframes: TimelineKeyframe[] = [];
+  if (Array.isArray(raw.keyframes)) {
+    const ids = new Set<string>();
+    const slots = new Set<string>();
+    const entries = raw.keyframes.slice(0, PROJECT_LIMITS.MAX_RAW_ENTRIES);
+    for (const item of entries) {
+      if (keyframes.length >= PROJECT_LIMITS.MAX_KEYFRAMES) break;
+      if (!isRecord(item) || !isRecord(item.values)) continue;
+      if (typeof item.id !== 'string' || typeof item.time !== 'number') continue;
+      if (!Number.isFinite(item.time)) continue;
+      const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
+      if (id.length === 0 || ids.has(id)) continue;
+
+      const time = Math.min(duration, Math.max(0, item.time));
+      const trackMask = normalizeTrackMask(item.trackMask);
+      const slot = `${time}|${trackMask ? trackMask.join(',') : ''}`;
+      if (slots.has(slot)) continue;
+      ids.add(id);
+      slots.add(slot);
+
+      const easing = (EASING_IDS as readonly unknown[]).includes(item.easing)
+        ? (item.easing as EasingType)
+        : 'easeInOut';
+      const label =
+        typeof item.label === 'string' && cleanText(item.label, PROJECT_LIMITS.MAX_LABEL_CHARS).length > 0
+          ? cleanText(item.label, PROJECT_LIMITS.MAX_LABEL_CHARS)
+          : `KF ${keyframes.length + 1}`;
+      const kf: TimelineKeyframe = {
+        id,
+        time,
+        easing,
+        label,
+        values: normalizeKeyframeValues(item.values),
+      };
+      const cubicBezier = normalizeCubicBezier(item.cubicBezier);
+      if (cubicBezier) kf.cubicBezier = cubicBezier;
+      if (trackMask) kf.trackMask = trackMask;
+      keyframes.push(kf);
+    }
+    keyframes.sort((a, b) => a.time - b.time); // stable: equal times keep file order
+  }
   return { duration, keyframes };
 }
 
-function normalizeSceneObjects(raw: unknown): SceneObject3D[] {
+function normalizeVec3(
+  raw: unknown,
+  min: number,
+  max: number,
+  fallback: number
+): [number, number, number] {
+  const arr = Array.isArray(raw) ? raw : [];
+  return [
+    finiteOr(arr[0], min, max, fallback),
+    finiteOr(arr[1], min, max, fallback),
+    finiteOr(arr[2], min, max, fallback),
+  ];
+}
+
+/**
+ * Validates untrusted 3D scene objects. The Three renderer dereferences `rotation[1]`, `position`,
+ * `scale` and `color` unconditionally, so all of them are always filled; unknown kinds, objects
+ * without id/name/kind and duplicate ids are dropped. Never throws.
+ */
+export function normalizeSceneObjects(raw: unknown): SceneObject3D[] {
   if (!Array.isArray(raw)) return [];
-  return raw.filter(
-    (item) =>
-      isRecord(item) &&
-      typeof item.id === 'string' &&
-      typeof item.name === 'string' &&
-      typeof item.kind === 'string'
-  ).slice(0, 500) as unknown as SceneObject3D[];
+  const out: SceneObject3D[] = [];
+  const ids = new Set<string>();
+  for (const item of raw.slice(0, PROJECT_LIMITS.MAX_RAW_ENTRIES)) {
+    if (out.length >= PROJECT_LIMITS.MAX_SCENE_OBJECTS) break;
+    if (!isRecord(item)) continue;
+    if (typeof item.id !== 'string' || typeof item.name !== 'string' || typeof item.kind !== 'string') {
+      continue;
+    }
+    if (!(PRIMITIVE_KINDS as readonly string[]).includes(item.kind)) continue;
+    const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
+    if (id.length === 0 || ids.has(id)) continue;
+    ids.add(id);
+
+    const obj: SceneObject3D = {
+      id,
+      name: cleanText(item.name, PROJECT_LIMITS.MAX_OBJECT_NAME_CHARS),
+      kind: item.kind as PrimitiveKind,
+      position: normalizeVec3(item.position, -1000, 1000, 0),
+      rotation: normalizeVec3(item.rotation, -1000, 1000, 0),
+      scale: normalizeVec3(item.scale, 0.01, 100, 1),
+      color: sanitizeHexColor(item.color) ?? '#38bdf8',
+      emissive: typeof item.emissive === 'boolean' ? item.emissive : false,
+    };
+    if (typeof item.text === 'string') {
+      obj.text = cleanText(item.text, PROJECT_LIMITS.MAX_OBJECT_TEXT_CHARS);
+    }
+    if (typeof item.svgMarkup === 'string' && item.svgMarkup.length <= PROJECT_LIMITS.MAX_SVG_CHARS) {
+      obj.svgMarkup = item.svgMarkup;
+    }
+    const extrudeDepth = optionalNumber(item.extrudeDepth, 0.01, 3);
+    if (extrudeDepth !== undefined) obj.extrudeDepth = extrudeDepth;
+    const roughness = optionalNumber(item.roughness, 0, 1);
+    if (roughness !== undefined) obj.roughness = roughness;
+    const metalness = optionalNumber(item.metalness, 0, 1);
+    if (metalness !== undefined) obj.metalness = metalness;
+    const autoSpin = optionalNumber(item.autoSpin, -10, 10);
+    if (autoSpin !== undefined) obj.autoSpin = autoSpin;
+    if (typeof item.wireframe === 'boolean') obj.wireframe = item.wireframe;
+    if (typeof item.visible === 'boolean') obj.visible = item.visible;
+    out.push(obj);
+  }
+  return out;
 }
 
 type PaintSnapshotWithDimensions = PaintProjectSnapshot & {
@@ -62,18 +264,19 @@ function clampInt(value: number, min: number, max: number): number {
 
 function normalizePaintSnapshot(raw: unknown): PaintSnapshotWithDimensions | null {
   if (!isRecord(raw) || !Array.isArray(raw.frames)) return null;
+  const frames = raw.frames.slice(0, PROJECT_LIMITS.MAX_PAINT_FRAMES);
   const fps =
     typeof raw.fps === 'number' && Number.isFinite(raw.fps) && raw.fps > 0
-      ? raw.fps
+      ? Math.min(raw.fps, PROJECT_LIMITS.MAX_PAINT_FPS)
       : 12;
   const activeFrameIdx =
     typeof raw.activeFrameIdx === 'number' &&
     Number.isFinite(raw.activeFrameIdx) &&
     raw.activeFrameIdx >= 0
-      ? Math.floor(raw.activeFrameIdx)
+      ? Math.min(Math.floor(raw.activeFrameIdx), Math.max(0, frames.length - 1))
       : 0;
   const snapshot: PaintSnapshotWithDimensions = {
-    frames: raw.frames,
+    frames,
     fps,
     activeFrameIdx,
   };
@@ -91,8 +294,8 @@ function normalizeNodeGraphSnapshot(raw: unknown): NodeGraphProjectSnapshot | nu
     return null;
   }
   return {
-    nodes: raw.nodes,
-    edges: raw.edges,
+    nodes: raw.nodes.slice(0, PROJECT_LIMITS.MAX_GRAPH_NODES),
+    edges: raw.edges.slice(0, PROJECT_LIMITS.MAX_GRAPH_EDGES),
   };
 }
 

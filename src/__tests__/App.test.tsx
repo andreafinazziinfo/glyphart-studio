@@ -202,6 +202,44 @@ describe('automation API <-> project codec (mergeStudioConfig / buildCurrentGlyp
     expect(state.timelineDuration).toBe(6);
   });
 
+  it('loadGlyphProject with keyframes lacking values.colors keeps the app and timeline mounted (TD-031)', async () => {
+    await mountApp();
+    const hostile = {
+      format: 'glyphart-project',
+      version: '5.0',
+      timeline: {
+        duration: 6,
+        keyframes: [
+          { id: 'a', time: 1, values: { speed: 2 } },
+          { id: 'b', time: 2, values: {} },
+          { id: 'c', time: 3 },
+        ],
+      },
+    };
+    let res!: { ok: boolean; error?: string };
+    act(() => {
+      res = api().loadGlyphProject(JSON.stringify(hostile));
+    });
+    expect(res.ok).toBe(true);
+    expect(api().getState().keyframes.map((k) => k.id)).toEqual(['a', 'b']);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getAllByLabelText(/^Keyframe /).length).toBeGreaterThan(0);
+  });
+
+  it('setKeyframes (relay / Copilot) normalizes hostile keyframes and duration', async () => {
+    await mountApp();
+    act(() => {
+      api().setKeyframes(
+        [{ id: 'x', time: 99, values: {} }, null, { id: 'y', time: 1 }] as never,
+        4
+      );
+    });
+    const state = api().getState();
+    expect(state.keyframes.map((k) => k.id)).toEqual(['x']);
+    expect(state.keyframes[0].time).toBe(4);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('loadGlyphProject rejects garbage without changing state', async () => {
     await mountApp();
     const before = JSON.stringify(api().getState().config);

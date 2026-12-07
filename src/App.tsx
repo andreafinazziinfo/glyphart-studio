@@ -11,6 +11,7 @@ import {
 import { ExportModal } from './components/ExportModal';
 import { LeftSidebar } from './components/LeftSidebar';
 import { MultiTrackTimeline } from './components/MultiTrackTimeline';
+import { PanelErrorBoundary } from './components/ui/PanelErrorBoundary';
 import type {
   NodeGraphRestoredSnapshot,
   NodeGraphSnapshot,
@@ -86,6 +87,7 @@ import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './util
 import {
   downloadGlyphProject,
   mergeStudioConfig,
+  normalizeTimeline,
   parseGlyphProject,
 } from './utils/projectCodec';
 
@@ -1724,8 +1726,13 @@ export default function App() {
       setLayers: (layers) =>
         updateConfig({ layers: sanitizeStudioConfigPatch({ layers }).layers ?? [] }),
       setKeyframes: (nextKeyframes, duration) => {
-        setKeyframes(nextKeyframes);
-        if (typeof duration === 'number') setTimelineDuration(duration);
+        // Relay / Copilot / postMessage input is untrusted: same normalizer as the .glyph import.
+        const next = normalizeTimeline({
+          duration: duration ?? timelineDuration,
+          keyframes: nextKeyframes,
+        });
+        setKeyframes(next.keyframes);
+        if (typeof duration === 'number') setTimelineDuration(next.duration);
       },
       loadGlyphProject: (rawJson) => {
         const err = handleLoadGlyphRaw(rawJson);
@@ -1974,23 +1981,25 @@ export default function App() {
                 : 'hidden'
             }
           >
-            <Suspense
-              fallback={
-                <div className="w-full h-full flex items-center justify-center bg-[#05060a] font-mono text-xs text-sky-300">
-                  Caricamento Visual Node Graph...
-                </div>
-              }
-            >
-              <NodeGraphEditor
-                config={config}
-                onChange={updateConfig}
-                isActive={workspaceMode === 'nodes' && !zenMode}
-                audioLevel={audioLevel}
-                snapshotGetterRef={nodeSnapshotGetterRef}
-                onContentChange={handleNodeGraphContentChange}
-                restoredSnapshot={nodeRestored}
-              />
-            </Suspense>
+            <PanelErrorBoundary name="Node Graph" resetKey={nodeRestored?.version}>
+              <Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center bg-[#05060a] font-mono text-xs text-sky-300">
+                    Caricamento Visual Node Graph...
+                  </div>
+                }
+              >
+                <NodeGraphEditor
+                  config={config}
+                  onChange={updateConfig}
+                  isActive={workspaceMode === 'nodes' && !zenMode}
+                  audioLevel={audioLevel}
+                  snapshotGetterRef={nodeSnapshotGetterRef}
+                  onContentChange={handleNodeGraphContentChange}
+                  restoredSnapshot={nodeRestored}
+                />
+              </Suspense>
+            </PanelErrorBoundary>
           </div>
         )}
 
@@ -2037,24 +2046,26 @@ export default function App() {
               workspaceMode === 'paint' && !zenMode ? 'flex-1 min-w-0 h-full' : 'hidden'
             }
           >
-            <Suspense
-              fallback={
-                <div className="w-full h-full flex items-center justify-center bg-black font-mono text-xs text-sky-300">
-                  Caricamento ASCII Paint Pro...
-                </div>
-              }
-            >
-              <AsciiPaintStudio
-                palette={config.colors}
-                onSendToGpu={handleSendPaintToGpu}
-                onBackToStudio={() => switchWorkspace('studio')}
-                isActive={workspaceMode === 'paint' && !zenMode}
-                snapshotGetterRef={paintSnapshotGetterRef}
-                onContentChange={handlePaintContentChange}
-                onNotify={showToast}
-                restoredSnapshot={paintRestored}
-              />
-            </Suspense>
+            <PanelErrorBoundary name="ASCII Paint" resetKey={paintRestored?.version}>
+              <Suspense
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center bg-black font-mono text-xs text-sky-300">
+                    Caricamento ASCII Paint Pro...
+                  </div>
+                }
+              >
+                <AsciiPaintStudio
+                  palette={config.colors}
+                  onSendToGpu={handleSendPaintToGpu}
+                  onBackToStudio={() => switchWorkspace('studio')}
+                  isActive={workspaceMode === 'paint' && !zenMode}
+                  snapshotGetterRef={paintSnapshotGetterRef}
+                  onContentChange={handlePaintContentChange}
+                  onNotify={showToast}
+                  restoredSnapshot={paintRestored}
+                />
+              </Suspense>
+            </PanelErrorBoundary>
           </div>
         )}
 
@@ -2137,76 +2148,78 @@ export default function App() {
 
       {/* BOTTOM MULTI-TRACK TIMELINE & SAVED PRESETS DOCK */}
       {!zenMode && workspaceMode !== 'paint' && (
-        <MultiTrackTimeline
-          config={config}
-          orbit={orbitReadout}
-          keyframes={keyframes}
-          duration={timelineDuration}
-          currentTime={timelineTime}
-          playingTimeline={playingTimeline}
-          onDurationChange={setTimelineDuration}
-          onSeek={(t) => {
-            setTimelineTime(t);
-            evaluateTimelineAt(t);
-          }}
-          onTogglePlay={() => setPlayingTimeline((p) => !p)}
-          onAddKeyframe={handleAddKeyframe}
-          onDeleteKeyframe={(id) => setKeyframes((prev) => prev.filter((k) => k.id !== id))}
-          onMoveKeyframe={(id, newTime) =>
-            setKeyframes((prev) =>
-              prev
-                .map((k) => (k.id === id ? { ...k, time: Number(newTime.toFixed(2)) } : k))
-                .sort((a, b) => a.time - b.time)
-            )
-          }
-          onDuplicateKeyframe={(id) =>
-            setKeyframes((prev) => {
-              const src = prev.find((k) => k.id === id);
-              if (!src) return prev;
-              const nextTime = Math.min(timelineDuration, Number((src.time + 0.5).toFixed(2)));
-              const copy: TimelineKeyframe = {
-                ...src,
-                id: `kf_${Date.now()}_${prev.length}`,
-                time: nextTime,
-                label: `${src.label}*`,
-                values: { ...src.values, colors: [...src.values.colors] },
-              };
-              return [...prev, copy].sort((a, b) => a.time - b.time);
-            })
-          }
-          audioSpectrum={audioTelemetry?.spectrum}
-          onUpdateKeyframeEasing={(id, easing) =>
-            setKeyframes((prev) => prev.map((k) => (k.id === id ? { ...k, easing } : k)))
-          }
-          onUpdateKeyframeTracks={(id, tracks) =>
-            setKeyframes((prev) =>
-              prev.map((k) =>
-                k.id === id
-                  ? { ...k, trackMask: tracks.length === 4 ? undefined : tracks }
-                  : k
+        <PanelErrorBoundary name="Timeline" resetKey={keyframes}>
+          <MultiTrackTimeline
+            config={config}
+            orbit={orbitReadout}
+            keyframes={keyframes}
+            duration={timelineDuration}
+            currentTime={timelineTime}
+            playingTimeline={playingTimeline}
+            onDurationChange={setTimelineDuration}
+            onSeek={(t) => {
+              setTimelineTime(t);
+              evaluateTimelineAt(t);
+            }}
+            onTogglePlay={() => setPlayingTimeline((p) => !p)}
+            onAddKeyframe={handleAddKeyframe}
+            onDeleteKeyframe={(id) => setKeyframes((prev) => prev.filter((k) => k.id !== id))}
+            onMoveKeyframe={(id, newTime) =>
+              setKeyframes((prev) =>
+                prev
+                  .map((k) => (k.id === id ? { ...k, time: Number(newTime.toFixed(2)) } : k))
+                  .sort((a, b) => a.time - b.time)
               )
-            )
-          }
-          onUpdateKeyframeBezier={(id, cubicBezier) =>
-            setKeyframes((prev) =>
-              prev.map((k) =>
-                k.id === id ? { ...k, easing: 'bezier', cubicBezier } : k
+            }
+            onDuplicateKeyframe={(id) =>
+              setKeyframes((prev) => {
+                const src = prev.find((k) => k.id === id);
+                if (!src) return prev;
+                const nextTime = Math.min(timelineDuration, Number((src.time + 0.5).toFixed(2)));
+                const copy: TimelineKeyframe = {
+                  ...src,
+                  id: `kf_${Date.now()}_${prev.length}`,
+                  time: nextTime,
+                  label: `${src.label}*`,
+                  values: { ...src.values, colors: [...src.values.colors] },
+                };
+                return [...prev, copy].sort((a, b) => a.time - b.time);
+              })
+            }
+            audioSpectrum={audioTelemetry?.spectrum}
+            onUpdateKeyframeEasing={(id, easing) =>
+              setKeyframes((prev) => prev.map((k) => (k.id === id ? { ...k, easing } : k)))
+            }
+            onUpdateKeyframeTracks={(id, tracks) =>
+              setKeyframes((prev) =>
+                prev.map((k) =>
+                  k.id === id
+                    ? { ...k, trackMask: tracks.length === 4 ? undefined : tracks }
+                    : k
+                )
               )
-            )
-          }
-          presets={savedPresets}
-          onSavePreset={(name) =>
-            setSavedPresets((prev) => [
-              { id: `${Date.now()}`, name, createdAt: Date.now(), config: { ...config } },
-              ...prev.slice(0, 9),
-            ])
-          }
-          onLoadPreset={(p) => {
-            setPlayingTimeline(false);
-            updateConfig({ ...p.config });
-          }}
-          onDeletePreset={(id) => setSavedPresets((prev) => prev.filter((p) => p.id !== id))}
-        />
+            }
+            onUpdateKeyframeBezier={(id, cubicBezier) =>
+              setKeyframes((prev) =>
+                prev.map((k) =>
+                  k.id === id ? { ...k, easing: 'bezier', cubicBezier } : k
+                )
+              )
+            }
+            presets={savedPresets}
+            onSavePreset={(name) =>
+              setSavedPresets((prev) => [
+                { id: `${Date.now()}`, name, createdAt: Date.now(), config: { ...config } },
+                ...prev.slice(0, 9),
+              ])
+            }
+            onLoadPreset={(p) => {
+              setPlayingTimeline(false);
+              updateConfig({ ...p.config });
+            }}
+            onDeletePreset={(id) => setSavedPresets((prev) => prev.filter((p) => p.id !== id))}
+          />
+        </PanelErrorBoundary>
       )}
 
       {/* COMMAND PALETTE (Cmd+K / Ctrl+K) */}

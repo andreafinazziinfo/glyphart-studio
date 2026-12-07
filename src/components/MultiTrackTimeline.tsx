@@ -107,13 +107,62 @@ function formatTime(sec: number): string {
   return `${safe.toFixed(1).padStart(4, '0')}s`;
 }
 
+const FALLBACK_KEYFRAME_COLORS: [string, string, string, string] = ['#05060a', '#38bdf8', '#a78bfa', '#f8fafc'];
+
+function isRenderableKeyframe(kf: unknown): kf is TimelineKeyframe {
+  if (typeof kf !== 'object' || kf === null) return false;
+  const k = kf as Partial<TimelineKeyframe>;
+  return typeof k.id === 'string' && typeof k.time === 'number' && Number.isFinite(k.time);
+}
+
+function numOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
+
+/** Returns the keyframe itself when `values` is complete, otherwise a copy with defaults filled in. */
+function withSafeValues(kf: TimelineKeyframe): TimelineKeyframe {
+  const v = (typeof kf.values === 'object' && kf.values !== null ? kf.values : {}) as Partial<
+    TimelineKeyframe['values']
+  >;
+  const colorsOk =
+    Array.isArray(v.colors) && v.colors.length >= 4 && v.colors.every((c) => typeof c === 'string');
+  const numbersOk = [
+    v.speed, v.intensity, v.scale, v.cellSize, v.bloom, v.trails,
+    v.glitch, v.rgbSplit, v.kaleidoscope, v.waveWarp, v.orbitYaw, v.orbitPitch,
+  ].every((n) => typeof n === 'number' && Number.isFinite(n));
+  const labelOk = typeof kf.label === 'string' && typeof kf.easing === 'string';
+  if (colorsOk && numbersOk && labelOk) return kf;
+  return {
+    ...kf,
+    label: typeof kf.label === 'string' ? kf.label : kf.id,
+    easing: typeof kf.easing === 'string' ? kf.easing : 'linear',
+    values: {
+      speed: numOr(v.speed, 1),
+      intensity: numOr(v.intensity, 1),
+      scale: numOr(v.scale, 1),
+      cellSize: numOr(v.cellSize, 8),
+      bloom: numOr(v.bloom, 0),
+      trails: numOr(v.trails, 0),
+      glitch: numOr(v.glitch, 0),
+      rgbSplit: numOr(v.rgbSplit, 0),
+      kaleidoscope: numOr(v.kaleidoscope, 0),
+      waveWarp: numOr(v.waveWarp, 0),
+      orbitYaw: numOr(v.orbitYaw, 0),
+      orbitPitch: numOr(v.orbitPitch, 0),
+      colors: colorsOk
+        ? ([v.colors![0], v.colors![1], v.colors![2], v.colors![3]] as [string, string, string, string])
+        : FALLBACK_KEYFRAME_COLORS,
+    },
+  };
+}
+
 function keyframeAppliesToTrack(kf: TimelineKeyframe, trackId: TimelineTrackId): boolean {
-  if (!kf.trackMask || kf.trackMask.length === 0) return true;
+  if (!Array.isArray(kf.trackMask) || kf.trackMask.length === 0) return true;
   return kf.trackMask.includes(trackId);
 }
 
 function getEffectiveTracks(kf: TimelineKeyframe): TimelineTrackId[] {
-  if (!kf.trackMask || kf.trackMask.length === 0) return ALL_TRACK_IDS;
+  if (!Array.isArray(kf.trackMask) || kf.trackMask.length === 0) return ALL_TRACK_IDS;
   return kf.trackMask;
 }
 
@@ -578,10 +627,12 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
   const compactBarRef = useRef<HTMLDivElement | null>(null);
   const kfDragRef = useRef<KeyframeDragState | null>(null);
 
-  const safeDuration = Math.max(0.5, duration);
+  const safeDuration = Number.isFinite(duration) ? Math.max(0.5, duration) : 0.5;
 
+  // Defence in depth (TD-031): project import already normalizes keyframes, but a render crash here
+  // unmounts the whole panel, so entries without usable `values` are repaired or skipped locally.
   const sortedKeyframes = useMemo(
-    () => [...keyframes].sort((a, b) => a.time - b.time),
+    () => keyframes.filter(isRenderableKeyframe).map(withSafeValues).sort((a, b) => a.time - b.time),
     [keyframes]
   );
 
