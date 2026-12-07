@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+/**
+ * Documentation guard. Zero dependencies. Usage: node scripts/check-docs.mjs
+ *  1. every relative Markdown link (file and #anchor) in the tracked docs resolves;
+ *  2. docs/AUTOMATION_API.md mentions every RPC method (src/utils/aiAutomationApi.ts)
+ *     and every MCP tool (packages/mcp-bridge/server.mjs).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '*.md'], { cwd: root, encoding: 'utf8' })
+  .split('\n')
+  .filter((f) => f && !f.startsWith('node_modules/'));
+
+/** Drops inline HTML tags, repeating until stable so nested/overlapping tags cannot survive. */
+function stripTags(text) {
+  let previous;
+  let current = text;
+  do {
+    previous = current;
+    current = current.replace(/<[^<>]*>/g, '');
+  } while (current !== previous);
+  return current.replace(/[<>]/g, '');
+}
+
+const slug = (heading) =>
+  stripTags(heading.trim().toLowerCase())
+    .replace(/[`*_~]/g, '')
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/g, '-');
+
+function anchorsOf(file) {
+  const text = fs.readFileSync(file, 'utf8').replace(/```[\s\S]*?```/g, '');
+  const seen = new Map();
+  const set = new Set();
+  for (const m of text.matchAll(/^#{1,6}\s+(.+)$/gm)) {
+    const base = slug(m[1].replace(/\[([^\]]*)\]\([^)]*\)/g, '$1'));
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    set.add(n === 0 ? base : `${base}-${n}`);
+  }
+  for (const m of text.matchAll(/<a\s+(?:name|id)="([^"]+)"/g)) set.add(m[1]);
+  return set;
+}
+
+const errors = [];
+const anchorCache = new Map();
+for (const rel of files) {
+  const abs = path.join(root, rel);
+  const text = fs.readFileSync(abs, 'utf8').replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+  const targets = [...text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)].map((m) => m[1]);
+  for (const m of text.matchAll(/<(?:a|img)\b[^>]*?(?:href|src)="([^"]+)"/g)) targets.push(m[1]);
+  for (const target of targets) {
+    if (/^(https?:|mailto:|data:|\/\/)/.test(target)) continue;
+    const [filePart, hash] = target.split('#');
+    const dest = filePart ? path.resolve(path.dirname(abs), decodeURIComponent(filePart)) : abs;
+    if (!fs.existsSync(dest)) {
+      errors.push(`${rel}: missing file for link "${target}"`);
+      continue;
+    }
+    if (hash && dest.endsWith('.md')) {
+      if (!anchorCache.has(dest)) anchorCache.set(dest, anchorsOf(dest));
+      if (!anchorCache.get(dest).has(decodeURIComponent(hash).toLowerCase())) {
+        errors.push(`${rel}: missing anchor "#${hash}" in ${path.relative(root, dest)}`);
+      }
+    }
+  }
+}
+
+const apiDoc = fs.readFileSync(path.join(root, 'docs/AUTOMATION_API.md'), 'utf8');
+const apiSrc = fs.readFileSync(path.join(root, 'src/utils/aiAutomationApi.ts'), 'utf8');
+const methods = [...apiSrc.match(/ALLOWED_RPC_METHODS = \[([\s\S]*?)\] as const/)[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+const serverSrc = fs.readFileSync(path.join(root, 'packages/mcp-bridge/server.mjs'), 'utf8');
+const tools = [...serverSrc.matchAll(/^\s{4}name: '([a-z_]+)',$/gm)].map((m) => m[1]).filter((n) => /_/.test(n));
+const uris = [...serverSrc.matchAll(/uri: '(glyphart:\/\/[^']+)'/g)].map((m) => m[1]);
+for (const name of [...methods, ...tools, ...uris]) {
+  if (!apiDoc.includes(name)) errors.push(`docs/AUTOMATION_API.md: "${name}" is defined in code but not documented`);
+}
+if (methods.length !== 18) errors.push(`expected 18 RPC methods, found ${methods.length}: update the docs that say 18`);
+if (tools.length !== 12) errors.push(`expected 12 MCP tools, found ${tools.length}: update the docs that say 12`);
+
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exit(1);
+}
+console.log(`docs ok: ${files.length} Markdown files, ${methods.length} RPC methods, ${tools.length} MCP tools, ${uris.length} resources`);

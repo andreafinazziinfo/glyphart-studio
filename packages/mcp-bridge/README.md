@@ -5,6 +5,8 @@ Connects **Antigravity**, **Claude Code**, **Claude Desktop**, **Cursor**, CI pi
 
 Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
+> **Not published yet.** `@glyphart/mcp-bridge` is not on npm: the first publish is pending an owner action (see [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md)). Until then clone the repository (`git clone https://github.com/andreafinazziinfo/glyphart-studio.git && cd glyphart-studio && npm ci`) and run `node packages/mcp-bridge/server.mjs`, `npm run mcp:relay` and `npm run cli:render` from its root. After the first publish: `npm i -g @glyphart/mcp-bridge` installs the `glyphart-mcp`, `glyphart-relay` and `glyphart-render` commands. A full reference (arguments, return shapes, wire protocol) is in [docs/AUTOMATION_API.md](../../docs/AUTOMATION_API.md).
+
 ---
 
 ## Exposed MCP Tools (12 Tools)
@@ -15,7 +17,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 | 2 | `create_preset_url` | Builds a live `#preset=<base64>` hash + shareable URL + normalized `StudioConfig` JSON payload |
 | 3 | `validate_glsl_shader` | Runs WebGL1 GLSL ES 1.00 static safety & Shadertoy `mainImage()` lint checks for Live GLSL Lab |
 | 4 | `generate_embed_tag` | Produces a ready-to-paste `<glyph-player>` HTML snippet with `@glyphart/player` ESM loader for React, Webflow, Framer, or vanilla HTML |
-| 5 | `list_sculptures_and_assets` | Lists all **16 offline procedural 3D sculptures**, **16 SVG-to-3D extrudable icons**, and **12 CC0/Khronos online `.glb`/`.gltf` models** (filterable by category) |
+| 5 | `list_sculptures_and_assets` | Lists all **16 offline procedural 3D sculptures**, **16 SVG-to-3D extrudable icons**, and **12 online Khronos sample `.glb`/`.gltf` models** (filterable by category; each entry carries its own license, most are CC0 but not all) |
 | 6 | `list_templates` | Lists & filters GlyphArt Studio’s **60 curated templates** across 8 categories by `category`, `renderStyle`, `scene`, or `search` |
 | 7 | `compose_glyph_project` | Composes a complete, validated `.glyph` v5.0/v5.5 project JSON (scene, sculpture, render style, colors, bloom/trails/glitch, seamless loop, up to 5 N-Layer compositor layers, 3D scene objects, timeline keyframes, optional validated GLSL shader) + `#preset=` URL |
 | 8 | `generate_ansi_banner` | Generates a 24-bit TrueColor ANSI terminal string (`.ans`) from headline text (`5×7` bitmap font) and/or procedural patterns (`banner`, `waves`, `plasma`, `diamond`, `matrix`) with optional background color sequences |
@@ -80,7 +82,7 @@ Open **GlyphArt Studio** → click **AI Copilot** → open the **Live MCP** tab 
 
 ### 3. Wire Protocol
 
-Both `glyphart:*` and legacy `glyphforge:*` message types are supported for 100% backward compatibility:
+The legacy `glyphforge:*` message types are still accepted as deprecated aliases (the reply uses the same prefix as the request):
 
 - **Relay → Browser Tab:**
   ```json
@@ -143,7 +145,7 @@ console.log(res.output);
 | URI | MIME Type | Contents |
 | --- | --- | --- |
 | `glyphart://catalog/scenes` | `application/json` | All 9 scenes, 5 render styles, 5 blend modes, and 6 palettes |
-| `glyphart://catalog/assets` | `application/json` | 16 offline 3D sculptures, 16 SVG-to-3D icons, and 12 CC0 online models |
+| `glyphart://catalog/assets` | `application/json` | 16 offline 3D sculptures, 16 SVG-to-3D icons, and 12 online sample models (per-model license) |
 | `glyphart://catalog/templates` | `application/json` | Full 60-template catalog spanning 8 categories |
 | `glyphart://docs/ai-automation-guide` | `application/json` | Complete AI control, Live Relay & automation cheat sheet |
 
@@ -153,7 +155,7 @@ console.log(res.output);
 
 ## Browser Automation API (`window.__GLYPHART__`)
 
-When GlyphArt Studio is running in a browser tab (or embedded iframe), AI browser agents and scripts can control every capability programmatically via `window.__GLYPHART__` (with `window.__GLYPHFORGE__` preserved as a backward-compatible alias):
+When GlyphArt Studio is running in a browser tab (or embedded iframe), AI browser agents and scripts can control every capability programmatically via `window.__GLYPHART__` (`window.__GLYPHFORGE__` is a deprecated alias that logs a warning on first use and will be removed in the next major version, ADR-006):
 
 ```js
 // Inspect all capabilities (9 scenes, 5 styles, 16 sculptures, 16 SVG icons, 60 templates)
@@ -169,10 +171,11 @@ window.__GLYPHART__.extrudeSvg('Logo', '<svg viewBox="0 0 100 100"><path d="M50 
 
 // Import/export full .glyph projects & capture outputs
 window.__GLYPHART__.loadGlyphProject(projectJson);
-const pngDataUrl = window.__GLYPHART__.capturePng();
-const svgMarkup  = window.__GLYPHART__.captureSvg();
-const plainAscii = window.__GLYPHART__.captureTxt();
-const ansi24Bit  = window.__GLYPHART__.captureAnsi(80, 28, true);
+// capture*() may return a Promise (they wait for the on-demand 3D engine chunk): always await them
+const pngDataUrl = await window.__GLYPHART__.capturePng();
+const svgMarkup  = await window.__GLYPHART__.captureSvg();
+const plainAscii = await window.__GLYPHART__.captureTxt();
+const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 ```
 
 ### Allowlisted 18-Method Reference (`window.__GLYPHART__`)
@@ -189,15 +192,17 @@ const ansi24Bit  = window.__GLYPHART__.captureAnsi(80, 28, true);
 - `setLayers(layers)` (up to 5 layers)
 - `setKeyframes(keyframes, duration?)`
 - `loadGlyphProject(rawJson)` / `exportGlyphProject()`
-- `capturePng()` / `captureSvg()` / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)`
+- `capturePng()` / `captureSvg()` / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)` (return a value or a `Promise`: always `await` them)
 
 ---
 
 ## Structured `postMessage` RPC Bridge
 
-External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 18-method allowlist (no `eval`, no prototype traversal). Both `glyphart:call` (`-> glyphart:result`) and legacy `glyphforge:call` (`-> glyphforge:result`) are supported:
+External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 18-method allowlist (no `eval`, no prototype traversal). Use `glyphart:call` (`-> glyphart:result`); the legacy `glyphforge:call` (`-> glyphforge:result`) is still accepted as a deprecated alias:
 
 ```js
+const STUDIO_ORIGIN = 'https://andreafinazziinfo.github.io'; // origin of the Studio you are driving
+
 targetWindow.postMessage(
   {
     type: 'glyphart:call',
@@ -205,15 +210,18 @@ targetWindow.postMessage(
     method: 'applyTemplate',
     args: ['saas_quantum_stack'],
   },
-  '*'
+  STUDIO_ORIGIN // avoid '*'
 );
 
 window.addEventListener('message', (event) => {
+  if (event.origin !== STUDIO_ORIGIN) return;
   if (event.data?.type === 'glyphart:result' && event.data.id === 'job-42') {
     console.log(event.data); // { type: 'glyphart:result', id: 'job-42', ok: true, result: true }
   }
 });
 ```
+
+The Studio ignores messages whose sender origin is neither its own origin nor one opted in via AI Copilot -> Live MCP -> postMessage origins; opaque (`null`) origins are never accepted. Replies are posted to the caller's origin, never `*`.
 
 ---
 
