@@ -1,0 +1,100 @@
+# Architecture overview
+
+GlyphArt Studio is a static single-page app: **React 19 + TypeScript (strict) + Vite 8**, a hand-written **WebGL2 engine** (WebGL1 fallback, ADR-001), **three.js** for 3D models (ADR-002), and two zero-dependency Node.js tools. There is no backend. This page is the map; the Italian [ADRs](./adr/README.md) hold the reasoning and rejected alternatives for each decision.
+
+```text
+src/
+  App.tsx            root component: workspaces, shortcuts, import/export wiring (hot spot)
+  components/        UI: StudioHeader, LeftSidebar, RightInspector, MultiTrackTimeline,
+                     NodeGraphEditor, AsciiPaintStudio, GlslLabEditor, ExportModal, AiCopilotDrawer...
+  engine/            AsciiWebGLEngine (render loop), shaders, glyph atlas, AudioReactiveEngine,
+                     MidiEngine, WebcamVisionEngine, ThreeModelRenderer (lazy), ProceduralSculptures
+  state/             external store slices (createStore, ui/toast/export/config/telemetry)
+  utils/             projectCodec, configValidation, exporters, aiAutomationApi, autosaveDb, logger
+  pwa/               service worker registration + template
+  data/              scene/style/palette presets, 60 templates, asset catalogs
+packages/
+  player/            @glyphart/player: standalone WebGL1 runtime + <glyph-player>
+  mcp-bridge/        server.mjs (MCP), live-relay.mjs, cli-render.mjs
+```
+
+## 1. One configuration object
+
+Every workspace edits the same `StudioConfig` (`src/types/studio.ts`) plus a few side documents (3D scene objects, timeline keyframes, Paint Pro frames, Node Graph). The engine renders `StudioConfig`; the Node Graph, Inspector, Timeline, MIDI, audio routing, AI Copilot and the automation API are different ways of changing it. That is why **`mergeStudioConfig`** (`src/utils/projectCodec.ts`) is a hot spot: all five entry points that bring configuration in (`.glyph` files, `#preset` links, MCP/relay and `postMessage`, the Copilot, autosave) go through it, together with `configValidation.ts`.
+
+## 2. Render pipeline
+
+`AsciiWebGLEngine` owns the canvas and runs the frame loop. Each frame (`renderStep`) performs, in order:
+
+1. **Frame inputs**: simulation time (including seamless-loop mapping and timeline values), pointer/orbit damping, audio bands, MIDI and webcam signals.
+2. **Sources**: the on-demand three.js canvas (3D scenes), live video/image media, and the fluid-simulation ping-pong step.
+3. **Base layer** into `sceneFBO`: either the active procedural scene or the user's custom GLSL shader (Shadertoy-style `mainImage`, GLSL ES 1.00).
+4. **N-layer compositor**: up to 5 extra layers blended with `normal`, `add`, `screen`, `difference` or `mask` through ping-pong framebuffers.
+5. **Trails / temporal anti-flicker** pass (ping-pong).
+6. **Bloom**: separable two-pass blur on the HDR (`RGBA16F` when available) target.
+7. **Master pass**: the selected textmode style (ASCII HD 64 with Sobel edge glyphs, Halftone, Pixel, Atkinson, Braille 2x4) plus post FX (RGB split, glitch, scanlines, particles, Bayer dither, vignette), drawn to the canvas.
+
+Frames are skipped entirely (no GPU work) when the tab is hidden, the viewport is covered by a modal, or playback is paused and the camera has settled (`renderScheduler.ts`). The WebGL context-loss event is handled by the engine; the three.js renderer does not yet recover (TD-006).
+
+**Why `renderStep` is critical.** Every export goes through it: the Export Center steps the engine deterministically, one frame at a time (including timeline keyframes and the pre-baked audio FFT), for MP4, GIF, the PNG sequence and ANSI/`.sh`. `captureAsciiFrame` (CPU serialisers in `asciiFrameCapture.ts`) reads the composited scene back to build TXT and the five SVG styles. A regression here corrupts output silently, so the engine is locked by characterization tests on a recording fake WebGL2 context and by golden frames generated in CI (see [CONTRIBUTING](../CONTRIBUTING.md)).
+
+Shaders must stay GLSL ES 1.00 (WebGL1-safe), never `pow` a non-positive base, and use power-of-two glyph atlases.
+
+## 3. State: external store slices (ADR-008)
+
+`App.tsx` was a ~2,500-line component with dozens of `useState`. State is being moved, one slice at a time, into small external stores built on `useSyncExternalStore` (`src/state/createStore.ts`, no dependency):
+
+| Slice | Holds |
+| :--- | :--- |
+| `ui` | workspace, panel and modal visibility, zen mode, HUD, gizmo mode |
+| `toast` | notifications (a toast no longer re-renders `App`) |
+| `exports` | live-recording state |
+| `config` | `StudioConfig`, undo/redo history (350 ms merge window, 30 steps), pending shader from a link |
+| `telemetry` | FPS and GPU telemetry (updated by the engine every frame) |
+
+Stores are created **per `App` mount** (`createAppStores`, exposed through `AppStoresContext`), not as module singletons. `updateConfig` keeps its signature as a facade over the config slice. Still in `App`: media/webcam, audio, MIDI and timeline state; the plan and remaining debt are in ADR-008 and the ledger (Italian).
+
+## 4. Lazy chunks (ADR-007, ADR-009)
+
+The first page load ships only what the default scene needs (about 750 kB of JS raw, about 211 kB gzip). Heavy pieces load on demand and are cached by the service worker:
+
+| Chunk | Loaded when | Size (gzip) |
+| :--- | :--- | :--- |
+| `vendor-3d` + `ThreeModelRenderer` (three.js, three-vrm) | a 3D scene, sculpture or model is first used | about 228 kB + 19 kB |
+| Draco decoder (one wasm + wrapper, served locally) | a Draco-compressed GLB is loaded | local, no CDN (CSP) |
+| `vendor-media` (mediabunny, MP4 muxing with WebCodecs) | first MP4 export | about 65 kB |
+| `vendor-gif` (gifenc) | first GIF export or Paint Pro GIF | about 4-9 kB |
+| Node Graph, Paint Pro, GLSL Lab, Templates gallery, Asset Library, AI Copilot | first opened | split chunks |
+
+Consequences you will notice: a "loading 3D engine" badge on first 3D use, the encoder-loading text in the Export Center, and the fact that `capturePng` / `captureSvg` / `captureTxt` / `captureAnsi` can return a Promise (they wait for `AsciiWebGLEngine.whenAssetsReady()`). A load failure is not cached, so the next attempt retries. `scripts/check-bundle-budget.mjs` (part of `npm run check`) fails the build if the 3D or encoder chunks leak into the initial load, if the Draco decoder is duplicated, or if budgets are exceeded.
+
+## 5. Persistence and offline
+
+- **Autosave**: debounced snapshots (config, objects, timeline, Paint, Node Graph) in IndexedDB, with a recovery banner (`useAutosave`, `autosaveDb`). Old `glyphforge_*` keys are migrated.
+- **Project files**: `.glyph` JSON, format `glyphart-project`, version 5.0 (ADR-005); share links `#preset=` carry the configuration in the URL fragment.
+- **PWA**: web manifest plus a generated service worker (`src/pwa/sw.template.js`, emitted by the Vite plugin with a precache list). Network-first for the page, cache-first for hashed assets, same-origin only. The single-file build never registers it; `?sw=off` unregisters it.
+
+## 6. Control plane
+
+One allowlist of 18 methods (`ALLOWED_RPC_METHODS`) is exposed as `window.__GLYPHART__`, as a `postMessage` RPC, and over a loopback relay for MCP clients. The Node packages have **no runtime dependencies** (ADR-004). Details and wire formats: [Automation API reference](./AUTOMATION_API.md).
+
+```text
+MCP client --stdio--> server.mjs --HTTP /rpc + token--> live-relay.mjs <--WebSocket (tab connects out)-- Studio tab
+                                                                                                      |
+                                                              window.__GLYPHART__ (same 18 methods) --+--> engine / stores
+```
+
+## 7. Security model (summary)
+
+Full analysis: [THREAT_MODEL.md](./security/THREAT_MODEL.md); reporting policy: [SECURITY.md](../SECURITY.md).
+
+- **No server, no telemetry.** Projects, media, microphone and webcam are processed locally. Network use is user-initiated (online model catalog or URL, optional BYOK LLM endpoint). A Content-Security-Policy in `index.html` restricts scripts to `'self'` (plus `wasm-unsafe-eval` for the decoders).
+- **Untrusted input is validated once, centrally**: `.glyph` files, `#preset` links, autosave, `postMessage`, relay and Copilot payloads pass through `configValidation.ts` / `projectCodec.ts` (enums checked, numbers clamped, strings limited, hex colours, size caps, prototype keys dropped). A link never auto-compiles custom GLSL.
+- **Relay**: loopback only; per-start 192-bit token required on every call; `Origin` allowlist; loopback `Host` check against DNS rebinding; no wildcard CORS; connection, frame and rate limits; results accepted only from the tab that was called.
+- **`postMessage` bridge**: same origin or explicitly opted-in origins only, opaque origins refused, replies never sent to `*`.
+- **Exporters**: every config string is escaped or restricted before it is placed in HTML, JSX or inline JSON (`safeScriptJson`, `escapeHtml`, `safeLabel`).
+- **Supply chain**: GitHub Actions pinned to full SHAs, CodeQL, Dependabot, npm publishing through trusted publishing with provenance.
+
+## 8. Quality gates
+
+`npm run check` = typecheck, ESLint (`--max-warnings=0`), Vitest (with coverage ratchets), production build and the bundle-budget guard. CI additionally runs the Playwright WebGL suite (golden frames, accessibility baseline, lazy-3D checks) on Chromium with SwiftShader, and builds `@glyphart/player` against its `< 30 kB` gzip budget. See [CONTRIBUTING](../CONTRIBUTING.md).
