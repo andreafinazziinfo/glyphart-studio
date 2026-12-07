@@ -56,7 +56,15 @@ test.describe('Paint Pro', () => {
     await snapshot(page, '__painted');
 
     // Undo returns the previous drawing, redo brings the stroke back.
-    await page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)').click();
+    const undoBtn = page.locator('button[title="Annulla (Ctrl+Z)"]:not(header button)');
+    console.log('DBG undo count', await undoBtn.count(), 'disabled', await undoBtn.first().isDisabled());
+    console.log('DBG all undo-titled', await page.locator('button[title="Annulla (Ctrl+Z)"]').count());
+    console.log('DBG before undo: vsEmpty', await diffPixels(page, '__empty'), 'vsPainted', await diffPixels(page, '__painted'));
+    console.log('DBG canvas count', await page.locator('canvas.cursor-crosshair').count(), 'size', JSON.stringify(await paintCanvas(page).evaluate((c) => [ (c as HTMLCanvasElement).width, (c as HTMLCanvasElement).height ])));
+    await undoBtn.click();
+    await page.waitForTimeout(1500);
+    console.log('DBG after undo: vsEmpty', await diffPixels(page, '__empty'), 'vsPainted', await diffPixels(page, '__painted'), 'disabled', await undoBtn.first().isDisabled());
+    console.log('DBG ua', await page.evaluate(() => navigator.userAgent));
     // The stroke touched > 50 pixels; after undo only a handful of premultiplied-alpha rounding pixels may
     // remain, and how many depends on the Chromium build (CI installs a newer one than local runs).
     await expect.poll(() => diffPixels(page, '__empty')).toBeLessThan(20);
