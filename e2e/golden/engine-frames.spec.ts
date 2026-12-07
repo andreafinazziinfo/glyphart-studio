@@ -31,11 +31,15 @@ interface BaselineRecord {
 
 async function captureFrame(page: Page) {
   return page.evaluate(
-    ([cols, rows]) => {
+    async ([cols, rows]) => {
       const w = window as unknown as {
-        __GLYPHART__: { captureAnsi(c: number, r: number, bg: boolean): string | null; capturePng(): string | null };
+        __GLYPHART__: {
+          captureAnsi(c: number, r: number, bg: boolean): Promise<string | null> | string | null;
+          capturePng(): Promise<string | null> | string | null;
+        };
       };
-      return { ansi: w.__GLYPHART__.captureAnsi(cols, rows, false), png: w.__GLYPHART__.capturePng() };
+      // Captures wait for on-demand scene assets (ADR-007), so they may return a Promise.
+      return { ansi: await w.__GLYPHART__.captureAnsi(cols, rows, false), png: await w.__GLYPHART__.capturePng() };
     },
     [COLS, ROWS] as const
   );

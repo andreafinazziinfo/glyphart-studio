@@ -23,9 +23,9 @@ export interface StudioApi {
   selectSculpture(id: string): boolean;
   loadGlyphProject(raw: string): { ok: boolean; error?: string };
   exportGlyphProject(): Record<string, unknown>;
-  capturePng(): string | null;
-  captureTxt(): string | null;
-  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null;
+  capturePng(): Promise<string | null> | string | null;
+  captureTxt(): Promise<string | null> | string | null;
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): Promise<string | null> | string | null;
 }
 
 type ApiWindow = { __GLYPHART__?: StudioApi };
