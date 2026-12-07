@@ -1,0 +1,92 @@
+# GlyphArt Studio - Threat Model (relay, postMessage bridge, exporters)
+
+Scope: the Live MCP relay (`packages/mcp-bridge/live-relay.mjs`), the MCP stdio server
+(`server.mjs`), the in-page automation API (`src/utils/aiAutomationApi.ts`: `window.__GLYPHART__` +
+`postMessage` RPC), project/preset import, and the HTML/JSX/Web Component exporters. Last review:
+audit "Fase 0" hardening.
+
+## 1. Assets
+
+| Asset | Why it matters |
+|---|---|
+| The open Studio tab (`window.__GLYPHART__`, 18 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
+| User's project data (`.glyph`, autosave, captures) | Read via `exportGlyphProject` / `capturePng` |
+| User's machine (CPU/GPU, terminal) | GPU hangs from hostile shaders; terminal escape injection via CLI output |
+| Exported artifacts (HTML / JSX / `<glyph-embed>`) | Published on third-party sites: an XSS in an export is an XSS on the user's site |
+| Relay token | Gatekeeper of the relay |
+
+## 2. Trust boundaries
+
+1. **Any web page in the user's browser -> loopback relay** (`ws/http://127.0.0.1:4179`). Browsers let
+   any origin open sockets to loopback; this is the main boundary.
+2. **MCP client (Claude Desktop, Cursor...) -> `server.mjs` (stdio) -> relay (HTTP).** Trusted local
+   process chain, but the stdin stream can carry malformed data.
+3. **Other windows/frames/extensions -> Studio `postMessage` listener.**
+4. **Untrusted documents -> Studio**: `#preset=` links, `.glyph`/JSON files, autosave, drag and drop.
+5. **Studio config -> exported code** (strings end up in HTML, comments, JSX, inline `<script>`).
+6. **`.glyph` -> terminal** (`cli-render.mjs` ANSI output).
+
+## 3. Threats (STRIDE) and mitigations
+
+### 3.1 Live relay
+
+| STRIDE | Threat | Mitigation |
+|---|---|---|
+| Spoofing | Malicious site opens `ws://127.0.0.1:4179`, registers as the Studio tab (last connection wins) and forges results / intercepts MCP calls | Origin allowlist (403) **and** per-start 192-bit token required on upgrade (401); results are accepted only from the tab the call was sent to |
+| Spoofing | Page POSTs `/rpc` with `text/plain` (no CORS preflight) | `/rpc` accepts only `application/json` (415); token + Origin checked first |
+| Tampering | Cross-origin page drives the tab (`setGlslShader`, `loadGlyphProject`) | Same controls as above; method allowlist (18) unchanged |
+| Information disclosure | `/status` and `/rpc` answered with `Access-Control-Allow-Origin: *` | No wildcard CORS; header echoed only for allowlisted origins; token required on every endpoint |
+| Information disclosure | DNS rebinding (attacker hostname -> 127.0.0.1) | `Host` must be a loopback name (403) |
+| Information disclosure | Token leaks via process list / logs | Token not passed on the command line; printed once to the relay's own terminal; file `0600` in a `0700` dir; sent in a header / WS subprotocol, not logged |
+| Denial of service | Unlimited sockets, 32 MB frames, message floods, dead peers | Max 4 tabs (503), 64 KB frame cap before hello / 16 MB after, 60 msg/s per connection, 1 MB HTTP body, ping/pong heartbeat with eviction, `server.maxConnections` |
+| Elevation | Token + Origin bypass via reflected headers | `Origin` parsed with `URL` and compared by scheme+host(+port); `null`/lookalike hosts rejected |
+
+### 3.2 MCP stdio server
+
+| Threat | Mitigation |
+|---|---|
+| Non-object JSON-RPC (`42`, `null`, `[]`) crashed the process (`'id' in msg`) | `safeRpcId` type guard; Invalid Request errors; `params` type-checked |
+| Unbounded stdin buffering | 8 MB per-message cap (Content-Length and line mode), oversize -> JSON-RPC error and buffer reset |
+| Stray exception kills the transport | `uncaughtException` / `unhandledRejection` -> JSON-RPC `-32603`, process stays up |
+
+### 3.3 postMessage bridge
+
+| Threat | Mitigation |
+|---|---|
+| Any frame/window can call the 18 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
+| Hostile `setConfig` / `setLayers` payloads | Same schema validation as imports (section 3.4) |
+
+### 3.4 Untrusted documents (`#preset=`, `.glyph`, autosave)
+
+| Threat | Mitigation |
+|---|---|
+| Enum/string fields reflected into exports -> XSS (`scene: "</title><script>..."`) | `src/utils/configValidation.ts`: every enum checked against its allowed list, numbers clamped, strings length-limited and stripped of control chars, colors must be hex, unknown/prototype keys dropped; applied inside `mergeStudioConfig` (all import paths) |
+| Oversize payloads | `#preset` capped at 64 KB, `.glyph` at 16 MB (checked before reading the file), arrays capped (layers 8, keyframes 2000, scene objects 500) |
+| Link auto-enables custom GLSL (GPU hang) | `#preset` shaders are never compiled or enabled; a banner asks for an explicit click. (Files the user opens explicitly keep the existing behaviour.) |
+
+### 3.5 Exporters
+
+| Threat | Mitigation |
+|---|---|
+| Config strings interpolated raw into `<title>`, HTML comments, JSX header comment, attributes | `safeLabel` (allow-list charset) for comment/title text, `escapeHtml` for element content, numeric coercion for attributes |
+| Inline JSON breaking out of `<script>` | `safeScriptJson` escapes `<`, `>`, `&`, U+2028, U+2029 (`\uXXXX`), so `</script>` and `<!--` cannot appear; runtime value is unchanged |
+
+### 3.6 CLI renderer and app shell
+
+| Threat | Mitigation |
+|---|---|
+| ESC/C0/C1 sequences in the project name reach the terminal (title rewrite, screen clear) | `stripControlChars` on name, kinetic text, layer fields; enum-like fields restricted |
+| `cdnUrl` breaking out of the inline module script | Backslash, quote, `<` and control chars escaped |
+| Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`; `connect-src` limited to self, data/blob, https and loopback http/ws. The single-file build adds the sha256 of its inline bundle. |
+
+## 4. Residual risks
+
+- **Token on a shared machine.** Any local process of the same user can read `~/.glyphart/relay-<port>.token`
+  (same trust as the user's shell). Multi-user hosts should set `GLYPHART_RELAY_TOKEN_FILE` to a private path.
+- **Token typed in the Studio** lives in page memory; an XSS in the Studio origin could read it. Mitigated by CSP, not eliminated.
+- **User-opened `.glyph` files can still enable custom GLSL** (explicit user action). A malicious shader can hang the GPU until the tab is closed.
+- **Free text is preserved** (`kineticText`, names): safe in all exporters, but third-party consumers of `.glyph` must escape it themselves.
+- **CSP via `<meta>`** cannot set `frame-ancestors`; clickjacking protection needs an HTTP header from the host (GitHub Pages cannot send one). `style-src 'unsafe-inline'` is required by the React/Tailwind runtime styles; `connect-src https:` is open because users choose GLB/LLM endpoints.
+- **Allowed origins include `http://localhost:*`**: any local web app on any port can attempt a connection, but still needs the token.
+- **No TLS on loopback**; traffic is visible to local root/admin only.
+- **`<glyph-player>`** (`packages/player`) and the in-app Draco/GLB/SVG loaders parse untrusted remote assets; they were not part of this hardening pass.

@@ -151,6 +151,15 @@ function samplePaletteRgb(colors, t) {
   ];
 }
 
+/**
+ * Removes C0 (incl. ESC), DEL, C1 and Unicode line/paragraph separators so untrusted strings
+ * (project name, kinetic text, layer names) cannot inject terminal escape sequences (OSC/CSI) or
+ * rewrite the terminal title when the ANSI output is printed.
+ */
+export function stripControlChars(value) {
+  return String(value ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, '');
+}
+
 function escapeXml(str) {
   return String(str)
     .replace(/&/g, '&amp;')
@@ -207,7 +216,7 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
 
   const builtInSculpture =
     typeof rawCfg.builtInSculpture === 'string' && rawCfg.builtInSculpture.trim()
-      ? rawCfg.builtInSculpture.trim()
+      ? rawCfg.builtInSculpture.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'cyber_humanoid'
       : 'cyber_humanoid';
 
   const colors = normalizeColors(rawCfg.colors);
@@ -245,13 +254,13 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
     loopDuration: clamp(rawCfg.loopDuration, 2, 16, 6),
     kineticText:
       typeof rawCfg.kineticText === 'string' && rawCfg.kineticText.trim()
-        ? rawCfg.kineticText.trim().slice(0, 64)
+        ? stripControlChars(rawCfg.kineticText).trim().slice(0, 64) || 'GLYPHART'
         : 'GLYPHART',
     layers,
   };
 
-  const name =
-    typeof parsed.name === 'string' && parsed.name.trim() ? parsed.name.trim() : fallbackName;
+  const cleanName = typeof parsed.name === 'string' ? stripControlChars(parsed.name).trim().slice(0, 120) : '';
+  const name = cleanName || stripControlChars(fallbackName).trim() || 'glyph';
   const customShaderEnabled = Boolean(rawCfg.customShader && rawCfg.customShader.enabled);
 
   const encoded = Buffer.from(JSON.stringify(config), 'utf8').toString('base64');
@@ -286,10 +295,10 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
       kineticText: config.kineticText,
       layerCount: layers.length,
       layers: layers.map((l, i) => ({
-        id: typeof l?.id === 'string' ? l.id : `layer_${i + 1}`,
-        name: typeof l?.name === 'string' ? l.name : `Layer ${i + 1}`,
-        scene: typeof l?.scene === 'string' ? l.scene : 'curl_aurora',
-        blendMode: typeof l?.blendMode === 'string' ? l.blendMode : 'screen',
+        id: typeof l?.id === 'string' ? stripControlChars(l.id).slice(0, 64) : `layer_${i + 1}`,
+        name: typeof l?.name === 'string' ? stripControlChars(l.name).slice(0, 80) : `Layer ${i + 1}`,
+        scene: typeof l?.scene === 'string' && SCENE_IDS.has(l.scene) ? l.scene : 'curl_aurora',
+        blendMode: typeof l?.blendMode === 'string' && /^[a-z]{2,12}$/.test(l.blendMode) ? l.blendMode : 'screen',
         opacity: clamp(l?.opacity, 0, 1, 0.5),
       })),
       keyframeCount: keyframes.length,
@@ -553,6 +562,14 @@ export function renderSvgPreview(normalized, opts = {}) {
 /**
  * Generates a standalone `<glyph-player>` embeddable HTML5 page preconfigured from the `.glyph` file.
  */
+function escapeJsSingleQuoted(str) {
+  return String(str)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/</g, '\\u003c')
+    .replace(/[\u0000-\u001f\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
 export function renderHtmlEmbed(normalized, opts = {}) {
   const { summary } = normalized;
   const cdnUrl =
@@ -643,7 +660,7 @@ export function renderHtmlEmbed(normalized, opts = {}) {
     ></glyph-player>
   </div>
   <script type="module">
-    import { registerGlyphPlayerElement } from '${cdnUrl.replace(/'/g, "\\'")}';
+    import { registerGlyphPlayerElement } from '${escapeJsSingleQuoted(cdnUrl)}';
     registerGlyphPlayerElement();
   </script>
 </body>

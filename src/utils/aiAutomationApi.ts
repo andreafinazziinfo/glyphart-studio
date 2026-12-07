@@ -493,11 +493,72 @@ export function createGlyphForgeApi(hooks: GlyphForgeAutomationHooks): GlyphForg
   };
 }
 
+const RPC_ORIGINS_STORAGE_KEY = 'glyphart.rpcAllowedOrigins';
+const MAX_RPC_ORIGINS = 16;
+
+/** Canonical `scheme://host[:port]` for an http(s) origin, or null if not a valid web origin. */
+export function normalizeOrigin(raw: string): string | null {
+  try {
+    const url = new URL(raw.trim());
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+let runtimeAllowedOrigins: string[] | null = null;
+
+function readStoredOrigins(): string[] {
+  try {
+    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(RPC_ORIGINS_STORAGE_KEY) : null;
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed)
+      ? parsed
+          .filter((o): o is string => typeof o === 'string')
+          .map(normalizeOrigin)
+          .filter((o): o is string => o !== null)
+          .slice(0, MAX_RPC_ORIGINS)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Installs `window.__GLYPHART__` (with `window.__GLYPHFORGE__` alias) and the allowlisted `postMessage` structured RPC bridge.
+ * Cross-origin postMessage callers explicitly opted in (Live MCP panel -> "Allowed postMessage
+ * origins", persisted in localStorage). Empty by default = same-origin only.
+ */
+export function getPostMessageAllowedOrigins(): string[] {
+  if (runtimeAllowedOrigins === null) runtimeAllowedOrigins = readStoredOrigins();
+  return runtimeAllowedOrigins;
+}
+
+/** Replaces the opt-in allowlist; invalid entries are ignored. Returns the stored list. */
+export function setPostMessageAllowedOrigins(origins: readonly string[]): string[] {
+  const clean = Array.from(
+    new Set(origins.map(normalizeOrigin).filter((o): o is string => o !== null))
+  ).slice(0, MAX_RPC_ORIGINS);
+  runtimeAllowedOrigins = clean;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(RPC_ORIGINS_STORAGE_KEY, JSON.stringify(clean));
+    }
+  } catch {
+    // storage unavailable: keep in-memory only
+  }
+  return clean;
+}
+
+/**
+ * Installs `window.__GLYPHART__` (with `window.__GLYPHFORGE__` alias) and the allowlisted `postMessage` structured RPC bridge
+ * (same-origin only unless origins are opted in via `setPostMessageAllowedOrigins`; replies target the sender origin).
  * Returns a clean uninstall function that detaches listeners and removes both globals.
  */
-export function installGlyphForgeAiApi(hooks: GlyphForgeAutomationHooks): () => void {
+export function installGlyphForgeAiApi(
+  hooks: GlyphForgeAutomationHooks,
+  options: { allowedOrigins?: readonly string[] } = {}
+): () => void {
   const api = createGlyphForgeApi(hooks);
 
   if (typeof window === 'undefined') {
@@ -509,7 +570,18 @@ export function installGlyphForgeAiApi(hooks: GlyphForgeAutomationHooks): () => 
   window.__GLYPHART__ = api;
   window.__GLYPHFORGE__ = api;
 
+  const extraOrigins = new Set<string>(
+    (options.allowedOrigins ?? []).map(normalizeOrigin).filter((o): o is string => o !== null)
+  );
+
   const handleMessage = (event: MessageEvent): void => {
+    // Security: only same-origin senders (or explicitly opted-in origins) may drive the Studio.
+    // Opaque origins ("null": sandboxed iframes, file://, data:) are never accepted.
+    const origin = typeof event.origin === 'string' ? event.origin : '';
+    if (!origin || origin === 'null') return;
+    const selfOrigin = typeof window.location?.origin === 'string' ? window.location.origin : '';
+    const isSameOrigin = selfOrigin !== '' && selfOrigin !== 'null' && origin === selfOrigin;
+    if (!isSameOrigin && !extraOrigins.has(origin) && !getPostMessageAllowedOrigins().includes(origin)) return;
     if (!isRpcRequest(event.data)) return;
 
     const { type, id, method, args } = event.data;
@@ -517,7 +589,7 @@ export function installGlyphForgeAiApi(hooks: GlyphForgeAutomationHooks): () => 
       type === 'glyphart:call' ? 'glyphart:result' : 'glyphforge:result';
     const reply = (payload: GlyphForgeRpcResponse): void => {
       if (isPostMessageTarget(event.source)) {
-        event.source.postMessage(payload, '*');
+        event.source.postMessage(payload, origin);
       }
     };
 

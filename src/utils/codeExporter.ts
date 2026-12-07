@@ -54,8 +54,32 @@ interface ExportLayerConfig {
   speed: number;
 }
 
-function safeScriptJson(value: unknown, indent?: number): string {
-  return JSON.stringify(value, null, indent).replace(/<\/script/gi, '<\\/script');
+/**
+ * JSON for embedding inside an inline <script>: escapes every character that could terminate the
+ * script element, open an HTML comment (`<!--`), or break a JS string literal in older engines
+ * (U+2028 / U+2029). The result is still valid JSON / JS with identical runtime value.
+ */
+export function safeScriptJson(value: unknown, indent?: number): string {
+  return (JSON.stringify(value, null, indent) ?? 'null').replace(
+    /[<>&\u2028\u2029]/g,
+    (ch) => `\\u${ch.charCodeAt(0).toString(16).padStart(4, '0')}`
+  );
+}
+
+/** HTML-escapes text for element content / attribute values. */
+export function escapeHtml(value: unknown): string {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}
+
+/**
+ * Reduces an identifier-ish value (scene, render style) to a harmless label for use inside HTML
+ * comments, <title> and JS block comments: no markup, no double dash, no block-comment terminator.
+ */
+export function safeLabel(value: unknown): string {
+  return String(value ?? '')
+    .replace(/[^A-Za-z0-9_ .:+()-]/g, '_')
+    .replace(/-{2,}/g, '-')
+    .slice(0, 64);
 }
 
 function buildExportConfig(cfg: StudioConfig) {
@@ -189,7 +213,7 @@ export function generateReactExport(cfg: StudioConfig): string {
 
 /**
  * Exported from GlyphArt Studio v6.0 (Web Embed Pro)
- * Scene: ${cfg.scene} | Render Style: ${ec.renderStyle} | 64-Glyph Full ASCII
+ * Scene: ${safeLabel(cfg.scene)} | Render Style: ${safeLabel(ec.renderStyle)} | 64-Glyph Full ASCII
  * Pipeline: ${ec.customShaderEnabled ? 'Custom GLSL + ' : ''}${activeLayerCount > 0 ? `N-Layer Compositor (${activeLayerCount}x) + ` : ''}${ec.seamlessLoop ? `Seamless Loop (${ec.loopDuration}s) + ` : ''}Unreal Bloom + Trails + RGB Split + Glitch
  * Embed Pro: Auto-Pause (${ec.embedAutoPause ? 'ON' : 'OFF'}) | Scroll Reactive (${ec.embedScrollReactive ? 'ON' : 'OFF'}) | Hover Boost (${ec.embedHoverBoost ? 'ON' : 'OFF'})
  * Zero external dependencies — GPU WebGL1 multi-pass renderer with cached uniform locations & leak-free cleanup.
@@ -611,9 +635,9 @@ export function generateHtmlExport(cfg: StudioConfig): string {
 <html lang="en">
 <head>
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
-<!-- GlyphArt Studio v6.0 (Web Embed Pro) | Scene: ${cfg.scene} | Render Style: ${ec.renderStyle} -->
+<!-- GlyphArt Studio v6.0 (Web Embed Pro) | Scene: ${safeLabel(cfg.scene)} | Render Style: ${safeLabel(ec.renderStyle)} -->
 <!-- Pipeline: ${ec.customShaderEnabled ? 'Custom GLSL + ' : ''}${activeLayerCount > 0 ? `N-Layer Compositor (${activeLayerCount}x) + ` : ''}${ec.seamlessLoop ? `Seamless Loop (${ec.loopDuration}s) + ` : ''}Auto-Pause: ${ec.embedAutoPause ? 'ON' : 'OFF'} | Scroll Reactive: ${ec.embedScrollReactive ? 'ON' : 'OFF'} | Hover Boost: ${ec.embedHoverBoost ? 'ON' : 'OFF'} -->
-<title>GlyphArt Studio Export — ${cfg.scene} (${ec.renderStyle})</title>
+<title>GlyphArt Studio Export — ${escapeHtml(safeLabel(cfg.scene))} (${escapeHtml(safeLabel(ec.renderStyle))})</title>
 <style>html,body,canvas{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;display:block;cursor:grab}</style>
 </head>
 <body>
@@ -954,15 +978,15 @@ export function generateWebComponentEmbed(cfg: StudioConfig): string {
       : 'const COMPOSITE_FRAG = null;\n';
 
   const attrs: string[] = [
-    `speed="${ec.speed}"`,
-    `intensity="${ec.intensity}"`,
+    `speed="${Number(ec.speed) || 0}"`,
+    `intensity="${Number(ec.intensity) || 0}"`,
   ];
   if (ec.embedAutoPause) attrs.push('auto-pause');
   if (ec.embedScrollReactive) attrs.push('scroll-reactive');
   if (ec.embedHoverBoost) attrs.push('hover-boost');
 
   return `<!-- GlyphArt Studio v6.0 — Zero-Dependency Web Component Embed (<glyph-embed>) -->
-<!-- Scene: ${cfg.scene} | Render Style: ${ec.renderStyle} | Paste into Webflow, Framer, WordPress, or HTML -->
+<!-- Scene: ${safeLabel(cfg.scene)} | Render Style: ${safeLabel(ec.renderStyle)} | Paste into Webflow, Framer, WordPress, or HTML -->
 <!-- Runtime API: el.setAttribute('speed', '1.5') | CSS vars: --glyph-speed, --glyph-intensity, --glyph-glow, --glyph-bloom -->
 <glyph-embed ${attrs.join(' ')} style="display:block;width:100%;height:540px;background:#000;"></glyph-embed>
 

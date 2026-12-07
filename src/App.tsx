@@ -88,6 +88,7 @@ import {
   frameToAnsi24Bit,
 } from './utils/ansiAndZipExporter';
 import { exportAnimatedGif, exportOfflineMp4 } from './utils/broadcastExporter';
+import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './utils/configValidation';
 import {
   downloadGlyphProject,
   mergeStudioConfig,
@@ -144,18 +145,29 @@ function loadStoredPresets(): SavedPreset[] {
   }
 }
 
-function loadInitialConfig(): StudioConfig {
+/**
+ * Config coming from a #preset= link is untrusted: it is schema-validated by mergeStudioConfig and
+ * any custom GLSL it carries is NEVER compiled or enabled automatically (GPU hang / abuse). The
+ * code is parked in `pendingShaderCode` and the user must click "Enable" in a banner.
+ */
+function loadInitialLoad(): { config: StudioConfig; pendingShaderCode: string | null } {
   if (typeof window !== 'undefined' && window.location.hash.startsWith('#preset=')) {
     const decoded = decodeConfigFromHash(window.location.hash);
     if (decoded) {
-      return mergeStudioConfig(decoded);
+      const sanitized = sanitizeStudioConfigPatch(decoded);
+      const { config, pendingShaderCode } = stripShaderActivation(sanitized);
+      return { config: mergeStudioConfig(config), pendingShaderCode };
     }
   }
-  return DEFAULT_CONFIG;
+  return { config: DEFAULT_CONFIG, pendingShaderCode: null };
 }
+const INITIAL_LOAD = loadInitialLoad();
 
 export default function App() {
-  const [config, setConfig] = useState<StudioConfig>(loadInitialConfig);
+  const [config, setConfig] = useState<StudioConfig>(INITIAL_LOAD.config);
+  const [pendingShaderCode, setPendingShaderCode] = useState<string | null>(
+    INITIAL_LOAD.pendingShaderCode
+  );
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>('studio');
   // Keep heavy authoring workspaces mounted once opened so tab switching NEVER loses Paint/Node state!
   const [nodesMounted, setNodesMounted] = useState<boolean>(false);
@@ -461,6 +473,9 @@ export default function App() {
   const handleLoadGlyphFile = useCallback(
     async (file: File): Promise<string | null> => {
       try {
+        if (file.size > LIMITS.MAX_GLYPH_BYTES) {
+          return `File troppo grande (max ${Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024)} MB).`;
+        }
         const text = await file.text();
         return handleLoadGlyphRaw(text);
       } catch {
@@ -1277,6 +1292,21 @@ export default function App() {
     }
   }, []);
 
+  // A #preset= link carried custom GLSL: only compile/enable it after an explicit user click.
+  const handleEnablePendingShader = useCallback(() => {
+    if (!pendingShaderCode) return;
+    const res = engineRef.current?.compileCustomShader(pendingShaderCode);
+    if (res && !res.ok) {
+      setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
+    } else {
+      setGlslError(null);
+      updateConfig({
+        customShader: { ...configRef.current.customShader, code: pendingShaderCode, enabled: true },
+      });
+    }
+    setPendingShaderCode(null);
+  }, [pendingShaderCode, updateConfig]);
+
   // Template Gallery 1-Click Remix
   const handleApplyTemplate = useCallback(
     (tpl: TemplateItem) => {
@@ -1610,7 +1640,18 @@ export default function App() {
         timelineDuration,
         gpuTelemetry: telemetry,
       }),
-      setConfig: (patch) => updateConfig(patch),
+      setConfig: (patch) => {
+        // Untrusted channel (postMessage / live relay): validate, then merge nested objects.
+        const clean = sanitizeStudioConfigPatch(patch);
+        const cur = configRef.current;
+        updateConfig({
+          ...clean,
+          ...(clean.pose ? { pose: { ...cur.pose, ...clean.pose } } : {}),
+          ...(clean.overlay ? { overlay: { ...cur.overlay, ...clean.overlay } } : {}),
+          ...(clean.audioRouting ? { audioRouting: { ...cur.audioRouting, ...clean.audioRouting } } : {}),
+          ...(clean.customShader ? { customShader: { ...cur.customShader, ...clean.customShader } } : {}),
+        });
+      },
       setWorkspace: (mode) => switchWorkspace(mode),
       applyTemplate: (templateId) => {
         const tpl = TEMPLATES.find((t) => t.id === templateId);
@@ -1669,7 +1710,8 @@ export default function App() {
         }
         return res;
       },
-      setLayers: (layers) => updateConfig({ layers }),
+      setLayers: (layers) =>
+        updateConfig({ layers: sanitizeStudioConfigPatch({ layers }).layers ?? [] }),
       setKeyframes: (nextKeyframes, duration) => {
         setKeyframes(nextKeyframes);
         if (typeof duration === 'number') setTimelineDuration(duration);
@@ -1737,6 +1779,36 @@ export default function App() {
       {toastMessage && (
         <div className="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-[#090d18]/95 border border-sky-400/40 shadow-[0_8px_32px_rgba(0,0,0,0.7)] font-mono text-xs text-sky-100">
           {toastMessage}
+        </div>
+      )}
+
+      {/* Untrusted #preset= link carried a custom GLSL shader: opt-in only */}
+      {pendingShaderCode && (
+        <div
+          role="alert"
+          data-testid="pending-shader-banner"
+          className="fixed bottom-20 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-amber-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3"
+        >
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold text-amber-200">Shader GLSL dal link non attivato</div>
+            <div className="text-[10px] font-mono text-white/60">
+              Il link contiene uno shader personalizzato ({pendingShaderCode.length} caratteri). Attivalo solo se ti fidi della fonte.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleEnablePendingShader}
+            className="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-[11px] font-mono text-amber-100"
+          >
+            Attiva
+          </button>
+          <button
+            type="button"
+            onClick={() => setPendingShaderCode(null)}
+            className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/60"
+          >
+            Ignora
+          </button>
         </div>
       )}
 

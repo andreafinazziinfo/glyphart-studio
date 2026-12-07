@@ -32,6 +32,8 @@ import type {
 } from '../types/studio';
 import {
   ALLOWED_RPC_METHODS,
+  getPostMessageAllowedOrigins,
+  setPostMessageAllowedOrigins,
   type GlyphForgePublicApi,
   type GlyphForgeRpcMethod,
 } from '../utils/aiAutomationApi';
@@ -739,6 +741,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
   // Tab 3: Live MCP Relay WebSocket
   const [relayUrl, setRelayUrl] = useState<string>(DEFAULT_RELAY_URL);
+  // Per-start secret printed by live-relay.mjs. Kept in memory only (never persisted).
+  const [relayToken, setRelayToken] = useState<string>('');
+  const [rpcOriginsText, setRpcOriginsText] = useState<string>(() =>
+    getPostMessageAllowedOrigins().join('\n')
+  );
   const [relayStatus, setRelayStatus] = useState<RelayConnectionState>('disconnected');
   const [relayError, setRelayError] = useState<string | null>(null);
   const [relayClientId, setRelayClientId] = useState<string | null>(null);
@@ -977,6 +984,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       return;
     }
 
+    const token = relayToken.trim();
+    if (!/^[A-Za-z0-9._~-]{16,256}$/.test(token)) {
+      setRelayStatus('error');
+      setRelayError('Incolla il token mostrato da live-relay.mjs all\'avvio (Relay token).');
+      return;
+    }
+
     if (wsRef.current) {
       try {
         wsRef.current.close();
@@ -988,7 +1002,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     setRelayError(null);
 
     try {
-      const ws = new WebSocket(trimmedUrl);
+      const ws = new WebSocket(trimmedUrl, [`glyphart-token.${token}`]);
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -1070,7 +1084,9 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
       ws.onerror = () => {
         setRelayStatus('error');
-        setRelayError(`Impossibile connettersi a ${trimmedUrl}. Avvia prima: node packages/mcp-bridge/live-relay.mjs`);
+        setRelayError(
+          `Impossibile connettersi a ${trimmedUrl}. Avvia prima: node packages/mcp-bridge/live-relay.mjs e verifica token e origin consentita (${typeof window !== 'undefined' ? window.location.origin : ''}).`
+        );
       };
 
       ws.onclose = () => {
@@ -1084,7 +1100,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       setRelayStatus('error');
       setRelayError(err instanceof Error ? err.message : String(err));
     }
-  }, [relayUrl, appendRelayLog]);
+  }, [relayUrl, relayToken, appendRelayLog]);
 
   const handleCopyRelayCmd = useCallback(() => {
     const cmd = 'node packages/mcp-bridge/live-relay.mjs';
@@ -1523,6 +1539,38 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                     onChange={(e) => setRelayUrl(e.target.value)}
                     disabled={relayStatus === 'connected' || relayStatus === 'connecting'}
                     className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={relayToken}
+                    onChange={(e) => setRelayToken(e.target.value)}
+                    disabled={relayStatus === 'connected' || relayStatus === 'connecting'}
+                    placeholder="incolla il token"
+                    data-testid="relay-token-input"
+                    className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none"
+                  />
+                </label>
+
+                <label className="block">
+                  <span className="text-[11px] text-slate-400">
+                    Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)
+                  </span>
+                  <textarea
+                    rows={2}
+                    spellCheck={false}
+                    value={rpcOriginsText}
+                    onChange={(e) => {
+                      setRpcOriginsText(e.target.value);
+                      setPostMessageAllowedOrigins(e.target.value.split(/\r?\n/));
+                    }}
+                    placeholder="https://example.com"
+                    className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none"
                   />
                 </label>
 

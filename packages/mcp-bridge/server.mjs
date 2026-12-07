@@ -23,6 +23,7 @@
  */
 
 import http from 'node:http';
+import { readRelayTokenSync } from './live-relay.mjs';
 
 const SERVER_NAME = '@glyphart/mcp-bridge';
 
@@ -1876,6 +1877,11 @@ function normalizeRelayPort(rawPort) {
   return DEFAULT_LIVE_RELAY_PORT;
 }
 
+/** Relay shared secret: env GLYPHART_RELAY_TOKEN, else the 0600 token file written by live-relay.mjs. */
+function relayToken(port) {
+  return readRelayTokenSync(port);
+}
+
 function relayHttpRequest({ method, port, path: reqPath, body, timeoutMs = 4000 }) {
   return new Promise((resolve, reject) => {
     const payloadStr = body !== undefined ? JSON.stringify(body) : null;
@@ -1885,12 +1891,15 @@ function relayHttpRequest({ method, port, path: reqPath, body, timeoutMs = 4000 
         port,
         path: reqPath,
         method,
-        headers: payloadStr
-          ? {
-              'Content-Type': 'application/json; charset=utf-8',
-              'Content-Length': Buffer.byteLength(payloadStr, 'utf8'),
-            }
-          : {},
+        headers: {
+          ...(relayToken(port) ? { Authorization: `Bearer ${relayToken(port)}` } : {}),
+          ...(payloadStr
+            ? {
+                'Content-Type': 'application/json; charset=utf-8',
+                'Content-Length': Buffer.byteLength(payloadStr, 'utf8'),
+              }
+            : {}),
+        },
       },
       (res) => {
         const chunks = [];
@@ -1923,7 +1932,7 @@ function buildRelayInstructions(port) {
   return [
     `1. Start the local loopback WebSocket relay: node packages/mcp-bridge/live-relay.mjs${port !== DEFAULT_LIVE_RELAY_PORT ? ` --port ${port}` : ''}`,
     '2. Open GlyphForge ASCII Hub in your browser and open the AI Copilot drawer.',
-    `3. Open the "Live MCP Relay" tab and click Connect (ws://127.0.0.1:${port}).`,
+    `3. Open the "Live MCP Relay" tab, paste the relay token printed by the relay at startup and click Connect (ws://127.0.0.1:${port}). The MCP server reads the token from env GLYPHART_RELAY_TOKEN or the token file the relay writes (~/.glyphart/relay-${port}.token).`,
     '4. Re-run live_studio_status or call live_studio_call to control the live canvas.',
   ];
 }
@@ -1965,13 +1974,16 @@ async function handleLiveStudioStatus(args = {}) {
     }
 
     return {
-      running: false,
+      running: res.statusCode === 401 || res.statusCode === 403,
       host: '127.0.0.1',
       port,
       wsUrl,
       statusUrl,
       connectedClients: 0,
-      error: `Unexpected relay HTTP response (${res.statusCode}).`,
+      error:
+        res.statusCode === 401 || res.statusCode === 403
+          ? `Relay rejected the request (HTTP ${res.statusCode}): set GLYPHART_RELAY_TOKEN in the MCP server env to the token printed by live-relay.mjs (or let it read ~/.glyphart/relay-${port}.token).`
+          : `Unexpected relay HTTP response (${res.statusCode}).`,
       instructions: buildRelayInstructions(port),
     };
   } catch (err) {
@@ -2131,11 +2143,18 @@ async function handleToolCall(name, args) {
   }
 }
 
+/** Extracts a JSON-RPC id from any parsed JSON value without ever throwing (42, null, [], strings...). */
+function safeRpcId(msg) {
+  if (msg === null || typeof msg !== 'object' || Array.isArray(msg)) return null;
+  const id = msg.id;
+  return typeof id === 'string' || typeof id === 'number' ? id : null;
+}
+
 async function handleRpcRequest(msg) {
   if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') {
     return {
       jsonrpc: '2.0',
-      id: msg && 'id' in msg ? msg.id : null,
+      id: safeRpcId(msg),
       error: { code: -32600, message: 'Invalid Request' },
     };
   }
@@ -2211,7 +2230,7 @@ async function handleRpcRequest(msg) {
 
   if (msg.method === 'tools/call') {
     const params = msg.params;
-    if (!params || typeof params.name !== 'string') {
+    if (!params || typeof params !== 'object' || typeof params.name !== 'string') {
       return {
         jsonrpc: '2.0',
         id: msg.id,
@@ -2287,7 +2306,7 @@ function processMessageText(rawText, useContentLength) {
       writeResponse(
         {
           jsonrpc: '2.0',
-          id: parsed && 'id' in parsed ? parsed.id : null,
+          id: safeRpcId(parsed),
           error: {
             code: -32603,
             message: err instanceof Error ? err.message : String(err),
@@ -2325,6 +2344,11 @@ function drainBuffer() {
         continue;
       }
       const length = Number.parseInt(match[1], 10);
+      if (!Number.isSafeInteger(length) || length > MAX_MESSAGE_BYTES) {
+        inputBuffer = inputBuffer.subarray(headerEnd + 4);
+        rejectOversize(`Content-Length exceeds ${MAX_MESSAGE_BYTES} bytes`);
+        continue;
+      }
       const total = headerEnd + 4 + length;
       if (inputBuffer.length < total) break;
       const body = inputBuffer.subarray(headerEnd + 4, total).toString('utf8');
@@ -2342,11 +2366,44 @@ function drainBuffer() {
   }
 }
 
+// Hard caps so a runaway/hostile peer cannot exhaust memory.
+const MAX_MESSAGE_BYTES = 8 * 1024 * 1024; // one JSON-RPC message (Content-Length body or one line)
+const MAX_HEADER_BYTES = 1024; // Content-Length header block
+
+function rejectOversize(reason) {
+  writeResponse(
+    { jsonrpc: '2.0', id: null, error: { code: -32600, message: `Invalid Request: ${reason}` } },
+    false
+  );
+}
+
 process.stdin.on('data', (chunk) => {
   const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, 'utf8');
   inputBuffer = Buffer.concat([inputBuffer, buf]);
   drainBuffer();
+  if (inputBuffer.length > MAX_MESSAGE_BYTES + MAX_HEADER_BYTES) {
+    inputBuffer = Buffer.alloc(0);
+    rejectOversize(`message exceeds ${MAX_MESSAGE_BYTES} bytes`);
+  }
 });
+
+// Never let a stray error kill the stdio transport: answer with a JSON-RPC error instead of exiting.
+function reportFatal(err) {
+  try {
+    writeResponse(
+      {
+        jsonrpc: '2.0',
+        id: null,
+        error: { code: -32603, message: `Internal error: ${err instanceof Error ? err.message : String(err)}` },
+      },
+      false
+    );
+  } catch {
+    /* stdout closed */
+  }
+}
+process.on('uncaughtException', reportFatal);
+process.on('unhandledRejection', reportFatal);
 
 process.stdin.on('end', () => {
   if (inputBuffer.length > 0) {

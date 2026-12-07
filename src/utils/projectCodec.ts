@@ -5,6 +5,7 @@ import {
   type NodeGraphProjectSnapshot,
   type PaintProjectSnapshot,
 } from '../types/project';
+import { cleanText, LIMITS, sanitizeStudioConfigPatch } from './configValidation';
 import type { SceneObject3D, StudioConfig, TimelineKeyframe } from '../types/studio';
 
 const DEFAULT_TIMELINE_DURATION = 8;
@@ -13,35 +14,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function pickDefined<T extends object>(source: unknown): Partial<T> {
-  if (!isRecord(source)) return {};
-  const result: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(source)) {
-    if (value !== undefined) {
-      result[key] = value;
-    }
-  }
-  return result as Partial<T>;
-}
-
-function normalizeColors(colors: unknown): [string, string, string, string] {
-  if (
-    Array.isArray(colors) &&
-    colors.length === 4 &&
-    colors.every((c): c is string => typeof c === 'string' && c.trim().length > 0)
-  ) {
-    return [colors[0], colors[1], colors[2], colors[3]];
-  }
-  return [...DEFAULT_CONFIG.colors] as [string, string, string, string];
-}
-
 function normalizeTimeline(raw: unknown): GlyphProjectFile['timeline'] {
   if (!isRecord(raw)) {
     return { duration: DEFAULT_TIMELINE_DURATION, keyframes: [] };
   }
   const duration =
     typeof raw.duration === 'number' && Number.isFinite(raw.duration) && raw.duration > 0
-      ? raw.duration
+      ? Math.min(raw.duration, 3600)
       : DEFAULT_TIMELINE_DURATION;
   const keyframes = Array.isArray(raw.keyframes)
     ? (raw.keyframes.filter(
@@ -51,7 +30,7 @@ function normalizeTimeline(raw: unknown): GlyphProjectFile['timeline'] {
           typeof item.time === 'number' &&
           Number.isFinite(item.time) &&
           isRecord(item.values)
-      ) as unknown as TimelineKeyframe[])
+      ).slice(0, 2000) as unknown as TimelineKeyframe[])
     : [];
   return { duration, keyframes };
 }
@@ -64,7 +43,7 @@ function normalizeSceneObjects(raw: unknown): SceneObject3D[] {
       typeof item.id === 'string' &&
       typeof item.name === 'string' &&
       typeof item.kind === 'string'
-  ) as unknown as SceneObject3D[];
+  ).slice(0, 500) as unknown as SceneObject3D[];
 }
 
 type PaintSnapshotWithDimensions = PaintProjectSnapshot & {
@@ -121,30 +100,23 @@ function sanitizeProjectFilename(rawName: string): string {
   return `${safe || 'glyphforge-project'}.glyph`;
 }
 
+/**
+ * Merges an untrusted partial config over DEFAULT_CONFIG. Every field is schema-validated
+ * (enums, clamped numbers, length-limited strings, hex colors); invalid fields fall back to defaults.
+ */
 export function mergeStudioConfig(
   partial: Partial<StudioConfig> | undefined | null
 ): StudioConfig {
-  const cleanPartial = pickDefined<StudioConfig>(partial);
+  const clean = sanitizeStudioConfigPatch(partial);
   return {
     ...DEFAULT_CONFIG,
-    ...cleanPartial,
-    colors: normalizeColors(partial?.colors),
-    audioRouting: {
-      ...DEFAULT_CONFIG.audioRouting,
-      ...pickDefined<StudioConfig['audioRouting']>(partial?.audioRouting),
-    },
-    pose: {
-      ...DEFAULT_CONFIG.pose,
-      ...pickDefined<StudioConfig['pose']>(partial?.pose),
-    },
-    overlay: {
-      ...DEFAULT_CONFIG.overlay,
-      ...pickDefined<StudioConfig['overlay']>(partial?.overlay),
-    },
-    customShader: {
-      ...DEFAULT_CONFIG.customShader,
-      ...pickDefined<StudioConfig['customShader']>(partial?.customShader),
-    },
+    ...clean,
+    colors: clean.colors ?? ([...DEFAULT_CONFIG.colors] as [string, string, string, string]),
+    audioRouting: { ...DEFAULT_CONFIG.audioRouting, ...clean.audioRouting },
+    pose: { ...DEFAULT_CONFIG.pose, ...clean.pose },
+    overlay: { ...DEFAULT_CONFIG.overlay, ...clean.overlay },
+    customShader: { ...DEFAULT_CONFIG.customShader, ...clean.customShader },
+    layers: clean.layers ?? DEFAULT_CONFIG.layers,
   };
 }
 
@@ -161,6 +133,13 @@ export function parseGlyphProject(
     return {
       ok: false,
       error: 'Il file di progetto è vuoto.',
+    };
+  }
+
+  if (raw.length > LIMITS.MAX_GLYPH_BYTES) {
+    return {
+      ok: false,
+      error: `File troppo grande (max ${Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024)} MB).`,
     };
   }
 
@@ -184,7 +163,7 @@ export function parseGlyphProject(
   if (parsed.format === 'glyphforge-project') {
     const name =
       typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? parsed.name.trim()
+        ? cleanText(parsed.name.trim(), 120) || 'Progetto GlyphForge'
         : 'Progetto GlyphForge';
     const savedAt =
       typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt)
@@ -219,7 +198,7 @@ export function parseGlyphProject(
   if (isLegacyStudioConfig) {
     const legacyName =
       typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? parsed.name.trim()
+        ? cleanText(parsed.name.trim(), 120) || 'Progetto Importato (Legacy)'
         : 'Progetto Importato (Legacy)';
 
     const project: GlyphProjectFile = {

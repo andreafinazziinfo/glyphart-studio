@@ -106,15 +106,19 @@ To let external MCP clients (**Claude Desktop, Cursor, Windsurf, Antigravity**) 
 
 ```bash
 # 1. Start the zero-dependency RFC 6455 WebSocket + HTTP relay on 127.0.0.1:4179
+#    It prints a random per-start "Relay token" and saves it to ~/.glyphart/relay-4179.token (mode 0600).
 npm run mcp:relay
 
-# 2. In GlyphArt Studio, click "AI Copilot" in the top toolbar and toggle "Live MCP Relay" ON.
+# 2. In GlyphArt Studio, click "AI Copilot" -> "Live MCP", paste the Relay token and click "Connect".
 # 3. Your MCP client can now call `live_studio_status` and `live_studio_call` directly!
+#    server.mjs reads the token from env GLYPHART_RELAY_TOKEN or from the token file above.
 ```
 
-The relay (`packages/mcp-bridge/live-relay.mjs`) also exposes local HTTP endpoints on `http://127.0.0.1:4179`:
+The relay (`packages/mcp-bridge/live-relay.mjs`) also exposes local HTTP endpoints on `http://127.0.0.1:4179`. **All of them require `Authorization: Bearer <token>`** and, when called from a browser, an allowlisted `Origin` (default: `http://localhost:*`, `http://127.0.0.1:*`, `https://andreafinazziinfo.github.io`; extend with `--allow-origin <origin>` or `GLYPHART_RELAY_ORIGINS`):
 - `GET /status` — Returns active browser connection count and relay metadata.
-- `POST /rpc` — Accepts `{ "method": "...", "args": [...] }` and forwards the call to the connected browser tab over `ws://127.0.0.1:4179`.
+- `POST /rpc` — Accepts `{ "method": "...", "args": [...] }` (`Content-Type: application/json` only) and forwards the call to the connected browser tab over `ws://127.0.0.1:4179`.
+
+If you configure the MCP server in a client where the relay token file is not readable (other user/container), pin the token on both sides with `GLYPHART_RELAY_TOKEN` in the server `env` block. Without a valid token `live_studio_status` reports `Relay rejected the request (HTTP 401)`. See `docs/security/THREAT_MODEL.md` and `packages/mcp-bridge/README.md` for limits and details.
 
 ---
 
@@ -122,7 +126,7 @@ The relay (`packages/mcp-bridge/live-relay.mjs`) also exposes local HTTP endpoin
 
 When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` installs:
 1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
-2. **`window.postMessage` Structured RPC** supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
+2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
 
 ### 2.1 Complete `window.__GLYPHFORGE__` API Reference
 

@@ -349,13 +349,16 @@ export function encodeConfigToHash(cfg: StudioConfig): string {
   }
 }
 
+/** Hard cap (base64 chars) on #preset= links: 64 KB. */
+export const MAX_PRESET_HASH_CHARS = 64 * 1024;
+
 export function decodeConfigFromHash(hash: string): Partial<StudioConfig> | null {
   try {
     const clean = hash.replace(/^#?preset=/, '');
-    if (!clean) return null;
+    if (!clean || clean.length > MAX_PRESET_HASH_CHARS) return null;
     const json = decodeURIComponent(escape(atob(clean)));
     const parsed = JSON.parse(json);
-    return typeof parsed === 'object' && parsed ? parsed : null;
+    return typeof parsed === 'object' && parsed && !Array.isArray(parsed) ? parsed : null;
   } catch {
     return null;
   }

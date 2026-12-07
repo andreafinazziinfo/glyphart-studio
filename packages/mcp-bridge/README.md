@@ -43,11 +43,40 @@ Endpoints exposed on `127.0.0.1:4179` (loopback only):
 
 - **WebSocket (Browser Studio tab):** `ws://127.0.0.1:4179`
 - **HTTP Status:** `GET http://127.0.0.1:4179/status`
-- **HTTP RPC Bridge:** `POST http://127.0.0.1:4179/rpc`
+- **HTTP RPC Bridge:** `POST http://127.0.0.1:4179/rpc` (`Content-Type: application/json` only)
+
+#### Security model (token + Origin allowlist)
+
+The relay lets whoever reaches it drive the open Studio tab, so it is locked down:
+
+- **Per-start token.** On every start the relay generates a random 192-bit token (`crypto.randomBytes`) and prints it. Every WebSocket upgrade and every HTTP call must present it: WebSocket via `Sec-WebSocket-Protocol: glyphart-token.<token>` (or `?token=<token>`), HTTP via `Authorization: Bearer <token>`. Missing/wrong token returns `401`.
+- **Origin allowlist.** Browser requests must come from `http://localhost:*`, `http://127.0.0.1:*`, `http://[::1]:*` or `https://andreafinazziinfo.github.io`; any other `Origin` (including `null`) gets `403`. Add origins with `--allow-origin https://my.host` (repeatable) or `GLYPHART_RELAY_ORIGINS=https://a.example,https://b.example`. `:*` matches any port. Clients that send no `Origin` (the MCP server, curl) still need the token.
+- **CORS:** no `Access-Control-Allow-Origin: *`; the header is only echoed for allowlisted origins.
+- **DNS rebinding:** the `Host` header must be a loopback name (`localhost`, `127.0.0.1`, `[::1]`).
+- **Limits:** max 4 simultaneous Studio tabs, 64 KB frame limit until the tab says hello (16 MB afterwards), 60 inbound messages/s per connection, 1 MB HTTP body, ping/pong heartbeat (silent tabs are dropped after 2 intervals), and a result is only accepted from the tab the call was sent to.
+
+**How the MCP server gets the token** (`server.mjs`, tools `live_studio_status` / `live_studio_call`), in order:
+
+1. env `GLYPHART_RELAY_TOKEN` (also makes the relay use that fixed token if set in *its* environment; 16-256 chars of `[A-Za-z0-9._~-]`);
+2. the token file the relay writes at startup, mode `0600`, default `~/.glyphart/relay-<port>.token` (override with `GLYPHART_RELAY_TOKEN_FILE`); removed on clean shutdown.
+
+So on one machine nothing needs configuring: start the relay, the MCP server picks the file up. If the MCP server runs elsewhere (container, different user), pin a token and pass it to both sides, e.g. in Claude Desktop / Cursor `mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "glyphart": {
+      "command": "node",
+      "args": ["/abs/path/packages/mcp-bridge/server.mjs"],
+      "env": { "GLYPHART_RELAY_TOKEN": "<same token the relay uses>" }
+    }
+  }
+}
+```
 
 ### 2. Connect from GlyphArt Studio
 
-Open **GlyphArt Studio** → click **AI Copilot** → open the **Live MCP** tab → click **Connect** (`ws://127.0.0.1:4179`).
+Open **GlyphArt Studio** → click **AI Copilot** → open the **Live MCP** tab → paste the **Relay token** printed by the relay → click **Connect** (`ws://127.0.0.1:4179`). The token is kept in memory only. The same tab has an optional **postMessage origins** field: by default the Studio's `postMessage` RPC bridge answers only same-origin callers; cross-origin pages must be listed explicitly there (stored in `localStorage`).
 
 ### 3. Wire Protocol
 
@@ -67,8 +96,8 @@ Both `glyphart:*` and legacy `glyphforge:*` message types are supported for 100%
 ```js
 import { startLiveRelay } from './packages/mcp-bridge/live-relay.mjs';
 
-const relay = await startLiveRelay({ port: 4179, host: '127.0.0.1' });
-console.log(relay.getStatus());
+const relay = await startLiveRelay({ port: 4179, host: '127.0.0.1' }); // options: token, allowedOrigins, maxClients, rateLimitPerSec, heartbeatMs, tokenFile
+console.log(relay.token, relay.getStatus());
 await relay.close();
 ```
 

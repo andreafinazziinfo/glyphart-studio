@@ -60,21 +60,32 @@ interface MockWindow {
   __GLYPHFORGE__?: GlyphForgePublicApi;
   addEventListener(type: string, listener: MessageListener): void;
   removeEventListener(type: string, listener: MessageListener): void;
-  dispatchMessage(data: unknown, source?: { postMessage: (msg: unknown, targetOrigin: string) => void }): void;
+  location: { origin: string };
+  dispatchMessage(
+    data: unknown,
+    source?: { postMessage: (msg: unknown, targetOrigin: string) => void },
+    origin?: string
+  ): void;
   listenerCount(): number;
 }
 
 function createMockWindow(): MockWindow {
   const listeners = new Set<MessageListener>();
   return {
+    location: { origin: 'https://studio.test' },
     addEventListener(type: string, listener: MessageListener) {
       if (type === 'message') listeners.add(listener);
     },
     removeEventListener(type: string, listener: MessageListener) {
       if (type === 'message') listeners.delete(listener);
     },
-    dispatchMessage(data: unknown, source?: { postMessage: (msg: unknown, targetOrigin: string) => void }) {
-      const evt = { data, source: source ?? null } as unknown as MessageEvent;
+    dispatchMessage(
+      data: unknown,
+      source?: { postMessage: (msg: unknown, targetOrigin: string) => void },
+      origin = 'https://studio.test'
+    ) {
+      // Security hardening: events carry the sender origin (default: same-origin as the mock window).
+      const evt = { data, source: source ?? null, origin } as unknown as MessageEvent;
       for (const listener of listeners) {
         listener(evt);
       }
