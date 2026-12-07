@@ -55,6 +55,7 @@ audit "Fase 0" hardening.
 |---|---|
 | Any frame/window can call the 18 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
 | Hostile `setConfig` / `setLayers` payloads | Same schema validation as imports (section 3.4) |
+| Batches of calls in one tick (relay, Copilot, LLM) composing state the app did not expect (TD-032) | Since TD-032 each call merges into the latest config from the store, so a batch is the plain composition of its individually validated calls: no new input reaches the config, every patch still goes through `sanitizeStudioConfigPatch` / the import validation, and custom GLSL still compiles only through `setGlslShader` (engine compile check). The change removes an integrity bug (silently dropped fields), it does not widen the API |
 
 ### 3.4 Untrusted documents (`#preset=`, `.glyph`, autosave)
 
