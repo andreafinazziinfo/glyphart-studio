@@ -1253,20 +1253,7 @@ export class AsciiWebGLEngine {
 
   private renderStep(dt: number, now = performance.now(), trackFps = false) {
     if (trackFps && this.pauseSources.effective) {
-      if (now - this.telemetryTimer >= 400) {
-        this.onTelemetry?.({
-          fps: 0,
-          frameMs: 0,
-          passes: 0,
-          width: this.canvas.width,
-          height: this.canvas.height,
-          vramMb: this.estimateVramMb(),
-          pausedOffscreen: true,
-        });
-        this.telemetryFrames = 0;
-        this.telemetryFrameMsAcc = 0;
-        this.telemetryTimer = now;
-      }
+      this.reportPausedTelemetry(now);
       return;
     }
 
@@ -1652,34 +1639,56 @@ export class AsciiWebGLEngine {
     const frameMs = performance.now() - frameStart;
 
     if (trackFps) {
-      this.fpsFrames++;
-      if (now - this.fpsTimer >= 500) {
-        const fps = Math.round((this.fpsFrames * 1000) / Math.max(1, now - this.fpsTimer));
-        this.onFps?.(fps);
-        this.fpsFrames = 0;
-        this.fpsTimer = now;
-      }
+      this.reportFrameTelemetry(now, frameMs);
+    }
+  }
 
-      this.telemetryFrames++;
-      this.telemetryFrameMsAcc += frameMs;
-      if (now - this.telemetryTimer >= 400) {
-        const elapsed = Math.max(1, now - this.telemetryTimer);
-        const tFps = Math.round((this.telemetryFrames * 1000) / elapsed);
-        const avgFrameMs = Number((this.telemetryFrameMsAcc / Math.max(1, this.telemetryFrames)).toFixed(2));
-        const isPausedOffscreen = this.pauseSources.effective;
-        this.onTelemetry?.({
-          fps: tFps,
-          frameMs: avgFrameMs,
-          passes: this.lastPassCount,
-          width: this.canvas.width,
-          height: this.canvas.height,
-          vramMb: this.estimateVramMb(),
-          pausedOffscreen: isPausedOffscreen,
-        });
-        this.telemetryFrames = 0;
-        this.telemetryFrameMsAcc = 0;
-        this.telemetryTimer = now;
-      }
+  /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
+  private reportPausedTelemetry(now: number): void {
+    if (now - this.telemetryTimer < 400) return;
+    this.onTelemetry?.({
+      fps: 0,
+      frameMs: 0,
+      passes: 0,
+      width: this.canvas.width,
+      height: this.canvas.height,
+      vramMb: this.estimateVramMb(),
+      pausedOffscreen: true,
+    });
+    this.telemetryFrames = 0;
+    this.telemetryFrameMsAcc = 0;
+    this.telemetryTimer = now;
+  }
+
+  /** FPS (every 500 ms) and GPU telemetry (every 400 ms) for live, fps-tracked frames. */
+  private reportFrameTelemetry(now: number, frameMs: number): void {
+    this.fpsFrames++;
+    if (now - this.fpsTimer >= 500) {
+      const fps = Math.round((this.fpsFrames * 1000) / Math.max(1, now - this.fpsTimer));
+      this.onFps?.(fps);
+      this.fpsFrames = 0;
+      this.fpsTimer = now;
+    }
+
+    this.telemetryFrames++;
+    this.telemetryFrameMsAcc += frameMs;
+    if (now - this.telemetryTimer >= 400) {
+      const elapsed = Math.max(1, now - this.telemetryTimer);
+      const tFps = Math.round((this.telemetryFrames * 1000) / elapsed);
+      const avgFrameMs = Number((this.telemetryFrameMsAcc / Math.max(1, this.telemetryFrames)).toFixed(2));
+      const isPausedOffscreen = this.pauseSources.effective;
+      this.onTelemetry?.({
+        fps: tFps,
+        frameMs: avgFrameMs,
+        passes: this.lastPassCount,
+        width: this.canvas.width,
+        height: this.canvas.height,
+        vramMb: this.estimateVramMb(),
+        pausedOffscreen: isPausedOffscreen,
+      });
+      this.telemetryFrames = 0;
+      this.telemetryFrameMsAcc = 0;
+      this.telemetryTimer = now;
     }
   }
 
