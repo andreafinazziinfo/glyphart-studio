@@ -3,8 +3,8 @@ name: CI — Quality, Build & WebGL E2E
 on:
   push:
     branches: [main]
+  # No branch filter on purpose: stacked PRs (base = another feature branch) must get CI too.
   pull_request:
-    branches: [main]
   workflow_dispatch:
     inputs:
       update_baselines:
@@ -94,6 +94,103 @@ jobs:
           path: dist/index.html
           retention-days: 7
           if-no-files-found: error
+
+  supply-chain:
+    name: Supply chain (audit, SBOM)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Blocking: the dependencies that ship to users (what the build bundles).
+      - name: npm audit (production dependencies, fail on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      # Report only: dev-tool advisories rarely reach users, but we want to see them.
+      - name: npm audit (full tree, non-blocking report)
+        continue-on-error: true
+        run: npm audit --audit-level=low
+
+      # packages/* have no lockfile, so `npm audit` cannot see them. They must stay dependency-free
+      # (or gain a lockfile): this guard fails otherwise.
+      - name: Guard packages/* against unaudited dependencies
+        run: node scripts/check-package-deps.mjs
+
+      - name: Generate CycloneDX SBOMs (app, @glyphart/player, @glyphart/mcp-bridge)
+        run: node scripts/generate-sbom.mjs sbom
+
+      - name: Upload SBOMs
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: sbom/*.cdx.json
+          retention-days: 90
+          if-no-files-found: error
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    env:
+      # Binary pinned by version + SHA-256 (from gitleaks_8.30.1_checksums.txt of the release).
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install gitleaks (checksum verified)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks version
+
+      - name: Scan the full git history (allowlist in .gitleaks.toml)
+        run: ./gitleaks detect --source . --config .gitleaks.toml --redact --no-banner --verbose
+
+  # Non-blocking for now: Lighthouse timings are noisy on shared runners with software WebGL (SwiftShader).
+  # Promote to blocking (remove continue-on-error) after a few green runs on main (TD-021).
+  lighthouse:
+    name: Lighthouse budget (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+
+      # The action installs its own pinned @lhci/cli at run time: nothing is added to package.json.
+      - name: Lighthouse CI against dist/
+        uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # v12.6.2
+        with:
+          configPath: .github/lighthouse/lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: false
 
   e2e-webgl:
     name: E2E WebGL Suite (Chromium SwiftShader, shard ${{ matrix.shard }}/2)
