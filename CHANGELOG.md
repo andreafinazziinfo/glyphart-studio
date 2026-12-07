@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed
+- 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.
+
 ### Added
 - Tests: characterization suite for ASCII Paint (`AsciiPaintStudio.characterization.test.tsx`, 46 tests: snapshot contract, every tool, layers, frames, undo/redo, shortcuts, the bytes of every export, 2D-context call logs) and 34 unit tests for the extracted pure modules; Paint coverage 99.3% lines, global lines 55.4% -> 63.7%, thresholds raised (TD-002).
 - Docs: English documentation set. New `docs/README.md` (index), `docs/GETTING_STARTED.md`, `docs/ARCHITECTURE.md`, `docs/AUTOMATION_API.md` (window.__GLYPHART__, postMessage RPC, 12 MCP tools, live relay, CLI) and `docs/USER_MANUAL.en.md` (English edition of the Italian manual, linked both ways); `scripts/check-docs.mjs` (`npm run check:docs`) checks relative links, anchors and that every RPC method / MCP tool is documented.

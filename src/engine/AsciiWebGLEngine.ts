@@ -760,6 +760,9 @@ export class AsciiWebGLEngine {
       return null;
     }
     this.threeRenderer = new Ctor(768, 768);
+    this.threeRenderer.onContextStateChange = (state) => {
+      if (state === 'ok') this.markDirty(); // 3D context restored: redraw the layer
+    };
     if (this.config.builtInSculpture && this.config.builtInSculpture !== 'cyber_humanoid') {
       (this.threeRenderer as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(
         this.config.builtInSculpture
@@ -805,6 +808,12 @@ export class AsciiWebGLEngine {
     const needs3D =
       this.config.scene === 'model_3d' ||
       this.getActiveOverlayLayers().some((layer) => layer.scene === 'model_3d');
+    if (needs3D && this.threeRenderer?.isContextLost?.()) {
+      // A lost 3D GPU context would silently bake black frames: wait briefly for the restore, else fail loudly (TD-006).
+      if (!(await this.threeRenderer.whenContextReady())) {
+        throw new Error('3D context lost: cannot render the 3D scene.');
+      }
+    }
     if (!needs3D || this.threeRenderer) return;
     this.threeLoadFailed = false; // an explicit export retries a previously failed load
     const tr = await this.requestThreeRenderer();
@@ -1519,6 +1528,11 @@ export class AsciiWebGLEngine {
       this.ensureThreeRenderer();
     }
     if (!this.threeRenderer || !this.threeTex) return;
+    if (this.threeRenderer.isContextLost?.()) {
+      // Live preview keeps the last good 3D frame; deterministic frames (export, bake, capture) must not emit black ones.
+      if (!trackFps) throw new Error('3D context lost: cannot render the 3D scene.');
+      return;
+    }
     this.threeRenderer.render(
       effectiveTime,
       this.config.playing || !trackFps ? dt * this.config.speed : 0,
