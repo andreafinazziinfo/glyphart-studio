@@ -1,0 +1,8 @@
+# Every change needs review from the maintainer.
+*                       @andreafinazziinfo
+
+# Security-sensitive and release-critical paths (explicit for clarity).
+/.github/               @andreafinazziinfo
+/packages/mcp-bridge/   @andreafinazziinfo
+/packages/player/       @andreafinazziinfo
+/SECURITY.md            @andreafinazziinfo
