@@ -7,6 +7,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ## [Unreleased]
 
 ### Fixed
+- Docs (TD-033): `docs/AI_AGENT_GUIDE.md` and `public/llms.txt` corrected against the code (tool argument `port`, `capture*` are awaitable, `postMessage` helper uses an explicit `targetOrigin` and checks `event.origin`, model licenses are not all CC0, project format `glyphart-project`, links to both manuals); user manuals and `ARCHITECTURE.md` describe the 3D WebGL context-loss recovery. `check:docs` now verifies MCP tool argument names against `server.mjs`.
 - 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.
 
 ### Added

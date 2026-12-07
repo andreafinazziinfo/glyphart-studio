@@ -15,16 +15,16 @@
 - **3D Asset Catalog**:
   - **16 Offline Procedural 3D Sculptures**: `wolf_lowpoly`, `butterfly_wings`, `jellyfish_bio`, `shark_mech`, `dragon_coil`, `cyber_humanoid`, `cyber_skull`, `space_rocket`, `cyber_eye`, `mech_drone`, `bonsai_tree`, `saturn_planet`, `floating_crystal`, `ancient_bust`, `pulsing_heart`, `dna_helix`.
   - **SVG -> 3D Extruder**: 16 built-in vector emblems + arbitrary `<svg>` markup extrusion.
-  - **12 CC0/Open Online `.glb`/`.gltf` Models** (Khronos Sample Assets) + direct URL loader.
+  - **12 Online `.glb`/`.gltf` Models** (Khronos glTF Sample Assets; each entry carries its own license: most are CC0, but e.g. Damaged Helmet is CC BY-NC and Duck is SCEA, so check before commercial use) + direct URL loader + links to CC0 sources (Quaternius, Kenney, Poly Haven, Three D Scans).
   - **60 Live-Preview Templates** across 8 categories (`SaaS Hero`, `Cyber Humanoid`, `Animali & Natura`, `Oggetti & Sci-Fi`, `Audio & VFX`, `Retro CRT`, `3D Showcase`, `Typography`).
 - **Live Inputs & Resilience**: Audio FFT 2048 + Auto-BPM (`60..190`) + Tap-Tempo + offline FFT baking; WebMIDI Live VJ (CC & Note On, 11 targets, MIDI Learn); Webcam Silhouette Isolation & 3D MoCap Pose Tracking (One-Euro filtered); IndexedDB crash-recovery autosave.
-- **Broadcast Exports**: Frame-accurate offline H.264 MP4 (with AAC/Opus audio muxing + baked offline FFT), GIF, PNG Sequence `.zip`, live 60 FPS WebM, 24-bit TrueColor ANSI (`.ans` and executable `.sh`), Multi-Style Vector SVG (with custom font, glow filter & Sobel edges), HD PNG, `.txt`, 5-layer uniform-cached `<glyph-embed>`, React `.jsx` (`GlyphArtCanvas`), Standalone HTML, `#preset=<base64>` URLs, and complete `.glyph` v5.0 JSON projects (`format: "glyphforge-project"`).
+- **Broadcast Exports**: Frame-accurate offline H.264 MP4 (with AAC/Opus audio muxing + baked offline FFT), GIF, PNG Sequence `.zip`, live 60 FPS WebM, 24-bit TrueColor ANSI (`.ans` and executable `.sh`), Multi-Style Vector SVG (with custom font, glow filter & Sobel edges), HD PNG, `.txt`, 5-layer uniform-cached `<glyph-embed>`, React `.jsx` (`GlyphArtCanvas`), Standalone HTML, `#preset=<base64>` URLs, and complete `.glyph` v5.0 JSON projects (`format: "glyphart-project"`; legacy `glyphforge-project` files are still imported).
 
 ## AI Agent Integration Paths
 
 ### 1. Local MCP Server (`@glyphart/mcp-bridge` v6.0)
 - Entrypoint: `node packages/mcp-bridge/server.mjs` (zero dependencies, Node.js >= 20, JSON-RPC 2.0 stdio).
-- **12 MCP Tools**:
+- **12 MCP Tools** (`live_studio_status` and `live_studio_call` take an optional `port`, default `4179`):
   - `list_scenes`, `list_sculptures_and_assets`, `list_templates`, `compose_glyph_project`, `create_preset_url`, `validate_glsl_shader`, `generate_embed_tag`, `generate_ansi_banner`, `inspect_glyph_project`, `get_ai_automation_guide`
   - `live_studio_status` — Inspect live browser Studio connection on the local WebSocket relay (`ws://127.0.0.1:4179`).
   - `live_studio_call` — Execute any of the 18 allowlisted `window.__GLYPHART__` methods directly inside an open browser tab and receive live results/screenshots!
@@ -34,8 +34,8 @@
 - In-App Copilot Drawer (`AI Copilot` button in top bar): opt-in zero-key Offline Prompt engine (IT/EN), optional BYOK/Ollama OpenAI-compatible client, and 1-click Live MCP Relay toggle.
 
 ### 3. Direct Browser Control (`window.__GLYPHART__` / `window.__GLYPHFORGE__` & `window.postMessage`)
-- 18 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`.
-- Structured `postMessage` RPC: `{ type: "glyphart:call", id, method, args }` -> `{ type: "glyphart:result", id, ok, result, error }` (legacy `glyphforge:call` also supported).
+- 18 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`. All `capture*` methods may return a Promise: always `await` them.
+- Structured `postMessage` RPC: `{ type: "glyphart:call", id, method, args }` -> `{ type: "glyphart:result", id, ok, result, error }` (legacy `glyphforge:call` also supported). Same-origin only by default (other origins must be opted in from AI Copilot -> Live MCP); use the exact Studio origin as `targetOrigin` and check `event.origin` on replies, never `'*'`.
 
 ### 4. Headless CLI Batch Renderer
 - `npm run cli:render -- project.glyph --format ansi|svg|html|url|json [--out file]` (`packages/mcp-bridge/cli-render.mjs`).
@@ -51,8 +51,10 @@
 - Always guard `pow(max(x, 0.0), y)` (or use `x * x`) and `max(denom, 1e-4)` to prevent GPU NaN artifacts.
 
 ## Documentation Links
-- [README](../README.md)
-- [User Manual (IT)](../docs/USER_MANUAL.md)
-- [AI Agent Guide](../docs/AI_AGENT_GUIDE.md)
-- [@glyphart/player README](../packages/player/README.md)
-- [@glyphart/mcp-bridge README](../packages/mcp-bridge/README.md)
+- [README](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/README.md)
+- [User Manual (English)](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/docs/USER_MANUAL.en.md)
+- [Manuale utente (Italiano)](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/docs/USER_MANUAL.md)
+- [AI Agent Guide](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/docs/AI_AGENT_GUIDE.md)
+- [Automation API reference](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/docs/AUTOMATION_API.md)
+- [@glyphart/player README](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/packages/player/README.md)
+- [@glyphart/mcp-bridge README](https://github.com/andreafinazziinfo/glyphart-studio/blob/main/packages/mcp-bridge/README.md)
