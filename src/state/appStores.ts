@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { createToastSlice, type ToastSlice } from './toastStore';
 import { createUiSlice, type UiSlice } from './uiStore';
 
 /**
@@ -8,11 +9,13 @@ import { createUiSlice, type UiSlice } from './uiStore';
  */
 export interface AppStores {
   ui: UiSlice;
+  toast: ToastSlice;
 }
 
 export function createAppStores(): AppStores {
   return {
     ui: createUiSlice(),
+    toast: createToastSlice(),
   };
 }
 

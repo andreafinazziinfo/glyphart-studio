@@ -17,6 +17,7 @@ import type {
 } from './components/NodeGraphEditor';
 import { RightInspector } from './components/RightInspector';
 import { StudioHeader } from './components/StudioHeader';
+import { ToastViewport } from './components/ToastViewport';
 import {
   GizmoModeToolbar,
   GlobalDropOverlay,
@@ -209,15 +210,10 @@ export default function App() {
   });
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
   const [glslError, setGlslError] = useState<{ error: string; line: number | null } | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
   const audioFileRef = useRef<File | null>(null);
 
-  const showToast = useCallback((msg: string, durationMs = 2800) => {
-    setToastMessage(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), durationMs);
-  }, []);
+  // Toast slice: stable function, the banner subscribes on its own (<ToastViewport />).
+  const showToast = stores.toast.show;
 
   /** Runs a single-frame export after the on-demand assets are ready; failures are logged and toasted. */
   const runFrameExport = useCallback(
@@ -1854,14 +1850,7 @@ export default function App() {
       {globalDragActive && <GlobalDropOverlay />}
 
       {/* Toast Notification Banner */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 max-w-[90vw] px-3.5 py-2 rounded-xl bg-[#090d18]/95 border border-sky-400/40 shadow-[0_8px_32px_rgba(0,0,0,0.7)] font-mono text-xs text-sky-100">
-          {toastMessage}
-        </div>
-      )}
+      <ToastViewport />
 
       {/* Untrusted #preset= link carried a custom GLSL shader: opt-in only */}
       {pendingShaderCode && (
