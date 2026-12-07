@@ -1089,34 +1089,44 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
               ? window.__GLYPHART__
               : undefined;
 
-          const outcome = api
-            ? executeAllowlistedAction(api, method, args)
-            : { ok: false, error: 'window.__GLYPHART__ is not mounted.' };
-          const dt = Math.round(performance.now() - t0);
+          void (async () => {
+            let outcome: { ok: boolean; result?: unknown; error?: string } = api
+              ? executeAllowlistedAction(api, method, args)
+              : { ok: false, error: 'window.__GLYPHART__ is not mounted.' };
+            if (outcome.ok) {
+              try {
+                // Captures wait for on-demand assets (3D engine chunk, ADR-007) and return a Promise.
+                outcome = { ok: true, result: await outcome.result };
+              } catch (err) {
+                outcome = { ok: false, error: err instanceof Error ? err.message : String(err) };
+              }
+            }
+            const dt = Math.round(performance.now() - t0);
 
-          try {
-            ws.send(
-              JSON.stringify({
-                type: msg.type === 'glyphforge:call' ? 'glyphforge:result' : 'glyphart:result',
-                id: callId,
-                ok: outcome.ok,
-                ...(outcome.ok ? { result: outcome.result } : { error: outcome.error }),
-              })
-            );
-          } catch (err) {
-            log.warn('Relay reply could not be sent', err);
-          }
+            try {
+              ws.send(
+                JSON.stringify({
+                  type: msg.type === 'glyphforge:call' ? 'glyphforge:result' : 'glyphart:result',
+                  id: callId,
+                  ok: outcome.ok,
+                  ...(outcome.ok ? { result: outcome.result } : { error: outcome.error }),
+                })
+              );
+            } catch (err) {
+              log.warn('Relay reply could not be sent', err);
+            }
 
-          appendRelayLog({
-            id: `rel_${callId}`,
-            time: formatTimeNow(),
-            source: 'relay',
-            method,
-            argsSummary: summarizeArgs(args),
-            ok: outcome.ok,
-            detail: outcome.ok ? 'Replied to MCP' : outcome.error ?? 'Error',
-            durationMs: dt,
-          });
+            appendRelayLog({
+              id: `rel_${callId}`,
+              time: formatTimeNow(),
+              source: 'relay',
+              method,
+              argsSummary: summarizeArgs(args),
+              ok: outcome.ok,
+              detail: outcome.ok ? 'Replied to MCP' : outcome.error ?? 'Error',
+              durationMs: dt,
+            });
+          })();
         }
       };
 

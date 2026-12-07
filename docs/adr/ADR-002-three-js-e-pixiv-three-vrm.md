@@ -18,7 +18,7 @@
 
 ## Trade-off
 
-- Bundle: `vendor-3d` pesa ~897 kB e il decoder Draco e incluso due volte (ledger TD-012).
+- Bundle: `vendor-3d` pesa ~897 kB; dal 2026-12-07 e caricato solo su richiesta e il decoder Draco e unico (ADR-007, ledger TD-012 chiuso).
 - three.js cambia API tra versioni minori: `PCFSoftShadowMap` e stato rimosso e le ombre morbide promesse dal README non esistono piu (TD-007). Servono bump controllati (runbook [regressione-webgl-dopo-bump](../../runbooks/regressione-webgl-dopo-bump.md)).
 - Nessuna gestione del context-loss nel renderer (TD-006).
 

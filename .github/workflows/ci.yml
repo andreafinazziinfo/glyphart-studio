@@ -80,66 +80,8 @@ jobs:
       - name: Production code-split build
         run: npm run build
 
-      - name: Bundle budget telemetry & main chunk guard (< 750 kB)
-        shell: bash
-        run: |
-          node --input-type=module <<'EOF'
-          import fs from 'node:fs';
-          import path from 'node:path';
-
-          const assetsDir = path.resolve('dist/assets');
-          const MAX_MAIN_KB = 750;
-          const MAX_MAIN_BYTES = MAX_MAIN_KB * 1000;
-
-          if (!fs.existsSync(assetsDir)) {
-            console.error(`Missing build output directory: ${assetsDir}`);
-            process.exit(1);
-          }
-
-          const files = fs
-            .readdirSync(assetsDir)
-            .map((name) => {
-              const fullPath = path.join(assetsDir, name);
-              const stat = fs.statSync(fullPath);
-              return { name, bytes: stat.size, isFile: stat.isFile() };
-            })
-            .filter((entry) => entry.isFile)
-            .sort((a, b) => b.bytes - a.bytes);
-
-          const totalBytes = files.reduce((sum, f) => sum + f.bytes, 0);
-          console.log('=== Production Bundle Telemetry (uncompressed) ===');
-          for (const file of files) {
-            const kb = (file.bytes / 1000).toFixed(2).padStart(8);
-            console.log(`  ${kb} kB  dist/assets/${file.name}`);
-          }
-          console.log('  --------');
-          console.log(`  ${(totalBytes / 1000).toFixed(2).padStart(8)} kB  TOTAL (${files.length} assets)`);
-
-          const mainChunks = files.filter((f) => /^index-.*\.js$/.test(f.name));
-          if (mainChunks.length === 0) {
-            console.error('ERROR: No main entry chunk matching dist/assets/index-*.js found.');
-            process.exit(1);
-          }
-
-          let failed = false;
-          for (const chunk of mainChunks) {
-            const kb = (chunk.bytes / 1000).toFixed(2);
-            if (chunk.bytes >= MAX_MAIN_BYTES) {
-              console.error(
-                `FAIL: Main chunk dist/assets/${chunk.name} is ${kb} kB (>= ${MAX_MAIN_KB} kB uncompressed budget)!`
-              );
-              failed = true;
-            } else {
-              console.log(
-                `PASS: Main chunk dist/assets/${chunk.name} is ${kb} kB (< ${MAX_MAIN_KB} kB uncompressed budget).`
-              );
-            }
-          }
-
-          if (failed) {
-            process.exit(1);
-          }
-          EOF
+      - name: Bundle budget guard (entry < 750 kB, initial load, no vendor-3d preload, single Draco decoder)
+        run: npm run check:bundle
 
       - name: Standalone single-file HTML build
         run: npm run build:single

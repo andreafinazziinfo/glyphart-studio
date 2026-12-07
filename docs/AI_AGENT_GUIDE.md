@@ -163,10 +163,10 @@ export interface GlyphArtPublicApi {
   exportGlyphProject(): GlyphProjectFile;
 
   // Frame & Text Capture
-  capturePng(): string | null; // Data URL "data:image/png;base64,..."
+  capturePng(): string | null | Promise<string | null>; // (await it: waits for the on-demand 3D engine)  Data URL "data:image/png;base64,..."
   captureSvg(): string | null; // Multi-style vector SVG string
   captureTxt(): string | null; // Plain-text ASCII frame
-  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null; // 24-bit ANSI string
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null | Promise<string | null>; // (await it)  24-bit ANSI string
 }
 ```
 

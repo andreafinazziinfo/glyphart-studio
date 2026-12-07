@@ -31,11 +31,15 @@ interface BaselineRecord {
 
 async function captureFrame(page: Page) {
   return page.evaluate(
-    ([cols, rows]) => {
+    async ([cols, rows]) => {
       const w = window as unknown as {
-        __GLYPHART__: { captureAnsi(c: number, r: number, bg: boolean): string | null; capturePng(): string | null };
+        __GLYPHART__: {
+          captureAnsi(c: number, r: number, bg: boolean): Promise<string | null> | string | null;
+          capturePng(): Promise<string | null> | string | null;
+        };
       };
-      return { ansi: w.__GLYPHART__.captureAnsi(cols, rows, false), png: w.__GLYPHART__.capturePng() };
+      // Captures wait for on-demand scene assets (ADR-007), so they may return a Promise.
+      return { ansi: await w.__GLYPHART__.captureAnsi(cols, rows, false), png: await w.__GLYPHART__.capturePng() };
     },
     [COLS, ROWS] as const
   );
@@ -110,6 +114,7 @@ for (const scene of [
       // presenting frames until two consecutive captures are identical (the engine has caught up).
       await callApi(page, 'setConfig', { scene, renderStyle: style, playing: false });
       await expectState(page, (s) => `${s.config.scene}|${s.config.renderStyle}|${s.config.playing}`, `${scene}|${style}|false`);
+      await page.waitForLoadState('networkidle'); // model_3d: the on-demand 3D chunk must be in before the first capture
       let frame = await captureFrame(page);
       for (let attempt = 0; attempt < 8; attempt++) {
         await page.waitForTimeout(150);

@@ -10,3 +10,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-004](./ADR-004-bridge-mcp-zero-dipendenze-e-relay-websocket-loopback.md) | Bridge MCP senza dipendenze e relay WebSocket su loopback |
 | [ADR-005](./ADR-005-formato-glyph-v5-e-codifica-preset-url.md) | Formato `.glyph` v5 e codifica `#preset` |
 | [ADR-006](./ADR-006-rinomina-glyphforge-plety-in-glyphart.md) | Rinomina GlyphForge / Plety in GlyphArt |
+| [ADR-007](./ADR-007-lazy-loading-3d-e-decoder-draco-unico.md) | Chunk 3D su richiesta e decoder Draco unico |

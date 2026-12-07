@@ -5,10 +5,11 @@
  * the pass/uniform sequence per scene and render style, and the text/SVG produced by captureAsciiFrame.
  * A snapshot diff here means observable engine behaviour changed: review it, do not blindly update it.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_CONFIG } from '../data/presets';
 import type { RenderStyleId, SceneId, StudioConfig } from '../types/studio';
 import { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
+import { threeModelModule } from '../engine/threeModelLoader';
 import {
   GL,
   formatPasses,
@@ -55,6 +56,13 @@ function frame(e: AsciiWebGLEngine, dt = 1 / 60) {
 }
 
 const priv = (e: AsciiWebGLEngine) => e as unknown as Record<string, unknown>;
+
+// ThreeModelRenderer is loaded on demand (ADR-007). Resolve the (mocked) chunk up front so these
+// characterization tests keep locking the synchronous render path once 3D is available;
+// the loading window itself is covered by engine_assets_ready.test.ts.
+beforeAll(async () => {
+  await threeModelModule.load();
+});
 
 beforeEach(() => {
   threeMock.instances.length = 0;

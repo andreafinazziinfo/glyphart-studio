@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin.ts';
 
 const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i;
 
@@ -97,12 +98,14 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      dracoSingleDecoderPlugin(),
       ...cspPlugin(isSingleFile),
       ...(isSingleFile ? [] : [swPlugin()]),
       ...(isSingleFile ? [viteSingleFile()] : []),
     ],
     build: {
       target: 'es2020',
+      cssTarget: ['chrome111', 'safari16.4', 'firefox128'],
       cssCodeSplit: !isSingleFile,
       ...(isSingleFile
         ? { assetsInlineLimit: 100000000 }

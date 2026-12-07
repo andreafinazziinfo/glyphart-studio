@@ -151,11 +151,17 @@ export interface GlyphArtAutomationHooks {
   setKeyframes: (keyframes: TimelineKeyframe[], duration?: number) => void;
   loadGlyphProject: (rawJson: string) => { ok: boolean; error?: string };
   exportGlyphProject: () => GlyphProjectFile;
-  capturePng: () => string | null;
-  captureSvg: () => string | null;
-  captureTxt: () => string | null;
-  captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => string | null;
+  capturePng: () => MaybePromise<string | null>;
+  captureSvg: () => MaybePromise<string | null>;
+  captureTxt: () => MaybePromise<string | null>;
+  captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => MaybePromise<string | null>;
 }
+
+/**
+ * Capture methods return a Promise when the frame has to wait for an on-demand asset (the 3D engine
+ * chunk, ADR-007); always `await` them. Plain values are still accepted from sync implementations.
+ */
+export type MaybePromise<T> = T | Promise<T>;
 
 export interface GlyphArtPublicApi {
   readonly version: typeof GLYPHART_API_VERSION;
@@ -173,10 +179,10 @@ export interface GlyphArtPublicApi {
   setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
   loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
   exportGlyphProject(): GlyphProjectFile;
-  capturePng(): string | null;
-  captureSvg(): string | null;
-  captureTxt(): string | null;
-  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null;
+  capturePng(): MaybePromise<string | null>;
+  captureSvg(): MaybePromise<string | null>;
+  captureTxt(): MaybePromise<string | null>;
+  captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>;
   /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
   getLogs?(): readonly LogEntry[];
 }
@@ -483,16 +489,16 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
     exportGlyphProject(): GlyphProjectFile {
       return hooks.exportGlyphProject();
     },
-    capturePng(): string | null {
+    capturePng(): MaybePromise<string | null> {
       return hooks.capturePng();
     },
-    captureSvg(): string | null {
+    captureSvg(): MaybePromise<string | null> {
       return hooks.captureSvg();
     },
-    captureTxt(): string | null {
+    captureTxt(): MaybePromise<string | null> {
       return hooks.captureTxt();
     },
-    captureAnsi(cols?: number, rows?: number, includeBg?: boolean): string | null {
+    captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null> {
       return hooks.captureAnsi(cols, rows, includeBg);
     },
   };
@@ -646,13 +652,19 @@ export function installGlyphArtAiApi(
     }
 
     try {
-      const result = dispatchRpcMethod(api, method as GlyphArtRpcMethod, args ?? []);
-      reply({
-        type: resultType,
-        id,
-        ok: true,
-        result,
-      });
+      const pending = dispatchRpcMethod(api, method as GlyphArtRpcMethod, args ?? []);
+      if (pending instanceof Promise) {
+        // Captures wait for on-demand assets (ADR-007): reply when they settle. Everything else stays synchronous.
+        void pending.then(
+          (result) => reply({ type: resultType, id, ok: true, result }),
+          (err: unknown) => {
+            logger.scope('api').warn('RPC call failed', method, err);
+            reply({ type: resultType, id, ok: false, error: err instanceof Error ? err.message : String(err) });
+          }
+        );
+      } else {
+        reply({ type: resultType, id, ok: true, result: pending });
+      }
     } catch (err) {
       logger.scope('api').warn('RPC call failed', method, err);
       reply({

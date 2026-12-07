@@ -29,10 +29,14 @@ import {
   TRAILS_BLEND_FRAG,
   VERT_SHADER,
 } from './shaders';
-import { ThreeModelRenderer } from './ThreeModelRenderer';
+import type { ThreeModelRenderer } from './ThreeModelRenderer';
+import { threeModelModule } from './threeModelLoader';
 import { logger } from '../utils/logger';
 
 const log = logger.scope('engine');
+
+/** Label of the default sculpture; must equal SCULPTURE_LABELS.cyber_humanoid (unit-tested). */
+export const DEFAULT_MODEL_LABEL = 'Cyber Humanoid (Built-in 3D)';
 
 const SLIDER_DEFINE_RE =
   /^(\s*)#define\s+([A-Za-z_][A-Za-z0-9_]*)\s+([-+]?(?:\d+\.?\d*|\.\d+))\s*\/\/\s*@slider\b(.*)$/;
@@ -159,6 +163,9 @@ export class AsciiWebGLEngine {
   private hasUploadedMedia = false;
 
   private threeRenderer: ThreeModelRenderer | null = null;
+  private threeRequest: Promise<ThreeModelRenderer | null> | null = null;
+  private threeLoadFailed = false;
+  private disposed = false;
   private sceneObjects3D: SceneObject3D[] = [];
   private currentBuiltInSculpture: BuiltInSculptureId | null = null;
   public readonly audioEngine: AudioReactiveEngine;
@@ -730,32 +737,83 @@ export class AsciiWebGLEngine {
     this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, txtCanvas);
   }
 
-  private ensureThreeRenderer(): ThreeModelRenderer {
-    if (!this.threeRenderer) {
-      this.threeRenderer = new ThreeModelRenderer(768, 768);
-      if (this.config.builtInSculpture && this.config.builtInSculpture !== 'cyber_humanoid') {
-        (this.threeRenderer as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(
-          this.config.builtInSculpture
-        );
-      }
-      this.currentBuiltInSculpture = this.config.builtInSculpture ?? 'cyber_humanoid';
-      if (this.sceneObjects3D.length > 0) {
-        this.threeRenderer.syncSceneObjects(this.sceneObjects3D);
-      }
+  /**
+   * Returns the 3D renderer, or null while the on-demand `vendor-3d` chunk is still downloading
+   * (the load is started here; the engine re-renders as soon as it is ready).
+   */
+  private ensureThreeRenderer(): ThreeModelRenderer | null {
+    if (this.threeRenderer) return this.threeRenderer;
+    const Ctor = threeModelModule.get();
+    if (!Ctor) {
+      void this.requestThreeRenderer();
+      return null;
+    }
+    this.threeRenderer = new Ctor(768, 768);
+    if (this.config.builtInSculpture && this.config.builtInSculpture !== 'cyber_humanoid') {
+      (this.threeRenderer as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(
+        this.config.builtInSculpture
+      );
+    }
+    this.currentBuiltInSculpture = this.config.builtInSculpture ?? 'cyber_humanoid';
+    if (this.sceneObjects3D.length > 0) {
+      this.threeRenderer.syncSceneObjects(this.sceneObjects3D);
     }
     return this.threeRenderer;
   }
 
+  private requestThreeRenderer(): Promise<ThreeModelRenderer | null> {
+    if (this.threeRenderer) return Promise.resolve(this.threeRenderer);
+    if (this.threeLoadFailed || this.disposed) return Promise.resolve(null);
+    if (!this.threeRequest) {
+      this.threeRequest = threeModelModule.load().then(
+        () => {
+          this.threeRequest = null;
+          if (this.disposed) return null;
+          const tr = this.ensureThreeRenderer();
+          this.markDirty();
+          return tr;
+        },
+        (err: unknown) => {
+          this.threeRequest = null;
+          this.threeLoadFailed = true; // no retry on every frame; updateConfig re-arms it
+          log.error('3D engine chunk failed to load', err);
+          return null;
+        }
+      );
+    }
+    return this.threeRequest;
+  }
+
+  /**
+   * Resolves once every on-demand asset the current config needs is ready (today: the 3D engine
+   * chunk for `model_3d`, on the base scene or any active layer). Await it before any export, bake
+   * or capture so the first frames are not rendered without the 3D layer (ADR-007). Resolves
+   * immediately when nothing is needed; rejects if the chunk cannot be loaded (never continues silently).
+   */
+  public async whenAssetsReady(): Promise<void> {
+    const needs3D =
+      this.config.scene === 'model_3d' ||
+      this.getActiveOverlayLayers().some((layer) => layer.scene === 'model_3d');
+    if (!needs3D || this.threeRenderer) return;
+    this.threeLoadFailed = false; // an explicit export retries a previously failed load
+    const tr = await this.requestThreeRenderer();
+    if (!tr && !this.disposed) throw new Error('3D engine is not available: cannot render the 3D scene.');
+  }
+
   public setBuiltInSculpture(id: BuiltInSculptureId): void {
-    const tr = this.ensureThreeRenderer();
     this.config.builtInSculpture = id;
-    this.currentBuiltInSculpture = id;
-    (tr as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(id);
+    // Without a renderer yet, the sculpture is applied from config when the renderer is created.
+    if (this.threeRenderer) {
+      this.currentBuiltInSculpture = id;
+      (this.threeRenderer as unknown as ExtendedThreeModelRenderer).setBuiltInSculpture?.(id);
+    }
     this.markDirty();
   }
 
   public async load3DModel(file: File): Promise<{ name: string; clips: string[] }> {
-    const tr = this.ensureThreeRenderer();
+    this.threeLoadFailed = false;
+    const tr = await this.requestThreeRenderer();
+    if (!tr) throw new Error('3D engine is not available.');
     try {
       const name = await tr.loadModelFile(file);
       return { name, clips: tr.getAnimationClipNames() };
@@ -768,7 +826,9 @@ export class AsciiWebGLEngine {
     url: string,
     label?: string
   ): Promise<{ name: string; clips: string[] }> {
-    const tr = this.ensureThreeRenderer();
+    this.threeLoadFailed = false;
+    const tr = await this.requestThreeRenderer();
+    if (!tr) throw new Error('3D engine is not available.');
     const ext = tr as unknown as ExtendedThreeModelRenderer;
     if (typeof ext.loadModelFromUrl !== 'function') {
       throw new Error('URL 3D model loading is not available on ThreeModelRenderer.');
@@ -837,11 +897,12 @@ export class AsciiWebGLEngine {
   }
 
   public reset3DModel(): { name: string; clips: string[] } {
-    const tr = this.ensureThreeRenderer();
-    tr.resetToDefaultHumanoid();
     this.currentBuiltInSculpture = 'cyber_humanoid';
     this.markDirty();
-    return { name: tr.modelName, clips: tr.getAnimationClipNames() };
+    // Nothing loaded yet means nothing to reset: a new renderer starts as the default humanoid.
+    if (!this.threeRenderer) return { name: DEFAULT_MODEL_LABEL, clips: [] };
+    this.threeRenderer.resetToDefaultHumanoid();
+    return { name: this.threeRenderer.modelName, clips: this.threeRenderer.getAnimationClipNames() };
   }
 
   public selectAnimationClip(index: number) {
@@ -934,6 +995,7 @@ export class AsciiWebGLEngine {
       next.scene === 'model_3d' ||
       activeLayers.some((layer) => layer.scene === 'model_3d')
     ) {
+      this.threeLoadFailed = false;
       this.ensureThreeRenderer();
     }
 
@@ -1059,6 +1121,7 @@ export class AsciiWebGLEngine {
   }
 
   public dispose() {
+    this.disposed = true;
     this.stop();
     this.canvas.removeEventListener('webglcontextlost', this.handleContextLost, false);
     this.canvas.removeEventListener('webglcontextrestored', this.handleContextRestored, false);
