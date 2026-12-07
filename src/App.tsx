@@ -248,7 +248,7 @@ export default function App() {
   // Last COMMITTED config, read by handlers that build nested patches ({ ...cur.pose, ... }).
   // Deliberately not `stores.config.store.getState()`: several API calls in one tick (Copilot,
   // relay batches) must keep reading the committed config, as pinned by
-  // config_import_paths.characterization.test.tsx. Switching is a behaviour change (TD-030).
+  // config_import_paths.characterization.test.tsx. Switching is a behaviour change (TD-032).
   const configRef = useRef<StudioConfig>(config);
   useEffect(() => {
     configRef.current = config;

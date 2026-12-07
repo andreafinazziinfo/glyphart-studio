@@ -29,11 +29,11 @@
 - **Fatto**: slice `telemetry` (`src/state/telemetryStore.ts`): il motore riceve i setter stabili; si abbonano solo il badge FPS dell'header, `LiveTelemetryHud` e la command palette quando e aperta (selettore condizionale in `App`); `getState()` dell'API legge lo store al momento. Ri-render di `App` durante il playback: 4,0/s -> 0/s.
 - **Prima** del refactor: 45 test di caratterizzazione sui 5 ingressi (`config_import_paths.characterization.test.tsx`), mai aggiornati nel PR.
 - **Scostamenti dal piano**:
-  - `configRef` **non** sparisce: resta lo specchio del config *committed* usato dagli handler per le patch annidate. Sostituirlo con `getState()` cambierebbe il risultato di piu chiamate nello stesso tick (Copilot, relay), come mostra il test "nested merges in ONE tick": e un bug esistente (TD-030) da correggere in una PR dedicata, non dentro un refactor.
+  - `configRef` **non** sparisce: resta lo specchio del config *committed* usato dagli handler per le patch annidate. Sostituirlo con `getState()` cambierebbe il risultato di piu chiamate nello stesso tick (Copilot, relay), come mostra il test "nested merges in ONE tick": e un bug esistente (TD-032) da correggere in una PR dedicata, non dentro un refactor.
   - L'effetto `engine.updateConfig(config)` **resta** un `useEffect` di `App` (nessun subscribe diretto): `App` deve comunque ri-renderizzare quando cambia il config, e il subscribe diretto cambierebbe il momento in cui il motore riceve il config rispetto al commit React. Da rivalutare quando `App` non leggera piu il config intero.
   - La cronologia usa come base l'ultimo stato dello store invece del config *committed*: differisce solo se nello stesso tick un aggiornamento senza cronologia precede uno con cronologia (prima il passo di undo non includeva il primo).
   - Trade-off gia noto (sopra) ora esteso al config: gli aggiornamenti dello store sono resi in lane sync; fuori dagli handler (rAF della timeline, mocap) il motore puo ricevere il config un frame prima di quanto avveniva con `useState`. Gli export non ne dipendono (il baking chiama il motore direttamente).
-- **Prossimi**: `audioLevel` (ogni 3 frame con audio attivo, ancora in `App`), media/webcam, audio, MIDI, timeline; poi TD-030.
+- **Prossimi**: `audioLevel` (ogni 3 frame con audio attivo, ancora in `App`), media/webcam, audio, MIDI, timeline; poi TD-032.
 
 ## Alternative scartate
 

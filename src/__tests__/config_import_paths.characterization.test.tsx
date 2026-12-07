@@ -181,7 +181,7 @@ function hostileConfig(): Record<string, unknown> {
 }
 
 // Complete keyframe values: a keyframe without `colors` crashes MultiTrackTimeline (pre-existing,
-// see TECHNICAL_DEBT_LEDGER TD-029), so the fixtures stay on the supported shape.
+// see TECHNICAL_DEBT_LEDGER TD-031), so the fixtures stay on the supported shape.
 function keyframeValues(speed: number) {
   return {
     speed, intensity: 1, scale: 1, cellSize: 8, bloom: 0.5, trails: 0.2, glitch: 0, rgbSplit: 0.1,
