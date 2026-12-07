@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
-import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin';
+import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin.ts';
 
 const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i;
 
