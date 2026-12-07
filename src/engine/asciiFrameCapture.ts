@@ -226,3 +226,78 @@ export function buildHalftoneSvg(input: AsciiCaptureInput, glow: SvgGlow): strin
 
   return wrapDotSvg(sqCols * cellDim, sqRows * cellDim, glow, bgRects, dots);
 }
+
+// ---------------------------------------------------------------------------
+// Styles 2 & 3: Pixel Mosaic and Atkinson 4x4 ordered-threshold dither
+// ---------------------------------------------------------------------------
+
+/** Atkinson tile fill, or null when the cell falls under its Bayer threshold. */
+function atkinsonTileFill(
+  input: AsciiCaptureInput,
+  shaped: number,
+  lum: number,
+  off: number,
+  c: number,
+  r: number
+): string | null {
+  const thresh = bayer4(c, r) * 0.88 + 0.06;
+  const atkLum = smoothstep(0.06, 0.94, shaped);
+  if (atkLum < thresh) return null;
+
+  if (input.config.colorMode === 'palette') {
+    const [, c1, , c3] = input.palette;
+    const f = smoothstep(0.22, 0.92, shaped);
+    const ar = Math.round((c1[0] + (c3[0] - c1[0]) * f) * 255);
+    const ag = Math.round((c1[1] + (c3[1] - c1[1]) * f) * 255);
+    const ab = Math.round((c1[2] + (c3[2] - c1[2]) * f) * 255);
+    return `rgb(${ar},${ag},${ab})`;
+  }
+  const { pixels } = input;
+  const rgb = resolveCellRgb(input, shaped, lum, pixels[off], pixels[off + 1], pixels[off + 2]);
+  return rgbStr(rgb, 1.12);
+}
+
+/** Pixel mosaic / Atkinson dither: crisp vector <rect> tiles. */
+export function buildTileSvg(input: AsciiCaptureInput, glow: SvgGlow, isAtkinson: boolean): string {
+  const { pixels, width, height, viewW, viewH, cellPx, config } = input;
+  const stepPx = isAtkinson ? Math.max(4, Math.round(cellPx * 0.55)) : cellPx;
+  const tileDim = isAtkinson ? 8 : 10;
+  const sqCols = Math.max(32, Math.min(isAtkinson ? 160 : 140, Math.floor(viewW / stepPx)));
+  const sqRows = Math.max(18, Math.min(isAtkinson ? 120 : 100, Math.floor(viewH / stepPx)));
+  const svgW = sqCols * tileDim;
+  const svgH = sqRows * tileDim;
+  const c0 = input.palette[0];
+  const bgStyle =
+    isAtkinson && config.ansiBg && config.colorMode === 'palette'
+      ? `rgb(${Math.round(c0[0] * 0.34 * 255)},${Math.round(c0[1] * 0.34 * 255)},${Math.round(c0[2] * 0.34 * 255)})`
+      : '#000';
+  const rects: string[] = [];
+
+  for (let r = 0; r < sqRows; r++) {
+    const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / sqRows) * height));
+    for (let c = 0; c < sqCols; c++) {
+      const px = Math.min(width - 1, Math.floor(((c + 0.5) / sqCols) * width));
+      const off = (py * width + px) * 4;
+      const lum = lumaAt(pixels, off);
+      if (!config.invert && lum < 0.014) continue;
+
+      const shaped = computeShaped(config, lum, c, r, !isAtkinson);
+      if (shaped < 0.015) continue;
+
+      let fill: string | null;
+      if (isAtkinson) {
+        fill = atkinsonTileFill(input, shaped, lum, off, c, r);
+        if (fill === null) continue;
+      } else {
+        const rgb = resolveCellRgb(input, shaped, lum, pixels[off], pixels[off + 1], pixels[off + 2]);
+        fill = rgbStr(rgb, 0.18 + 0.96 * shaped);
+      }
+
+      rects.push(
+        `<rect x="${c * tileDim}" y="${r * tileDim}" width="${tileDim}" height="${tileDim}" fill="${fill}"/>`
+      );
+    }
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${bgStyle}">${glow.defs}<g shape-rendering="crispEdges"${glow.attr}>${rects.join('')}</g></svg>`;
+}
