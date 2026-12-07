@@ -1,0 +1,138 @@
+name: npm bootstrap
+
+# ONE-TIME workflow to publish the FIRST version of @glyphart/player and
+# @glyphart/mcp-bridge without a PC. npm Trusted Publishing (OIDC) cannot create
+# a package that does not exist yet, so the very first publish uses a short-lived
+# granular npm token stored as the environment secret NPM_BOOTSTRAP_TOKEN.
+#
+# Safety: manual only, environment `npm` (required reviewer), dry-run by default,
+# skips packages/versions already on the registry, token never echoed and the
+# temporary .npmrc is always removed. Provenance works with token + id-token.
+#
+# Alternative: npm "staged publishing" can create new packages with a granular,
+# stage-only token (GitHub changelog 2026-10-02) and you then approve the stage on
+# npmjs.com. Use it instead of this workflow if you prefer not to give a token
+# publish rights. After the first publish, switch to Trusted Publishing and use
+# release-npm.yml (see LOCAL_ACTIONS.md), then delete the token and the secret.
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: 'Which package to publish for the first time'
+        required: true
+        type: choice
+        options:
+          - player
+          - mcp-bridge
+          - both
+        default: both
+      dry_run:
+        description: 'Dry run (npm publish --dry-run). Set to false for the real publish.'
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: First publish to npm
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # needed for --provenance
+    env:
+      PACKAGE: ${{ github.event.inputs.package }}
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Upgrade npm (provenance needs a recent npm)
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and verify packages
+        run: |
+          set -euo pipefail
+          if [ "$PACKAGE" = "player" ] || [ "$PACKAGE" = "both" ]; then npm run build:player; fi
+          if [ "$PACKAGE" = "mcp-bridge" ] || [ "$PACKAGE" = "both" ]; then
+            node --check packages/mcp-bridge/server.mjs
+            node --check packages/mcp-bridge/live-relay.mjs
+            node --check packages/mcp-bridge/cli-render.mjs
+          fi
+
+      - name: Configure npm auth (temporary .npmrc, token never printed)
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        env:
+          NPM_BOOTSTRAP_TOKEN: ${{ secrets.NPM_BOOTSTRAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${NPM_BOOTSTRAP_TOKEN:-}" ]; then
+            echo "::error::Secret NPM_BOOTSTRAP_TOKEN is missing in environment 'npm' (see LOCAL_ACTIONS.md)"; exit 1
+          fi
+          echo "::add-mask::$NPM_BOOTSTRAP_TOKEN"
+          npm config set "//registry.npmjs.org/:_authToken" "$NPM_BOOTSTRAP_TOKEN" --location=project
+          npm whoami
+
+      - name: Publish (skips what is already on the registry)
+        run: |
+          set -euo pipefail
+          case "$PACKAGE" in
+            player) DIRS="packages/player" ;;
+            mcp-bridge) DIRS="packages/mcp-bridge" ;;
+            both) DIRS="packages/player packages/mcp-bridge" ;;
+            *) echo "::error::Unknown package '$PACKAGE'"; exit 1 ;;
+          esac
+          for DIR in $DIRS; do
+            NAME="$(node -p "require('./$DIR/package.json').name")"
+            VERSION="$(node -p "require('./$DIR/package.json').version")"
+            echo "== $NAME@$VERSION =="
+            if npm view "$NAME@$VERSION" version >/dev/null 2>&1; then
+              echo "::warning::$NAME@$VERSION is already on the registry: skipped."
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              (cd "$DIR" && npm publish --access public --dry-run)
+            else
+              (cd "$DIR" && npm publish --access public --provenance)
+            fi
+          done
+
+      - name: Remove temporary npm credentials
+        if: always()
+        run: rm -f .npmrc "$HOME/.npmrc"
+
+      - name: Next steps
+        if: always()
+        run: |
+          {
+            echo "## npm bootstrap finished (dry_run=$DRY_RUN, package=$PACKAGE)"
+            echo
+            echo "If this was a real publish, now:"
+            echo "1. npmjs.com -> each package -> Settings -> Trusted Publisher (GitHub Actions: andreafinazziinfo / glyphart-studio / release-npm.yml / environment npm)."
+            echo "2. Same page: Require 2FA and disallow tokens."
+            echo "3. npmjs.com -> Access Tokens: delete the bootstrap token."
+            echo "4. GitHub -> Settings -> Environments -> npm: delete the secret NPM_BOOTSTRAP_TOKEN."
+            echo
+            echo "Details: LOCAL_ACTIONS.md"
+          } >> "$GITHUB_STEP_SUMMARY"
