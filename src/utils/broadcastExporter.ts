@@ -33,7 +33,7 @@ export interface AnimatedGifExportOptions {
   fps: number;
   width?: number;
   /**
-   * 1-bit transparency (ADR-010): `canvas` must carry straight alpha (the engine's transparent
+   * 1-bit transparency (ADR-011): `canvas` must carry straight alpha (the engine's transparent
    * export canvas). Pixels with alpha < 50% use a reserved transparent palette index.
    */
   transparent?: boolean;
@@ -469,7 +469,7 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
 /**
  * Deterministically steps the transparent export canvas frame-by-frame and encodes a WebM with an
- * alpha channel (VP9, falling back to VP8) through `mediabunny` `alpha: 'keep'` (ADR-010): mediabunny encodes the alpha plane with a second
+ * alpha channel (VP9, falling back to VP8) through `mediabunny` `alpha: 'keep'` (ADR-011): mediabunny encodes the alpha plane with a second
  * encoder and muxes it as WebM BlockAdditions, so native WebCodecs alpha support is not required.
  * Video only: the alpha WebM is meant for compositing, audio stays in the MP4 path.
  */

@@ -1144,7 +1144,7 @@ export default function App() {
       const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio, options);
       try {
         const blob = await exportAnimatedGif({
-          // Transparent (ADR-010): frames come from the engine's straight-alpha export canvas.
+          // Transparent (ADR-011): frames come from the engine's straight-alpha export canvas.
           canvas: transparent ? engine.prepareTransparentExport() : canvas,
           stepFrame,
           durationSec,
@@ -1201,7 +1201,7 @@ export default function App() {
     [config.scene, createTimelineBakedStep, extractOfflineAudioForExport]
   );
 
-  // WebM VP9/VP8 with alpha (ADR-010): always transparent, video only.
+  // WebM VP9/VP8 with alpha (ADR-011): always transparent, video only.
   const handleExportWebmAlpha = useCallback(
     async (durationSec: number, fpsVal: number, onProgress: (p: number) => void, signal: AbortSignal) => {
       const engine = engineRef.current;

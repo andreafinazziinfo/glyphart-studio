@@ -421,7 +421,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
     uninstall();
   });
 
-  it('capturePng / captureSvg accept an optional { transparent: true } (API 5.6.0, ADR-010), backwards compatible', () => {
+  it('capturePng / captureSvg accept an optional { transparent: true } (API 5.6.0, ADR-011), backwards compatible', () => {
     const { hooks } = createStudioHarness();
     const capturePng = vi.fn(hooks.capturePng);
     const captureSvg = vi.fn(hooks.captureSvg);

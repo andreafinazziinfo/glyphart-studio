@@ -10,7 +10,7 @@
  *  - ASCII_POST_FRAG: Multi-Style GPU Renderer (ASCII HD 64, Halftone Dots, Pixel/Mosaic,
  *                     Atkinson Dither, Braille 2x4 Matrix) + Sobel Edge + RGB Split + Glitch
  *                     + ANSI Dual-Color + Unreal Bloom + CRT + Vignette + Split-View
- *  - ASCII_POST_ALPHA_FRAG: transparent-background variant of ASCII_POST_FRAG (exports, ADR-010)
+ *  - ASCII_POST_ALPHA_FRAG: transparent-background variant of ASCII_POST_FRAG (exports, ADR-011)
  *  - buildCustomGlslFragmentShader: Shadertoy-compatible Live GLSL wrapper with exact lineOffset
  */
 
@@ -848,7 +848,7 @@ export const ASCII_POST_FRAG = `
 
 /**
  * Exact-match source edits that turn ASCII_POST_FRAG into its transparent-background variant
- * (ADR-010). Kept as replacements of the opaque source, not a second copy, so the two shaders
+ * (ADR-011). Kept as replacements of the opaque source, not a second copy, so the two shaders
  * cannot drift apart; `deriveTransparentMasterShader` fails loudly if a needle stops matching.
  *
  * Alpha model (premultiplied, GLSL ES 1.00 only):
@@ -896,7 +896,7 @@ export function deriveTransparentMasterShader(opaqueSource: string): string {
 }
 
 /**
- * ASCII_POST_FRAG with a transparent background (ADR-010). Compiled lazily, only when an export
+ * ASCII_POST_FRAG with a transparent background (ADR-011). Compiled lazily, only when an export
  * asks for transparency: the opaque program and its source stay untouched.
  */
 export const ASCII_POST_ALPHA_FRAG = deriveTransparentMasterShader(ASCII_POST_FRAG);

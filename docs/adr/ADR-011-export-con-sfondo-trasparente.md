@@ -1,4 +1,4 @@
-# ADR-010: Export con sfondo trasparente (alpha)
+# ADR-011: Export con sfondo trasparente (alpha)
 
 **Stato**: Accettato
 **Data**: 2026-12-07

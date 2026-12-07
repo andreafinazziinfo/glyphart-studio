@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Transparent-background exports (ADR-010): shader derivation, alpha readback, option parsing,
+ * Transparent-background exports (ADR-011): shader derivation, alpha readback, option parsing,
  * WebM-alpha feature detection, GIF 1-bit transparency and the WebM alpha exporter.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -71,7 +71,7 @@ function alphaModel(rgb: [number, number, number], coverage: number) {
   return Math.max(Math.min(1, Math.max(0, coverage)), Math.max(...rgb));
 }
 
-describe('alpha model invariants (ADR-010)', () => {
+describe('alpha model invariants (ADR-011)', () => {
   it('is a valid premultiplied colour and reproduces the opaque frame over black', () => {
     const samples: [[number, number, number], number][] = [
       [[0, 0, 0], 0], // background

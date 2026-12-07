@@ -1,5 +1,5 @@
 /**
- * Readback helpers for the transparent-background export pass (ADR-010).
+ * Readback helpers for the transparent-background export pass (ADR-011).
  *
  * The transparent master pass writes PREMULTIPLIED RGBA (rgb <= alpha) into an RGBA8 target;
  * `gl.readPixels` returns it bottom-up. Canvas 2D `ImageData` wants STRAIGHT (non-premultiplied)

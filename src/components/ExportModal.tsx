@@ -74,7 +74,7 @@ interface ExportModalProps {
     signal: AbortSignal,
     options?: ExportFrameOptions
   ) => Promise<void>;
-  /** WebM VP9/VP8 with an alpha channel (ADR-010); the button only shows with "Sfondo trasparente". */
+  /** WebM VP9/VP8 with an alpha channel (ADR-011); the button only shows with "Sfondo trasparente". */
   onExportWebmAlpha?: (
     durationSec: number,
     fps: number,
@@ -145,7 +145,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [exportDuration, setExportDuration] = useState<number>(4);
   const [exportFps, setExportFps] = useState<number>(30);
   const [busyKind, setBusyKind] = useState<OfflineExportKind | null>(null);
-  // "Sfondo trasparente" (ADR-010): opt-in, off by default so every export stays as before.
+  // "Sfondo trasparente" (ADR-011): opt-in, off by default so every export stays as before.
   const [transparent, setTransparent] = useState(false);
   const [webmAlpha, setWebmAlpha] = useState<WebmAlphaStatus>('checking');
   const frameOptions: ExportFrameOptions | undefined = transparent ? { transparent: true } : undefined;
@@ -294,7 +294,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       if (kind === 'mp4') {
         await onExportMp4(exportDuration, exportFps, setProgress, controller.signal);
       } else if (kind === 'gif') {
-        // Opaque exports keep the exact pre-ADR-010 call; options are passed only when opted in.
+        // Opaque exports keep the exact pre-ADR-011 call; options are passed only when opted in.
         const gifArgs = [exportDuration, Math.min(exportFps, 24), setProgress, controller.signal] as const;
         await (frameOptions ? onExportGif(...gifArgs, frameOptions) : onExportGif(...gifArgs));
       } else if (kind === 'zip' && onExportPngZip) {

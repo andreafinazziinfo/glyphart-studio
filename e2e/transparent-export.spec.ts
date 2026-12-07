@@ -4,7 +4,7 @@ import { callApi, expectState, openStudio } from './helpers/studio';
 import { PNG_SIGNATURE } from './helpers/formats';
 
 /**
- * Transparent-background exports (ADR-010) on real WebGL (SwiftShader).
+ * Transparent-background exports (ADR-011) on real WebGL (SwiftShader).
  * Scene: a custom GLSL disc in the centre on pure black, no bloom/glow/trails, so the corners are
  * background (alpha must be 0) and the centre holds glyphs (alpha must be > 0).
  */
@@ -76,7 +76,7 @@ async function alphaStats(page: Page, dataUrl: string): Promise<AlphaStats> {
   }, dataUrl);
 }
 
-test.describe('transparent background exports (ADR-010)', () => {
+test.describe('transparent background exports (ADR-011)', () => {
   test('API capturePng({ transparent: true }): corners alpha 0, glyph pixels alpha > 0; default stays opaque', async ({ page }) => {
     await prepareDisc(page);
     const opaque = await callApi<string>(page, 'capturePng');

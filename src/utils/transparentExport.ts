@@ -3,7 +3,7 @@ import { logger } from './logger';
 const log = logger.scope('export');
 
 /**
- * Transparent-background exports (ADR-010): shared option type, format capability table,
+ * Transparent-background exports (ADR-011): shared option type, format capability table,
  * WebM-alpha feature detection and the 1-bit GIF transparency indexer.
  */
 

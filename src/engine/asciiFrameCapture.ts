@@ -28,7 +28,7 @@ export interface AsciiCaptureInput {
   palette: readonly [Rgb, Rgb, Rgb, Rgb];
   config: StudioConfig;
   /**
-   * Transparent export (ADR-010): no page background on the <svg>. Per-cell ANSI background
+   * Transparent export (ADR-011): no page background on the <svg>. Per-cell ANSI background
    * rects stay (they are part of the artwork when `ansiBg` is on). Default false: unchanged output.
    */
   transparent?: boolean;

@@ -13,4 +13,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-007](./ADR-007-lazy-loading-3d-e-decoder-draco-unico.md) | Chunk 3D su richiesta e decoder Draco unico |
 | [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) | Store esterni per slice al posto dei `useState` di `App.tsx` |
 | [ADR-009](./ADR-009-encoder-export-caricati-su-richiesta.md) | Encoder degli export (mediabunny, gifenc) caricati su richiesta |
-| [ADR-010](./ADR-010-export-con-sfondo-trasparente.md) | Export con sfondo trasparente (alpha) |
+| [ADR-011](./ADR-011-export-con-sfondo-trasparente.md) | Export con sfondo trasparente (alpha) |

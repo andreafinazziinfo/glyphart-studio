@@ -413,7 +413,7 @@ export class Fake2D {
   createImageData(w: number, h: number) {
     return { data: new Uint8ClampedArray(w * h * 4), width: w, height: h };
   }
-  /** Last image written with putImageData (transparent export readback, ADR-010). */
+  /** Last image written with putImageData (transparent export readback, ADR-011). */
   lastPut: { data: Uint8ClampedArray; width: number; height: number } | null = null;
   putImageData(img: { data: Uint8ClampedArray; width: number; height: number }) {
     this.lastPut = img;

@@ -140,7 +140,7 @@ export class AsciiWebGLEngine {
   private bloomProg: WebGLProgram | null = null;
   private asciiProg: WebGLProgram | null = null;
   private customShaderProg: WebGLProgram | null = null;
-  // Transparent-background export pass (ADR-010): created lazily on the first transparent export,
+  // Transparent-background export pass (ADR-011): created lazily on the first transparent export,
   // never touched by the live loop or by opaque exports.
   private asciiAlphaProg: WebGLProgram | null = null;
   private alphaFBO: FBO | null = null;
@@ -1146,7 +1146,7 @@ export class AsciiWebGLEngine {
   /**
    * Deterministic offline frame render for frame-accurate MP4/GIF Broadcast Export.
    * With `{ transparent: true }` the frame goes to the transparent export canvas
-   * (`prepareTransparentExport`) instead of the visible canvas (ADR-010).
+   * (`prepareTransparentExport`) instead of the visible canvas (ADR-011).
    */
   public renderDeterministicFrame(dt: number, options?: ExportFrameOptions) {
     if (options?.transparent) {
@@ -1159,7 +1159,7 @@ export class AsciiWebGLEngine {
   }
 
   /**
-   * Readies the transparent export pass (ADR-010) and returns the 2D canvas every transparent
+   * Readies the transparent export pass (ADR-011) and returns the 2D canvas every transparent
    * frame is copied to, sized like the WebGL canvas. Exporters read frames from it.
    * Throws when the GPU cannot provide the RGBA8 target or the shader does not compile.
    */
@@ -1861,7 +1861,7 @@ export class AsciiWebGLEngine {
    */
   private renderMasterPass(sceneTex: WebGLTexture, bloomTex: WebGLTexture, effectiveTime: number): void {
     const gl = this.gl!;
-    // Transparent export (ADR-010): same uniforms, alpha program, RGBA8 target. Live/opaque: unchanged.
+    // Transparent export (ADR-011): same uniforms, alpha program, RGBA8 target. Live/opaque: unchanged.
     const alphaTarget = this.alphaPassActive ? this.alphaFBO : null;
     const prog = alphaTarget ? this.asciiAlphaProg! : this.asciiProg!;
     const fx = this.frameFx;

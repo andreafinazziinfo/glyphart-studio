@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Transparent-background export pass (ADR-010) on the recording fake WebGL2.
+ * Transparent-background export pass (ADR-011) on the recording fake WebGL2.
  * NEW snapshots for the alpha variant live in their own file: the opaque characterization
  * snapshots (AsciiWebGLEngine.characterization.test.ts.snap) must stay byte-identical.
  */
@@ -52,7 +52,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('transparent export pass (ADR-010)', () => {
+describe('transparent export pass (ADR-011)', () => {
   it('is opt-in: construction and opaque frames never compile the alpha program', () => {
     const { engine: e } = make();
     e.renderDeterministicFrame(1 / 30);

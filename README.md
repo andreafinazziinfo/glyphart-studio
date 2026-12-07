@@ -177,7 +177,7 @@ Press **`Cmd/Ctrl + E`** (or click **Esporta**) to access all **6 professional e
 
 1. **`MP4 / GIF / ZIP / PNG` (Broadcast Offline & Live):**
    - **Frame-Accurate Offline Render (Zero Frame Drop):** Deterministically steps the GPU engine, Independent-Track Timeline keyframes, and **Baked Offline Audio FFT** frame-by-frame to export **H.264 MP4 (with muxed AAC/Opus audio via `mediabunny` WebCodecs)**, **Animated GIF (`gifenc`)**, or **Lossless PNG Sequence `.zip`** (pure TypeScript PKZIP + CRC-32).
-   - **Transparent background ("Sfondo trasparente"):** PNG snapshot, PNG Sequence `.zip` and SVG with alpha, **WebM with alpha (VP9/VP8 via WebCodecs, when the browser supports it)** and GIF with 1-bit transparency, ready to composite over video, slides or web pages. MP4/H.264 has no alpha channel, so it is disabled while the option is on ([ADR-010](./docs/adr/ADR-010-export-con-sfondo-trasparente.md)).
+   - **Transparent background ("Sfondo trasparente"):** PNG snapshot, PNG Sequence `.zip` and SVG with alpha, **WebM with alpha (VP9/VP8 via WebCodecs, when the browser supports it)** and GIF with 1-bit transparency, ready to composite over video, slides or web pages. MP4/H.264 has no alpha channel, so it is disabled while the option is on ([ADR-011](./docs/adr/ADR-011-export-con-sfondo-trasparente.md)).
    - **Live 60 FPS WebM REC:** Record real-time camera orbits, mouse interactions, and live audio/MIDI performances.
    - **Instant Stills:** High-res **PNG Snapshot**, scalable **Vector SVG** (custom font, Sobel edges, SVG glow filter), and pure **ASCII `.txt`**.
 2. **`ANSI 24-Bit (.ans / .sh)`:** Export TrueColor 24-bit ANSI art for terminals (`cat art.ans`) or a **self-playing executable Bash animation script (`.sh`)**.

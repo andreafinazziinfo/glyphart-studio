@@ -180,9 +180,9 @@ export interface GlyphArtPublicApi {
   setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
   loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
   exportGlyphProject(): GlyphProjectFile;
-  /** `{ transparent: true }` (API 5.6.0, ADR-010): background as alpha = 0. Omit for the opaque frame. */
+  /** `{ transparent: true }` (API 5.6.0, ADR-011): background as alpha = 0. Omit for the opaque frame. */
   capturePng(options?: ExportFrameOptions): MaybePromise<string | null>;
-  /** `{ transparent: true }` (API 5.6.0, ADR-010): no page background on the <svg>. */
+  /** `{ transparent: true }` (API 5.6.0, ADR-011): no page background on the <svg>. */
   captureSvg(options?: ExportFrameOptions): MaybePromise<string | null>;
   captureTxt(): MaybePromise<string | null>;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>;
