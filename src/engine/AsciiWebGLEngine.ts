@@ -1373,28 +1373,8 @@ export class AsciiWebGLEngine {
     passes++;
 
     // PASS 3: Dual-Pass Separable Unreal Bloom (Extract+H -> V)
-    const b0 = this.bloomFBOs[0]!;
-    const b1 = this.bloomFBOs[1]!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, b0.framebuffer);
-    gl.viewport(0, 0, b0.width, b0.height);
-    gl.useProgram(this.bloomProg);
-    this.bindQuad(this.bloomProg);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, finalSceneTex);
-    gl.uniform1i(this.uLoc(this.bloomProg, 'u_tex'), 0);
-    gl.uniform2f(this.uLoc(this.bloomProg, 'u_dir'), 1.8 / b0.width, 0.0);
-    gl.uniform1f(this.uLoc(this.bloomProg, 'u_extract'), 1.0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    passes++;
-
-    gl.bindFramebuffer(gl.FRAMEBUFFER, b1.framebuffer);
-    gl.viewport(0, 0, b1.width, b1.height);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, b0.texture);
-    gl.uniform2f(this.uLoc(this.bloomProg, 'u_dir'), 0.0, 1.8 / b1.height);
-    gl.uniform1f(this.uLoc(this.bloomProg, 'u_extract'), 0.0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    passes++;
+    const bloomTex = this.renderBloomPasses(finalSceneTex);
+    passes += 2;
 
     // PASS 4: Master Multi-Style Renderer (ASCII HD 64 / Halftone / Pixel / Atkinson / Braille)
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1406,7 +1386,7 @@ export class AsciiWebGLEngine {
     gl.bindTexture(gl.TEXTURE_2D, finalSceneTex);
     gl.uniform1i(this.uLoc(this.asciiProg, 'u_sceneTex'), 0);
     gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, b1.texture);
+    gl.bindTexture(gl.TEXTURE_2D, bloomTex);
     gl.uniform1i(this.uLoc(this.asciiProg, 'u_bloomTex'), 1);
     gl.activeTexture(gl.TEXTURE2);
     gl.bindTexture(gl.TEXTURE_2D, this.fillAtlasTex);
@@ -1737,6 +1717,36 @@ export class AsciiWebGLEngine {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     this.trailPing = 1 - this.trailPing;
     return this.trailFBOs[this.trailPing]!.texture;
+  }
+
+  /**
+   * PASS 3: dual-pass separable bloom (extract + horizontal into bloomFBOs[0], vertical into
+   * bloomFBOs[1]). Always draws two passes; returns the blurred texture.
+   */
+  private renderBloomPasses(sceneTex: WebGLTexture): WebGLTexture {
+    const gl = this.gl!;
+    const prog = this.bloomProg!;
+    const b0 = this.bloomFBOs[0]!;
+    const b1 = this.bloomFBOs[1]!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b0.framebuffer);
+    gl.viewport(0, 0, b0.width, b0.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_tex'), 0);
+    gl.uniform2f(this.uLoc(prog, 'u_dir'), 1.8 / b0.width, 0.0);
+    gl.uniform1f(this.uLoc(prog, 'u_extract'), 1.0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, b1.framebuffer);
+    gl.viewport(0, 0, b1.width, b1.height);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, b0.texture);
+    gl.uniform2f(this.uLoc(prog, 'u_dir'), 0.0, 1.8 / b1.height);
+    gl.uniform1f(this.uLoc(prog, 'u_extract'), 0.0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return b1.texture;
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
