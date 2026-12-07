@@ -1936,11 +1936,15 @@ export class AsciiWebGLEngine {
     return { cols: targetCols, rows: targetRows, chars, colors, bgColors };
   }
 
-  public captureAsciiFrame(format: 'txt' | 'svg'): string {
+  /**
+   * Reads back the last composited scene (pre-trails, pre-ASCII) as 8-bit RGBA, converting
+   * float targets. Leaves the default framebuffer bound. Null when there is nothing to read.
+   */
+  private readCompositedScenePixels(): { pixels: Uint8Array; width: number; height: number } | null {
     const gl = this.gl;
-    if (this.contextLost || !gl) return '';
+    if (this.contextLost || !gl) return null;
     const sourceFBO = this.lastCompositedFBO ?? this.sceneFBO;
-    if (!sourceFBO) return '';
+    if (!sourceFBO) return null;
 
     const { width, height, framebuffer, isFloat } = sourceFBO;
     const pixels = new Uint8Array(width * height * 4);
@@ -1955,6 +1959,13 @@ export class AsciiWebGLEngine {
       gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { pixels, width, height };
+  }
+
+  public captureAsciiFrame(format: 'txt' | 'svg'): string {
+    const readback = this.readCompositedScenePixels();
+    if (!readback) return '';
+    const { pixels, width, height } = readback;
 
     const viewW = this.canvas.clientWidth || this.canvas.width || 640;
     const viewH = this.canvas.clientHeight || this.canvas.height || 360;
