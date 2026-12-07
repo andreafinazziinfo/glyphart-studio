@@ -8,7 +8,7 @@
 - 2026-12-07: PR #1, #2 e #3 (fix funzionali, governance + release, sicurezza fase 0) sono in `main`. Le voci "ordine di merge" e "test del PR sicurezza" della versione precedente sono chiuse o spostate sotto.
 - 2026-12-07: **non hai il PC**, quindi la parte 1 e pensata per essere fatta *solo dal telefono* (Android: browser + app GitHub). La parte 2 aspetta il PC.
 - I pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` **non sono ancora su npm**; lo scope `glyphart` non e ancora riservato.
-- 2026-12-07: aperte 5 PR del piano, tutte con CI verde, da unire **in quest'ordine**: #5 (rinomina e bug) → #8 (test) → #9 (accessibilita) → #7 (logger) → #6 (questa: PWA e npm). Vedi voce 0.
+- 2026-12-07: PR #5-#10 unite; manca solo la PR di recupero della #6 (voce 0).
 - Ultimo aggiornamento: 2026-12-07
 
 Ogni voce: **perche**, **come**, **come verifico**.
@@ -17,16 +17,16 @@ Ogni voce: **perche**, **come**, **come verifico**.
 
 # Parte 1 — Dal telefono (app GitHub / browser)
 
-## 0. Unisci le PR in ordine e cancella il branch di debug
+## 0. Unisci la PR di recupero e pulisci i branch
 
-- [ ] #5 → #8 → #9 → #7 → #6 unite
-- [ ] Branch `debug/paint-undo-ci` cancellato
+- [ ] PR "PWA e npm su main (recupero di #6)" unita
+- [ ] Branch gia uniti cancellati: `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`
 
-**Perche**: le PR sono impilate, ognuna parte dalla precedente. Unendole in ordine, GitHub sposta da solo la base della successiva su `main`. Il branch `debug/paint-undo-ci` e servito solo a diagnosticare un test in CI; la sessione cloud non puo cancellarlo.
+**Perche**: le PR #5-#10 sono unite; la #6 era finita in un branch intermedio e torna su `main` con la PR di recupero. I branch rimasti non servono piu e la sessione cloud non puo cancellarli.
 
-**Come** (app GitHub): Pull requests → apri la #5 → **Merge pull request** → conferma. Aspetta qualche secondo, poi passa alla #8, e cosi via. Se una PR mostra un conflitto, non risolverlo dal telefono: scrivilo alla prossima sessione. Per il branch: repo → **Branches** → icona cestino accanto a `debug/paint-undo-ci`.
+**Come** (app GitHub): Pull requests → la PR di recupero → **Merge pull request**. Poi repo → **Branches** → cestino accanto a ciascun branch elencato (non `main`).
 
-**Verifica**: tutte e 5 risultano *Merged*; su `main` la CI (Actions) e verde.
+**Verifica**: su `main` esistono `src/pwa/register.ts` e `.github/workflows/npm-bootstrap.yml`; la CI di `main` e verde; in Branches resta solo `main` (piu eventuali branch di Dependabot).
 
 ---
 

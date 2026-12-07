@@ -7,16 +7,8 @@
 ## Stato al 2026-12-07
 
 - **Su `main`**: PR #1 (Node Graph, pausa GPU a riposo con 2 bug corretti), #2 (governance, supply chain, release npm), #3 (sicurezza Fase 0: relay con token e origini, `postMessage`, export senza XSS, CSP).
-- **Aperte, tutte con CI verde, da unire in ordine** (vedi [LOCAL_ACTIONS.md](./LOCAL_ACTIONS.md), voce 0):
-
-| Ordine | PR | Contenuto |
-|---|---|---|
-| 1 | #5 | Rinomina GlyphForge/Plety → GlyphArt con compatibilita, autosave di Paint e Node Graph, avvisi audio, ombre three.js, regex lenta corretta (CodeQL) |
-| 2 | #8 | Test: 288 unit (copertura righe 8,5% → 44%, soglie a cricchetto in CI), golden frame delle 9 scene, suite per sezione, cricchetto axe, E2E in 2 shard, job `update_baselines` |
-| 3 | #9 | Accessibilita: 0 violazioni axe critiche/gravi (erano 79 + 81), dialoghi accessibili, header responsive |
-| 4 | #7 | Logger, nessun errore ignorato, regole lint sulle promise |
-| 5 | #6 | PWA offline, primo publish npm senza PC (`npm bootstrap`), `LOCAL_ACTIONS.md` per telefono |
-
+- **Unite il 2026-12-07**: #5 (rinomina e bug), #8 (test), #9 (accessibilita) e #7 (logger) sono arrivate su `main` tramite la PR di recupero #10, perche erano state unite nei branch intermedi prima che GitHub ne spostasse la base. #6 (PWA, npm bootstrap, `LOCAL_ACTIONS.md` per telefono) arriva su `main` con la PR di recupero successiva alla #10.
+- **Lezione**: con PR impilate, unire una alla volta e aspettare che la base della successiva diventi `main`; meglio ancora evitare le PR impilate.
 - **Voto stimato dopo il merge**: da 5,8 a circa 7,7 (stima, da confermare con il nuovo audit). Restano: refactor di `App.tsx` e `renderStep`, performance (bundle 3D), i18n, distribuzione (npm, galleria, docs in inglese).
 - **Report dell'audit** (Claude Docs): "GlyphArt Studio — Audit completo con voti e piano verso la leadership".
 - npm: pacchetti pronti ma **non pubblicati**; scope `glyphart` non riservato (LOCAL_ACTIONS voci 1-5).
@@ -57,8 +49,8 @@ Come lavorare (mie preferenze):
   (analyze --index-only, impact prima, detect-changes prima della PR) e allegali alla PR.
 - Documentazione per me in italiano, codice e commit in inglese.
 Cose da fare, in ordine:
-a) Se le 5 PR (#5, #8, #9, #7, #6) sono unite: rifai l'audit con voti per sezione e confrontalo
-   con il report precedente; altrimenti aiutami a unirle.
+a) Verifica che su main ci siano PWA (src/pwa/), npm-bootstrap.yml, logger, test e accessibilita;
+   poi rifai l'audit con voti per sezione e confrontalo con il report precedente.
 b) PR 4 del piano: refactor architetturale di App.tsx (store per slice) e di renderStep,
    protetto dai golden frame.
 c) PR 6 del piano: performance del bundle.
