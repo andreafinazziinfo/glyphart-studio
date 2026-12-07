@@ -48,8 +48,21 @@ test.describe('Paint Pro', () => {
     // Stroke in an empty corner area.
     await snapshot(page, '__empty');
     const box = (await canvas.boundingBox())!;
+    const bbox = (key: string) => paintCanvas(page).evaluate((c, k) => {
+      const cv = c as HTMLCanvasElement; const ref = (window as unknown as Record<string, ImageData>)[k];
+      const cur = cv.getContext('2d')!.getImageData(0, 0, cv.width, cv.height);
+      let x0 = 1e9, y0 = 1e9, x1 = -1, y1 = -1;
+      for (let i = 0; i < cur.data.length; i += 4) { if (Math.abs(cur.data[i]-ref.data[i])>3||Math.abs(cur.data[i+1]-ref.data[i+1])>3||Math.abs(cur.data[i+2]-ref.data[i+2])>3) { const p = i/4, x = p % cv.width, y = Math.floor(p / cv.width); x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);} }
+      return [x0,y0,x1,y1];
+    }, key);
+    await page.waitForTimeout(1000);
+    console.log('DBG 1s after empty snapshot: vsEmpty', await diffPixels(page, '__empty'), JSON.stringify(await bbox('__empty')));
     await page.mouse.move(box.x + box.width * 0.05, box.y + box.height * 0.1);
+    await page.waitForTimeout(500);
+    console.log('DBG hover only: vsEmpty', await diffPixels(page, '__empty'), JSON.stringify(await bbox('__empty')));
     await page.mouse.down();
+    await page.waitForTimeout(300);
+    console.log('DBG after down: vsEmpty', await diffPixels(page, '__empty'), JSON.stringify(await bbox('__empty')));
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.12, { steps: 8 });
     await page.mouse.up();
     await expect.poll(() => diffPixels(page, '__empty')).toBeGreaterThan(50);
@@ -64,6 +77,9 @@ test.describe('Paint Pro', () => {
     await undoBtn.click();
     await page.waitForTimeout(1500);
     console.log('DBG after undo: vsEmpty', await diffPixels(page, '__empty'), 'vsPainted', await diffPixels(page, '__painted'), 'disabled', await undoBtn.first().isDisabled());
+    console.log('DBG after-undo bbox', JSON.stringify(await bbox('__empty')));
+    await page.mouse.move(5, 5); await page.waitForTimeout(500);
+    console.log('DBG mouse away: vsEmpty', await diffPixels(page, '__empty'), JSON.stringify(await bbox('__empty')));
     console.log('DBG ua', await page.evaluate(() => navigator.userAgent));
     // The stroke touched > 50 pixels; after undo only a handful of premultiplied-alpha rounding pixels may
     // remain, and how many depends on the Chromium build (CI installs a newer one than local runs).
