@@ -13,6 +13,7 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | **03** | **[`03-competitive-plan-v4.md`](./03-competitive-plan-v4.md)** | **v3.0 → v4.0** | Analisi competitiva vs Unicorn Studio, ASCII Motion, Cables.gl, REXPaint e piano v4.0 (Paint Pro, GLSL Lab, Node Graph) |
 | **04** | **[`04-audit-and-plan-v5.md`](./04-audit-and-plan-v5.md)** | **v4.0 → v5.0 / v5.5** | Audit severo riga-per-riga su 10 settori tecnici (media **5.8 / 10** → target **9.6 / 10**) + piano 5× N-Layer, 16 Sculture 3D, 60 Template, Audio FFT, `.glyph` |
 | **05** | **[`05-audit-and-plan-v6.md`](./05-audit-and-plan-v6.md)** | **v5.5 → v6.0 (AI-Native)** | Audit su 11 settori (incluso controllo autonomo AI/MCP: media **8.77 / 10** → target **9.73 / 10**) e piano 4 Sprint v6.0 |
+| **06** | **[`06-audit-confirm-v7.md`](./06-audit-confirm-v7.md)** | **Dopo PR #1–#11 (2026-12-07)** | Audit di conferma basato su comandi eseguiti, 12 settori pesati: **6,9 / 10** (precedente reale 5,8; stima 7,7 non confermata), Engineering Gate, maturity, top 10 gap |
 
 ---
 
@@ -35,6 +36,9 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | **11** | **AI-Native Control (12 MCP Tools, Live WS Relay, Copilot, CLI)** | — | — | 5.6 | 9.1 | **9.7 / 10** |
 | — | **MEDIA COMPARABILE (Settori 1–10)** | *7.1* | **5.80 / 10** | **8.66 / 10** | **8.74 / 10** | **9.45 / 10** |
 | — | **MEDIA GLOBALE COMPLETA (Tutti gli 11 Settori)** | — | — | **8.38 / 10** | **8.77 / 10** | **9.47 / 10** |
+
+> [!WARNING]
+> Le colonne v5.5 e v6.0 sono **auto-valutazioni** su settori di funzionalita e non sono confrontabili con l'audit reale a 12 settori pesati (5,8 il 2026-12-06, **6,9 il 2026-12-07**, vedi [`06`](./06-audit-confirm-v7.md)). Il nome "GlyphForge" nei report 01-05 e legacy (ADR-006).
 
 ---
 
