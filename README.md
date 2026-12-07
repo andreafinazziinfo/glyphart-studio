@@ -12,6 +12,9 @@
 [![100% Client-Side](https://img.shields.io/badge/Runtime-100%25_Client--Side-10b981?style=flat-square)](#gpu-pipeline--architecture)
 [![AI-Native MCP](https://img.shields.io/badge/AI-12_MCP_Tools_+_Live_WS_Relay-8b5cf6?style=flat-square)](./docs/AI_AGENT_GUIDE.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f43f5e?style=flat-square)](LICENSE)
+[![CodeQL](https://github.com/andreafinazziinfo/glyphart-studio/actions/workflows/codeql.yml/badge.svg)](https://github.com/andreafinazziinfo/glyphart-studio/actions/workflows/codeql.yml)
+
+<sub>**Sicurezza / Contribuire**: [SECURITY.md](./SECURITY.md) · [CONTRIBUTING.md](./CONTRIBUTING.md) · [CHANGELOG.md](./CHANGELOG.md)</sub>
 
 <h3>
   <a href="https://andreafinazziinfo.github.io/glyphart-studio/"><strong>🚀 Launch GlyphArt Studio Live</strong></a>

@@ -1,0 +1,12 @@
+# Architecture Decision Records
+
+ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: contesto, scelta, alternative scartate (>= 2), trade-off, criterio di falsificazione. Nuove decisioni: copia un file esistente e numera in sequenza.
+
+| ADR | Titolo |
+|-----|--------|
+| [ADR-001](./ADR-001-webgl2-con-fallback-webgl1.md) | Rendering WebGL2 con fallback WebGL1 |
+| [ADR-002](./ADR-002-three-js-e-pixiv-three-vrm.md) | three.js e @pixiv/three-vrm per il 3D Builder |
+| [ADR-003](./ADR-003-mediabunny-mpl2-per-mp4-webcodecs.md) | mediabunny (MPL-2.0) per export MP4 con WebCodecs |
+| [ADR-004](./ADR-004-bridge-mcp-zero-dipendenze-e-relay-websocket-loopback.md) | Bridge MCP senza dipendenze e relay WebSocket su loopback |
+| [ADR-005](./ADR-005-formato-glyph-v5-e-codifica-preset-url.md) | Formato `.glyph` v5 e codifica `#preset` |
+| [ADR-006](./ADR-006-rinomina-glyphforge-plety-in-glyphart.md) | Rinomina GlyphForge / Plety in GlyphArt |

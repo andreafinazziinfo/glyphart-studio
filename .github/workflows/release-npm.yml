@@ -1,0 +1,101 @@
+name: Release npm packages
+
+# Publishes @glyphart/player and @glyphart/mcp-bridge to npm through
+# OIDC trusted publishing (no NODE_AUTH_TOKEN, no long-lived secret).
+# The first publish of each package must be done manually (see LOCAL_ACTIONS.md).
+
+on:
+  push:
+    tags:
+      - 'player-v*'
+      - 'mcp-bridge-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish (e.g. player-v6.0.1 or mcp-bridge-v6.0.1). The tag must exist.'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-npm-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write # required for npm trusted publishing + provenance
+    steps:
+      - name: Resolve tag, package directory and expected version
+        id: meta
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-$REF_NAME}"
+          case "$TAG" in
+            player-v*)     DIR=packages/player;     VERSION="${TAG#player-v}" ;;
+            mcp-bridge-v*) DIR=packages/mcp-bridge; VERSION="${TAG#mcp-bridge-v}" ;;
+            *) echo "::error::Unsupported tag '$TAG' (expected player-v* or mcp-bridge-v*)"; exit 1 ;;
+          esac
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' does not carry a valid semver version"; exit 1
+          fi
+          {
+            echo "tag=$TAG"
+            echo "dir=$DIR"
+            echo "version=$VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository at the tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ steps.meta.outputs.tag }}
+          persist-credentials: false
+
+      # No `registry-url` here on purpose: it writes an .npmrc with a placeholder
+      # NODE_AUTH_TOKEN that takes precedence over OIDC and makes the publish fail (E404/ENEEDAUTH).
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Upgrade npm (trusted publishing needs npm >= 11.5.1)
+        run: |
+          npm install -g npm@latest
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify package.json version matches the tag
+        env:
+          PKG_DIR: ${{ steps.meta.outputs.dir }}
+          EXPECTED: ${{ steps.meta.outputs.version }}
+        run: |
+          ACTUAL="$(node -p "require('./$PKG_DIR/package.json').version")"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::$PKG_DIR/package.json is $ACTUAL but the tag says $EXPECTED"; exit 1
+          fi
+          echo "Version $ACTUAL matches the tag."
+
+      - name: Build player
+        if: startsWith(steps.meta.outputs.tag, 'player-v')
+        run: npm run build:player
+
+      - name: Verify MCP bridge syntax
+        if: startsWith(steps.meta.outputs.tag, 'mcp-bridge-v')
+        run: node --check packages/mcp-bridge/server.mjs && node --check packages/mcp-bridge/live-relay.mjs && node --check packages/mcp-bridge/cli-render.mjs
+
+      - name: Publish with provenance (OIDC, no token)
+        working-directory: ${{ steps.meta.outputs.dir }}
+        run: npm publish --provenance --access public
