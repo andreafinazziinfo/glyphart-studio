@@ -1369,24 +1369,8 @@ export class AsciiWebGLEngine {
     const compositedSceneTex = this.lastCompositedFBO!.texture;
 
     // PASS 2: Motion Trails / Afterimage + Temporal Anti-Flicker Ping-Pong
-    const tRead = this.trailFBOs[this.trailPing]!;
-    const tWrite = this.trailFBOs[1 - this.trailPing]!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, tWrite.framebuffer);
-    gl.viewport(0, 0, tWrite.width, tWrite.height);
-    gl.useProgram(this.trailsProg);
-    this.bindQuad(this.trailsProg);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, compositedSceneTex);
-    gl.uniform1i(this.uLoc(this.trailsProg, 'u_curr'), 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, tRead.texture);
-    gl.uniform1i(this.uLoc(this.trailsProg, 'u_prev'), 1);
-    gl.uniform1f(this.uLoc(this.trailsProg, 'u_trails'), this.config.trails);
-    gl.uniform1f(this.uLoc(this.trailsProg, 'u_temporal'), this.config.temporalSmooth);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    this.trailPing = 1 - this.trailPing;
+    const finalSceneTex = this.renderTrailsPass(compositedSceneTex);
     passes++;
-    const finalSceneTex = this.trailFBOs[this.trailPing]!.texture;
 
     // PASS 3: Dual-Pass Separable Unreal Bloom (Extract+H -> V)
     const b0 = this.bloomFBOs[0]!;
@@ -1727,6 +1711,32 @@ export class AsciiWebGLEngine {
     }
     this.lastCompositedFBO = currentSourceFBO;
     return passes;
+  }
+
+  /**
+   * PASS 2: motion trails / afterimage + temporal anti-flicker, ping-ponging trailFBOs.
+   * Returns the texture holding the trailed scene.
+   */
+  private renderTrailsPass(sceneTex: WebGLTexture): WebGLTexture {
+    const gl = this.gl!;
+    const prog = this.trailsProg!;
+    const tRead = this.trailFBOs[this.trailPing]!;
+    const tWrite = this.trailFBOs[1 - this.trailPing]!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tWrite.framebuffer);
+    gl.viewport(0, 0, tWrite.width, tWrite.height);
+    gl.useProgram(prog);
+    this.bindQuad(prog);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, sceneTex);
+    gl.uniform1i(this.uLoc(prog, 'u_curr'), 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tRead.texture);
+    gl.uniform1i(this.uLoc(prog, 'u_prev'), 1);
+    gl.uniform1f(this.uLoc(prog, 'u_trails'), this.config.trails);
+    gl.uniform1f(this.uLoc(prog, 'u_temporal'), this.config.temporalSmooth);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    this.trailPing = 1 - this.trailPing;
+    return this.trailFBOs[this.trailPing]!.texture;
   }
 
   /** Telemetry while paused offscreen: zero fps, no passes, throttled to one report per 400 ms. */
