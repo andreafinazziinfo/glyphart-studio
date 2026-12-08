@@ -15,3 +15,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-009](./ADR-009-encoder-export-caricati-su-richiesta.md) | Encoder degli export (mediabunny, gifenc) caricati su richiesta |
 | [ADR-010](./ADR-010-struttura-di-ascii-paint-hook-e-pannelli.md) | Struttura di ASCII Paint: moduli puri, hook e pannelli |
 | [ADR-011](./ADR-011-export-con-sfondo-trasparente.md) | Export con sfondo trasparente (alpha) |
+| [ADR-012](./ADR-012-accessibilita-tastiera-screen-reader-e-lingua.md) | Accessibilita: tastiera, screen reader, preferenze di sistema e lingua da un'unica fonte |
