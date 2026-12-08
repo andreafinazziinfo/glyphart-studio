@@ -6,6 +6,10 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Refactor — complexity split (Piano v9 M5, TD-042)
+- Behaviour-preserving splits, each preceded by characterization tests recorded on the unchanged code (DOM / payload / call-trace snapshots, never updated): `ExportModal` (62 to 14, `src/components/export/`), Copilot drawer and planner (61 / 41 / 32 / 32 to max 15, `src/components/copilot/`), `LeftSidebar` (50 to 14, `src/components/left/`), `NodeGraphEditor` (2,983 lines to 16, `src/components/nodegraph/`), `RightInspector` (1,454 lines to 109, `src/components/inspector/`), `TemplateGalleryModal` preview (`src/components/templateGallery/`), `exportOfflineMp4` / `exportOfflineWebmAlpha` (43 / 31 to <= 24), `dispatchRpcMethod` (handler table), `buildExportConfig`, `sanitizeStudioConfigPatch`.
+- ESLint: global `complexity` ratchet at 25 for `src/**`; temporary per-file exemptions for `App.tsx` and four engines (TD-XXX). Existing ratchets (engine 18, Paint 21) kept.
+
 ### Docs — governance, reversibility, SLO/DR (Piano v9 M3, M7 docs, M10)
 - PR template aligned with the framework DoD per tier: test strategy before code, coverage on touched modules (>= 80% or reasoned), pre-mortem, rollback, and an explicit "Review registrata" item for CRITICO (owner GitHub review or a second agent's review with a checklist). `docs/GOVERNANCE.md` explains how PRs are reviewed and merged with agents; `.github/rulesets/main.json` is a ready-to-import ruleset (required checks, no force push, no deletion). LOCAL_ACTIONS 7/F updated (TD-041).
 - `runbooks/post-mortem-2026-12-07-pr-impilate.md`: post-mortem of the stacked-PR incident (#6-#9, recovered by #10/#11), built from `gh api` data.
