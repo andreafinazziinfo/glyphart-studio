@@ -56,6 +56,8 @@ The pull request template defines three tiers:
 - **STANDARD**: features and fixes on persistent code. Tests, E2E for UI/rendering, docs and CHANGELOG updated, ADR if the decision is architectural.
 - **CRITICO**: render/export engine, config import, MCP relay, release or security changes. Threat model, rollback plan and a final human review.
 
+STANDARD and CRITICO pull requests also carry a test strategy written before the code, coverage of the touched modules (>= 80% or a reason), a pre-mortem and a rollback note; CRITICO needs a recorded review (owner review on GitHub, or a second agent's review posted on the PR). How PRs are reviewed and merged, and what GitHub enforces through the ruleset: [docs/GOVERNANCE.md](./docs/GOVERNANCE.md) (Italian).
+
 Known debt is tracked in [TECHNICAL_DEBT_LEDGER.md](./TECHNICAL_DEBT_LEDGER.md); do not hide new debt, add a row.
 Architectural decisions live in [docs/adr/](./docs/adr/).
 

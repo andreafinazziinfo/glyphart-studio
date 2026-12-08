@@ -1,6 +1,8 @@
 # Architecture Decision Records
 
-ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: contesto, scelta, alternative scartate (>= 2), trade-off, criterio di falsificazione. Nuove decisioni: copia un file esistente e numera in sequenza.
+ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: contesto, scelta, alternative scartate (>= 2), trade-off, criterio di falsificazione. Ogni ADR ha una sezione **Reversibilita** (come si annulla, costo, impatto su dati e formati; richiesta dal framework, `POST_MORTEM_TEMPLATE`): `npm run check:docs` fallisce se manca. Nuove decisioni: copia un file esistente e numera in sequenza.
+
+> **Numeri nei titoli delle PR.** I titoli delle PR #29 ("... - ADR-010") e #33 ("... (ADR-012)") citano numeri sbagliati e non si possono piu cambiare: l'export trasparente e **ADR-011**, la galleria e **ADR-013**. Fanno fede i file in questa cartella; `check:docs` verifica che ogni `ADR-NNN` citato nei Markdown esista.
 
 | ADR | Titolo |
 |-----|--------|
