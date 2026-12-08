@@ -75,6 +75,7 @@ function fakeMb(trace: string[], o: FakeOpts = {}): MediabunnyModule {
       }
       async start() {
         trace.push(`start#${this.id}`);
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- scenarios throw non-Error values on purpose
         if (o.startFail && this.id === 1) throw o.startFail;
       }
       async finalize() {
@@ -94,6 +95,7 @@ function fakeMb(trace: string[], o: FakeOpts = {}): MediabunnyModule {
         videoAdds += 1;
         trace.push(`videoAdd:${ts.toFixed(4)}:${dur.toFixed(4)}`);
         const f = o.videoAddFail?.(videoAdds);
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- scenarios throw non-Error values on purpose
         if (f) throw f;
       }
       close() {
@@ -106,6 +108,7 @@ function fakeMb(trace: string[], o: FakeOpts = {}): MediabunnyModule {
       }
       async add(b: { length: number }) {
         trace.push(`audioAdd:${b.length}`);
+        // eslint-disable-next-line @typescript-eslint/only-throw-error -- scenarios throw non-Error values on purpose
         if (o.audioAddFail) throw o.audioAddFail;
       }
       close() {
