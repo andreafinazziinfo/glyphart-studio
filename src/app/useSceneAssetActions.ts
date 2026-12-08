@@ -9,15 +9,15 @@ const log = logger.scope('app');
 
 export interface SceneAssetActions {
   /** 3D VRM / GLB / GLTF / OBJ upload. */
-  modelFile: (file: File) => Promise<void>;
-  resetModel: () => void;
-  selectClip: (index: number) => void;
-  selectSculpture: (id: BuiltInSculptureId, name: string) => void;
-  addSvg3D: (name: string, svgMarkup: string, color: string) => void;
+  onModelFile: (file: File) => Promise<void>;
+  onResetModel: () => void;
+  onSelectClip: (index: number) => void;
+  onSelectSculpture: (id: BuiltInSculptureId, name: string) => void;
+  onAddSvg3D: (name: string, svgMarkup: string, color: string) => void;
   uploadSvgFile: (file: File) => Promise<void>;
-  loadGlbUrl: (url: string, name: string) => Promise<void>;
+  onLoadGlbUrl: (url: string, name: string) => Promise<void>;
   /** Custom font loader (.ttf / .otf / .woff2). */
-  uploadCustomFont: (file: File) => Promise<void>;
+  onUploadCustomFont: (file: File) => Promise<void>;
   /** Global drag & drop router (.glyph/.json, .svg -> 3D, fonts, 3D models, audio, images/video). */
   globalFileDrop: (file: File) => Promise<void>;
 }
@@ -75,7 +75,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
   const { setAssetLibraryOpen, setGizmoMode } = stores.ui.actions;
   const { loadGlyphFile, audioFile, mediaFile } = targets;
 
-  const modelFile = useCallback(
+  const onModelFile = useCallback(
     async (file: File) => {
       if (!engineRef.current) return;
       try {
@@ -91,14 +91,14 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
     [updateConfig, showToast, scene, engineRef]
   );
 
-  const resetModel = useCallback(() => {
+  const onResetModel = useCallback(() => {
     if (!engineRef.current) return;
     const { name, clips } = engineRef.current.reset3DModel();
     scene.setModel(name, clips, -1);
     engineRef.current.resetOrbit();
   }, [scene, engineRef]);
 
-  const selectClip = useCallback(
+  const onSelectClip = useCallback(
     (idx: number) => {
       scene.setActiveClipIndex(idx);
       engineRef.current?.selectAnimationClip(idx);
@@ -106,7 +106,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
     [scene, engineRef]
   );
 
-  const selectSculpture = useCallback(
+  const onSelectSculpture = useCallback(
     (id: BuiltInSculptureId, name: string) => {
       engineRef.current?.setBuiltInSculpture(id);
       scene.setModel(`${name} (3D Built-in)`, [], -1);
@@ -121,7 +121,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
     [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene, engineRef]
   );
 
-  const addSvg3D = useCallback(
+  const onAddSvg3D = useCallback(
     (name: string, svgMarkup: string, color: string) => {
       scene.addSceneObject(createSvgObject(name, svgMarkup, color));
       updateConfig({
@@ -144,16 +144,16 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
           return;
         }
         const label = file.name.replace(/\.svg$/i, '');
-        addSvg3D(label, text, latestConfig().colors[1] || '#38bdf8');
+        onAddSvg3D(label, text, latestConfig().colors[1] || '#38bdf8');
       } catch (err) {
         log.warn('SVG file read failed', file.name, err);
         showToast(t('app.svgReadError'), undefined, 'error');
       }
     },
-    [latestConfig, addSvg3D, showToast]
+    [latestConfig, onAddSvg3D, showToast]
   );
 
-  const loadGlbUrl = useCallback(
+  const onLoadGlbUrl = useCallback(
     async (url: string, name: string) => {
       const engine = engineRef.current;
       if (!engine) return;
@@ -169,7 +169,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
     [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene, engineRef]
   );
 
-  const uploadCustomFont = useCallback(
+  const onUploadCustomFont = useCallback(
     async (file: File) => {
       try {
         const familyName = await loadCustomFontFile(file);
@@ -195,9 +195,9 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
         case 'svg':
           return uploadSvgFile(file);
         case 'font':
-          return uploadCustomFont(file);
+          return onUploadCustomFont(file);
         case 'model':
-          await modelFile(file);
+          await onModelFile(file);
           showToast(t('app.modelLoaded', { name: file.name }));
           return;
         case 'audio':
@@ -212,18 +212,18 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
           showToast(t('app.unsupportedFormat', { ext: ext || 'file' }));
       }
     },
-    [loadGlyphFile, uploadSvgFile, uploadCustomFont, modelFile, audioFile, mediaFile, showToast]
+    [loadGlyphFile, uploadSvgFile, onUploadCustomFont, onModelFile, audioFile, mediaFile, showToast]
   );
 
   return {
-    modelFile,
-    resetModel,
-    selectClip,
-    selectSculpture,
-    addSvg3D,
+    onModelFile,
+    onResetModel,
+    onSelectClip,
+    onSelectSculpture,
+    onAddSvg3D,
     uploadSvgFile,
-    loadGlbUrl,
-    uploadCustomFont,
+    onLoadGlbUrl,
+    onUploadCustomFont,
     globalFileDrop,
   };
 }

@@ -41,7 +41,7 @@ export function createAutomationObject(
 export interface StudioAutomationDeps {
   shader: Pick<ShaderActions, 'setGlslShader'>;
   project: Pick<ProjectIO, 'applyTemplate' | 'loadGlyphRaw' | 'buildCurrentGlyphProject'>;
-  assets: Pick<SceneAssetActions, 'selectSculpture' | 'addSvg3D'>;
+  assets: Pick<SceneAssetActions, 'onSelectSculpture' | 'onAddSvg3D'>;
 }
 
 /**
@@ -55,7 +55,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
   const { stores, engineRef, latestConfig, updateConfig } = runtime;
   const { setGlslShader } = deps.shader;
   const { applyTemplate, loadGlyphRaw, buildCurrentGlyphProject } = deps.project;
-  const { selectSculpture, addSvg3D } = deps.assets;
+  const { onSelectSculpture, onAddSvg3D } = deps.assets;
   return useMemo<GlyphArtAutomationHooks>(
     () => ({
       getState: () => {
@@ -91,7 +91,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       selectSculpture: (sculptureId) => {
         const sc = SCULPTURE_CATALOG.find((s) => s.id === sculptureId);
         if (!sc) return false;
-        selectSculpture(sc.id, sc.name);
+        onSelectSculpture(sc.id, sc.name);
         return true;
       },
       add3DObject: (obj) => {
@@ -105,7 +105,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       },
       setSceneObjects: (objects) => stores.scene.actions.setSceneObjects(objects),
       extrudeSvg: (name, svgMarkup, color) => {
-        addSvg3D(name, svgMarkup, color ?? latestConfig().colors[1] ?? '#38bdf8');
+        onAddSvg3D(name, svgMarkup, color ?? latestConfig().colors[1] ?? '#38bdf8');
         return true;
       },
       setGlslShader: (code, enable = true) => setGlslShader(code, enable),
@@ -152,8 +152,8 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       applyTemplate,
       loadGlyphRaw,
       buildCurrentGlyphProject,
-      selectSculpture,
-      addSvg3D,
+      onSelectSculpture,
+      onAddSvg3D,
     ]
   );
 }

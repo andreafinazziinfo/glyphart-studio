@@ -20,10 +20,10 @@ export const MIDI_RANGES: Record<MidiTargetParam, [number, number]> = {
 };
 
 export interface MidiActions {
-  connect: () => Promise<void>;
-  startLearn: (target: MidiTargetParam) => void;
-  cancelLearn: () => void;
-  removeMapping: (id: string) => void;
+  onConnectMidi: () => Promise<void>;
+  onStartMidiLearn: (target: MidiTargetParam) => void;
+  onCancelMidiLearn: () => void;
+  onRemoveMidiMapping: (id: string) => void;
 }
 
 /**
@@ -39,7 +39,7 @@ export function useMidiActions(runtime: StudioRuntime): MidiActions {
   // Dispose the MIDI engine on unmount
   useEffect(() => () => midiEngineRef.current?.dispose(), [midiEngineRef]);
 
-  const connect = useCallback(async () => {
+  const onConnectMidi = useCallback(async () => {
     if (!midiEngineRef.current) {
       const midi = new MidiEngine();
       midi.onParamChange = (target, value) => {
@@ -73,7 +73,7 @@ export function useMidiActions(runtime: StudioRuntime): MidiActions {
     }
   }, [updateConfig, setConfig, showToast, midiState, midiEngineRef]);
 
-  const startLearn = useCallback(
+  const onStartMidiLearn = useCallback(
     (target: MidiTargetParam) => {
       const midi = midiEngineRef.current;
       if (!midi) return;
@@ -85,12 +85,12 @@ export function useMidiActions(runtime: StudioRuntime): MidiActions {
     [showToast, midiState, midiEngineRef]
   );
 
-  const cancelLearn = useCallback(() => {
+  const onCancelMidiLearn = useCallback(() => {
     midiEngineRef.current?.cancelLearn();
     midiState.setLearningTarget(null);
   }, [midiState, midiEngineRef]);
 
-  const removeMapping = useCallback(
+  const onRemoveMidiMapping = useCallback(
     (id: string) => {
       const midi = midiEngineRef.current;
       if (!midi) return;
@@ -100,5 +100,5 @@ export function useMidiActions(runtime: StudioRuntime): MidiActions {
     [midiState, midiEngineRef]
   );
 
-  return { connect, startLearn, cancelLearn, removeMapping };
+  return { onConnectMidi, onStartMidiLearn, onCancelMidiLearn, onRemoveMidiMapping };
 }

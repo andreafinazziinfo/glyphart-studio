@@ -66,7 +66,7 @@ describe('useMidiActions', () => {
   it('connects once, maps CC values to config (rounded where integral, no history) and learns', async () => {
     const runtime = createTestRuntime();
     const { result, unmount } = renderHook(() => useMidiActions(runtime));
-    await act(() => result.current.connect());
+    await act(() => result.current.onConnectMidi());
     expect(runtime.stores.midi.store.getState()).toMatchObject({ connected: true, inputs: [{ id: 'in1', name: 'Pad' }] });
     expect(runtime.toast).toHaveBeenCalled();
     const engine = midi.instances[0] as unknown as {
@@ -85,21 +85,21 @@ describe('useMidiActions', () => {
     expect(runtime.latestConfig().overlay.opacity).toBe(0.25);
     expect(runtime.stores.config.store.getState().historyPast).toHaveLength(0);
 
-    act(() => result.current.startLearn('bloom'));
+    act(() => result.current.onStartMidiLearn('bloom'));
     expect(engine.startLearn).toHaveBeenCalledWith('bloom', ...MIDI_RANGES.bloom);
     expect(runtime.stores.midi.store.getState().learningTarget).toBe('bloom');
     act(() => engine.onLearnComplete({ cc: 7, target: 'bloom' }));
     expect(runtime.stores.midi.store.getState()).toMatchObject({ learningTarget: null, mappings: [{ id: 'm1' }] });
-    act(() => result.current.startLearn('glitch'));
-    act(() => result.current.cancelLearn());
+    act(() => result.current.onStartMidiLearn('glitch'));
+    act(() => result.current.onCancelMidiLearn());
     expect(engine.cancelLearn).toHaveBeenCalled();
     expect(runtime.stores.midi.store.getState().learningTarget).toBeNull();
-    act(() => result.current.removeMapping('m1'));
+    act(() => result.current.onRemoveMidiMapping('m1'));
     expect(engine.removeMapping).toHaveBeenCalledWith('m1');
     act(() => engine.onDevicesChange([]));
     expect(runtime.stores.midi.store.getState().inputs).toEqual([]);
 
-    await act(() => result.current.connect());
+    await act(() => result.current.onConnectMidi());
     expect(midi.instances).toHaveLength(1);
     unmount();
     expect(engine.dispose).toHaveBeenCalled();
@@ -109,14 +109,14 @@ describe('useMidiActions', () => {
     midi.connectResult = { ok: false, inputs: [], error: 'no midi' };
     const runtime = createTestRuntime();
     const { result } = renderHook(() => useMidiActions(runtime));
-    act(() => result.current.startLearn('speed'));
-    act(() => result.current.removeMapping('x'));
+    act(() => result.current.onStartMidiLearn('speed'));
+    act(() => result.current.onRemoveMidiMapping('x'));
     expect(runtime.toast).not.toHaveBeenCalled();
-    await act(() => result.current.connect());
+    await act(() => result.current.onConnectMidi());
     expect(runtime.toast).toHaveBeenCalledWith('no midi');
     expect(runtime.stores.midi.store.getState().connected).toBe(false);
     midi.connectResult = { ok: true, inputs: [] };
-    await act(() => result.current.connect());
+    await act(() => result.current.onConnectMidi());
     expect(runtime.stores.midi.store.getState().connected).toBe(true);
   });
 });
@@ -167,20 +167,20 @@ describe('useSceneAssetActions', () => {
     const { runtime, engine, actions } = setup();
     runtime.updateConfig({ customShader: { code: 'x', enabled: true } });
     runtime.stores.ui.actions.setAssetLibraryOpen(true);
-    act(() => actions().selectSculpture('wolf_lowpoly', 'Wolf'));
+    act(() => actions().onSelectSculpture('wolf_lowpoly', 'Wolf'));
     expect(engine.setBuiltInSculpture).toHaveBeenCalledWith('wolf_lowpoly');
     expect(runtime.latestConfig()).toMatchObject({ scene: 'model_3d', builtInSculpture: 'wolf_lowpoly' });
     expect(runtime.latestConfig().customShader.enabled).toBe(false);
     expect(runtime.stores.ui.store.getState().assetLibraryOpen).toBe(false);
 
-    act(() => actions().addSvg3D('Star', '<svg/>', '#f00'));
+    act(() => actions().onAddSvg3D('Star', '<svg/>', '#f00'));
     expect(runtime.stores.ui.store.getState().gizmoMode).toBe('translate');
-    await act(() => actions().loadGlbUrl('https://example.test/a.glb', 'Fox'));
+    await act(() => actions().onLoadGlbUrl('https://example.test/a.glb', 'Fox'));
     expect(runtime.stores.scene.store.getState().modelLabel).toBe('Fox');
 
-    act(() => actions().selectClip(2));
+    act(() => actions().onSelectClip(2));
     expect(engine.selectAnimationClip).toHaveBeenCalledWith(2);
-    act(() => actions().resetModel());
+    act(() => actions().onResetModel());
     expect(engine.resetOrbit).toHaveBeenCalled();
     expect(runtime.stores.scene.store.getState().activeClipIndex).toBe(-1);
   });
@@ -192,9 +192,9 @@ describe('useSceneAssetActions', () => {
     const unreadable = new File(['x'], 'y.svg');
     unreadable.text = () => Promise.reject(new Error('io'));
     await act(() => actions().uploadSvgFile(unreadable));
-    await act(() => actions().modelFile(new File(['m'], 'broken.glb')));
+    await act(() => actions().onModelFile(new File(['m'], 'broken.glb')));
     fonts.load.mockRejectedValue(new Error('font'));
-    await act(() => actions().uploadCustomFont(new File(['f'], 'f.otf')));
+    await act(() => actions().onUploadCustomFont(new File(['f'], 'f.otf')));
     expect(runtime.toast.mock.calls.filter((c) => c[2] === 'error')).toHaveLength(4);
     expect(runtime.stores.scene.store.getState().modelLabel).toBeTruthy();
   });
@@ -204,9 +204,9 @@ describe('useSceneAssetActions', () => {
     const { result } = renderHook(() =>
       useSceneAssetActions(runtime, { loadGlyphFile: vi.fn(), audioFile: vi.fn(), mediaFile: vi.fn() })
     );
-    await result.current.modelFile(new File(['m'], 'm.glb'));
-    result.current.resetModel();
-    await result.current.loadGlbUrl('u', 'n');
+    await result.current.onModelFile(new File(['m'], 'm.glb'));
+    result.current.onResetModel();
+    await result.current.onLoadGlbUrl('u', 'n');
     expect(runtime.toast).not.toHaveBeenCalled();
   });
 });

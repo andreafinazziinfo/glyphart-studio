@@ -90,25 +90,25 @@ export function createTimelineBakedStep(
 type Progress = (p: number) => void;
 
 export interface ExportActions {
-  toggleRecord: () => void;
-  exportMp4: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<void>;
-  exportGif: (
+  onToggleRecord: () => void;
+  onExportMp4: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<void>;
+  onExportGif: (
     durationSec: number,
     fps: number,
     onProgress: Progress,
     signal: AbortSignal,
     options?: ExportFrameOptions
   ) => Promise<void>;
-  exportPngZip: (
+  onExportPngZip: (
     durationSec: number,
     fps: number,
     onProgress: Progress,
     signal: AbortSignal,
     options?: ExportFrameOptions
   ) => Promise<void>;
-  exportWebmAlpha: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<void>;
-  downloadAnsiFrame: (cols: number, rows: number, includeBg: boolean) => void;
-  downloadAnsiScript: (
+  onExportWebmAlpha: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<void>;
+  onDownloadAnsiFrame: (cols: number, rows: number, includeBg: boolean) => void;
+  onDownloadAnsiScript: (
     durationSec: number,
     fps: number,
     cols: number,
@@ -117,21 +117,11 @@ export interface ExportActions {
     onProgress?: Progress,
     signal?: AbortSignal
   ) => Promise<void>;
-  downloadPng: (options?: ExportFrameOptions) => void;
-  downloadSvg: (options?: ExportFrameOptions) => void;
-  downloadTxt: () => void;
+  onDownloadPng: (options?: ExportFrameOptions) => void;
+  onDownloadSvg: (options?: ExportFrameOptions) => void;
+  onDownloadTxt: () => void;
 }
 
-/** Offline export options shared by every baked export. */
-interface BakedRun {
-  engine: AsciiWebGLEngine;
-  durationSec: number;
-  fps: number;
-  frameOptions?: ExportFrameOptions;
-  /** Show a missing encoder chunk (ADR-009) as a global toast too (TD-029); the error still propagates. */
-  toastEncoderErrors: boolean;
-  body: (stepFrame: (dt: number) => void) => Promise<void>;
-}
 
 /**
  * Export domain of `App` (TD-001, Piano v9 M2): live WebM recording, offline MP4 / GIF / PNG ZIP /
@@ -153,7 +143,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [showToast]
   );
 
-  const toggleRecord = useCallback(() => {
+  const onToggleRecord = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const result = stores.exports.toggleRecording({
@@ -183,7 +173,18 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   );
 
   const runBaked = useCallback(
-    async ({ engine, durationSec, fps, frameOptions, toastEncoderErrors, body }: BakedRun) => {
+    /**
+     * `toastEncoderErrors`: show a missing encoder chunk (ADR-009) as a global toast too (TD-029);
+     * the error still propagates. Positional arguments keep the minified bundle small.
+     */
+    async (
+      engine: AsciiWebGLEngine,
+      durationSec: number,
+      fps: number,
+      frameOptions: ExportFrameOptions | undefined,
+      toastEncoderErrors: boolean,
+      body: (stepFrame: (dt: number) => void) => Promise<void>
+    ) => {
       await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
       const offlineAudio = await extractOfflineAudio(durationSec, fps);
@@ -207,160 +208,127 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [extractOfflineAudio, latestConfig, stores, showToast]
   );
 
-  const exportMp4 = useCallback<ExportActions['exportMp4']>(
+  const onExportMp4 = useCallback<ExportActions['onExportMp4']>(
     async (durationSec, fps, onProgress, signal) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
       const scene = latestConfig().scene;
-      await runBaked({
-        engine,
-        durationSec,
-        fps,
-        toastEncoderErrors: true,
-        body: async (stepFrame) => {
-          const blob = await exportOfflineMp4({
-            canvas,
-            stepFrame,
-            durationSec,
-            fps,
-            audioFile: audioFileRef.current,
-            onProgress,
-            signal,
-          });
-          downloadBlob(blob, `glyphart_${scene}_${fps}fps.mp4`);
-        },
+      await runBaked(engine, durationSec, fps, undefined, true, async (stepFrame) => {
+        const blob = await exportOfflineMp4({
+          canvas,
+          stepFrame,
+          durationSec,
+          fps,
+          audioFile: audioFileRef.current,
+          onProgress,
+          signal,
+        });
+        downloadBlob(blob, `glyphart_${scene}_${fps}fps.mp4`);
       });
     },
     [canvasRef, engineRef, audioFileRef, latestConfig, runBaked]
   );
 
-  const exportGif = useCallback<ExportActions['exportGif']>(
+  const onExportGif = useCallback<ExportActions['onExportGif']>(
     async (durationSec, fps, onProgress, signal, options) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
       const scene = latestConfig().scene;
       const transparent = options?.transparent === true;
-      await runBaked({
-        engine,
-        durationSec,
-        fps,
-        frameOptions: options,
-        toastEncoderErrors: true,
-        body: async (stepFrame) => {
-          const blob = await exportAnimatedGif({
-            // Transparent (ADR-011): frames come from the engine's straight-alpha export canvas.
-            canvas: transparent ? engine.prepareTransparentExport() : canvas,
-            stepFrame,
-            durationSec,
-            fps,
-            width: 640,
-            transparent,
-            onProgress,
-            signal,
-          });
-          downloadBlob(blob, `glyphart_${scene}${transparent ? '_alpha' : ''}.gif`);
-        },
+      await runBaked(engine, durationSec, fps, options, true, async (stepFrame) => {
+        const blob = await exportAnimatedGif({
+          // Transparent (ADR-011): frames come from the engine's straight-alpha export canvas.
+          canvas: transparent ? engine.prepareTransparentExport() : canvas,
+          stepFrame,
+          durationSec,
+          fps,
+          width: 640,
+          transparent,
+          onProgress,
+          signal,
+        });
+        downloadBlob(blob, `glyphart_${scene}${transparent ? '_alpha' : ''}.gif`);
       });
     },
     [canvasRef, engineRef, latestConfig, runBaked]
   );
 
   // PNG Sequence ZIP Export (Timeline + Offline Audio FFT Baked!)
-  const exportPngZip = useCallback<ExportActions['exportPngZip']>(
+  const onExportPngZip = useCallback<ExportActions['onExportPngZip']>(
     async (durationSec, fps, onProgress, signal, options) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
       const scene = latestConfig().scene;
       const transparent = options?.transparent === true;
-      await runBaked({
-        engine,
-        durationSec,
-        fps,
-        frameOptions: options,
-        toastEncoderErrors: false,
-        body: async (stepFrame) => {
-          const blob = await exportPngSequenceZip({
-            canvas: transparent ? engine.prepareTransparentExport() : canvas,
-            stepFrame,
-            durationSec,
-            fps,
-            onProgress,
-            signal,
-          });
-          downloadBlob(blob, `glyphart_${scene}_${fps}fps_${transparent ? 'alpha_' : ''}frames.zip`);
-        },
+      await runBaked(engine, durationSec, fps, options, false, async (stepFrame) => {
+        const blob = await exportPngSequenceZip({
+          canvas: transparent ? engine.prepareTransparentExport() : canvas,
+          stepFrame,
+          durationSec,
+          fps,
+          onProgress,
+          signal,
+        });
+        downloadBlob(blob, `glyphart_${scene}_${fps}fps_${transparent ? 'alpha_' : ''}frames.zip`);
       });
     },
     [canvasRef, engineRef, latestConfig, runBaked]
   );
 
   // WebM VP9/VP8 with alpha (ADR-011): always transparent, video only.
-  const exportWebmAlpha = useCallback<ExportActions['exportWebmAlpha']>(
+  const onExportWebmAlpha = useCallback<ExportActions['onExportWebmAlpha']>(
     async (durationSec, fps, onProgress, signal) => {
       const engine = engineRef.current;
       if (!engine) return;
       const scene = latestConfig().scene;
-      await runBaked({
-        engine,
-        durationSec,
-        fps,
-        frameOptions: { transparent: true },
-        toastEncoderErrors: true,
-        body: async (stepFrame) => {
-          const blob = await exportOfflineWebmAlpha({
-            canvas: engine.prepareTransparentExport(),
-            stepFrame,
-            durationSec,
-            fps,
-            onProgress,
-            signal,
-          });
-          downloadBlob(blob, `glyphart_${scene}_${fps}fps_alpha.webm`);
-        },
+      await runBaked(engine, durationSec, fps, { transparent: true }, true, async (stepFrame) => {
+        const blob = await exportOfflineWebmAlpha({
+          canvas: engine.prepareTransparentExport(),
+          stepFrame,
+          durationSec,
+          fps,
+          onProgress,
+          signal,
+        });
+        downloadBlob(blob, `glyphart_${scene}_${fps}fps_alpha.webm`);
       });
     },
     [engineRef, latestConfig, runBaked]
   );
 
   // ANSI 24-Bit TrueColor (.ans) & Non-Blocking Async Executable Terminal Animation (.sh)
-  const downloadAnsiScript = useCallback<ExportActions['downloadAnsiScript']>(
+  const onDownloadAnsiScript = useCallback<ExportActions['onDownloadAnsiScript']>(
     async (durationSec, fps, cols, rows, includeBg, onProgress, signal) => {
       const engine = engineRef.current;
       if (!engine) return;
       const scene = latestConfig().scene;
-      await runBaked({
-        engine,
-        durationSec,
-        fps,
-        toastEncoderErrors: false,
-        body: async (stepFrame) => {
-          const totalFrames = Math.max(1, Math.min(180, Math.round(durationSec * fps)));
-          const dt = 1 / Math.max(1, fps);
-          const frames: AsciiGridFrame[] = [];
-          onProgress?.(0);
-          for (let i = 0; i < totalFrames; i++) {
-            if (signal?.aborted) {
-              const abortErr = new Error('Export cancelled');
-              abortErr.name = 'AbortError';
-              throw abortErr;
-            }
-            stepFrame(dt);
-            frames.push(engine.captureAsciiGrid(cols, rows));
-            onProgress?.(((i + 1) / totalFrames) * 98);
-            if (i % 3 === 2) {
-              await new Promise<void>((resolve) => setTimeout(resolve, 0));
-            }
+      await runBaked(engine, durationSec, fps, undefined, false, async (stepFrame) => {
+        const totalFrames = Math.max(1, Math.min(180, Math.round(durationSec * fps)));
+        const dt = 1 / Math.max(1, fps);
+        const frames: AsciiGridFrame[] = [];
+        onProgress?.(0);
+        for (let i = 0; i < totalFrames; i++) {
+          if (signal?.aborted) {
+            const abortErr = new Error('Export cancelled');
+            abortErr.name = 'AbortError';
+            throw abortErr;
           }
-          const sh = buildTerminalShellScript(frames, fps, includeBg);
-          onProgress?.(100);
-          downloadBlob(
-            new Blob([sh], { type: 'text/x-shellscript;charset=utf-8' }),
-            `glyphart_${scene}_anim.sh`
-          );
-        },
+          stepFrame(dt);
+          frames.push(engine.captureAsciiGrid(cols, rows));
+          onProgress?.(((i + 1) / totalFrames) * 98);
+          if (i % 3 === 2) {
+            await new Promise<void>((resolve) => setTimeout(resolve, 0));
+          }
+        }
+        const sh = buildTerminalShellScript(frames, fps, includeBg);
+        onProgress?.(100);
+        downloadBlob(
+          new Blob([sh], { type: 'text/x-shellscript;charset=utf-8' }),
+          `glyphart_${scene}_anim.sh`
+        );
       });
     },
     [engineRef, latestConfig, runBaked]
@@ -369,7 +337,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   // Single-frame captures: wait for the on-demand 3D chunk (ADR-007), then download.
   const frames = useMemo(
     () => ({
-      downloadAnsiFrame: (cols: number, rows: number, includeBg: boolean) =>
+      onDownloadAnsiFrame: (cols: number, rows: number, includeBg: boolean) =>
         runFrameExport(async () => {
           const engine = engineRef.current;
           if (!engine) return;
@@ -381,7 +349,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
             `glyphart_${latestConfig().scene}.ans`
           );
         }),
-      downloadPng: (options?: ExportFrameOptions) =>
+      onDownloadPng: (options?: ExportFrameOptions) =>
         runFrameExport(async () => {
           await engineRef.current?.whenAssetsReady();
           const dataUrl = engineRef.current?.capturePNG(options);
@@ -391,7 +359,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           a.download = `glyphart_${latestConfig().scene}${options?.transparent ? '_alpha' : ''}.png`;
           a.click();
         }),
-      downloadSvg: (options?: ExportFrameOptions) =>
+      onDownloadSvg: (options?: ExportFrameOptions) =>
         runFrameExport(async () => {
           await engineRef.current?.whenAssetsReady();
           const svg = engineRef.current?.captureAsciiFrame('svg', options);
@@ -402,7 +370,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
             );
           }
         }),
-      downloadTxt: () =>
+      onDownloadTxt: () =>
         runFrameExport(async () => {
           await engineRef.current?.whenAssetsReady();
           const txt = engineRef.current?.captureAsciiFrame('txt');
@@ -415,12 +383,12 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   );
 
   return {
-    toggleRecord,
-    exportMp4,
-    exportGif,
-    exportPngZip,
-    exportWebmAlpha,
-    downloadAnsiScript,
+    onToggleRecord,
+    onExportMp4,
+    onExportGif,
+    onExportPngZip,
+    onExportWebmAlpha,
+    onDownloadAnsiScript,
     ...frames,
   };
 }

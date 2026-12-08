@@ -20,22 +20,22 @@ type WebcamVisionMode = MediaState['webcamVisionMode'];
 export interface MediaActions {
   stopMediaStreams: () => void;
   /** Image / video upload: becomes the `media_upload` source. */
-  mediaFile: (file: File) => void;
+  onMediaFile: (file: File) => void;
   /** ASCII Paint "Send to GPU": the paint canvas becomes the media source. */
   sendPaintToGpu: (paintCanvas: HTMLCanvasElement) => void;
-  toggleWebcam: () => Promise<void>;
-  changeWebcamVisionMode: (mode: WebcamVisionMode) => void;
-  recalibrateWebcamBg: () => void;
-  clearMedia: () => void;
-  videoTogglePlay: () => void;
-  videoSeek: (sec: number) => void;
-  toggleAudioMic: () => Promise<void>;
-  audioFile: (file: File) => Promise<void>;
-  stopAudio: () => void;
-  audioTogglePlay: () => void;
-  audioSeek: (sec: number) => void;
-  audioVolume: (vol: number) => void;
-  audioTapTempo: () => void;
+  onToggleWebcam: () => Promise<void>;
+  onChangeWebcamVisionMode: (mode: WebcamVisionMode) => void;
+  onRecalibrateWebcamBg: () => void;
+  onClearMedia: () => void;
+  onVideoTogglePlay: () => void;
+  onVideoSeek: (sec: number) => void;
+  onToggleAudioMic: () => Promise<void>;
+  onAudioFile: (file: File) => Promise<void>;
+  onStopAudio: () => void;
+  onAudioTogglePlay: () => void;
+  onAudioSeek: (sec: number) => void;
+  onAudioVolume: (vol: number) => void;
+  onAudioTapTempo: () => void;
 }
 
 /**
@@ -83,7 +83,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
 
   useEffect(() => () => stopMediaStreams(), [stopMediaStreams]);
 
-  const mediaFile = useCallback(
+  const onMediaFile = useCallback(
     (file: File) => {
       stopMediaStreams();
       const url = URL.createObjectURL(file);
@@ -130,7 +130,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
     [stopMediaStreams, updateConfig, media, stores, engineRef]
   );
 
-  const toggleWebcam = useCallback(async () => {
+  const onToggleWebcam = useCallback(async () => {
     if (stores.media.store.getState().webcamActive) {
       stopMediaStreams();
       engineRef.current?.setMediaElement(null);
@@ -221,7 +221,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
   // Dispose the vision engine on unmount
   useEffect(() => () => visionEngineRef.current?.dispose(), [visionEngineRef]);
 
-  const toggleAudioMic = useCallback(async () => {
+  const onToggleAudioMic = useCallback(async () => {
     const ae = engineRef.current?.audioEngine;
     if (!ae) return;
     if (stores.audio.store.getState().mode === 'mic') {
@@ -240,7 +240,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
     }
   }, [stores, audio, updateConfig, showToast, engineRef]);
 
-  const audioFile = useCallback(
+  const onAudioFile = useCallback(
     async (file: File) => {
       const ae = engineRef.current?.audioEngine;
       if (!ae) return;
@@ -256,7 +256,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
     [audio, updateConfig, showToast, engineRef, audioFileRef]
   );
 
-  const stopAudio = useCallback(() => {
+  const onStopAudio = useCallback(() => {
     engineRef.current?.audioEngine.stop();
     audioFileRef.current = null;
     audio.reset();
@@ -266,7 +266,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
   // Small left-panel callbacks (formerly inline in App's JSX).
   const panel = useMemo(
     () => ({
-      changeWebcamVisionMode: (mode: WebcamVisionMode) => {
+      onChangeWebcamVisionMode: (mode: WebcamVisionMode) => {
         media.setWebcamVisionMode(mode);
         if (mode === 'mocap' && latestConfig().scene === 'media_upload') {
           updateConfig({ scene: 'humanoid_3d' });
@@ -276,17 +276,17 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
           showToast(t('app.silhouetteActive'));
         }
       },
-      recalibrateWebcamBg: () => {
+      onRecalibrateWebcamBg: () => {
         visionEngineRef.current?.recalibrateBackground();
         showToast(t('app.webcamRecalibrated'));
       },
-      clearMedia: () => {
+      onClearMedia: () => {
         stopMediaStreams();
         media.setWebcamVisionMode('off');
         engineRef.current?.setMediaElement(null);
         media.setMediaLabel(null);
       },
-      videoTogglePlay: () => {
+      onVideoTogglePlay: () => {
         const v = videoElRef.current;
         if (!v) return;
         if (v.paused) {
@@ -296,26 +296,26 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
           });
         } else v.pause();
       },
-      videoSeek: (sec: number) => {
+      onVideoSeek: (sec: number) => {
         const v = videoElRef.current;
         if (v) v.currentTime = sec;
       },
-      audioTogglePlay: () => engineRef.current?.audioEngine.togglePlay(),
-      audioSeek: (sec: number) => engineRef.current?.audioEngine.seek(sec),
-      audioVolume: (vol: number) => engineRef.current?.audioEngine.setVolume(vol),
-      audioTapTempo: () => engineRef.current?.audioEngine.tapTempo(),
+      onAudioTogglePlay: () => engineRef.current?.audioEngine.togglePlay(),
+      onAudioSeek: (sec: number) => engineRef.current?.audioEngine.seek(sec),
+      onAudioVolume: (vol: number) => engineRef.current?.audioEngine.setVolume(vol),
+      onAudioTapTempo: () => engineRef.current?.audioEngine.tapTempo(),
     }),
     [media, latestConfig, updateConfig, showToast, stopMediaStreams, engineRef, videoElRef, visionEngineRef]
   );
 
   return {
     stopMediaStreams,
-    mediaFile,
+    onMediaFile,
     sendPaintToGpu,
-    toggleWebcam,
-    toggleAudioMic,
-    audioFile,
-    stopAudio,
+    onToggleWebcam,
+    onToggleAudioMic,
+    onAudioFile,
+    onStopAudio,
     ...panel,
   };
 }

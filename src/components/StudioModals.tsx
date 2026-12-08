@@ -6,9 +6,13 @@ import { useStore } from '../state/createStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { GlyphProjectFile } from '../types/project';
 import type { AssetLibraryModalProps } from './AssetLibraryModal';
-import { CommandPaletteModal } from './CommandPaletteModal';
 import { ExportModal } from './ExportModal';
 
+// Lazy like the other overlays (Piano v9 M2): the palette renders nothing until opened, and the
+// chunk keeps the initial JS within its budget after the App split.
+const CommandPaletteModal = lazy(() =>
+  import('./CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal }))
+);
 const TemplateGalleryModal = lazy(() =>
   import('./TemplateGalleryModal').then((m) => ({ default: m.TemplateGalleryModal }))
 );
@@ -77,11 +81,15 @@ export function StudioModals({ palette, project, assets, exports }: StudioModals
   return (
     <>
       {/* COMMAND PALETTE (Cmd+K / Ctrl+K) */}
-      <CommandPaletteModal
-        open={commandPaletteOpen}
-        onClose={() => ui.setCommandPaletteOpen(false)}
-        actions={paletteActions}
-      />
+      {commandPaletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPaletteModal
+            open={commandPaletteOpen}
+            onClose={() => ui.setCommandPaletteOpen(false)}
+            actions={paletteActions}
+          />
+        </Suspense>
+      )}
 
       {/* OPTIONAL IN-APP AI COPILOT & LIVE MCP RELAY DRAWER */}
       {copilotOpen && (

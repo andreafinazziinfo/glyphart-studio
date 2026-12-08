@@ -31,8 +31,8 @@ export default function App() {
   const midi = useMidiActions(runtime);
   const assets = useSceneAssetActions(runtime, {
     loadGlyphFile: project.loadGlyphFile,
-    audioFile: media.audioFile,
-    mediaFile: media.mediaFile,
+    audioFile: media.onAudioFile,
+    mediaFile: media.onMediaFile,
   });
   const exports = useExportActions(runtime);
   const timeline = useTimelineActions(runtime);
@@ -59,34 +59,18 @@ export default function App() {
           nodeGraphRevision: project.nodeGraphRevision,
           onRestore: project.restoreProject,
         }}
-        onToggleRecord={exports.toggleRecord}
+        onToggleRecord={exports.onToggleRecord}
         onSaveGlyphProject={project.saveGlyphProject}
       >
         <StudioWorkspace
           canvasRef={runtime.canvasRef}
           engineRef={runtime.engineRef}
           leftSidebar={{
-            onMediaFile: media.mediaFile,
-            onToggleWebcam: media.toggleWebcam,
-            onChangeWebcamVisionMode: media.changeWebcamVisionMode,
-            onRecalibrateWebcamBg: media.recalibrateWebcamBg,
-            onClearMedia: media.clearMedia,
-            onVideoTogglePlay: media.videoTogglePlay,
-            onVideoSeek: media.videoSeek,
-            onModelFile: assets.modelFile,
-            onResetModel: assets.resetModel,
-            onSelectClip: assets.selectClip,
-            onToggleAudioMic: media.toggleAudioMic,
-            onAudioFile: media.audioFile,
-            onStopAudio: media.stopAudio,
-            onAudioTogglePlay: media.audioTogglePlay,
-            onAudioSeek: media.audioSeek,
-            onAudioVolume: media.audioVolume,
-            onAudioTapTempo: media.audioTapTempo,
-            onConnectMidi: midi.connect,
-            onStartMidiLearn: midi.startLearn,
-            onCancelMidiLearn: midi.cancelLearn,
-            onRemoveMidiMapping: midi.removeMapping,
+            ...media,
+            ...midi,
+            onModelFile: assets.onModelFile,
+            onResetModel: assets.onResetModel,
+            onSelectClip: assets.onSelectClip,
           }}
           glsl={{ compileError: shader.glslError, ...shader.lab }}
           nodes={{
@@ -100,7 +84,7 @@ export default function App() {
             onContentChange: project.onPaintContentChange,
             onSendToGpu: media.sendPaintToGpu,
           }}
-          inspector={{ onReset: project.resetConfig, onUploadCustomFont: assets.uploadCustomFont }}
+          inspector={{ onReset: project.resetConfig, onUploadCustomFont: assets.onUploadCustomFont }}
           timeline={{ onSeek: timeline.seek, onAddKeyframe: timeline.addKeyframe, onLoadPreset: project.loadPreset }}
         />
         <StudioModals
@@ -116,11 +100,11 @@ export default function App() {
             onLoadProject: project.loadGlyphRaw,
           }}
           assets={{
-            onSelectSculpture: assets.selectSculpture,
-            onAddSvg3D: assets.addSvg3D,
-            onLoadGlbUrl: assets.loadGlbUrl,
+            onSelectSculpture: assets.onSelectSculpture,
+            onAddSvg3D: assets.onAddSvg3D,
+            onLoadGlbUrl: assets.onLoadGlbUrl,
             onUploadModelFile: (file) => {
-              void assets.modelFile(file);
+              void assets.onModelFile(file);
               stores.ui.actions.setAssetLibraryOpen(false);
             },
             onUploadSvgFile: (file) => {
@@ -128,19 +112,10 @@ export default function App() {
             },
           }}
           exports={{
+            ...exports,
             onImportJson: project.loadGlyphRaw,
             onSaveGlyphProject: project.saveGlyphProject,
             onLoadGlyphFile: project.loadGlyphFile,
-            onDownloadPng: exports.downloadPng,
-            onDownloadSvg: exports.downloadSvg,
-            onDownloadTxt: exports.downloadTxt,
-            onExportMp4: exports.exportMp4,
-            onExportGif: exports.exportGif,
-            onExportPngZip: exports.exportPngZip,
-            onExportWebmAlpha: exports.exportWebmAlpha,
-            onDownloadAnsiFrame: exports.downloadAnsiFrame,
-            onDownloadAnsiScript: exports.downloadAnsiScript,
-            onToggleRecord: exports.toggleRecord,
           }}
         />
       </StudioShell>
