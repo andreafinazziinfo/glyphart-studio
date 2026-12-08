@@ -31,7 +31,7 @@ import {
 } from '../types/studio';
 import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
 
-interface LeftSidebarProps {
+export interface LeftSidebarProps {
   config: StudioConfig;
   onChange: (patch: Partial<StudioConfig>) => void;
   onMediaFile: (file: File) => void;

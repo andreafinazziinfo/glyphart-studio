@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
+import { createSceneSlice, type SceneSlice } from './sceneStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
 import { createTimelineSlice, type TimelineSlice } from './timelineStore';
 import { createToastSlice, type ToastSlice } from './toastStore';
@@ -20,6 +21,7 @@ export interface AppStores {
   telemetry: TelemetrySlice;
   presets: PresetSlice;
   timeline: TimelineSlice;
+  scene: SceneSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -32,6 +34,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     telemetry: createTelemetrySlice(),
     presets: createPresetSlice(),
     timeline: createTimelineSlice(),
+    scene: createSceneSlice(),
   };
 }
 

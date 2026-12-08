@@ -9,7 +9,6 @@ import {
   CommandPaletteModal,
 } from './components/CommandPaletteModal';
 import { ExportModal } from './components/ExportModal';
-import { LeftSidebar } from './components/LeftSidebar';
 import { PanelErrorBoundary } from './components/ui/PanelErrorBoundary';
 import type {
   NodeGraphRestoredSnapshot,
@@ -17,6 +16,7 @@ import type {
 } from './components/NodeGraphEditor';
 import { RightInspector } from './components/RightInspector';
 import { StudioHeader } from './components/StudioHeader';
+import { StudioLeftSidebar } from './components/StudioLeftSidebar';
 import { StudioTimelineDock } from './components/StudioTimelineDock';
 import { ToastViewport } from './components/ToastViewport';
 import {
@@ -47,6 +47,7 @@ import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
+import { activeSceneObject, type SceneState } from './state/sceneStore';
 import type { TimelineState } from './state/timelineStore';
 import type { TelemetryState } from './state/telemetryStore';
 import { describeAudioFailure } from './utils/audioFeedback';
@@ -153,6 +154,7 @@ const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
 const selectTelemetry = (s: TelemetryState) => s.telemetry;
 const selectNothing = () => null;
 const selectKeyframes = (s: TimelineState) => s.keyframes;
+const selectSceneObjects = (s: SceneState) => s.sceneObjects;
 const selectTimelineDuration = (s: TimelineState) => s.duration;
 const selectTimelinePlaying = (s: TimelineState) => s.playing;
 
@@ -245,10 +247,6 @@ export default function App() {
   const [webcamSensitivity, setWebcamSensitivity] = useState<number>(0.45);
   const [mediaLabel, setMediaLabel] = useState<string | null>(null);
   const [videoInfo, setVideoInfo] = useState<{ duration: number; currentTime: number; paused: boolean } | null>(null);
-  const [modelLabel, setModelLabel] = useState<string>('Cyber Humanoid (Built-in 3D)');
-  const [animationClips, setAnimationClips] = useState<string[]>([]);
-  const [activeClipIndex, setActiveClipIndex] = useState<number>(-1);
-  const [sceneObjects, setSceneObjects] = useState<SceneObject3D[]>([]);
 
   const [audioMode, setAudioMode] = useState<'off' | 'mic' | 'file'>('off');
   const [audioLabel, setAudioLabel] = useState<string | null>(null);
@@ -265,6 +263,11 @@ export default function App() {
   const { recording, recordSeconds } = useStore(stores.exports.store);
 
   // Multi-Track Timeline (timeline slice) & Saved Presets (preset slice, read by the timeline dock)
+  // 3D scene slice: App reads the objects (engine sync, gizmo, autosave key); model label and clips
+  // are read by the left panel only.
+  const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
+  const scene = stores.scene.actions;
+
   // Timeline slice: App reads keyframes, duration and the playback flag (they change on edits only).
   // The playhead changes every frame while playing: only the dock subscribes to it.
   const keyframes = useStore(stores.timeline.store, selectKeyframes);
@@ -365,6 +368,7 @@ export default function App() {
       // Read every slice at call time: automation calls in one tick see each other (TD-034).
       const cfg = latestConfig();
       const { duration, keyframes: kfs } = stores.timeline.store.getState();
+      const { sceneObjects: objects } = stores.scene.store.getState();
       return {
         format: GLYPH_FORMAT,
         version: GLYPH_PROJECT_VERSION,
@@ -375,12 +379,12 @@ export default function App() {
           duration,
           keyframes: kfs,
         },
-        sceneObjects,
+        sceneObjects: objects,
         paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
         nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
       };
     },
-    [latestConfig, stores, sceneObjects]
+    [latestConfig, stores]
   );
 
   // Crash-Recovery IndexedDB Autosave
@@ -424,7 +428,7 @@ export default function App() {
       if (!result.isLegacyConfig) {
         timeline.setDuration(proj.timeline.duration);
         timeline.setKeyframes(proj.timeline.keyframes);
-        setSceneObjects(proj.sceneObjects);
+        scene.setSceneObjects(proj.sceneObjects);
         if (proj.paint) {
           setPaintMounted(true);
           restoreCounterRef.current += 1;
@@ -451,7 +455,7 @@ export default function App() {
       );
       return null;
     },
-    [updateConfig, showToast, setNodesMounted, setPaintMounted, timeline]
+    [updateConfig, showToast, setNodesMounted, setPaintMounted, timeline, scene]
   );
 
   const handleRestoreAutosave = useCallback(() => {
@@ -668,27 +672,23 @@ export default function App() {
       if (!engineRef.current) return;
       try {
         const { name, clips } = await engineRef.current.load3DModel(file);
-        setModelLabel(name);
-        setAnimationClips(clips);
-        setActiveClipIndex(clips.length > 0 ? 0 : -1);
+        scene.setModel(name, clips);
         updateConfig({ scene: 'model_3d' });
       } catch (err) {
         log.error('3D model load failed', file.name, err);
-        setModelLabel('Errore caricamento 3D');
+        scene.setModelLabel('Errore caricamento 3D');
         showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000);
       }
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, scene]
   );
 
   const handleResetModel = useCallback(() => {
     if (!engineRef.current) return;
     const { name, clips } = engineRef.current.reset3DModel();
-    setModelLabel(name);
-    setAnimationClips(clips);
-    setActiveClipIndex(-1);
+    scene.setModel(name, clips, -1);
     engineRef.current.resetOrbit();
-  }, []);
+  }, [scene]);
 
   // Audio FFT
   const handleToggleAudioMic = useCallback(async () => {
@@ -743,9 +743,7 @@ export default function App() {
   const handleSelectSculpture = useCallback(
     (id: BuiltInSculptureId, name: string) => {
       engineRef.current?.setBuiltInSculpture(id);
-      setModelLabel(`${name} (3D Built-in)`);
-      setAnimationClips([]);
-      setActiveClipIndex(-1);
+      scene.setModel(`${name} (3D Built-in)`, [], -1);
       updateConfig({
         scene: 'model_3d',
         builtInSculpture: id,
@@ -754,7 +752,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Scultura 3D "${name}" caricata nello Studio!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
 
   const handleAddSvg3D = useCallback(
@@ -775,7 +773,7 @@ export default function App() {
         autoSpin: 0.55,
         visible: true,
       };
-      setSceneObjects((prev) => [...prev, nextObj]);
+      scene.addSceneObject(nextObj);
       updateConfig({
         scene: 'model_3d',
         customShader: { ...latestConfig().customShader, enabled: false },
@@ -784,7 +782,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`SVG "${name}" estruso in 3D con PBR & Auto-Spin!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode, scene]
   );
 
   const handleUploadSvgFile = useCallback(
@@ -810,9 +808,7 @@ export default function App() {
       const engine = engineRef.current;
       if (!engine) return;
       const res = await engine.loadModelFromUrl(url, name);
-      setModelLabel(res.name);
-      setAnimationClips(res.clips);
-      setActiveClipIndex(res.clips.length > 0 ? 0 : -1);
+      scene.setModel(res.name, res.clips);
       updateConfig({
         scene: 'model_3d',
         customShader: { ...latestConfig().customShader, enabled: false },
@@ -820,15 +816,12 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Modello CC0 "${res.name}" caricato!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
 
   // Sync active 3D Gizmo overlay to ThreeModelRenderer
   useEffect(() => {
-    const activeObj =
-      config.scene === 'model_3d' && sceneObjects.length > 0
-        ? sceneObjects[sceneObjects.length - 1]
-        : null;
+    const activeObj = config.scene === 'model_3d' ? activeSceneObject(sceneObjects) : null;
     engineRef.current?.setGizmoState(
       activeObj ? activeObj.id : null,
       activeObj ? gizmoMode : 'off'
@@ -1312,7 +1305,7 @@ export default function App() {
       setActiveTemplateId(tpl.id);
       if (next.scene === 'model_3d' && next.builtInSculpture) {
         engineRef.current?.setBuiltInSculpture(next.builtInSculpture);
-        setModelLabel(`${tpl.name} (3D Built-in)`);
+        scene.setModelLabel(`${tpl.name} (3D Built-in)`);
       }
       if (next.customShader.enabled && next.customShader.code) {
         const res = engineRef.current?.compileCustomShader(next.customShader.code);
@@ -1325,7 +1318,7 @@ export default function App() {
       setTemplatesOpen(false);
       showToast(`Template "${tpl.name}" applicato!`);
     },
-    [updateConfig, showToast, setTemplatesOpen, timeline]
+    [updateConfig, showToast, setTemplatesOpen, timeline, scene]
   );
 
   const handleResetAll = useCallback(() => {
@@ -1548,7 +1541,7 @@ export default function App() {
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     dragRef.current = { active: true, x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (gizmoMode !== 'off' && config.scene === 'model_3d' && sceneObjects.length > 0) {
+    if (gizmoMode !== 'off' && config.scene === 'model_3d' && activeSceneObject(stores.scene.store.getState().sceneObjects)) {
       const rect = e.currentTarget.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1581,8 +1574,8 @@ export default function App() {
       dragRef.current.x = e.clientX;
       dragRef.current.y = e.clientY;
 
-      if (gizmoMode !== 'off' && config.scene === 'model_3d' && sceneObjects.length > 0) {
-        const targetObj = sceneObjects[sceneObjects.length - 1];
+      const targetObj = activeSceneObject(stores.scene.store.getState().sceneObjects);
+      if (gizmoMode !== 'off' && config.scene === 'model_3d' && targetObj) {
         const patch = engineRef.current?.applyViewportGizmoDrag(
           targetObj.id,
           dx,
@@ -1591,11 +1584,7 @@ export default function App() {
           targetObj,
           activeGizmoAxisRef.current
         );
-        if (patch) {
-          setSceneObjects((prev) =>
-            prev.map((o) => (o.id === targetObj.id ? { ...o, ...patch } : o))
-          );
-        }
+        if (patch) scene.patchSceneObject(targetObj.id, patch);
       } else {
         engineRef.current?.addOrbitDelta(dx * 0.0085, dy * 0.0065);
       }
@@ -1656,7 +1645,7 @@ export default function App() {
       getState: () => ({
         workspace: workspaceMode,
         config: latestConfig(),
-        sceneObjects,
+        sceneObjects: stores.scene.store.getState().sceneObjects,
         keyframes: stores.timeline.store.getState().keyframes,
         timelineDuration: stores.timeline.store.getState().duration,
         gpuTelemetry: stores.telemetry.store.getState().telemetry,
@@ -1704,14 +1693,14 @@ export default function App() {
           autoSpin: obj.autoSpin ?? 0.4,
           visible: obj.visible ?? true,
         };
-        setSceneObjects((prev) => [...prev, nextObj]);
+        scene.addSceneObject(nextObj);
         updateConfig({
           scene: 'model_3d',
           customShader: { ...latestConfig().customShader, enabled: false },
         });
         return nextObj;
       },
-      setSceneObjects: (objects) => setSceneObjects(objects),
+      setSceneObjects: (objects) => scene.setSceneObjects(objects),
       extrudeSvg: (name, svgMarkup, color) => {
         handleAddSvg3D(name, svgMarkup, color ?? latestConfig().colors[1] ?? '#38bdf8');
         return true;
@@ -1769,9 +1758,9 @@ export default function App() {
     [
       latestConfig,
       workspaceMode,
-      sceneObjects,
       stores,
       timeline,
+      scene,
       updateConfig,
       switchWorkspace,
       handleApplyTemplate,
@@ -1900,8 +1889,7 @@ export default function App() {
         {/* Left Sidebar (Studio mode — slide-over drawer on mobile/tablet, docked on lg+) */}
         {!zenMode && workspaceMode === 'studio' && leftOpen && (
           <div className="fixed inset-y-12 left-0 z-30 lg:static lg:z-auto h-[calc(100vh-3rem)] lg:h-full shadow-2xl lg:shadow-none">
-            <LeftSidebar
-              config={config}
+            <StudioLeftSidebar
               onChange={updateConfig}
               onMediaFile={handleMediaFile}
               onToggleWebcam={() => runAsync(handleToggleWebcam(), 'handleToggleWebcam')}
@@ -1947,16 +1935,11 @@ export default function App() {
                 if (v) v.currentTime = sec;
               }}
               onModelFile={(file) => runAsync(handleModelFile(file), 'handleModelFile')}
-              modelLabel={modelLabel}
               onResetModel={handleResetModel}
-              animationClips={animationClips}
-              activeClipIndex={activeClipIndex}
               onSelectClip={(idx) => {
-                setActiveClipIndex(idx);
+                scene.setActiveClipIndex(idx);
                 engineRef.current?.selectAnimationClip(idx);
               }}
-              sceneObjects={sceneObjects}
-              onSceneObjectsChange={setSceneObjects}
               audioMode={audioMode}
               audioLabel={audioLabel}
               audioLevel={audioLevel}
