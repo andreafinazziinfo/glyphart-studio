@@ -1533,7 +1533,7 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="" checked="">
 <span>Sfondo trasparente</span>
 </label>
 <p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
@@ -2075,7 +2075,7 @@ exports[`ExportModal characterization: DOM per state > code tab /<glyph-embed>/ 
 <span class="font-mono text-sky-200 uppercase text-[10px]">Web Embed Pro Triggers:</span>
 <div class="flex flex-wrap items-center gap-3">
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
-<input type="checkbox">
+<input type="checkbox" checked="">
 <span>Auto-Pause Offscreen</span>
 </label>
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
@@ -2263,7 +2263,7 @@ exports[`ExportModal characterization: DOM per state > code tab /^HTML$/ 1`] = `
 <span class="font-mono text-sky-200 uppercase text-[10px]">Web Embed Pro Triggers:</span>
 <div class="flex flex-wrap items-center gap-3">
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
-<input type="checkbox">
+<input type="checkbox" checked="">
 <span>Auto-Pause Offscreen</span>
 </label>
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
@@ -2659,7 +2659,7 @@ exports[`ExportModal characterization: DOM per state > code tab /React \\(\\.jsx
 <span class="font-mono text-sky-200 uppercase text-[10px]">Web Embed Pro Triggers:</span>
 <div class="flex flex-wrap items-center gap-3">
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
-<input type="checkbox">
+<input type="checkbox" checked="">
 <span>Auto-Pause Offscreen</span>
 </label>
 <label class="flex items-center gap-1.5 text-white/85 cursor-pointer">
@@ -4841,7 +4841,7 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" checked="">
 <span>Sfondo trasparente</span>
 </label>
 <p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
@@ -5129,7 +5129,7 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" checked="">
 <span>Sfondo trasparente</span>
 </label>
 <p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
@@ -5416,7 +5416,7 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" checked="">
 <span>Sfondo trasparente</span>
 </label>
 <p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
@@ -5929,7 +5929,7 @@ exports[`ExportModal characterization: DOM per state > terminal tab, defaults an
 </label>
 </div>
 <label class="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
-<input class="rounded border-white/20 bg-black" type="checkbox" checked="">
+<input class="rounded border-white/20 bg-black" type="checkbox">
 <span>Includi colori di sfondo cella TrueColor (\\x1b[48;2;...m)</span>
 </label>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
