@@ -47,5 +47,14 @@ export default tseslint.config(
     rules: {
       complexity: ['error', 18],
     },
+  },
+  {
+    // Complexity ratchet for ASCII Paint (TD-002): the component was a single 2,882-line function
+    // with complexity 74 before the split into src/components/paint/. Set at the current max
+    // (generateAnsi24Bit); lower it, never raise it.
+    files: ['src/components/AsciiPaintStudio.tsx', 'src/components/paint/**/*.{ts,tsx}'],
+    rules: {
+      complexity: ['error', 21],
+    },
   }
 );
