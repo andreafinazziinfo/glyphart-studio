@@ -1635,16 +1635,23 @@ export default function App() {
   );
 
   // Modular AI-Native Browser Automation Bridge (window.__GLYPHART__ + structured postMessage RPC)
+  // Every hook reads the stores at call time, never render state: several calls in one tick (Copilot
+  // plans, relay batches, scripts) see each other's writes (TD-032 for the config, TD-034 for scene
+  // objects, timeline and workspace). `useAiBridge` swaps the hooks after commit, so a hook that
+  // closed over render state would be one render late.
   const aiHooks = useMemo<GlyphArtAutomationHooks>(
     () => ({
-      getState: () => ({
-        workspace: workspaceMode,
-        config: latestConfig(),
-        sceneObjects: stores.scene.store.getState().sceneObjects,
-        keyframes: stores.timeline.store.getState().keyframes,
-        timelineDuration: stores.timeline.store.getState().duration,
-        gpuTelemetry: stores.telemetry.store.getState().telemetry,
-      }),
+      getState: () => {
+        const { keyframes: kfs, duration } = stores.timeline.store.getState();
+        return {
+          workspace: stores.ui.store.getState().workspaceMode,
+          config: latestConfig(),
+          sceneObjects: stores.scene.store.getState().sceneObjects,
+          keyframes: kfs,
+          timelineDuration: duration,
+          gpuTelemetry: stores.telemetry.store.getState().telemetry,
+        };
+      },
       setConfig: (patch) => {
         // Untrusted channel (postMessage / live relay): validate, then merge nested objects.
         const clean = sanitizeStudioConfigPatch(patch);
@@ -1752,7 +1759,6 @@ export default function App() {
     }),
     [
       latestConfig,
-      workspaceMode,
       stores,
       timeline,
       scene,
