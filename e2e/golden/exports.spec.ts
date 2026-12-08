@@ -114,7 +114,7 @@ test.describe('offline exports', () => {
 
   test('ANSI: frame (.ans) starts with a truecolor escape; animation (.sh) is an executable bash script', async ({ page }) => {
     await prepare(page);
-    await page.getByRole('button', { name: /ANSI 24-Bit/ }).click();
+    await page.getByRole('tab', { name: /ANSI 24-Bit/ }).click();
 
     const [frame] = await Promise.all([
       page.waitForEvent('download', { timeout: 60_000 }),
@@ -165,7 +165,7 @@ test.describe('project round-trips', () => {
     await expect(page.locator('main canvas').first()).toBeVisible();
     await page.waitForFunction(() => Boolean((window as unknown as { __GLYPHART__?: unknown }).__GLYPHART__));
     await page.locator('header').getByRole('button', { name: /Esporta/i }).click();
-    await page.getByRole('button', { name: /Progetto \.glyph \/ JSON/ }).click();
+    await page.getByRole('tab', { name: /Progetto \.glyph \/ JSON/ }).click();
     const file = testInfo.outputPath('roundtrip.glyph');
     (await import('node:fs')).writeFileSync(file, raw);
     await page.locator('input[type="file"]').last().setInputFiles(file);

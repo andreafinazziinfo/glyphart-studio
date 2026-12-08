@@ -655,7 +655,7 @@ const NodeSlider: React.FC<NodeSliderProps> = ({
     <input
       type="range"
       aria-label={label}
-      aria-valuetext={display}
+      aria-valuetext={display ?? value.toFixed(step < 1 ? 2 : 0)}
       min={min}
       max={max}
       step={step}
@@ -691,6 +691,7 @@ const NodeTogglePill: React.FC<NodeTogglePillProps> = ({
 }) => (
   <button
     type="button"
+    aria-pressed={checked}
     disabled={disabled}
     onClick={() => onChange(!checked)}
     onPointerDown={(e) => e.stopPropagation()}
@@ -1343,6 +1344,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={style.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onChange({ renderStyle: style.id })}
                 onPointerDown={(e) => e.stopPropagation()}
                 title={`Stile GPU: ${style.label}`}
@@ -1552,6 +1554,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={mode}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setColorMode(mode)}
                 onPointerDown={(e) => e.stopPropagation()}
                 className={`nodrag nopan py-1 rounded-md text-[10px] font-mono capitalize transition-all cursor-pointer ${
@@ -1580,6 +1583,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() =>
                   onChange({
                     paletteId: preset.id,
@@ -1858,6 +1862,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
                 <button
                   key={wf.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onUpdateLfo(id, { waveform: wf.value })}
                   onPointerDown={(e) => e.stopPropagation()}
                   className={`nodrag nopan py-1 rounded-md text-[9.5px] font-mono border transition-all cursor-pointer ${
@@ -2839,6 +2844,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
               <button
                 key={recipe.id}
                 type="button"
+                aria-pressed={isRecipeActive}
                 onClick={() => applyRecipe(recipe)}
                 className={`group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition-all cursor-pointer ${
                   isRecipeActive

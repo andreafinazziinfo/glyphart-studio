@@ -46,7 +46,7 @@ vi.mock('../utils/broadcastExporter', async (importOriginal) => ({
 import App from '../App';
 import { ENCODER_LOAD_ERROR_IT } from '../utils/exportCodecs';
 
-const toastText = () => document.querySelector('[role="status"][aria-live="polite"].top-14')?.textContent ?? null;
+const toastText = () => document.querySelector('.top-14[aria-live]')?.textContent ?? null;
 
 async function openExport() {
   const user = userEvent.setup();

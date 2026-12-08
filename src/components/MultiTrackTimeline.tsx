@@ -787,6 +787,28 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
     }
   };
 
+  /**
+   * Keyboard alternative to dragging a keyframe: Arrow Left/Right nudge it by 0.1 s (Shift: 1 s),
+   * Delete / Backspace removes it. Focus moves to the "KF" button after a delete.
+   */
+  const handleKeyframeKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, kf: TimelineKeyframe) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation();
+      const step = (e.shiftKey ? 1 : 0.1) * (e.key === 'ArrowLeft' ? -1 : 1);
+      const next = clamp(Math.round((kf.time + step) * 10) / 10, 0, safeDuration);
+      setSelectedKfId(kf.id);
+      onMoveKeyframe?.(kf.id, next);
+      onSeek(next);
+    } else if (e.key === 'Delete' || e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      onDeleteKeyframe(kf.id);
+      requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-add-keyframe]')?.focus());
+    }
+  };
+
   const handleSavePreset = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = nameInput.trim();
@@ -1007,6 +1029,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                 : 'bg-white/[0.05] border-white/10 text-white/75 hover:text-white hover:border-white/20'
             }`}
             title={expanded ? 'Riduci timeline (48px)' : 'Espandi Multi-Track Timeline (145px)'}
+            aria-expanded={expanded}
           >
             {expanded ? (
               <ChevronDown className="w-3 h-3" />
@@ -1055,6 +1078,8 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           <button
             type="button"
             onClick={() => onAddKeyframe?.()}
+            data-add-keyframe=""
+            aria-label="KF: aggiungi keyframe al tempo corrente"
             className="px-2 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 font-mono text-[10px] text-sky-100 flex items-center gap-1 transition-colors"
             title="Aggiungi Keyframe (tutte le tracce) al tempo corrente"
           >
@@ -1202,6 +1227,9 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                   <button
                     key={kf.id}
                     type="button"
+                    aria-pressed={isSelected}
+                    aria-keyshortcuts="ArrowLeft ArrowRight Delete"
+                    onKeyDown={(e) => handleKeyframeKeyDown(e, kf)}
                     onClick={(e) => handleKeyframeKeyClick(e, kf)}
                     onPointerDown={(e) => handleKeyframePointerDown(e, kf, compactBarRef)}
                     onPointerMove={(e) => handleKeyframePointerMove(e, kf)}
@@ -1215,7 +1243,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                         ? 'bg-white border-sky-300 ring-2 ring-white/95 scale-125 z-20 shadow-[0_0_12px_rgba(255,255,255,0.95),0_0_10px_rgba(56,189,248,0.9)]'
                         : 'bg-purple-400 border-purple-200 hover:scale-125 z-10'
                     }`}
-                    title={`${kf.label} (${formatTime(kf.time)} • ${kf.easing})${scopeLabel} · Trascina per spostare`}
+                    title={`${kf.label} (${formatTime(kf.time)} • ${kf.easing})${scopeLabel} · Trascina o usa le frecce per spostare, Canc per eliminare`}
                     aria-label={`Keyframe ${kf.label} a ${formatTime(kf.time)}`}
                   />
                 );
@@ -1440,6 +1468,9 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                           key={`${track.id}-${kf.id}`}
                           type="button"
                           aria-label={`Keyframe ${kf.label} · traccia ${track.id} · ${formatTime(kf.time)}`}
+                          aria-pressed={isSelected}
+                          aria-keyshortcuts="ArrowLeft ArrowRight Delete"
+                          onKeyDown={(e) => handleKeyframeKeyDown(e, kf)}
                           onClick={(e) => handleKeyframeKeyClick(e, kf)}
                           onPointerDown={(e) => handleKeyframePointerDown(e, kf, trackAreaRef)}
                           onPointerMove={(e) => handleKeyframePointerMove(e, kf)}

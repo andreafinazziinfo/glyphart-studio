@@ -28,6 +28,7 @@ export function GizmoModeToolbar() {
         <button
           key={g.id}
           type="button"
+          aria-pressed={gizmoMode === g.id}
           onClick={() => setGizmoMode(g.id)}
           className={`px-2 py-1 rounded-lg flex items-center gap-1 transition-colors ${
             gizmoMode === g.id

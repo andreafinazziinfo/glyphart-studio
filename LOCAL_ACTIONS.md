@@ -236,6 +236,39 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 **Come**: GitHub, Settings, Branches (o Rulesets), regola su `main`, "Require status checks": aggiungi `Supply chain (audit, SBOM)` e `Secret scan (gitleaks)` dopo che sono comparsi in una run. Lascia `Lighthouse budget (non-blocking)` fuori finche le soglie non sono tarate (TD-021). **Verifica**: una PR con un `npm audit` rosso o un segreto finto non e mergeabile.
 
+## G. Test accessibilita con screen reader reali (TD-024)
+
+- [ ] NVDA su Windows 11 (Chrome o Edge, ultima versione)
+- [ ] TalkBack sul Samsung Android (Chrome)
+
+**Perche**: le prove automatiche (axe, snapshot ARIA di Playwright, tastiera) non dicono come *suona* l'interfaccia. Gli screen reader non girano nelle sessioni cloud.
+
+**Come, NVDA** (scarica gratis da nvaccess.org, avvia con `Ctrl + Alt + N`, apri lo Studio in locale o su GitHub Pages; `Insert` e il tasto NVDA):
+1. **Pagina e lingua**: all'apertura NVDA legge il titolo; la voce deve essere italiana (se legge in inglese, `<html lang>` non e applicato). `Tab` una volta: "Vai al contenuto principale"; `Invio` porta al viewport.
+2. **Landmark**: `D` scorre i landmark: barra strumenti, "Sorgente e scena", "Anteprima GPU live", "Ispettore proprieta", "Timeline e preset". Atteso: nessun landmark senza nome.
+3. **Canvas**: sul viewport NVDA legge "Anteprima ASCII GPU live..." seguito dalla descrizione ("Scena: ..., resa in ..., effetti ..."). `Tab` fino a "Descrivi la scena" (compare solo col focus), `Invio`: si apre la regione con la descrizione; "Fotogramma come testo ASCII" si espande; `Esc` chiude e il focus torna sul pulsante. Annota se la lettura del testo ASCII e utilizzabile o solo rumore.
+4. **Pulsanti a stato**: dopo `Tab` su "Split-View Originale vs ASCII" NVDA dice "pulsante a due stati, non premuto/premuto"; cambia stato con `Spazio`. Stesso controllo per un pulsante stile nell'Ispettore (es. "Halftone Dots").
+5. **Schede**: nell'Ispettore (Scena, Stile, Colori, VFX) e nell'Export Center il lettore dice "scheda, 1 di 4"; le frecce sinistra/destra cambiano scheda e leggono il nuovo pannello.
+6. **Slider**: sull'Ispettore, "Dimensione Cella / Glifo" deve dire "8px" (non solo "8"); frecce su/giu cambiano il valore e lo rileggono con l'unita.
+7. **Toast**: `Ctrl + S` (salva): NVDA annuncia il messaggio senza spostare il focus. Con scena "Video / Foto / Cam" e "Attiva Webcam Live" senza webcam: l'errore viene annunciato subito (assertivo).
+8. **Export**: apri Export Center (`Ctrl + E`), scegli GIF da 2 sec: NVDA annuncia "Esportazione GIF avviata", poi i passi 25/50/75% e "completata"; il focus resta nella finestra. Provalo anche con "Annulla".
+9. **Command Palette** (`Ctrl + K`): scrivi "paint", con le frecce NVDA legge ogni risultato ("opzione, 1 di N"), `Invio` esegue.
+10. **Paint** (tasto `3`): `Tab` fino a "Strumenti di disegno" (barra strumenti: una sola tappa, frecce per cambiare strumento), poi al canvas ("Canvas Paint, griglia ..."): frecce muovono il cursore e NVDA legge "Cella X, Y"; `Spazio` abbassa la penna ("penna abbassata"), le frecce disegnano, `Spazio` la solleva.
+11. **Timeline**: `Tab` fino al marker di un keyframe: NVDA legge nome e tempo; frecce sinistra/destra lo spostano (0,1 s, con Maiusc 1 s), `Canc` lo elimina.
+12. **Builder 3D**: scena "3D Builder", aggiungi una Sphere: il gruppo "Oggetto Sphere" ha un pulsante di selezione a due stati; gli slider Pos X/Y/Z leggono il valore.
+
+**Come, TalkBack** (Impostazioni, Accessibilita, TalkBack; `Esplora al tocco`; scorri con un dito a destra/sinistra tra gli elementi):
+1. Apri lo Studio in Chrome: scorri fino al viewport, TalkBack legge l'etichetta del canvas e la descrizione.
+2. Pulsanti a stato: TalkBack dice "attivato/disattivato" per Split-View, pannelli sinistro/destro, stile attivo.
+3. Slider: scorri fino a uno slider e usa i controlli del volume o "scorri su/giu con due dita" per cambiare il valore; deve leggere l'unita (es. "8px").
+4. Toast ed export: stessa verifica dei punti 7 e 8 (l'annuncio deve arrivare senza muovere il focus).
+5. Menu "Altre azioni" (compare sul telefono, larghezza stretta): si apre, il primo elemento prende il focus, "Indietro" lo chiude.
+6. Con "Rimuovi animazioni" attivo (Impostazioni, Accessibilita, Rimuovi animazioni) ricarica lo Studio: l'animazione deve partire in pausa (pulsante "Riproduci animazione").
+
+**Verifica**: per ogni punto annota OK / non OK / commento. Per ogni "non OK" aprire una issue con titolo "a11y: <punto>" (screenshot non serve; basta il testo letto dal lettore). Quando tutti i punti sono OK chiudi TD-024 nel ledger.
+
+---
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"

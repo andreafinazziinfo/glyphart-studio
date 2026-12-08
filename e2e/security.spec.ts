@@ -152,7 +152,7 @@ test.describe('security hardening', () => {
     try {
       await page.goto('/', { waitUntil: 'networkidle' });
       await page.locator('header').getByRole('button', { name: /AI Copilot|Copilot/i }).first().click();
-      await page.getByRole('dialog').getByRole('button', { name: 'Live MCP' }).click();
+      await page.getByRole('dialog').getByRole('tab', { name: 'Live MCP' }).click();
       await page.getByLabel(/Relay WebSocket URL/).fill(`ws://127.0.0.1:${relay.port}`);
 
       // wrong token -> relay refuses (401), panel shows an error, no client registered

@@ -109,3 +109,76 @@ input[type="range"].studio-slider:focus-visible::-moz-range-thumb {
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Windows High Contrast / forced colors (TD-024). The browser replaces author colours with the system palette,
+ * so every state that is conveyed only by a tint or a glow must also be conveyed with system colours:
+ * focus ring, pressed / selected / current states, control borders, slider track and thumb.
+ */
+@media (forced-colors: active) {
+  :focus-visible,
+  input[type="range"].studio-slider:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  button,
+  select,
+  textarea,
+  input:not([type="range"]):not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+  [role="tab"],
+  [role="option"] {
+    border: 1px solid ButtonText;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current="page"],
+  [role="switch"][aria-checked="true"] {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  [role="dialog"],
+  [role="listbox"],
+  [role="menu"] {
+    border: 1px solid CanvasText;
+  }
+
+  canvas {
+    border: 1px solid CanvasText;
+  }
+
+  /* Colour swatches carry their meaning in their colour: keep it. */
+  button[aria-label^="Colore"],
+  input[type="color"] {
+    forced-color-adjust: none;
+    border: 2px solid ButtonText;
+  }
+
+  input[type="range"].studio-slider {
+    forced-color-adjust: none;
+    background: ButtonText;
+    height: 4px;
+  }
+
+  input[type="range"].studio-slider::-webkit-slider-thumb {
+    background: Highlight;
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+
+  input[type="range"].studio-slider::-moz-range-thumb {
+    background: Highlight;
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
+}

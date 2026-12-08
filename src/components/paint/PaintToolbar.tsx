@@ -18,6 +18,7 @@ import {
   Undo2,
   ZoomIn,
 } from 'lucide-react';
+import { handleRovingKeyDown } from '../ui/roving';
 import { GRID_PRESETS, ZOOM_OPTIONS } from './constants';
 import type { PaintTool } from './types';
 import type { PaintDocument } from './usePaintDocument';
@@ -104,13 +105,22 @@ function GridSizeSelect({
 function ToolButtons({ brush, setTextCursor }: { brush: BrushSettings; setTextCursor: PaintDocument['setTextCursor'] }) {
   const { tool, setTool } = brush;
   return (
-    <div className="flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-lg border border-white/10">
+    <div
+      role="toolbar"
+      aria-label="Strumenti di disegno"
+      onKeyDown={(e) => handleRovingKeyDown(e)}
+      className="flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-lg border border-white/10"
+    >
       {toolItems.map((t) => {
         const active = tool === t.id;
         return (
           <button
             key={t.id}
             type="button"
+            aria-pressed={active}
+            aria-label={t.label}
+            aria-keyshortcuts={t.shortcut}
+            tabIndex={active ? 0 : -1}
             onClick={() => {
               setTool(t.id);
               if (t.id !== 'text') setTextCursor(null);
@@ -139,6 +149,7 @@ function BoxStyleToggle({ brush }: { brush: BrushSettings }) {
     <div className="flex items-center gap-0.5 bg-amber-500/10 p-0.5 rounded-lg border border-amber-400/35">
       <button
         type="button"
+        aria-pressed={boxStyle === 'single'}
         onClick={() => setBoxStyle('single')}
         className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors ${
           boxStyle === 'single'
@@ -151,6 +162,7 @@ function BoxStyleToggle({ brush }: { brush: BrushSettings }) {
       </button>
       <button
         type="button"
+        aria-pressed={boxStyle === 'double'}
         onClick={() => setBoxStyle('double')}
         className={`px-2 py-0.5 rounded font-mono text-[10px] transition-colors ${
           boxStyle === 'double'
@@ -172,6 +184,7 @@ function SymmetryAndGridToggles({ brush, view }: { brush: BrushSettings; view: V
     <div className="flex items-center gap-1">
       <button
         type="button"
+        aria-pressed={symmetryX}
         onClick={() => setSymmetryX((s) => !s)}
         className={`px-2 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1 transition-all ${
           symmetryX
@@ -186,6 +199,7 @@ function SymmetryAndGridToggles({ brush, view }: { brush: BrushSettings; view: V
 
       <button
         type="button"
+        aria-pressed={symmetryY}
         onClick={() => setSymmetryY((s) => !s)}
         className={`px-2 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1 transition-all ${
           symmetryY
@@ -200,6 +214,7 @@ function SymmetryAndGridToggles({ brush, view }: { brush: BrushSettings; view: V
 
       <button
         type="button"
+        aria-pressed={showGrid}
         onClick={() => setShowGrid((g) => !g)}
         className={`p-1.5 rounded-lg border transition-colors ${
           showGrid
@@ -227,6 +242,7 @@ function ZoomButtons({ view }: { view: ViewSettings }) {
         <button
           key={zOpt}
           type="button"
+          aria-pressed={zoom === zOpt}
           onClick={() => setZoom(zOpt)}
           className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] transition-colors ${
             zoom === zOpt

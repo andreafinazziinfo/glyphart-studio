@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Command, CornerDownLeft, Search, X } from 'lucide-react';
 import { Modal } from './ui/Modal';
 
@@ -97,6 +97,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const listboxId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -209,6 +210,11 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
             }}
             placeholder="Cerca workspace, stile GPU, scena, template o azione..."
             aria-label="Cerca comando"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={filteredActions[clampedIndex] ? `${listboxId}-${filteredActions[clampedIndex].id}` : undefined}
             className="flex-1 bg-transparent text-sm text-white placeholder:text-glyph-muted focus:outline-none min-w-0"
           />
 
@@ -241,6 +247,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
         <div
           className="max-h-[54vh] overflow-y-auto p-2 space-y-1"
           role="listbox"
+          id={listboxId}
           aria-label="Risultati comandi"
         >
           {filteredActions.length === 0 ? (
@@ -277,6 +284,8 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                   }}
                   type="button"
                   role="option"
+                  id={`${listboxId}-${action.id}`}
+                  tabIndex={-1}
                   aria-selected={isHighlighted}
                   onMouseEnter={() => setSelectedIndex(index)}
                   onClick={() => executeAction(action)}

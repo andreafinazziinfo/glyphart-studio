@@ -5,5 +5,19 @@
   "workspace-glsl": [],
   "modal-export": [],
   "modal-templates": [],
-  "modal-command-palette": []
+  "modal-command-palette": [],
+  "modal-assets": [],
+  "modal-copilot": [],
+  "modal-export-terminal": [],
+  "modal-export-react": [],
+  "main-inspector-style": [],
+  "timeline-expanded": [],
+  "scene-description": [],
+  "builder-object": [],
+  "nodes-lfo": [],
+  "paint-stroke": [],
+  "error-glsl-compile": [],
+  "error-export": [],
+  "error-toast": [],
+  "forced-colors-main": []
 }

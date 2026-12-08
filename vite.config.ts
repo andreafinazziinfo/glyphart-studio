@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin.ts';
+import { UI_LOCALE } from './src/i18n/locale.ts';
 
 const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i;
 
@@ -53,6 +54,14 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
   ];
 }
 
+/** Fills the `<html lang>` placeholder of index.html from `src/i18n/locale.ts` (single source of the UI language). */
+function uiLocalePlugin(): Plugin {
+  return {
+    name: 'glyphart-ui-locale',
+    transformIndexHtml: (html) => html.replaceAll('%UI_LOCALE%', UI_LOCALE),
+  };
+}
+
 /** Emits dist/sw.js from src/pwa/sw.template.js with the precache list of the built bundle. */
 function swPlugin(): Plugin {
   let outDir = 'dist';
@@ -98,6 +107,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      uiLocalePlugin(),
       dracoSingleDecoderPlugin(),
       ...cspPlugin(isSingleFile),
       ...(isSingleFile ? [] : [swPlugin()]),

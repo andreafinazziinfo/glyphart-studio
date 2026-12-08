@@ -17,6 +17,7 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
           <button
             key={cat}
             type="button"
+            aria-pressed={charCategory === cat}
             onClick={() => setCharCategory(cat)}
             className={`px-2 py-0.5 rounded font-mono text-[9.5px] uppercase tracking-wider transition-colors ${
               charCategory === cat
@@ -38,6 +39,7 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
             <button
               key={`${charCategory}-${i}-${ch}`}
               type="button"
+              aria-pressed={selected}
               onClick={() => selectGlyph(ch)}
               className={`w-6 h-6 rounded font-mono text-xs font-bold flex items-center justify-center transition-all ${
                 selected
@@ -96,6 +98,7 @@ function FgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
           <button
             key={`fg-swatch-${idx}-${hex}`}
             type="button"
+            aria-pressed={selected}
             onClick={() => brush.selectFgColor(hex)}
             className={`w-4 h-4 rounded-full transition-transform ${
               selected
@@ -141,6 +144,7 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
       {/* Transparent / None BG Swatch */}
       <button
         type="button"
+        aria-pressed={activeBgColor === ''}
         onClick={() => setActiveBgColor('')}
         className={`relative w-5 h-5 rounded-sm overflow-hidden transition-transform flex items-center justify-center ${
           activeBgColor === ''
@@ -166,6 +170,7 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
           <button
             key={`bg-swatch-${idx}-${hex}`}
             type="button"
+            aria-pressed={selected}
             onClick={() => brush.selectBgColor(hex)}
             className={`w-4 h-4 rounded-sm transition-transform ${
               selected
