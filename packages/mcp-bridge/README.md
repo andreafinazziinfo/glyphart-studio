@@ -93,12 +93,16 @@ The legacy `glyphforge:*` message types are still accepted as deprecated aliases
   { "type": "glyphart:result", "id": "ga_123", "ok": true, "result": true }
   ```
 
-### 4. Programmatic Usage
+### 4. Retries and idempotency
+
+`POST /rpc` accepts an optional `requestId` (or `Idempotency-Key` header, 8-128 chars of `[A-Za-z0-9._:-]`). Mutating calls with the same id are dispatched at most once within 10 minutes; repeats get the stored answer with `"replayed": true`. Read methods are always safe to retry; `add3DObject` and `extrudeSvg` are the only non-idempotent methods. `GET /status` lists the semantics of every method (`methodSemantics`). Details: [docs/AUTOMATION_API.md](../../docs/AUTOMATION_API.md).
+
+### 5. Programmatic Usage
 
 ```js
 import { startLiveRelay } from './packages/mcp-bridge/live-relay.mjs';
 
-const relay = await startLiveRelay({ port: 4179, host: '127.0.0.1' }); // options: token, allowedOrigins, maxClients, rateLimitPerSec, heartbeatMs, tokenFile
+const relay = await startLiveRelay({ port: 4179, host: '127.0.0.1' }); // options: token, allowedOrigins, maxClients, rateLimitPerSec, heartbeatMs, tokenFile, idempotencyWindowMs
 console.log(relay.token, relay.getStatus());
 await relay.close();
 ```

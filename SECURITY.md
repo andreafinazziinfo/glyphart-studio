@@ -49,6 +49,25 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull request
 - SBOM: CycloneDX 1.6 for the app and both packages (`scripts/generate-sbom.mjs`, `@cyclonedx/cyclonedx-npm` pinned and run through `npx`, not a project dependency), uploaded as the `sbom-cyclonedx` artifact on `main` and, at release, as `sbom-<tag>` in `release-npm.yml`.
 - Actions are pinned to full SHA; Dependabot covers `/`, `packages/player`, `packages/mcp-bridge` and GitHub Actions.
 
+## Browser hardening (CSP and Trusted Types)
+
+The Studio is served by GitHub Pages, which cannot send HTTP headers, so the Content Security Policy is a `<meta>` in `index.html`:
+
+- `script-src 'self' 'wasm-unsafe-eval'`: no inline scripts, no `eval`; the single-file build allows its one inline bundle by sha256 hash computed at build time.
+- No generic `https:` source anywhere (since Piano v9 M8). Remote origins are listed one by one: `https://raw.githubusercontent.com` (online 3D models, `connect-src` + `img-src`), `https://api.openai.com` and `https://openrouter.ai` (AI Copilot LLM presets, `connect-src`), plus loopback `http`/`ws` for the Live MCP relay and Ollama. The list is kept in `src/security/cspPolicy.ts`; a unit test fails if `index.html` and the list disagree.
+- `style-src 'unsafe-inline'` stays for now: its only consumer is an inline `<style>` in the Node Graph editor (see THREAT_MODEL section 4).
+- Trusted Types: the app is ready for `require-trusted-types-for 'script'` (named policy `glyphart-sw` for the service worker, `default` policy that only accepts same-origin and own `blob:` worker URLs). It is verified in **report-only** mode by the E2E suite (`e2e/csp-trusted-types.spec.ts`, zero violations required) and not enforced for users yet.
+
+Limits of a `<meta>` CSP: no `frame-ancestors` (clickjacking), no violation reporting, no report-only mode. Moving to a host that sends headers would lift them. Details and residual risks: [docs/security/THREAT_MODEL.md](./docs/security/THREAT_MODEL.md).
+
+## Reviews
+
+| Component | Review | Status |
+|-----------|--------|--------|
+| Live MCP relay (`packages/mcp-bridge/live-relay.mjs`) | Independent human review with [docs/security/RELAY_REVIEW.md](./docs/security/RELAY_REVIEW.md) | **Pending** (requested 2026-12-08, Piano v9 M8). Automated coverage: `security_relay.test.ts`, `relay_idempotency.test.ts`, E2E `security.spec.ts` |
+
+The relay declares the retry semantics of each RPC method and de-duplicates mutating calls by `requestId`: see the idempotency section of [docs/AUTOMATION_API.md](./docs/AUTOMATION_API.md).
+
 ## Safe harbour
 
 Good-faith research that respects the scope above and avoids privacy violations and service disruption will not be pursued legally.
