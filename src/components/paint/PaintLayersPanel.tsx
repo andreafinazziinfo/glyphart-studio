@@ -3,6 +3,7 @@ import { countNonEmptyInGrid } from './grid';
 import type { PaintLayer } from './types';
 import type { LayerActions } from './usePaintActions';
 import type { PaintDocument } from './usePaintDocument';
+import { useI18n } from '../../i18n/i18n';
 
 interface LayerRowProps {
   layer: PaintLayer;
@@ -15,6 +16,7 @@ interface LayerRowProps {
 
 /** Layer name, or the inline rename input (double-click). */
 function LayerName({ layer, isSelected, layerActions }: Pick<LayerRowProps, 'layer' | 'isSelected' | 'layerActions'>) {
+  const { t } = useI18n();
   const { renamingLayerId, renameDraft, setRenameDraft, commitRenameLayer, cancelRenameLayer, startRenameLayer } =
     layerActions;
   const isRenaming = renamingLayerId === layer.id;
@@ -27,7 +29,7 @@ function LayerName({ layer, isSelected, layerActions }: Pick<LayerRowProps, 'lay
       }}
     >
       {isRenaming ? (
-        <input aria-label="Nuovo nome del livello"
+        <input aria-label={t('paint.layerRename')}
           type="text"
           value={renameDraft}
           autoFocus
@@ -45,7 +47,7 @@ function LayerName({ layer, isSelected, layerActions }: Pick<LayerRowProps, 'lay
           className={`font-mono text-[10.5px] truncate ${
             isSelected ? 'text-white font-semibold' : 'text-white/75'
           }`}
-          title="Doppio clic per rinominare"
+          title={t('paint.doubleClickRename')}
         >
           {layer.name}
         </div>
@@ -55,6 +57,7 @@ function LayerName({ layer, isSelected, layerActions }: Pick<LayerRowProps, 'lay
 }
 
 function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, setActiveLayerId }: LayerRowProps) {
+  const { t } = useI18n();
   const { handleToggleLayerVisibility, handleToggleSoloLayer } = layerActions;
   const isSoloed = effectiveSoloId === layer.id;
   const isDimmedBySolo = effectiveSoloId !== null && effectiveSoloId !== layer.id;
@@ -76,7 +79,7 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
             e.stopPropagation();
             handleToggleLayerVisibility(layer.id);
           }}
-          aria-label={layer.visible ? `Nascondi ${layer.name}` : `Mostra ${layer.name}`}
+          aria-label={layer.visible ? t('paint.hideNamed', { name: layer.name }) : t('paint.showNamed', { name: layer.name })}
           aria-pressed={layer.visible}
           className={`p-0.5 rounded transition-colors ${
             layer.visible
@@ -85,8 +88,8 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
           }`}
           title={
             layer.visible
-              ? 'Nascondi livello'
-              : 'Mostra livello'
+              ? t('paint.hideLayer')
+              : t('paint.showLayer')
           }
         >
           {layer.visible ? (
@@ -112,8 +115,8 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
           }`}
           title={
             isSoloed
-              ? 'Disattiva Solo (mostra tutti i livelli visibili)'
-              : 'Solo (S): mostra solo questo livello'
+              ? t('paint.unsolo')
+              : t('paint.solo')
           }
         >
           S
@@ -131,7 +134,7 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
 
       {/* Subtle layer meta row */}
       <div className="mt-1 flex items-center justify-between font-mono text-[8.5px] text-glyph-muted pl-1">
-        <span>{cellCount} celle</span>
+        <span>{t('paint.cells', { count: cellCount })}</span>
         <span>{Math.round(layer.opacity * 100)}%</span>
       </div>
     </div>
@@ -140,6 +143,7 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
 
 /** Opacity slider and the reorder / duplicate / delete / merge-down actions of the active layer. */
 function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerActions: LayerActions }) {
+  const { t } = useI18n();
   const { activeLayer, activeFrame, resolvedActiveLayerId } = doc;
   const { handleLayerOpacityChange, handleMoveLayer, handleDuplicateLayer, handleDeleteLayer, handleMergeDownLayer } =
     layerActions;
@@ -148,11 +152,11 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
     <div className="shrink-0 p-2.5 border-t border-white/10 bg-black/40 flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[9px] uppercase text-glyph-muted">
-          Opacità
+          {t('paint.opacity')}
         </span>
         <input
           type="range"
-          aria-label="Opacità livello attivo"
+          aria-label={t('paint.opacityActive')}
           aria-valuetext={`${Math.round(activeLayer.opacity * 100)}%`}
           min={10}
           max={100}
@@ -177,8 +181,8 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
           disabled={activeLayerIndex >= activeFrame.layers.length - 1}
           onClick={() => handleMoveLayer(activeLayer.id, 1)}
           className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/75 hover:text-white disabled:opacity-25 flex items-center justify-center transition-colors"
-          title="Sposta livello su (più in primo piano)"
-          aria-label="Sposta livello su (più in primo piano)"
+          title={t('paint.layerUp')}
+          aria-label={t('paint.layerUp')}
         >
           <ArrowUp className="w-3.5 h-3.5" />
         </button>
@@ -187,8 +191,8 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
           disabled={activeLayerIndex <= 0}
           onClick={() => handleMoveLayer(activeLayer.id, -1)}
           className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/75 hover:text-white disabled:opacity-25 flex items-center justify-center transition-colors"
-          title="Sposta livello giù (più sullo sfondo)"
-          aria-label="Sposta livello giù (più sullo sfondo)"
+          title={t('paint.layerDown')}
+          aria-label={t('paint.layerDown')}
         >
           <ArrowDown className="w-3.5 h-3.5" />
         </button>
@@ -196,8 +200,8 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
           type="button"
           onClick={handleDuplicateLayer}
           className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-purple-200 flex items-center justify-center transition-colors"
-          title="Duplica livello attivo"
-          aria-label="Duplica livello attivo"
+          title={t('paint.layerDuplicate')}
+          aria-label={t('paint.layerDuplicate')}
         >
           <Copy className="w-3.5 h-3.5" />
         </button>
@@ -206,8 +210,8 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
           disabled={activeFrame.layers.length <= 1}
           onClick={() => handleDeleteLayer(activeLayer.id)}
           className="py-1 rounded bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 text-red-300 disabled:opacity-25 flex items-center justify-center transition-colors"
-          title="Elimina livello attivo (almeno 1 richiesto)"
-          aria-label="Elimina livello attivo (almeno 1 richiesto)"
+          title={t('paint.layerDelete')}
+          aria-label={t('paint.layerDelete')}
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -218,10 +222,10 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
         disabled={activeLayerIndex <= 0}
         onClick={handleMergeDownLayer}
         className="w-full py-1 px-2 rounded bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/30 font-mono text-[9.5px] text-amber-200 disabled:opacity-30 flex items-center justify-center gap-1.5 transition-colors"
-        title="Unisci Sotto: appiattisci il livello attivo su quello sottostante"
+        title={t('paint.mergeDownHint')}
       >
         <ArrowDownToLine className="w-3 h-3" />
-        <span>Unisci Sotto</span>
+        <span>{t('paint.mergeDown')}</span>
       </button>
     </div>
   );
@@ -229,16 +233,17 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
 
 /** Multi-layer stack manager (ASCII Motion / Photoshop style), topmost layer first. */
 export function PaintLayersPanel({ doc, layerActions }: { doc: PaintDocument; layerActions: LayerActions }) {
+  const { t } = useI18n();
   const { activeFrame, activeLayer, resolvedActiveLayerId, effectiveSoloId, setActiveLayerId } = doc;
   // Visual top-to-bottom order for the Layer Manager UI (highest index at top)
   const displayLayers = activeFrame.layers.map((layer, index) => ({ layer, index })).reverse();
   return (
-    <aside aria-label="Pannello livelli e frame" className="w-56 lg:w-60 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col overflow-hidden">
+    <aside aria-label={t('paint.panel')} className="w-56 lg:w-60 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col overflow-hidden">
       <div className="shrink-0 px-2.5 py-2 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Layers className="w-3.5 h-3.5 text-sky-400" />
           <span className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-white">
-            Livelli
+            {t('paint.layers')}
           </span>
           <span className="font-mono text-[9px] px-1.5 py-0.2 rounded bg-white/10 text-white/70">
             {activeFrame.layers.length}
@@ -249,10 +254,10 @@ export function PaintLayersPanel({ doc, layerActions }: { doc: PaintDocument; la
           type="button"
           onClick={layerActions.handleAddLayer}
           className="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 font-mono text-[9.5px] text-sky-100 flex items-center gap-1 transition-colors"
-          title="Aggiungi nuovo livello"
+          title={t('paint.addLayer')}
         >
           <Plus className="w-3 h-3" />
-          <span>Nuovo</span>
+          <span>{t('paint.new')}</span>
         </button>
       </div>
 

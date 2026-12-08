@@ -1,5 +1,6 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { Modal } from '../ui/Modal';
+import { useI18n } from '../../i18n/i18n';
 
 const PANEL = 'w-full max-w-md rounded-2xl bg-[#0a0a0f] border border-white/15 shadow-2xl p-5';
 const BTN = 'px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors';
@@ -20,6 +21,7 @@ export interface NameDialogProps {
 
 /** Small dialog with one text field (save / rename). Built on the shared accessible Modal. */
 export function NameDialog({ open, title, description, initialName, submitLabel, maxLength, busy, error, onSubmit, onClose }: NameDialogProps) {
+  const { t } = useI18n();
   const headingId = useId();
   const inputId = useId();
   const descId = useId();
@@ -43,7 +45,7 @@ export function NameDialog({ open, title, description, initialName, submitLabel,
           </p>
         )}
         <label htmlFor={inputId} className="mt-4 block text-xs text-white/80">
-          Nome del lavoro
+          {t('gallery.workName')}
         </label>
         <input
           id={inputId}
@@ -62,10 +64,10 @@ export function NameDialog({ open, title, description, initialName, submitLabel,
         )}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onClose} disabled={busy} className={`${BTN} border-white/20 text-white/80 hover:bg-white/10`}>
-            Annulla
+            {t('gallery.cancel')}
           </button>
           <button type="submit" disabled={busy} className={`${BTN} bg-sky-500 border-sky-400 text-black hover:bg-sky-400 disabled:opacity-60`}>
-            {busy ? 'Attendi...' : submitLabel}
+            {busy ? t('gallery.wait') : submitLabel}
           </button>
         </div>
       </form>
@@ -86,8 +88,9 @@ export interface ConfirmDialogProps {
   fallbackFocusSelector?: string;
 }
 
-/** Destructive-action confirmation: focus starts on "Annulla" (safe default). */
+/** Destructive-action confirmation: focus starts on t('gallery.cancel') (safe default). */
 export function ConfirmDialog({ open, title, message, confirmLabel, busy, error, onConfirm, onClose, fallbackFocusSelector }: ConfirmDialogProps) {
+  const { t } = useI18n();
   const headingId = useId();
   const descId = useId();
   return (
@@ -112,10 +115,10 @@ export function ConfirmDialog({ open, title, message, confirmLabel, busy, error,
       )}
       <div className="mt-5 flex justify-end gap-2">
         <button type="button" data-autofocus="" onClick={onClose} disabled={busy} className={`${BTN} border-white/20 text-white/80 hover:bg-white/10`}>
-          Annulla
+          {t('gallery.cancel')}
         </button>
         <button type="button" onClick={onConfirm} disabled={busy} className={`${BTN} bg-red-600 border-red-400 text-white hover:bg-red-500 disabled:opacity-60`}>
-          {busy ? 'Attendi...' : confirmLabel}
+          {busy ? t('gallery.wait') : confirmLabel}
         </button>
       </div>
     </Modal>

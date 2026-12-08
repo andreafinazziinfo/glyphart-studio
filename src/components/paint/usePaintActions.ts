@@ -17,6 +17,7 @@ import {
 import type { PaintFrame, PaintLayer } from './types';
 import type { PaintDocument } from './usePaintDocument';
 import { useFlash } from './usePaintSettings';
+import { t } from '../../i18n/i18n';
 
 /** Layer stack actions on the active frame (add, duplicate, merge, delete, reorder, visibility, opacity, rename). */
 export function useLayerActions(doc: PaintDocument) {
@@ -30,7 +31,7 @@ export function useLayerActions(doc: PaintDocument) {
     if (!curFrame) return;
     pushUndoSnapshot(curFrame.layers);
     const newId = makeId('layer');
-    const newLayer = createBlankLayer(newId, `Livello ${curFrame.layers.length + 1}`, gridCols, gridRows);
+    const newLayer = createBlankLayer(newId, t('paint.layerN', { n: String(curFrame.layers.length + 1) }), gridCols, gridRows);
     commitFrameLayers(insertLayerAbove(curFrame.layers, resolvedActiveLayerId, newLayer));
     setActiveLayerId(newId);
     if (doc.effectiveSoloId) setSoloLayerId(null);
@@ -164,7 +165,7 @@ export function useFrameActions(doc: PaintDocument, setHoverCell: (cell: null) =
     const newLayerId = makeId('layer');
     const newFrame: PaintFrame = {
       id: makeId('frame'),
-      layers: [createBlankLayer(newLayerId, 'Livello 1', gridCols, gridRows)],
+      layers: [createBlankLayer(newLayerId, t('paint.layerN', { n: '1' }), gridCols, gridRows)],
     };
     const insertIdx = activeFrameIdx + 1;
     setFrames((prev) => insertFrameAt(prev, insertIdx, newFrame));

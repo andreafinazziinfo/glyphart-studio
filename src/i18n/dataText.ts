@@ -2,7 +2,19 @@ import { lookupDataText } from './i18n';
 import { getUiLocale, type UiLocale } from './locale';
 
 /** Kinds of display data with translated texts (see `messages/data.en.ts`). */
-export type DataTextKind = 'scene' | 'renderStyle' | 'ramp' | 'palette' | 'template' | 'templateCategory' | 'asset' | 'assetCategory' | 'glsl';
+export type DataTextKind =
+  | 'scene'
+  | 'renderStyle'
+  | 'ramp'
+  | 'palette'
+  | 'template'
+  | 'templateCategory'
+  | 'sculpture'
+  | 'svgIcon'
+  | 'onlineModel'
+  | 'assetSource'
+  | 'assetCategory'
+  | 'glsl';
 
 /**
  * Display text of a data item (`src/data/`) in the UI language. The Italian source text lives in the data file

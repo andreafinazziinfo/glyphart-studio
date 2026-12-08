@@ -13,6 +13,7 @@ import type { GridPoint, PaintCell, PaintFrame, PaintTool } from './types';
 import type { PaintInteraction } from './usePaintCanvas';
 import type { PaintDocument } from './usePaintDocument';
 import type { BrushSettings } from './usePaintSettings';
+import { t } from '../../i18n/i18n';
 
 const SHAPE_TOOLS: ReadonlySet<PaintTool> = new Set(['line', 'rect', 'circle']);
 const SHAPE_OUTLINE: Partial<Record<PaintTool, (x0: number, y0: number, x1: number, y1: number) => GridPoint[]>> = {
@@ -279,7 +280,11 @@ export function usePaintPointer(
       setHover(next);
       if (isDrawingRef.current) moveStrokeTo(next);
       else scheduleRender();
-      setKeyboardStatus(`Cella ${next.col + 1}, ${next.row + 1}${isDrawingRef.current ? ', penna abbassata' : ''}`);
+      setKeyboardStatus(
+        isDrawingRef.current
+          ? t('paint.cellPenDown', { col: next.col + 1, row: next.row + 1 })
+          : t('paint.cell', { col: next.col + 1, row: next.row + 1 })
+      );
       return;
     }
     if (e.key === ' ' || e.key === 'Enter') {
@@ -287,15 +292,15 @@ export function usePaintPointer(
       if (playing) setPlaying(false);
       if (isDrawingRef.current) {
         finishStroke();
-        setKeyboardStatus(`Cella ${cursor.col + 1}, ${cursor.row + 1}, penna sollevata`);
+        setKeyboardStatus(t('paint.cellPenUp', { col: cursor.col + 1, row: cursor.row + 1 }));
         return;
       }
       setHover(cursor);
       startInteraction(cursor);
       setKeyboardStatus(
         isDrawingRef.current
-          ? `Cella ${cursor.col + 1}, ${cursor.row + 1}, penna abbassata`
-          : `Cella ${cursor.col + 1}, ${cursor.row + 1}, azione eseguita`
+          ? t('paint.cellPenDown', { col: cursor.col + 1, row: cursor.row + 1 })
+          : t('paint.cellAction', { col: cursor.col + 1, row: cursor.row + 1 })
       );
       return;
     }
@@ -303,7 +308,7 @@ export function usePaintPointer(
       e.preventDefault();
       e.stopPropagation();
       finishStroke();
-      setKeyboardStatus('Penna sollevata');
+      setKeyboardStatus(t('paint.penUp'));
     }
   };
 
@@ -312,7 +317,7 @@ export function usePaintPointer(
     const cursor = { col: Math.floor(refs.gridCols.current / 2), row: Math.floor(refs.gridRows.current / 2) };
     setHover(cursor);
     scheduleRender();
-    setKeyboardStatus(`Cella ${cursor.col + 1}, ${cursor.row + 1}`);
+    setKeyboardStatus(t('paint.cell', { col: cursor.col + 1, row: cursor.row + 1 }));
   };
 
   const handleCanvasBlur = () => {

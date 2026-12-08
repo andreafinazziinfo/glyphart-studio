@@ -30,13 +30,25 @@ export interface LocaleState {
  */
 export const localeStore = createStore<LocaleState>({ locale: getUiLocale() });
 
-const catalogues: Partial<Record<UiLocale, Catalogue>> = {};
+interface Registry {
+  catalogues: Partial<Record<UiLocale, Catalogue>>;
+  dataTexts: Partial<Record<UiLocale, Readonly<Record<string, string>>>>;
+}
+
+/**
+ * Loaded catalogues live on `globalThis` so a re-evaluated copy of this module (Vite HMR, tests that reset the
+ * module registry) still sees them instead of rendering raw keys.
+ */
+const REGISTRY_KEY = Symbol.for('glyphart.i18n.registry');
+const registry: Registry = ((globalThis as Record<symbol, unknown>)[REGISTRY_KEY] as Registry | undefined) ??
+  ((globalThis as Record<symbol, unknown>)[REGISTRY_KEY] = { catalogues: {}, dataTexts: {} } as Registry);
+const catalogues = registry.catalogues;
 
 /**
  * Translations of display texts that live in `src/data/` (scene, template, asset and preset descriptions).
  * The Italian text stays in the data files (the source); other locales map `kind.id.field` to their text.
  */
-const dataTexts: Partial<Record<UiLocale, Readonly<Record<string, string>>>> = {};
+const dataTexts = registry.dataTexts;
 
 interface LoadedLocale {
   catalogue: Catalogue;

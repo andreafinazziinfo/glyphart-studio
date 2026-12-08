@@ -37,3 +37,6 @@ export type TArgs<K extends MessageKey> = [MessageParams<K>] extends [never]
   : [params: Record<MessageParams<K>, ParamValue>];
 
 export type TFunction = <K extends MessageKey>(key: K, ...args: TArgs<K>) => string;
+
+/** Keys of messages without placeholders: safe to store in data and translate later with `t(key)`. */
+export type PlainMessageKey = { [K in MessageKey]: [MessageParams<K>] extends [never] ? K : never }[MessageKey];

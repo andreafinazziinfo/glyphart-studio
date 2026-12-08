@@ -17,7 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 
-export const DEFAULT_ROOTS = ['src/App.tsx', 'src/components', 'src/hooks', 'src/state', 'src/utils', 'src/main.tsx', 'src/pwa'];
+export const DEFAULT_ROOTS = ['src/App.tsx', 'src/components', 'src/gallery', 'src/engine', 'src/hooks', 'src/state', 'src/utils', 'src/main.tsx', 'src/pwa'];
 
 /** Paths (relative, posix) never scanned: catalogues, tests, generated/vendor-like data. */
 const EXCLUDED = [/^src\/i18n\//, /__tests__\//, /\.d\.ts$/, /\.test\.tsx?$/];
@@ -43,6 +43,7 @@ const ITALIAN_WORDS = [
   'chiave', 'ciclo', 'ombra', 'ombre', 'luminosita', 'contrasto', 'rumore', 'sfocatura', 'bagliore', 'personalizzato', 'predefinito',
   'scorciatoie', 'tastiera', 'finestra', 'pannello', 'pannelli', 'ispettore', 'barra', 'altro', 'altri', 'lingua', 'italiano',
   'inglese', 'descrivi', 'descrizione', 'esempio', 'esempi', 'ruota', 'qui', 'ecco', 'tuo', 'tua', 'tuoi', 'questi', 'perche',
+  'righe', 'riga', 'inverti', 'singola', 'doppia', 'pulisci', 'azioni', 'lavori', 'lavoro', 'simboli', 'lettere', 'numeri', 'galleria',
   'sei', 'hai', 'puoi', 'vuoi', 'deve', 'serve', 'servono', 'sempre', 'mai', 'ogni', 'anche', 'ancora', 'gia', 'piu', 'meno',
 ];
 const WORD_RE = new RegExp(`(^|[^\\p{L}-])(${ITALIAN_WORDS.join('|')})(?=$|[^\\p{L}-])`, 'iu');

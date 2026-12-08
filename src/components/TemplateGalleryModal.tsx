@@ -14,6 +14,8 @@ import {
 import { TEMPLATES } from '../data/templates';
 import { Modal } from './ui/Modal';
 import { RenderStyleId, TemplateCategory, TemplateItem } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
 
 export interface TemplateGalleryModalProps {
   open: boolean;
@@ -22,14 +24,15 @@ export interface TemplateGalleryModalProps {
   activeTemplateId?: string | null;
 }
 
-type CategoryFilter = 'Tutti' | TemplateCategory;
+/** `all` = no filter; category names are data ids shown via `dataText('templateCategory', ...)`. */
+type CategoryFilter = 'all' | TemplateCategory;
 type StyleFilter = 'all' | RenderStyleId;
 
 const CATEGORIES: TemplateCategory[] = [
   'SaaS Hero',
   'Cyber Humanoid',
-  'Animali & Natura',
-  'Oggetti & Sci-Fi',
+  'Animali & Natura', // i18n-ignore: data category id
+  'Oggetti & Sci-Fi', // i18n-ignore: data category id
   'Audio & VFX',
   'Retro CRT',
   '3D Showcase',
@@ -37,7 +40,7 @@ const CATEGORIES: TemplateCategory[] = [
 ];
 
 const STYLE_FILTERS: { id: StyleFilter; label: string }[] = [
-  { id: 'all', label: 'Tutti gli Stili' },
+  { id: 'all', label: 'all' },
   { id: 'ascii', label: 'ASCII' },
   { id: 'halftone', label: 'Halftone' },
   { id: 'pixel', label: 'Pixel' },
@@ -406,6 +409,7 @@ interface TemplateCardProps {
 
 const TemplateCard: React.FC<TemplateCardProps> = React.memo(
   ({ template, isActive, onRemix }) => {
+    const { t, locale } = useI18n();
     const [hovered, setHovered] = useState(false);
     const [c0, c1, c2] = template.accent;
     const renderStyle = template.config.renderStyle ?? 'ascii';
@@ -444,13 +448,13 @@ const TemplateCard: React.FC<TemplateCardProps> = React.memo(
           {/* Category & Feature Badge */}
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <span className="text-[10px] font-mono uppercase tracking-wider text-white/60 truncate">
-              {template.category}
+              {dataText('templateCategory', template.category, 'name', template.category, locale)}
             </span>
             <div className="flex items-center gap-1.5 shrink-0">
               {isActive && (
                 <span className="px-1.5 py-0.5 rounded-md bg-sky-500/25 border border-sky-400/50 text-[9px] font-mono font-semibold text-sky-200 flex items-center gap-1">
                   <Check className="w-2.5 h-2.5" />
-                  ATTIVO
+                  {t('templates.active')}
                 </span>
               )}
               <span
@@ -482,7 +486,7 @@ const TemplateCard: React.FC<TemplateCardProps> = React.memo(
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[13px] font-semibold text-white group-hover:text-sky-200 transition-colors truncate">
-                {template.name}
+                {dataText('template', template.id, 'name', template.name, locale)}
               </h3>
               <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
                 {template.accent.map((hex, idx) => (
@@ -495,7 +499,7 @@ const TemplateCard: React.FC<TemplateCardProps> = React.memo(
               </div>
             </div>
             <p className="text-[11px] leading-relaxed text-white/55 mt-1.5 line-clamp-2">
-              {template.description}
+              {dataText('template', template.id, 'description', template.description, locale)}
             </p>
           </div>
 
@@ -554,7 +558,7 @@ const TemplateCard: React.FC<TemplateCardProps> = React.memo(
               }`}
             >
               <Wand2 className="w-3.5 h-3.5 text-sky-300" />
-              <span>{isActive ? 'Ricarica nello Studio' : 'Remixa nello Studio'}</span>
+              <span>{isActive ? t('templates.reload') : t('templates.remix')}</span>
             </button>
           </div>
         </div>
@@ -571,8 +575,9 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
   onApplyTemplate,
   activeTemplateId = null,
 }) => {
+  const { t, locale } = useI18n();
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('Tutti');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [selectedStyle, setSelectedStyle] = useState<StyleFilter>('all');
 
   useEffect(() => {
@@ -589,11 +594,11 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
   const categoryCounts = useMemo(() => {
     const counts: Record<CategoryFilter, number> = {
-      Tutti: 0,
+      all: 0,
       'SaaS Hero': 0,
       'Cyber Humanoid': 0,
-      'Animali & Natura': 0,
-      'Oggetti & Sci-Fi': 0,
+      'Animali & Natura': 0, // i18n-ignore: data category id
+      'Oggetti & Sci-Fi': 0, // i18n-ignore: data category id
       'Audio & VFX': 0,
       'Retro CRT': 0,
       '3D Showcase': 0,
@@ -602,7 +607,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
     for (const item of TEMPLATES) {
       const style = item.config.renderStyle ?? 'ascii';
       if (selectedStyle !== 'all' && style !== selectedStyle) continue;
-      counts.Tutti += 1;
+      counts.all += 1;
       counts[item.category] += 1;
     }
     return counts;
@@ -611,7 +616,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
   const filteredTemplates = useMemo(() => {
     const q = search.trim().toLowerCase();
     return TEMPLATES.filter((item) => {
-      if (selectedCategory !== 'Tutti' && item.category !== selectedCategory) {
+      if (selectedCategory !== 'all' && item.category !== selectedCategory) {
         return false;
       }
       const style = item.config.renderStyle ?? 'ascii';
@@ -622,13 +627,15 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
       return (
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
+        dataText('template', item.id, 'name', item.name, locale).toLowerCase().includes(q) ||
+        dataText('template', item.id, 'description', item.description, locale).toLowerCase().includes(q) ||
         item.badge.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         RENDER_STYLE_LABEL[style].toLowerCase().includes(q) ||
         (item.config.builtInSculpture?.toLowerCase().includes(q) ?? false)
       );
     });
-  }, [search, selectedCategory, selectedStyle]);
+  }, [search, selectedCategory, selectedStyle, locale]);
 
   const titleId = useId();
   const searchId = useId();
@@ -658,14 +665,14 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id={titleId} className="text-sm sm:text-base font-semibold text-white tracking-tight">
-                  Galleria Template Remixabili
+                  {t('templates.title')}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-sky-500/15 border border-sky-400/30 text-sky-300">
                   {TEMPLATES.length} Preset v5.5
                 </span>
               </div>
               <p className="text-[11px] font-mono text-glyph-muted truncate mt-0.5">
-                Anteprime live animate · 8 categorie · 16 sculture 3D · N-Layer · Seamless Loop · GLSL
+                {t('templates.subtitle')}
               </p>
             </div>
           </div>
@@ -676,17 +683,17 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
               <input
                 id={searchId}
                 type="text"
-                aria-label="Cerca template"
+                aria-label={t('templates.search')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cerca lupo, drago, busto, GLSL..."
+                placeholder={t('templates.searchPlaceholder')}
                 className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-[#0a0a0f] border border-white/10 focus:border-sky-400/50 focus:outline-none text-xs text-white placeholder:text-glyph-muted transition-colors"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  aria-label="Cancella ricerca"
+                  aria-label={t('palette.clear')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-glyph-muted hover:text-white transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -696,7 +703,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Chiudi galleria"
+              aria-label={t('templates.close')}
               className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/65 hover:text-white transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
@@ -709,7 +716,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
           {/* 8 Category Filter Pills */}
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-1.5 flex-wrap">
-              {(['Tutti', ...CATEGORIES] as CategoryFilter[]).map((cat) => {
+              {(['all', ...CATEGORIES] as CategoryFilter[]).map((cat) => {
                 const isSelected = selectedCategory === cat;
                 return (
                   <button
@@ -723,7 +730,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                         : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white hover:bg-white/[0.07] hover:border-white/20'
                     }`}
                   >
-                    <span>{cat}</span>
+                    <span>{cat === 'all' ? t('templates.all') : dataText('templateCategory', cat, 'name', cat, locale)}</span>
                     <span
                       className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
                         isSelected ? 'bg-sky-400/25 text-sky-200' : 'bg-white/5 text-glyph-muted'
@@ -741,7 +748,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
           <div className="flex items-center justify-between gap-3 flex-wrap pt-1 border-t border-white/[0.06]">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[10px] font-mono uppercase tracking-wider text-glyph-muted mr-1">
-                Stile:
+                {t('templates.style')}
               </span>
               {STYLE_FILTERS.map((sf) => {
                 const isSelected = selectedStyle === sf.id;
@@ -757,13 +764,13 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                         : 'bg-white/[0.02] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
-                    {sf.label}
+                    {sf.id === 'all' ? t('templates.allStyles') : sf.label}
                   </button>
                 );
               })}
             </div>
             <span className="text-[11px] font-mono text-glyph-muted">
-              {filteredTemplates.length} di {TEMPLATES.length} mostrati
+              {t('templates.shown', { count: filteredTemplates.length, total: TEMPLATES.length })}
             </span>
           </div>
         </div>
@@ -776,22 +783,21 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                 <Search className="w-5 h-5 text-glyph-muted" />
               </div>
               <p className="text-sm font-medium text-white/80">
-                Nessun template trovato
-                {search ? ` per “${search}”` : ' con i filtri selezionati'}
+                {search ? t('templates.noneFor', { query: search }) : t('templates.noneFiltered')}
               </p>
               <p className="text-xs text-glyph-muted mt-1">
-                Prova a cercare uno stile (Halftone, Braille, GLSL, Atkinson) o una scultura 3D.
+                {t('templates.tryHint')}
               </p>
               <button
                 type="button"
                 onClick={() => {
                   setSearch('');
-                  setSelectedCategory('Tutti');
+                  setSelectedCategory('all');
                   setSelectedStyle('all');
                 }}
                 className="mt-4 px-3.5 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-medium text-sky-200 transition-colors"
               >
-                Reimposta filtri
+                {t('templates.resetFilters')}
               </button>
             </div>
           ) : (
@@ -810,8 +816,8 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
 
         {/* Footer */}
         <div className="px-5 py-2.5 bg-[#050507] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-glyph-muted">
-          <span>Ogni template resta 100% modificabile in Studio, Nodi, Timeline, 3D e GLSL Lab.</span>
-          <span className="hidden sm:inline">Premi ESC per chiudere</span>
+          <span>{t('templates.footer')}</span>
+          <span className="hidden sm:inline">{t('templates.escHint')}</span>
         </div>
       </>
     </Modal>

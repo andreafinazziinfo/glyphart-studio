@@ -2,12 +2,14 @@ import { ArrowLeftRight } from 'lucide-react';
 import { CHAR_CATEGORIES } from './constants';
 import type { CharCategory } from './types';
 import type { BrushSettings } from './usePaintSettings';
+import { useI18n } from '../../i18n/i18n';
 
 const TRANSPARENT_CHECKER =
   'linear-gradient(45deg, #27272a 25%, #09090b 25%, #09090b 50%, #27272a 50%, #27272a 75%, #09090b 75%, #09090b 100%)';
 
 /** Glyph categories, the glyphs of the selected category and the custom single-char input. */
 function GlyphPicker({ brush }: { brush: BrushSettings }) {
+  const { t } = useI18n();
   const { charCategory, setCharCategory, activeChar, activeColor, activeBgColor, customChar, handleCustomCharInput, selectGlyph } =
     brush;
   return (
@@ -25,7 +27,7 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
                 : 'text-glyph-muted hover:text-white/80 border border-transparent'
             }`}
           >
-            {CHAR_CATEGORIES[cat].label}
+            {t(`paint.charCat.${cat}`)}
           </button>
         ))}
       </div>
@@ -54,7 +56,7 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
                     }
                   : undefined
               }
-              title={`Carattere "${ch}"`}
+              title={t('paint.charTitle', { ch })}
             >
               {ch}
             </button>
@@ -71,14 +73,14 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
           type="text"
           value={customChar}
           onChange={(e) => handleCustomCharInput(e.target.value)}
-          aria-label="Carattere personalizzato"
+          aria-label={t('paint.customChar')}
           placeholder="@"
           className="w-7 h-6 text-center rounded border border-white/20 focus:border-sky-400 font-mono text-xs font-bold focus:outline-none"
           style={{
             color: activeColor,
             backgroundColor: activeBgColor || '#000000',
           }}
-          title="Digita qualsiasi singolo carattere"
+          title={t('paint.customCharHint')}
         />
       </div>
     </div>
@@ -86,6 +88,7 @@ function GlyphPicker({ brush }: { brush: BrushSettings }) {
 }
 
 function FgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string, string, string, string] }) {
+  const { t } = useI18n();
   const { activeColor } = brush;
   return (
     <div className="flex items-center gap-1">
@@ -107,13 +110,13 @@ function FgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
             }`}
             style={{ backgroundColor: hex }}
             title={`FG Palette ${idx + 1}: ${hex}`}
-            aria-label={`Colore testo palette ${idx + 1}: ${hex}`}
+            aria-label={t('paint.fgPalette', { n: idx + 1, hex })}
           />
         );
       })}
       <label
         className="relative flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/15 hover:border-sky-400/50 cursor-pointer transition-colors"
-        title="Colore testo (FG) personalizzato"
+        title={t('paint.fgCustom')}
       >
         <span
           className="w-3 h-3 rounded-sm border border-white/30"
@@ -134,6 +137,7 @@ function FgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
 }
 
 function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string, string, string, string] }) {
+  const { t } = useI18n();
   const { activeBgColor, setActiveBgColor } = brush;
   return (
     <div className="flex items-center gap-1">
@@ -156,8 +160,8 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
             TRANSPARENT_CHECKER,
           backgroundSize: '8px 8px',
         }}
-        title="BG Trasparente / Nessuno"
-        aria-label="BG Trasparente / Nessuno"
+        title={t('paint.bgNone')}
+        aria-label={t('paint.bgNone')}
       >
         <span className="block w-6 h-[1.5px] bg-red-400 -rotate-45" />
       </button>
@@ -179,14 +183,14 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
             }`}
             style={{ backgroundColor: hex }}
             title={`BG Palette ${idx + 1}: ${hex}`}
-            aria-label={`Colore sfondo palette ${idx + 1}: ${hex}`}
+            aria-label={t('paint.bgPalette', { n: idx + 1, hex })}
           />
         );
       })}
 
       <label
         className="relative flex items-center gap-1 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/15 hover:border-purple-400/50 cursor-pointer transition-colors"
-        title="Colore sfondo cella (BG) personalizzato"
+        title={t('paint.bgCustom')}
       >
         <span
           className="w-3 h-3 rounded-sm border border-white/30"
@@ -203,7 +207,7 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
         <span className="font-mono text-[9px] text-white/75 uppercase hidden 2xl:inline">
           {activeBgColor || 'TRANSP'}
         </span>
-        <input aria-label="Colore sfondo cella (BG)"
+        <input aria-label={t('paint.bgCell')}
           type="color"
           value={activeBgColor || '#091124'}
           onChange={(e) => brush.selectBgColor(e.target.value)}
@@ -216,6 +220,7 @@ function BgSwatches({ brush, palette }: { brush: BrushSettings; palette: [string
 
 /** Character picker + dual FG / BG colour controls (REXPaint style). */
 export function PaintColorBar({ brush, palette }: { brush: BrushSettings; palette: [string, string, string, string] }) {
+  const { t } = useI18n();
   return (
     <div className="shrink-0 px-3 py-1.5 border-b border-white/10 bg-[#070910] flex flex-wrap items-center justify-between gap-2">
       {/* Character Picker */}
@@ -231,7 +236,7 @@ export function PaintColorBar({ brush, palette }: { brush: BrushSettings; palett
           type="button"
           onClick={brush.handleSwapFgBg}
           className="p-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/60 hover:text-white transition-colors"
-          title="Scambia colori FG e BG"
+          title={t('paint.swap')}
         >
           <ArrowLeftRight className="w-3 h-3" />
         </button>

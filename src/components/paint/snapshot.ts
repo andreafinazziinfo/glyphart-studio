@@ -2,6 +2,7 @@
 import { DEFAULT_COLS, DEFAULT_ROWS, FPS_OPTIONS } from './constants';
 import { cloneLayers, createEmptyGrid } from './grid';
 import type { AsciiPaintSnapshot, FpsOption, HydratedPaintDocument, PaintCell, PaintFrame, PaintLayer } from './types';
+import { t } from '../../i18n/i18n';
 
 export function clampFpsOption(rawFps: unknown): FpsOption {
   if (typeof rawFps !== 'number' || !Number.isFinite(rawFps)) return 8;
@@ -91,7 +92,7 @@ function sanitizeLayer(rawLayer: unknown, fi: number, li: number, cols: number, 
       : 1;
   return {
     id: nonEmptyString(layerObj.id) ? layerObj.id : `layer_${fi + 1}_${li + 1}`,
-    name: nonEmptyString(layerObj.name) ? layerObj.name : `Livello ${li + 1}`,
+    name: nonEmptyString(layerObj.name) ? layerObj.name : t('paint.layerN', { n: String(li + 1) }),
     visible: typeof layerObj.visible === 'boolean' ? layerObj.visible : true,
     opacity: Math.max(0.1, Math.min(1, rawOpacity)),
     grid: sanitizeGrid(layerObj.grid, cols, rows),
@@ -112,7 +113,7 @@ function sanitizeFrame(rawFrame: unknown, fi: number, cols: number, rows: number
   if (layers.length === 0) {
     layers.push({
       id: `layer_${fi + 1}_1`,
-      name: 'Livello 1',
+      name: t('paint.layerN', { n: '1' }),
       visible: true,
       opacity: 1,
       grid: createEmptyGrid(cols, rows),

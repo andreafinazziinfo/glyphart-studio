@@ -14,6 +14,7 @@
 import { classifyAudioError, type AudioFailureKind } from '../utils/audioFeedback';
 import type { AudioTelemetry } from '../types/studio';
 import { logger } from '../utils/logger';
+import { t } from '../i18n/i18n';
 
 const log = logger.scope('audio');
 
@@ -293,7 +294,7 @@ export class AudioReactiveEngine {
         this.sourceNode.connect(this.muxDestination);
       }
       this.mode = 'mic';
-      this.label = 'Microfono Live';
+      this.label = t('audio.micLive');
       return true;
     } catch (err) {
       log.warn('Microphone start failed', err);

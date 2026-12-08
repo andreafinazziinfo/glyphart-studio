@@ -7,6 +7,7 @@ import { buildPaintSvg, buildTerminalGridFrames, generateAnsi24Bit } from './exp
 import { compositeLayersToGrid, gridToPlainText } from './grid';
 import type { PaintDocument } from './usePaintDocument';
 import { useFlash } from './usePaintSettings';
+import { t } from '../../i18n/i18n';
 
 /**
  * Single-frame exports (clipboard text, TXT, SVG, ANSI) of the composited active frame, multi-frame
@@ -35,10 +36,10 @@ export function usePaintExports(
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(flashCopy, (err: unknown) => {
         logger.scope('paint').warn('Copying paint text to clipboard failed', err);
-        onNotify?.('Copia negli appunti non riuscita: usa "Scarica .txt" in alternativa.');
+        onNotify?.(t('paint.copyFailed'));
       });
     } else {
-      onNotify?.('Appunti non disponibili in questo browser: usa "Scarica .txt".');
+      onNotify?.(t('paint.clipboardUnavailable'));
     }
   };
 

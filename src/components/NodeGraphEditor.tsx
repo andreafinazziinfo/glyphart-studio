@@ -62,6 +62,7 @@ import type {
   SceneId,
   StudioConfig,
 } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
 
 export interface NodeGraphSnapshot {
   nodes: unknown[];
@@ -1293,6 +1294,7 @@ const ProVfxStackNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
 ProVfxStackNode.displayName = 'ProVfxStackNode';
 
 const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
+  const { t } = useI18n();
   const { config, onChange } = useNodeGraph();
 
   const rampEntries = useMemo(
@@ -1332,7 +1334,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       {/* v4.0 Motore Stile GPU Quick Selector */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[10px]">
-          <span className="text-white/60">Motore Stile GPU</span>
+          <span className="text-white/60">{t('nodes.styleEngine')}</span>
           <span className="font-mono text-[9px] text-sky-300 uppercase">
             {RENDER_STYLE_OPTIONS.find((s) => s.id === config.renderStyle)?.label ?? 'ASCII'}
           </span>
@@ -1347,7 +1349,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
                 aria-pressed={active}
                 onClick={() => onChange({ renderStyle: style.id })}
                 onPointerDown={(e) => e.stopPropagation()}
-                title={`Stile GPU: ${style.label}`}
+                title={t('nodes.gpuStyle', { name: style.label })}
                 className={`nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate ${
                   active
                     ? 'bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_10px_rgba(56,189,248,0.25)]'
@@ -1415,7 +1417,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       {/* v4.0 / v5.0 Inverti & Seamless Loop Controls */}
       <div className="grid grid-cols-2 gap-1.5">
         <NodeTogglePill
-          label="Inverti"
+          label={t('nodes.invert')}
           checked={config.invert}
           onChange={(invert) => onChange({ invert })}
         />
@@ -1684,6 +1686,7 @@ const DEFAULT_LFO_PARAMS: LfoParams = {
 
 const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
   ({ id, data, selected }) => {
+    const { t } = useI18n();
     const { isActive, onUpdateLfo, onDeleteLfo } = useNodeGraph();
     const lfo = data.lfo ?? DEFAULT_LFO_PARAMS;
 
@@ -1756,7 +1759,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
               type="button"
               onClick={() => onUpdateLfo(id, { enabled: !lfo.enabled })}
               onPointerDown={(e) => e.stopPropagation()}
-              title={lfo.enabled ? 'Disattiva modulazione LFO' : 'Attiva modulazione LFO'}
+              title={lfo.enabled ? t('nodes.lfoDisable') : t('nodes.lfoEnable')}
               className={`nodrag nopan flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-mono border transition-all cursor-pointer ${
                 lfo.enabled
                   ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 hover:bg-emerald-500/30'
@@ -1770,8 +1773,8 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
               type="button"
               onClick={() => onDeleteLfo(id)}
               onPointerDown={(e) => e.stopPropagation()}
-              title="Rimuovi nodo LFO"
-              aria-label="Rimuovi nodo LFO"
+              title={t('nodes.lfoRemove')}
+              aria-label={t('nodes.lfoRemove')}
               className="nodrag nopan p-1 rounded-md bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 text-red-300 transition-colors cursor-pointer"
             >
               <Trash2 className="w-2.5 h-2.5" />
@@ -1882,7 +1885,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
         <div className="flex items-center justify-between gap-2">
           <span className="text-[10px] text-white/65 shrink-0">Target</span>
           <select
-            aria-label="Parametro target LFO"
+            aria-label={t('nodes.lfoTarget')}
             value={lfo.target}
             onChange={(e) => onUpdateLfo(id, { target: e.target.value as LfoTarget })}
             onPointerDown={(e) => e.stopPropagation()}
@@ -2144,6 +2147,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
   onContentChange,
   restoredSnapshot,
 }) => {
+  const { t } = useI18n();
   const { fitView } = useReactFlow();
 
   const [initialGraph] = useState(() => {
@@ -2805,7 +2809,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
               </span>
             </div>
             <p className="text-[10px] text-glyph-muted hidden md:block">
-              Drag handles to wire · Double-click or press Del on a cable to bypass stage
+              {t('nodes.wireHint')}
             </p>
           </div>
         </div>
@@ -2818,8 +2822,8 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
             disabled={lfoNodes.length >= MAX_LFO_NODES}
             title={
               lfoNodes.length >= MAX_LFO_NODES
-                ? `Limite massimo raggiunto (${MAX_LFO_NODES} nodi LFO simultanei)`
-                : 'Aggiungi un nodo oscillatore LFO modulare (max 3)'
+                ? t('nodes.lfoLimit', { max: MAX_LFO_NODES })
+                : t('nodes.lfoAddHint')
             }
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-mono border transition-all ${
               lfoNodes.length >= MAX_LFO_NODES
@@ -2828,7 +2832,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
             }`}
           >
             <Radio className="w-3 h-3" />
-            <span>+ Nodo LFO</span>
+            <span>{t('nodes.addLfo')}</span>
             <span className="px-1 py-0.5 rounded bg-black/40 text-[9px] text-emerald-300">
               {lfoNodes.length}/{MAX_LFO_NODES}
             </span>

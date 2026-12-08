@@ -1,6 +1,7 @@
 /**
  * User-facing messages (Italian + short English hint) for microphone / audio file failures (TD-009).
  */
+import { t } from '../i18n/i18n';
 export type AudioFailureKind = 'denied' | 'no_device' | 'busy' | 'unsupported' | 'decode' | 'other';
 export type AudioFailureSource = 'mic' | 'file';
 
@@ -27,18 +28,18 @@ export function describeAudioFailure(
 ): string {
   switch (kind) {
     case 'denied':
-      return 'Microfono negato: consenti l’accesso dalle impostazioni del browser (Microphone permission denied).';
+      return t('audio.denied');
     case 'no_device':
-      return 'Nessun microfono trovato: collega un dispositivo audio (No microphone available).';
+      return t('audio.noDevice');
     case 'busy':
-      return 'Il microfono è occupato o non leggibile: chiudi le altre app che lo usano (Microphone busy).';
+      return t('audio.busy');
     case 'unsupported':
-      return 'Acquisizione microfono non supportata da questo browser (Microphone not supported).';
+      return t('audio.unsupported');
     case 'decode':
-      return `Impossibile decodificare il file audio${fileName ? ` "${fileName}"` : ''}: file corrotto o formato non supportato (Audio decode failed).`;
+      return t('audio.decode', { file: fileName ? ` "${fileName}"` : '' });
     default:
       return source === 'mic'
-        ? 'Impossibile avviare il microfono (Could not start microphone).'
-        : `Impossibile riprodurre il file audio${fileName ? ` "${fileName}"` : ''} (Could not play audio file).`;
+        ? t('audio.micFailed')
+        : t('audio.fileFailed', { file: fileName ? ` "${fileName}"` : '' });
   }
 }

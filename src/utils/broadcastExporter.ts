@@ -2,6 +2,7 @@ import type { AudioBufferSource } from 'mediabunny';
 import { loadGifenc, loadMediabunny, type MediabunnyModule } from './exportCodecs';
 import { logger } from './logger';
 import { applyGifTransparency, type WebmAlphaCodec } from './transparentExport';
+import { t } from '../i18n/i18n';
 
 const log = logger.scope('export');
 
@@ -51,14 +52,13 @@ export interface OfflineWebmAlphaExportOptions {
   signal?: AbortSignal;
 }
 
-export const WEBM_ALPHA_UNAVAILABLE_ERROR_IT =
-  'Esportazione WebM con alpha non disponibile in questo browser (WebCodecs non supporta la codifica VP9/VP8). Usa PNG Seq .ZIP oppure GIF con trasparenza.';
+/** User-facing (UI language) message when the browser cannot encode WebM with alpha. */
+export const webmAlphaUnavailableMessage = (): string => t('exporter.webmAlphaUnavailable');
 
-const MP4_UNAVAILABLE_ERROR_IT =
-  'Esportazione MP4 offline non disponibile in questo browser (WebCodecs VideoEncoder H.264/AVC non supportato). Usa il registratore WebM live oppure l’esportazione GIF animata.';
+const mp4UnavailableMessage = (): string => t('exporter.mp4Unavailable');
 
 function createAbortError(): DOMException {
-  return new DOMException('Esportazione annullata dall’utente.', 'AbortError');
+  return new DOMException('Export cancelled by the user.', 'AbortError');
 }
 
 function isAbortError(err: unknown): boolean {
@@ -190,12 +190,12 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
   throwIfAborted(signal);
 
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
-    throw new Error(MP4_UNAVAILABLE_ERROR_IT);
+    throw new Error(mp4UnavailableMessage());
   }
 
   if (!canvas || canvas.width <= 0 || canvas.height <= 0) {
     throw new Error(
-      'Canvas non pronto per l’esportazione MP4 (dimensioni non valide). Assicurati che il viewport sia visibile e riprova.'
+      t('exporter.canvasNotReady', { format: 'MP4' })
     );
   }
 
@@ -228,7 +228,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
   }
 
   if (!avcSupported) {
-    throw new Error(MP4_UNAVAILABLE_ERROR_IT);
+    throw new Error(mp4UnavailableMessage());
   }
 
   let sourceCanvas: HTMLCanvasElement = canvas;
@@ -241,7 +241,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
     stagingCtx = stagingCanvas.getContext('2d');
     if (!stagingCtx) {
       throw new Error(
-        'Impossibile inizializzare il canvas 2D di appoggio per l’esportazione MP4. Usa il registratore WebM live o l’esportazione GIF.'
+        t('exporter.mp4Staging')
       );
     }
     sourceCanvas = stagingCanvas;
@@ -350,7 +350,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
 
     if (!target.buffer) {
       throw new Error(
-        'Codifica MP4 terminata senza dati video validi. Prova a usare il registratore WebM live oppure l’esportazione GIF animata.'
+        t('exporter.mp4Empty')
       );
     }
 
@@ -367,7 +367,7 @@ export async function exportOfflineMp4(options: OfflineMp4ExportOptions): Promis
 
     const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
     throw new Error(
-      `Errore durante la codifica MP4 offline con WebCodecs H.264/AVC${detail}. Usa il registratore WebM live oppure l’esportazione GIF animata.`,
+      t('exporter.mp4Failed', { detail }),
       { cause: err }
     );
   }
@@ -384,7 +384,7 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
   if (!canvas || canvas.width <= 0 || canvas.height <= 0) {
     throw new Error(
-      'Canvas non pronto per l’esportazione GIF (dimensioni non valide). Assicurati che il viewport sia visibile e riprova.'
+      t('exporter.canvasNotReady', { format: 'GIF' })
     );
   }
 
@@ -407,7 +407,7 @@ export async function exportAnimatedGif(options: AnimatedGifExportOptions): Prom
 
   const ctx = offscreen.getContext('2d', { willReadFrequently: true });
   if (!ctx) {
-    throw new Error('Impossibile creare il contesto 2D per la generazione della GIF animata.');
+    throw new Error(t('exporter.gifContext'));
   }
 
   ctx.imageSmoothingEnabled = true;
@@ -479,11 +479,11 @@ export async function exportOfflineWebmAlpha(options: OfflineWebmAlphaExportOpti
   throwIfAborted(signal);
 
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
-    throw new Error(WEBM_ALPHA_UNAVAILABLE_ERROR_IT);
+    throw new Error(webmAlphaUnavailableMessage());
   }
   if (!canvas || canvas.width <= 0 || canvas.height <= 0) {
     throw new Error(
-      'Canvas non pronto per l’esportazione WebM (dimensioni non valide). Assicurati che il viewport sia visibile e riprova.'
+      t('exporter.canvasNotReady', { format: 'WebM' })
     );
   }
 
@@ -517,7 +517,7 @@ export async function exportOfflineWebmAlpha(options: OfflineWebmAlphaExportOpti
     }
   }
   if (!codec) {
-    throw new Error(WEBM_ALPHA_UNAVAILABLE_ERROR_IT);
+    throw new Error(webmAlphaUnavailableMessage());
   }
 
   let sourceCanvas: HTMLCanvasElement = canvas;
@@ -528,7 +528,7 @@ export async function exportOfflineWebmAlpha(options: OfflineWebmAlphaExportOpti
     stagingCanvas.height = evenHeight;
     stagingCtx = stagingCanvas.getContext('2d');
     if (!stagingCtx) {
-      throw new Error('Impossibile inizializzare il canvas 2D di appoggio per l’esportazione WebM.');
+      throw new Error(t('exporter.webmStaging'));
     }
     sourceCanvas = stagingCanvas;
   }
@@ -578,7 +578,7 @@ export async function exportOfflineWebmAlpha(options: OfflineWebmAlphaExportOpti
       throw createAbortError();
     }
     const detail = err instanceof Error && err.message ? ` (${err.message})` : '';
-    throw new Error(`Errore durante la codifica WebM con alpha${detail}. Usa PNG Seq .ZIP oppure GIF con trasparenza.`, {
+    throw new Error(t('exporter.webmFailed', { detail }), {
       cause: err,
     });
   }

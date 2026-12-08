@@ -17,7 +17,14 @@ export const LOCALE_STORAGE_KEY = 'glyphart_locale';
 
 const RTL_LOCALES: ReadonlySet<string> = new Set(['ar', 'he', 'fa', 'ur']);
 
-let current: UiLocale = UI_LOCALE;
+/**
+ * Starts from the document language when it is a supported locale, so a re-evaluated module (HMR, tests that
+ * reset the module registry) keeps the active language instead of falling back to the default.
+ */
+let current: UiLocale = (() => {
+  const lang = typeof document === 'undefined' ? null : document.documentElement.lang;
+  return isUiLocale(lang) ? lang : UI_LOCALE;
+})();
 
 export function getUiLocale(): UiLocale {
   return current;
