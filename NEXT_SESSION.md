@@ -1,49 +1,56 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-07 notte (`main` @ 82c0f65, dopo le PR #12-#21) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-07 → 2026-12-08 (`main` dopo le PR #12-#35) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
-## Stato al 7 dicembre 2026 (sera)
+## Stato all'8 dicembre 2026
 
-Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 avvisi), 41 file / **534 test** verdi, build e budget del bundle ok. CI di ogni PR verde prima del merge (anche i golden frame, che fanno fede in CI).
+**Audit finale v8: 7,75/10** (`docs/audits/07-audit-finale-v8.md`, PR #35). Andamento verificato: 5,84 (v6, 6 dic) → 6,90 (v7, 7 dic) → **7,75** (v8, 8 dic).
 
-**Voto dell'ultimo audit**: **6,9/10** (`docs/audits/06-audit-confirm-v7.md`, PR #13, misurato prima delle PR #14-#17). Il prossimo audit dovrebbe salire soprattutto su Architettura, Test e Performance.
+Verificato su `main`: `npm run check` verde, 62 file / **766 test**, copertura righe **69%**; E2E 170 test (in CI tutti verdi, golden compresi); `npm audit` 0/0; budget bundle rispettati (JS iniziale 785/790 kB: margine quasi finito, TD-040).
 
-| Voce del piano | Stato | Riferimento / evidenza |
+Il piano v8 e **completato per tutto cio che si puo fare dal cloud**. Fatto nelle PR #12-#34:
+
+| Area | PR | Risultato |
 |---|---|---|
-| Fase 0: sicurezza, governance | Fatto | #2, #3 |
-| Rinomina, bug funzionali, test, a11y, logger, PWA, bootstrap npm | Fatto | #1, #5, #10, #11 |
-| Audit di conferma | Fatto | #13: 6,9/10 (da 5,8); gate "pass condizionato", maturita livello 3 |
-| PR6 Performance | Fatto | #14 (ADR-007): JS iniziale 1.945 → 992 kB; `vendor-3d` solo per le scene 3D; Draco da 5 file a 2; CSS 166 → 155 kB; guard `npm run check:bundle` in CI. **API**: le `capture*` di `window.__GLYPHART__` ora restituiscono una Promise (vedi CHANGELOG) |
-| Rete di sicurezza del motore | Fatto | #15: 77 test di caratterizzazione (fake WebGL2), copertura `AsciiWebGLEngine` 0,5% → ~88%, globale 44% → 55%; flake LFO risolto |
-| PR4 passo 1: store per slice in `App.tsx` | Fatto | #16 (ADR-008): `App.tsx` 2.727 → 2.322 righe, 52 → 36 `useState`; slice UI, toast, export; `updateConfig` invariato |
-| PR4 passo 2: `renderStep` e `captureAsciiFrame` | Fatto | #17: complessita 86 → 16 e 85 → 7; massimo nel file 18, regola ESLint `complexity` 18 su `src/engine/AsciiWebGLEngine.ts` e `asciiFrameCapture.ts` |
-| PR4 passo 3: slice `config` + history, telemetria fuori da `App` | Fatto | #20: 45 test di caratterizzazione sui 5 ingressi di `mergeStudioConfig`; `useState` in App 36 → 31; rirender di `App` in riproduzione 4/s → 0. Restano TD-032 (aggiornamenti persi con piu chiamate API nello stesso tick) e il motore che si sottoscrive direttamente allo store |
-| Dividere `AsciiPaintStudio` (TD-002) | Da fare | 4.025 righe, complessita 74 |
-| `vendor-media` e `gifenc` caricati su richiesta | Fatto | #19 (ADR-009): JS iniziale 999 → 750 kB (gzip 276 → 211); errore di caricamento solo nella finestra di export (TD-029) |
-| Crash da keyframe malformati (TD-031) | Fatto | #21: `normalizeTimeline` e `normalizeSceneObjects` validano tutto; limiti su Paint e Node Graph; `PanelErrorBoundary` su timeline, Node Graph e Paint |
-| Pubblicazione npm | Bloccata | Azioni sul telefono in `LOCAL_ACTIONS.md` (scope, token, bootstrap, Trusted Publisher) |
-| i18n (TD-014), export con alpha, galleria con remix, docs in inglese | Da fare | |
+| Performance | #14, #19 | JS iniziale 1.945 → 750 kB (oggi 785 con i18n, galleria, a11y); 3D, encoder video e GIF solo su richiesta |
+| Test | #15, #20, #27 | motore 0,5% → 88%; caratterizzazione di motore, import config, Paint |
+| Architettura | #16, #17, #20, #27, #31 | `renderStep` CC 86 → 16; Paint 4.025 → 149 righe; `App` 52 → 7 `useState`, 0 rirender in riproduzione |
+| Affidabilita/sicurezza | #21, #25, #26 | crash da `.glyph` malformati, ripristino contesto 3D, nessun aggiornamento perso tra chiamate API |
+| CI/supply chain | #24, #30 | `npm audit`, gitleaks, SBOM, CI anche sulle PR impilate, golden indipendenti |
+| Funzioni | #29, #33, #34 | export trasparenti (PNG, ZIP, SVG, WebM alpha, GIF), galleria con remix, interfaccia inglese/italiano |
+| Accessibilita | #32 | tastiera completa (Paint compreso), screen reader, riduci movimento, colori forzati, 21 scenari axe |
+| Documentazione | #23, #28 | docs in inglese, API di automazione, superfici pubbliche corrette |
+
+## Cosa resta solo a te (`LOCAL_ACTIONS.md`)
+
+- Voce 0: cancellare i 33 branch gia uniti e attivare "Automatically delete head branches".
+- Voci 1-6: scope npm `glyphart`, token, environment, bootstrap, Trusted Publisher, prima release (da sole circa +0,15 sul voto).
+- Voce 7 e F: protezione/ruleset di `main` con i check obbligatori (CI, E2E, Supply chain, Secret scan), secret scanning.
+- Voci A-D, G, H: prove su hardware reale (relay MCP con Claude Desktop, webcam/MIDI, GPU reale, screen reader NVDA/TalkBack, lingua).
 
 ## Lezioni
 
-- Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree (TD-018).
-- Golden frame: fanno fede quelli della CI (TD-022). Per provare l'identita dei pixel in locale: rigenerare le baseline con `UPDATE_GOLDEN=1` su un worktree di `origin/main` e sul branch e confrontarle, senza committarle.
-- I test di caratterizzazione del motore non si aggiornano mai con `vitest -u` durante un refactor: se cambia uno snapshot e cambiato il comportamento.
-- Una modifica a un'API pubblica (es. Promise nelle `capture*`) rompe anche gli E2E che la usano: cercare tutti i chiamanti in `e2e/` prima del push.
-- Dalla sessione cloud: `gh pr create` e `gh pr list` non funzionano (GraphQL bloccato), usare `gh api repos/.../pulls`; il merge via API funziona, la cancellazione dei branch no.
-- Se GitHub Actions resta in coda (run `queued`, CodeQL `startup_failure`), non unire: aspettare e ricontrollare; un nuovo push o un merge di `main` nel branch fa ripartire la CI.
-- Il push forzato e bloccato: usare un merge, non un rebase. Evitare le PR impilate.
+- Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree; mai `pkill -f playwright`.
+- Numeri di ADR e TD: con piu agenti in parallelo collidono. Prima di unire, controllare `docs/adr/` e il ledger su `origin/main` e rinumerare.
+- Golden frame: fa fede la CI (TD-022); in locale `GOLDEN_LOCAL_TOLERANT=1`.
+- I test di caratterizzazione non si aggiornano mai con `vitest -u` durante un refactor.
+- Dalla sessione cloud: `gh pr create` non funziona (GraphQL bloccato), usare `gh api .../pulls`; il merge via API funziona, la cancellazione dei branch no.
+- Se GitHub Actions resta in coda, non unire: aspettare.
+- Il limite di utilizzo ferma i sub-agent: riprenderli con un messaggio dopo il reset.
+- Le PR CRITICO sono state unite senza review umana registrata (rilievo dell'audit v8, Governance): con M3 serve una review dell'owner o di un secondo agente registrata su GitHub.
 
-## Prossimi passi (priorita)
+## Prossimi passi: Piano v9 (`docs/audits/07-audit-finale-v8.md` §8)
 
-1. **TD-032** (CRITICO, sub-agent Opus): gli handler di `App` leggono `configRef` (config gia renderizzata), quindi piu chiamate API nello stesso tick (Copilot, relay, LLM) perdono aggiornamenti. Correggere leggendo lo stato dello store; aggiornare consapevolmente lo snapshot "nested merges in ONE tick" di `config_import_paths.characterization.test.tsx` e spiegarlo nella PR.
-2. **`AsciiPaintStudio`** (TD-002, CRITICO per dimensione): prima test di caratterizzazione, poi estrazione di strumenti e pannelli (stesso metodo di #15 + #16/#17).
-3. **Slice audio, media/webcam, MIDI, timeline** fuori da `App` (piano in ADR-008) e motore sottoscritto direttamente allo store di config.
-4. **TD-029**: errore di caricamento degli encoder anche come toast globale.
-5. **Nuovo audit** per misurare il voto dopo le PR #14-#21.
-6. Backlog: i18n con inglese predefinito (TD-014); export con trasparenza (WebM alpha, PNG alpha); galleria con remix; docs in inglese; context-loss WebGL (TD-006); CI con `npm audit`, secret scan, SBOM (TD-026); alias legacy da rimuovere in 7.0 (TD-019).
+1. **M1 + M3** (soprattutto owner): pubblicazione npm + prima release; ruleset su `main`, review registrata per le PR CRITICO, template PR allineato alla DoD del framework, post-mortem delle PR impilate. Circa +0,25.
+2. **M4** (STANDARD): test dove la copertura e bassa (webcam 1%, audio 25%, 3D 41%, exporter, IndexedDB della galleria).
+3. **M2** (CRITICO, Opus): `App` fase 4, handler in hook per dominio (< 900 righe, CC <= 20, fan-out <= 15).
+4. **M5** (STANDARD): funzioni sopra CC 30 (`ExportModal` 62, planner Copilot 61), ratchet globale, `NodeGraphEditor` (2.983 righe).
+5. **M6, M8, M9, M7, M10**: margine bundle, sicurezza residua (CSP, Trusted Types, review relay), accessibilita residua, maturita livello 4 (SLO, drill, post-mortem), allineamento docs (`AI_AGENT_GUIDE` 5.6.0).
+6. Prodotto: **N1** embed per site builder (dopo M1), **N2** galleria condivisa, **N3** import `.ans`/`.xp`, **N4** export video da API/MCP, **N5** stimatore di prestazioni.
+
+Stima dell'audit: circa 8,4 con M1-M5, circa 8,7 con tutto il piano.
 
 ## Prompt per la prossima chat cloud (copia e incolla)
 
@@ -51,25 +58,17 @@ Verificato su `main` con `npm run check`: typecheck, lint `--max-warnings=0` (0 
 Lavoriamo sulla mia repo GitHub andreafinazziinfo/glyphart-studio (studio ASCII/3D nel browser).
 Riprendi da dove si e fermata la sessione precedente.
 Prima di tutto:
-1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md,
-   TECHNICAL_DEBT_LEDGER.md e docs/adr/README.md.
+1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md, TECHNICAL_DEBT_LEDGER.md,
+   docs/adr/README.md e docs/audits/07-audit-finale-v8.md (sezione 8, Piano v9).
 2. Verifica lo stato reale su GitHub (non fidarti dei file): PR aperte e unite (usa gh api, GraphQL e bloccato),
-   esito CI su main, PR di Dependabot, branch ancora esistenti, se @glyphart/player e
-   @glyphart/mcp-bridge sono su npm. Dimmi in poche righe cosa e cambiato rispetto a NEXT_SESSION.md.
+   esito CI su main, branch ancora esistenti, release, se @glyphart/player e @glyphart/mcp-bridge sono su npm,
+   quali voci di LOCAL_ACTIONS.md risultano fatte. Dimmi in poche righe cosa e cambiato.
 Come lavorare (mie preferenze):
-- Cio che si puo fare solo in locale (dal mio PC) o dalle impostazioni GitHub/npm va in LOCAL_ACTIONS.md,
-  con i passi dal telefono prima.
-- Lancia sub-agent Sonnet (Opus per i lavori CRITICO) per i lavori sulla repo, una PR dedicata per ogni
-  blocco, ognuno nel suo worktree con un PLAYWRIGHT_PORT diverso; fai tu (Claude) il controllo finale:
-  rilancia npm run check e gli E2E, leggi i diff. Puoi unire tu le PR quando la CI e tutta verde;
-  mai push su main.
-- Per modifiche a src/engine/, src/App.tsx o mergeStudioConfig: GitNexus
-  (analyze --index-only, impact prima, detect-changes prima della PR) e allegali alla PR.
+- Cio che si puo fare solo in locale o dalle impostazioni GitHub/npm va in LOCAL_ACTIONS.md, con i passi dal telefono prima.
+- Lancia sub-agent Sonnet (Opus per i lavori CRITICO) con il framework operativo e GitNexus, una PR dedicata per
+  blocco, ognuno nel suo worktree con un PLAYWRIGHT_PORT diverso; controllo finale tuo (rilancia npm run check,
+  leggi i diff). Puoi unire tu le PR quando la CI e tutta verde; mai push su main.
 - Documentazione per me in italiano, codice e commit in inglese.
-Cose da fare, in ordine (dettagli in NEXT_SESSION.md):
-a) TD-032: aggiornamenti persi con piu chiamate API nello stesso tick (Opus, CRITICO).
-b) AsciiPaintStudio: test di caratterizzazione e poi divisione (Opus).
-c) Slice audio/media/MIDI/timeline e motore sottoscritto allo store di config.
-d) Nuovo audit e aggiornamento del report.
-e) A fine sessione: aggiorna NEXT_SESSION.md, TECHNICAL_DEBT_LEDGER.md e LOCAL_ACTIONS.md.
+Cosa fare: il Piano v9 nell'ordine della sezione 8.3 (M4, M2, M5, M6, M8, M9, M7, M10, poi N1-N5),
+poi un nuovo audit con lo stesso metodo e aggiorna NEXT_SESSION.md, ledger e LOCAL_ACTIONS.md.
 ```
