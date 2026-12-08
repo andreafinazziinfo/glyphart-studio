@@ -115,7 +115,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
       <input
         id={inputId}
         type="range"
-        aria-valuetext={display}
+        aria-valuetext={display ?? value.toFixed(step < 1 ? 2 : 0)}
         min={min}
         max={max}
         step={step}

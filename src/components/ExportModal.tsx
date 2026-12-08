@@ -157,6 +157,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, busyKind, onClose]);
 
+  // Screen readers hear progress in 25% steps, not on every frame.
+  const progressBucket = Math.min(100, Math.floor(progress / 25) * 25);
+  const liveText =
+    busyKind && progressBucket > 0 ? `Esportazione ${busyKind.toUpperCase()} in corso: ${progressBucket}%` : announcement;
+
+  // The "Annulla" button that held focus unmounts when a job ends: keep focus inside the dialog.
+  const wasBusyRef = useRef(false);
+  useEffect(() => {
+    if (wasBusyRef.current && busyKind === null) document.getElementById('export-tabpanel')?.focus({ preventScroll: true });
+    wasBusyRef.current = busyKind !== null;
+  }, [busyKind]);
+
   const reactCode = useMemo(
     () => (open && tab === 'react' ? generateReactExport(config) : ''),
     [open, tab, config]
@@ -283,21 +295,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  // Screen readers hear progress in 25% steps, not on every frame.
-  const progressBucket = Math.min(100, Math.floor(progress / 25) * 25);
-  useEffect(() => {
-    if (busyKind && progressBucket > 0) {
-      setAnnouncement(`Esportazione ${busyKind.toUpperCase()} in corso: ${progressBucket}%`);
-    }
-  }, [busyKind, progressBucket]);
-
-  // The "Annulla" button that held focus unmounts when a job ends: keep focus inside the dialog.
-  const wasBusyRef = useRef(false);
-  useEffect(() => {
-    if (wasBusyRef.current && busyKind === null) document.getElementById('export-tabpanel')?.focus({ preventScroll: true });
-    wasBusyRef.current = busyKind !== null;
-  }, [busyKind]);
-
   const isCodeEmbedTab = tab === 'embed' || tab === 'react' || tab === 'html';
   const durationOptions = Array.from(
     new Set([2, 4, 6, 8, 12, Math.round(timelineDuration)])
@@ -315,7 +312,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     >
       <>
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {announcement}
+          {liveText}
         </div>
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">

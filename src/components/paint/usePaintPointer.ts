@@ -128,12 +128,11 @@ export function usePaintPointer(
     }
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (e.button !== 0) return;
-    if (playing) setPlaying(false);
-
-    const pt = getCell(e);
-    if (!pt) return;
+  /**
+   * Starts the active tool at `pt` (shared by pointer and keyboard input). `capture` runs right before a
+   * stroke starts, so the pointer path can capture the pointer; the keyboard path passes nothing.
+   */
+  const startInteraction = (pt: GridPoint, capture?: () => void) => {
     const curFrame = refs.frames.current[refs.activeFrameIdx.current];
     if (!curFrame) return;
 
@@ -151,7 +150,7 @@ export function usePaintPointer(
     const targetLayer = curFrame.layers.find((l) => l.id === refs.activeLayerId.current);
     if (!targetLayer) return;
 
-    e.currentTarget.setPointerCapture(e.pointerId);
+    capture?.();
     pushUndoSnapshot(curFrame.layers);
     const clone = cloneGrid(targetLayer.grid);
 
@@ -160,6 +159,16 @@ export function usePaintPointer(
       return;
     }
     beginStroke(clone, pt);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (e.button !== 0) return;
+    if (playing) setPlaying(false);
+
+    const pt = getCell(e);
+    if (!pt) return;
+    const target = e.currentTarget;
+    startInteraction(pt, () => target.setPointerCapture(e.pointerId));
   };
 
   /** Extends a freehand stroke from the last cell (Bresenham for brush/eraser, 4-connected for boxes). */
@@ -178,18 +187,8 @@ export function usePaintPointer(
     scheduleRender();
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const pt = getCell(e);
-    if (!sameCell(pt, hoverCellRef.current)) {
-      hoverCellRef.current = pt;
-      setHoverCell(pt);
-    }
-
-    if (!isDrawingRef.current || !pt) {
-      scheduleRender();
-      return;
-    }
-
+  /** Extends the running stroke / shape preview to `pt` (shared by pointer and keyboard input). */
+  const moveStrokeTo = (pt: GridPoint) => {
     const working = workingGridRef.current;
     if (!working) return;
 
@@ -203,6 +202,22 @@ export function usePaintPointer(
       previewPointsRef.current = outline(start.col, start.row, pt.col, pt.row);
       scheduleRender();
     }
+  };
+
+  const setHover = (pt: GridPoint | null) => {
+    if (sameCell(pt, hoverCellRef.current)) return;
+    hoverCellRef.current = pt;
+    setHoverCell(pt);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const pt = getCell(e);
+    setHover(pt);
+    if (!isDrawingRef.current || !pt) {
+      scheduleRender();
+      return;
+    }
+    moveStrokeTo(pt);
   };
 
   const finishStroke = useCallback(() => {
@@ -233,6 +248,91 @@ export function usePaintPointer(
     scheduleRender();
   };
 
-  return { hoverCell, setHoverCell, handlePointerDown, handlePointerMove, finishStroke, handlePointerLeave };
+  const [keyboardStatus, setKeyboardStatus] = useState('');
+
+  /**
+   * Keyboard drawing mode (WCAG 2.1.1): the focused canvas owns a cursor cell. Arrows move it (Shift = 5
+   * cells), Space / Enter lowers the pen (starts the active tool) or lifts it (commits the stroke or shape),
+   * Escape lifts the pen. Single-shot tools (fill, picker, text) act immediately on Space / Enter.
+   * With a text cursor placed, arrows and typing belong to the text editor in `usePaintKeyboard`.
+   */
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (tool === 'text' && refs.textCursor.current) return;
+    const cols = refs.gridCols.current;
+    const rows = refs.gridRows.current;
+    const cursor = hoverCellRef.current ?? { col: Math.floor(cols / 2), row: Math.floor(rows / 2) };
+    const step = e.shiftKey ? 5 : 1;
+    const delta: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const move = delta[e.key];
+    if (move) {
+      e.preventDefault();
+      const next = {
+        col: Math.min(cols - 1, Math.max(0, cursor.col + move[0])),
+        row: Math.min(rows - 1, Math.max(0, cursor.row + move[1])),
+      };
+      setHover(next);
+      if (isDrawingRef.current) moveStrokeTo(next);
+      else scheduleRender();
+      setKeyboardStatus(`Cella ${next.col + 1}, ${next.row + 1}${isDrawingRef.current ? ', penna abbassata' : ''}`);
+      return;
+    }
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      if (playing) setPlaying(false);
+      if (isDrawingRef.current) {
+        finishStroke();
+        setKeyboardStatus(`Cella ${cursor.col + 1}, ${cursor.row + 1}, penna sollevata`);
+        return;
+      }
+      setHover(cursor);
+      startInteraction(cursor);
+      setKeyboardStatus(
+        isDrawingRef.current
+          ? `Cella ${cursor.col + 1}, ${cursor.row + 1}, penna abbassata`
+          : `Cella ${cursor.col + 1}, ${cursor.row + 1}, azione eseguita`
+      );
+      return;
+    }
+    if (e.key === 'Escape' && isDrawingRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      finishStroke();
+      setKeyboardStatus('Penna sollevata');
+    }
+  };
+
+  const handleCanvasFocus = () => {
+    if (hoverCellRef.current) return;
+    const cursor = { col: Math.floor(refs.gridCols.current / 2), row: Math.floor(refs.gridRows.current / 2) };
+    setHover(cursor);
+    scheduleRender();
+    setKeyboardStatus(`Cella ${cursor.col + 1}, ${cursor.row + 1}`);
+  };
+
+  const handleCanvasBlur = () => {
+    finishStroke();
+    hoverCellRef.current = null;
+    setHoverCell(null);
+    scheduleRender();
+  };
+
+  return {
+    hoverCell,
+    setHoverCell,
+    handlePointerDown,
+    handlePointerMove,
+    finishStroke,
+    handlePointerLeave,
+    handleCanvasKeyDown,
+    handleCanvasFocus,
+    handleCanvasBlur,
+    keyboardStatus,
+  };
 }
 export type PaintPointer = ReturnType<typeof usePaintPointer>;

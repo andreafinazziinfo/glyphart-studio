@@ -652,7 +652,7 @@ const NodeSlider: React.FC<NodeSliderProps> = ({
     <input
       type="range"
       aria-label={label}
-      aria-valuetext={display}
+      aria-valuetext={display ?? value.toFixed(step < 1 ? 2 : 0)}
       min={min}
       max={max}
       step={step}
@@ -892,7 +892,6 @@ const GeometryWarpNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }
       statusControl={
         <button
           type="button"
-          aria-label="Stadio Geometry Warp" aria-pressed={geometryConnected}
           onClick={() => onToggleStage('geometry')}
           onPointerDown={(e) => e.stopPropagation()}
           title={
@@ -1054,7 +1053,6 @@ const AudioFftRouterNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected
       statusControl={
         <button
           type="button"
-          aria-label="Bus audio FFT" aria-pressed={audioConnected}
           onClick={() => onToggleStage('audio')}
           onPointerDown={(e) => e.stopPropagation()}
           title={audioConnected ? 'Disconnect Audio FFT bus' : 'Reconnect Audio FFT bus'}
@@ -1180,7 +1178,6 @@ const ProVfxStackNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       statusControl={
         <button
           type="button"
-          aria-label="Stadio Pro VFX" aria-pressed={vfxConnected}
           onClick={() => onToggleStage('vfx')}
           onPointerDown={(e) => e.stopPropagation()}
           title={
@@ -1754,7 +1751,6 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
           <div className="flex items-center gap-1">
             <button
               type="button"
-              aria-label="Modulazione LFO" aria-pressed={lfo.enabled}
               onClick={() => onUpdateLfo(id, { enabled: !lfo.enabled })}
               onPointerDown={(e) => e.stopPropagation()}
               title={lfo.enabled ? 'Disattiva modulazione LFO' : 'Attiva modulazione LFO'}

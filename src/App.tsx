@@ -1,4 +1,5 @@
 import { ThreeLoadingBadge } from './components/ThreeLoadingBadge';
+import { VIEWPORT_SUMMARY_ID, ViewportDescription } from './components/ViewportDescription';
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AsciiPaintRestoredSnapshot,
@@ -43,6 +44,7 @@ import { WebcamVisionEngine } from './engine/WebcamVisionEngine';
 import { loadCustomFontFile } from './engine/glyphAtlas';
 import { useAiBridge } from './hooks/useAiBridge';
 import { useAutosave } from './hooks/useAutosave';
+import { usePauseOnReducedMotion } from './hooks/usePrefersReducedMotion';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
@@ -235,7 +237,7 @@ export default function App() {
     (job: () => Promise<void>) => {
       void job().catch((err: unknown) => {
         log.error('Frame export failed', err);
-        showToast('Esportazione non riuscita: motore 3D non disponibile. Riprova.', 6000);
+        showToast('Esportazione non riuscita: motore 3D non disponibile. Riprova.', 6000, 'error');
       });
     },
     [showToast]
@@ -682,7 +684,7 @@ export default function App() {
     } catch (err) {
       log.warn('Webcam start failed', err);
       setMediaLabel('Webcam non disponibile');
-      showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000);
+      showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000, 'error');
     }
   }, [webcamActive, stopMediaStreams, updateConfig, showToast]);
 
@@ -699,7 +701,7 @@ export default function App() {
       } catch (err) {
         log.error('3D model load failed', file.name, err);
         setModelLabel('Errore caricamento 3D');
-        showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000);
+        showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000, 'error');
       }
     },
     [updateConfig, showToast]
@@ -816,14 +818,14 @@ export default function App() {
       try {
         const text = await file.text();
         if (!text.includes('<svg')) {
-          showToast('File SVG non valido');
+          showToast('File SVG non valido', undefined, 'error');
           return;
         }
         const label = file.name.replace(/\.svg$/i, '');
         handleAddSvg3D(label, text, latestConfig().colors[1] || '#38bdf8');
       } catch (err) {
         log.warn('SVG file read failed', file.name, err);
-        showToast('Errore nella lettura del file .svg');
+        showToast('Errore nella lettura del file .svg', undefined, 'error');
       }
     },
     [latestConfig, handleAddSvg3D, showToast]
@@ -1085,7 +1087,7 @@ export default function App() {
   // noticed even if the modal is closed while the chunk downloads (TD-029). The error still propagates.
   const toastEncoderLoadError = useCallback(
     (err: unknown) => {
-      if (err instanceof Error && err.message === ENCODER_LOAD_ERROR_IT) showToast(ENCODER_LOAD_ERROR_IT, 6000);
+      if (err instanceof Error && err.message === ENCODER_LOAD_ERROR_IT) showToast(ENCODER_LOAD_ERROR_IT, 6000, 'error');
     },
     [showToast]
   );
@@ -1259,7 +1261,7 @@ export default function App() {
         showToast(`Font custom "${file.name}" caricato nell'atlante GPU!`);
       } catch (err) {
         log.error('Custom font load failed', file.name, err);
-        showToast(`Errore nel caricamento del font "${file.name}"`);
+        showToast(`Errore nel caricamento del font "${file.name}"`, undefined, 'error');
       }
     },
     [updateConfig, showToast]
@@ -1795,6 +1797,8 @@ export default function App() {
     ]
   );
   useAiBridge(aiHooks);
+  // prefers-reduced-motion: do not autoplay the canvas (the user can still press play).
+  usePauseOnReducedMotion(() => updateConfig({ playing: false }, false));
 
   return (
     <AppStoresContext.Provider value={stores}>
@@ -1868,7 +1872,7 @@ export default function App() {
 
       {/* IndexedDB Crash-Recovery Autosave Banner */}
       {recoverableEntry && !zenMode && (
-        <div className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-purple-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3">
+        <div role="status" className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-purple-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold text-purple-200">Sessione precedente trovata</div>
             <div className="text-[10px] font-mono text-white/60 truncate">
@@ -1950,7 +1954,7 @@ export default function App() {
                 if (v.paused) {
                   v.play().catch((err: unknown) => {
                     log.warn('Video play failed', err);
-                    showToast('Impossibile riprodurre il video.');
+                    showToast('Impossibile riprodurre il video.', undefined, 'error');
                   });
                 }
                 else v.pause();
@@ -2123,9 +2127,17 @@ export default function App() {
                 }}
                 role="img"
                 aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
+                aria-describedby={VIEWPORT_SUMMARY_ID}
                 className="w-full h-full block bg-black cursor-grab active:cursor-grabbing"
               />
               <ThreeLoadingBadge />
+              <ViewportDescription
+                config={config}
+                getTextFrame={async () => {
+                  await engineRef.current?.whenAssetsReady();
+                  return engineRef.current?.captureAsciiFrame('txt') ?? null;
+                }}
+              />
 
               {config.splitView && !zenMode && (
                 <>

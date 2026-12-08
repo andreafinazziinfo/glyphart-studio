@@ -325,6 +325,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     <input
                       type="range"
                       aria-label="Sensibilità webcam"
+                      aria-valuetext={`${Math.round(webcamSensitivity * 100)}%`}
                       min={0.1}
                       max={0.95}
                       step={0.05}
@@ -377,6 +378,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 <input
                   type="range"
                   aria-label="Posizione video"
+                  aria-valuetext={`${videoInfo.currentTime.toFixed(1)} secondi su ${videoInfo.duration.toFixed(1)}`}
                   min={0}
                   max={videoInfo.duration}
                   step={0.05}
@@ -512,6 +514,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   <input
                     type="range"
                     aria-label="Posizione audio"
+                    aria-valuetext={`${audioTelemetry.currentTime.toFixed(0)} secondi su ${audioTelemetry.duration.toFixed(0)}`}
                     min={0}
                     max={audioTelemetry.duration}
                     step={0.1}
@@ -524,6 +527,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     <input
                       type="range"
                       aria-label="Volume audio"
+                      aria-valuetext={`${Math.round(audioTelemetry.volume * 100)}%`}
                       min={0}
                       max={1}
                       step={0.05}

@@ -131,9 +131,13 @@ export interface PaintCanvasViewProps {
 /** Interactive canvas viewport with its HUD. */
 export function PaintCanvasView({ doc, brush, view, pointer, canvasRef, filledCount, displayW, displayH }: PaintCanvasViewProps) {
   const { handlePointerDown, handlePointerMove, finishStroke, handlePointerLeave } = pointer;
+  const { gridCols, gridRows } = doc;
   return (
     <div className="flex-1 min-w-0 min-h-0 relative bg-[radial-gradient(circle_at_50%_40%,rgba(56,189,248,0.08),rgba(0,0,0,1)_70%)] overflow-hidden">
       <PaintHud doc={doc} brush={brush} view={view} filledCount={filledCount} hoverCell={pointer.hoverCell} />
+      <div role="status" aria-live="polite" className="sr-only">
+        {pointer.keyboardStatus}
+      </div>
 
       <div className="w-full h-full overflow-auto studio-scroll" tabIndex={0} role="region" aria-label="Area di disegno Paint (scorrevole)">
         <div className="min-w-full min-h-full flex items-center justify-center p-4 pt-10">
@@ -144,6 +148,12 @@ export function PaintCanvasView({ doc, brush, view, pointer, canvasRef, filledCo
             onPointerUp={finishStroke}
             onPointerCancel={finishStroke}
             onPointerLeave={handlePointerLeave}
+            tabIndex={0}
+            role="application"
+            aria-label={`Canvas Paint, griglia ${gridCols} per ${gridRows} celle. Frecce: sposta il cursore. Spazio o Invio: abbassa e solleva la penna. Maiusc più frecce: 5 celle.`}
+            onKeyDown={pointer.handleCanvasKeyDown}
+            onFocus={pointer.handleCanvasFocus}
+            onBlur={pointer.handleCanvasBlur}
             className="shrink-0 rounded-xl border border-white/15 shadow-[0_0_50px_rgba(37,99,235,0.16)] cursor-crosshair touch-none"
             style={{
               width: `${displayW}px`,

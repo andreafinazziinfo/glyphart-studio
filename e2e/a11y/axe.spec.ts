@@ -5,7 +5,7 @@ import path from 'node:path';
 import { callApi, expectState, nextFrames, openStudio } from '../helpers/studio';
 
 /**
- * Accessibility ratchet (TD-013). The app has known critical/serious violations today, so this suite does
+ * Accessibility ratchet (TD-013, extended in TD-024 to open modals, every workspace state and error states). The app has known critical/serious violations today, so this suite does
  * NOT demand zero: it fails only when a critical/serious violation appears that is not in baseline.json
  * (rule id + CSS target + scenario). Fixing violations never fails the build; re-run with
  *   UPDATE_A11Y=1 npx playwright test e2e/a11y
@@ -91,5 +91,112 @@ test.describe('axe-core ratchet', () => {
     await page.keyboard.press('Control+k');
     await expect(page.getByLabel('Cerca comando')).toBeVisible();
     await scan(page, 'modal-command-palette');
+  });
+  test('modal: Asset library', async ({ page }) => {
+    await page.keyboard.press('a');
+    await expect(page.getByRole('dialog', { name: /Libreria Asset/ })).toBeVisible();
+    await scan(page, 'modal-assets');
+  });
+
+  test('modal: AI Copilot', async ({ page }) => {
+    await page.locator('#hdr-copilot').click();
+    await expect(page.getByRole('dialog', { name: /Copilot/i })).toBeVisible();
+    await scan(page, 'modal-copilot');
+  });
+
+  test('modal: Export Center, terminal and code tabs', async ({ page }) => {
+    await page.locator('#hdr-export').click();
+    const dialog = page.getByRole('dialog', { name: /Export Center/ });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('tab', { name: /ANSI 24-Bit/ }).click();
+    await scan(page, 'modal-export-terminal');
+    await dialog.getByRole('tab', { name: /React/ }).click();
+    await scan(page, 'modal-export-react');
+  });
+
+  test('main view: Inspector style tab and split view', async ({ page }) => {
+    await callApi(page, 'setConfig', { splitView: true });
+    await page.getByRole('tablist', { name: 'Sezioni ispettore' }).getByRole('tab', { name: 'Stile' }).click();
+    await scan(page, 'main-inspector-style');
+  });
+
+  test('main view: timeline expanded with keyframes', async ({ page }) => {
+    await callApi(page, 'setKeyframes', [
+      { id: 'k1', time: 0, label: 'Start', easing: 'linear' },
+      { id: 'k2', time: 3, label: 'End', easing: 'easeInOut' },
+    ]);
+    await page.getByRole('button', { name: /Tracks/ }).click();
+    await expect(page.getByRole('button', { name: /^Keyframe .* traccia camera/ }).first()).toBeVisible();
+    await scan(page, 'timeline-expanded');
+  });
+
+  test('main view: scene description region', async ({ page }) => {
+    await page.getByRole('button', { name: 'Descrivi la scena' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('region', { name: 'Descrizione della scena' })).toBeVisible();
+    await scan(page, 'scene-description');
+  });
+
+  test('3D builder with a selected object', async ({ page }) => {
+    await callApi(page, 'setConfig', { scene: 'model_3d' });
+    await page.getByRole('button', { name: 'Sphere', exact: true }).click();
+    await expectState(page, (s) => s.sceneObjects.length, 1);
+    await expect(page.getByRole('slider', { name: 'Pos X' })).toBeVisible();
+    await scan(page, 'builder-object');
+  });
+
+  test('workspace: Node Graph with an LFO node', async ({ page }) => {
+    await callApi(page, 'setWorkspace', 'nodes');
+    await expect(page.locator('.react-flow__node').first()).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: /Nodo LFO/ }).click();
+    await expect(page.getByRole('button', { name: /Nodo LFO/ })).toContainText('1/3');
+    await scan(page, 'nodes-lfo');
+  });
+
+  test('workspace: Paint after a keyboard stroke', async ({ page }) => {
+    await callApi(page, 'setWorkspace', 'paint');
+    const canvas = page.getByRole('application', { name: /Canvas Paint/ });
+    await expect(canvas).toBeVisible({ timeout: 15_000 });
+    await canvas.focus();
+    await page.keyboard.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Space');
+    await scan(page, 'paint-stroke');
+  });
+
+  test('error state: GLSL compile error', async ({ page }) => {
+    await callApi(page, 'setWorkspace', 'glsl');
+    await expect(page.getByLabel('Editor codice GLSL')).toBeVisible({ timeout: 15_000 });
+    await callApi(page, 'setGlslShader', 'void mainImage(out vec4 c, in vec2 p){ c = vec4(undefined_symbol); }', true);
+    await expect(page.getByRole('alert').filter({ hasText: /Errore di compilazione GLSL/ })).toBeVisible({ timeout: 15_000 });
+    await scan(page, 'error-glsl-compile');
+  });
+
+  test('error state: assertive toast (webcam unavailable)', async ({ page }) => {
+    await callApi(page, 'setConfig', { scene: 'media_upload' });
+    await page.getByRole('button', { name: /Attiva Webcam Live/ }).click();
+    await expect(page.locator('.top-14[aria-live="assertive"]')).toBeVisible({ timeout: 15_000 });
+    await scan(page, 'error-toast');
+  });
+
+  test('forced colors: main view', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    await scan(page, 'forced-colors-main');
+  });
+});
+
+test.describe('axe-core ratchet: failures that depend on blocked requests', () => {
+  // The service worker would answer the chunk request itself and bypass page.route().
+  test.use({ serviceWorkers: 'block' });
+
+  test('error state: export failure inside the Export Center', async ({ page }) => {
+    await openStudio(page);
+    await callApi(page, 'setConfig', { playing: false });
+    await page.route(/\/assets\/vendor-gif-/, (route) => route.abort('failed'));
+    await page.locator('#hdr-export').click();
+    const dialog = page.getByRole('dialog', { name: /Export Center/ });
+    await dialog.getByRole('button', { name: /^GIF/ }).click();
+    await expect(dialog.getByRole('alert').filter({ hasText: /Impossibile scaricare il codificatore/ })).toBeVisible({ timeout: 30_000 });
+    await scan(page, 'error-export');
   });
 });

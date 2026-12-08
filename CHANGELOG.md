@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Accessibility (TD-024)
+- Keyboard: ASCII Paint can be drawn with the keyboard (focusable canvas, arrow keys move a cursor, Space / Enter lower and lift the pen, Shift = 5 cells, Esc lifts); the Paint tools are a roving-focus toolbar; timeline keyframes can be nudged with Left / Right (Shift = 1 s) and deleted with Delete; the Inspector, Export Center and AI Copilot sections are real tabs (`tablist` / `tab` / `tabpanel`, Arrow / Home / End); the command palette is a `combobox` with `aria-activedescendant`. `Modal` no longer counts `tabindex="-1"` items as focus-trap boundaries.
+- Screen readers: about 60 toggle buttons expose `aria-pressed`, 3D builder object rows are a group with a real select button (no nested interactive role), sliders carry `aria-valuetext` with units, the export has a `progressbar`, a polite live region (start, 25% steps, done, cancelled) and `role="alert"` errors, toasts take a `kind` (`error` is assertive `role="alert"`), GLSL compile errors use `role="alert"`; the canvas has an `aria-describedby` summary and a "Descrivi la scena" button that shows the summary and the current frame as ASCII text.
+- Preferences: `prefers-reduced-motion` starts the canvas paused (still user-controlled); a `forced-colors: active` stylesheet keeps borders, focus ring, pressed / selected states, sliders and dialogs usable; `<html lang>` comes from `src/i18n/locale.ts` (build-time placeholder in `index.html` plus runtime `applyDocumentLocale`).
+- Tests: `e2e/a11y/keyboard.spec.ts` (15), `semantics.spec.ts` (14), `preferences.spec.ts` (10); `e2e/a11y/axe.spec.ts` grows from 7 to 21 scenarios, baseline still empty.
+
 ### Fixed
 - Docs (TD-033): `docs/AI_AGENT_GUIDE.md` and `public/llms.txt` corrected against the code (tool argument `port`, `capture*` are awaitable, `postMessage` helper uses an explicit `targetOrigin` and checks `event.origin`, model licenses are not all CC0, project format `glyphart-project`, links to both manuals); user manuals and `ARCHITECTURE.md` describe the 3D WebGL context-loss recovery. `check:docs` now verifies MCP tool argument names against `server.mjs`.
 - 3D: `ThreeModelRenderer` now survives a WebGL context loss (TD-006): rendering pauses, the IBL map and material textures are rebuilt on restore, a failed restore is logged and exposed as a `failed` state, and exports/bakes/captures fail with a clear error instead of emitting black frames.

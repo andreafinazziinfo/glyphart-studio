@@ -84,7 +84,7 @@ test.describe('Keyboard only: command palette', () => {
   test('type, ArrowDown, Enter runs the command (switch workspace to Paint)', async ({ page }) => {
     await startKeyboardSession(page);
     await page.keyboard.press('Control+k');
-    const input = page.getByRole('textbox', { name: 'Cerca comando' });
+    const input = page.getByRole('combobox', { name: 'Cerca comando' });
     await expect(input).toBeFocused();
     await page.keyboard.type('paint pro');
     const list = page.getByRole('listbox', { name: 'Risultati comandi' });
@@ -97,7 +97,7 @@ test.describe('Keyboard only: command palette', () => {
   test('ArrowDown/ArrowUp move the active option and expose it through aria-activedescendant', async ({ page }) => {
     await startKeyboardSession(page);
     await page.keyboard.press('Control+k');
-    const input = page.getByRole('textbox', { name: 'Cerca comando' });
+    const input = page.getByRole('combobox', { name: 'Cerca comando' });
     const options = page.getByRole('listbox', { name: 'Risultati comandi' }).getByRole('option');
     await expect(options.nth(0)).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('ArrowDown');
@@ -186,19 +186,15 @@ test.describe('Keyboard only: Node Graph', () => {
 test.describe('Keyboard only: timeline', () => {
   test('add, select, nudge and delete a keyframe', async ({ page }) => {
     await startKeyboardSession(page);
-    const add = page.getByRole('button', { name: 'KF', exact: true });
+    const add = page.getByRole('button', { name: /^KF: aggiungi keyframe/ });
     await tabTo(page, add, 150);
     await page.keyboard.press('Enter');
     await expectState(page, (s) => s.keyframes.length, 1);
 
-    // Expand the track view, focus the keyframe marker and select it.
-    const expand = page.getByRole('button', { name: /Tracks/ });
-    await tabTo(page, expand, 40).catch(() => focusDocumentStart(page));
-    await expand.focus();
-    if ((await expand.getAttribute('aria-expanded')) !== 'true') await page.keyboard.press('Enter');
-    const marker = page.getByRole('button', { name: /^Keyframe .* · traccia camera/ }).first();
-    await marker.focus();
+    const marker = page.getByRole('button', { name: /^Keyframe .* a \d/ }).first();
+    await tabTo(page, marker, 40);
     await page.keyboard.press('Enter');
+    await expect(marker).toHaveAttribute('aria-pressed', 'true');
     const timeBefore = (await getState(page)).keyframes[0].time;
 
     await page.keyboard.press('ArrowRight');
@@ -221,8 +217,12 @@ test.describe('Keyboard only: 3D builder', () => {
     await page.keyboard.press('Enter');
     await expectState(page, (s) => s.sceneObjects.length, 1);
 
-    const row = page.getByRole('button', { name: /Sphere/ }).filter({ hasText: 'sphere' }).first();
+    const row = page.getByRole('group', { name: /^Oggetto Sphere/ }).getByRole('button').first();
+    // A freshly added object is selected; Enter on its row toggles the selection.
+    await expect(row).toHaveAttribute('aria-pressed', 'true');
     await tabTo(page, row, 30);
+    await page.keyboard.press('Enter');
+    await expect(row).toHaveAttribute('aria-pressed', 'false');
     await page.keyboard.press('Enter');
     await expect(row).toHaveAttribute('aria-pressed', 'true');
 
@@ -262,19 +262,22 @@ test.describe('Keyboard only: Paint', () => {
 
     const canvas = page.getByRole('application', { name: /Canvas Paint/ });
     await tabTo(page, canvas, 60);
-    const snap = () => canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-    const empty = await snap();
+    const filled = async () => {
+      const text = (await page.getByText(/\d+ celle/).first().textContent()) ?? '';
+      return Number(/(\d+) celle/.exec(text)?.[1] ?? NaN);
+    };
+    const before = await filled();
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Space'); // pen down: stamps the cell
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Space'); // pen up
-    await expect.poll(snap).not.toBe(empty);
-    await expect(page.getByRole('status').filter({ hasText: /Cella/ })).toBeVisible();
-    // Undo with the keyboard restores the empty canvas.
+    await expect(page.getByRole('status').filter({ hasText: /penna sollevata/ })).toHaveCount(1);
+    await expect.poll(filled).toBeGreaterThanOrEqual(before + 3);
+    // Undo with the keyboard removes the whole stroke.
     await page.keyboard.press('Control+z');
-    await expect.poll(snap).toBe(empty);
+    await expect.poll(filled).toBe(before);
   });
 });
 

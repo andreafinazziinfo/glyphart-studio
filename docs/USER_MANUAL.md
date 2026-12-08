@@ -19,6 +19,7 @@ Benvenuto nel manuale completo di **GlyphArt Studio v6.0**, lo studio creativo *
 7. [Timeline a Tracce Indipendenti, Curve Cubic Bézier & Preset](#7-timeline-a-tracce-indipendenti-curve-cubic-bézier--preset)
 8. [Export Center & Formato Progetto `.glyph`](#8-export-center--formato-progetto-glyph)
 9. [Tabella Completa Scorciatoie da Tastiera & Troubleshooting Rapido](#9-tabella-completa-scorciatoie-da-tastiera--troubleshooting-rapido)
+10. [Accessibilità (tastiera, screen reader, movimento ridotto, alto contrasto)](#10-accessibilità-tastiera-screen-reader-movimento-ridotto-alto-contrasto)
 
 ---
 
@@ -351,3 +352,40 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 | **Silhouette Webcam imprecisa** | Lo sfondo si è spostato o la luce ambientale è cambiata. | Premi **Ricalibra Sfondo** nella sidebar sinistra allontanandoti per un istante dall'inquadratura e regola lo slider **Sensibilità**. |
 | **FPS bassi con 5 Layer + Bloom + 4K** | Alto numero di passaggi FBO su GPU integrata o batteria. | Aumenta leggermente `Cell Size` (es. `10–12px`), disattiva i layer inutilizzati o usa il pulsante **Solo (`S`)** durante il lavoro. |
 | **Contesto WebGL perso (`contextlost`)** | Sleep del sistema o driver GPU riavviato. | Il motore principale e il renderer 3D (three.js) ripristinano il contesto da soli. Durante la perdita il 3D resta in pausa (l'anteprima mostra l'ultimo frame valido) e gli export, il bake della timeline e le catture falliscono con l'errore `3D context lost: cannot render the 3D scene.` invece di produrre frame neri: dopo il ripristino (il motore attende fino a 3 s) riprova l'export. Se il 3D non torna (stato `failed`), ricarica la pagina e ripristina il banner di autosave, oppure salva prima con `Cmd/Ctrl + S`. |
+
+---
+
+## 10. Accessibilità (tastiera, screen reader, movimento ridotto, alto contrasto)
+
+GlyphArt Studio si può usare **solo con la tastiera** e con uno screen reader. Verifiche automatiche in CI: axe-core su 21 viste e stati (baseline vuota), test E2E "solo tastiera" dei flussi principali, snapshot ARIA e preferenze di sistema. Le prove con NVDA e TalkBack reali sono ancora da fare (voce G di `LOCAL_ACTIONS.md`).
+
+### Tastiera
+
+| Dove | Come |
+| :--- | :--- |
+| Tutta l'app | `Tab` / `Maiusc + Tab` si muovono tra i controlli; il primo `Tab` mostra "Vai al contenuto principale". Gli anelli di focus sono sempre visibili. |
+| Finestre (Template, Asset, Copilot, Command Palette, Export) | Il focus resta dentro la finestra, `Esc` la chiude e il focus torna al pulsante che l'ha aperta. |
+| Schede (Ispettore, Export Center, Copilot) | Una sola tappa con `Tab`; `←` / `→` cambiano scheda, `Home` / `End` vanno alla prima / ultima. |
+| Command Palette | Scrivi, `↑` / `↓` scorrono i risultati (il lettore legge quello attivo), `Invio` esegue. |
+| Slider | `←` / `→` (o `↑` / `↓`) cambiano il valore; il lettore dice anche l'unità (es. "8px"). |
+| Timeline | `Tab` sul marker di un keyframe: `Invio` lo seleziona, `←` / `→` lo spostano di 0,1 s (`Maiusc`: 1 s), `Canc` lo elimina. Il pulsante "Aggiungi keyframe" lo crea al tempo corrente. |
+| Builder 3D | Seleziona l'oggetto dall'elenco con `Invio`; Pos / Rot / Scala sono slider con tastiera. |
+| Paint Pro | La barra "Strumenti di disegno" è una sola tappa (`←` / `→` cambiano strumento, oppure le lettere `B X L R C G I T E`). Il canvas si raggiunge con `Tab`: **frecce** muovono il cursore (`Maiusc`: 5 celle), **`Spazio` o `Invio`** abbassano la penna (inizia il tratto, o ancora della forma) e la rialzano (conferma), `Esc` rialza la penna. Fill, Picker e Text agiscono subito su `Spazio` / `Invio`; con il cursore di testo attivo si digita direttamente. `Ctrl + Z` annulla l'intero tratto. |
+
+### Screen reader
+
+- Pulsanti a due stati (pannelli, stili, simmetria, griglia, zoom, mute...) espongono "premuto / non premuto"; le schede espongono "selezionata".
+- **Canvas 3D**: ha una descrizione sempre aggiornata (scena, stile, palette, effetti, stato dell'animazione). Il pulsante **"Descrivi la scena"** (compare col focus da tastiera, subito dopo il viewport) apre una regione con la descrizione e il **fotogramma corrente come testo ASCII** (la stessa cattura dell'export `.TXT`).
+- **Annunci**: i messaggi informativi sono cortesi (`status`), gli errori (webcam, modello 3D, SVG, font, encoder, compilazione GLSL, export) sono immediati (`alert`). L'export annuncia avvio, 25 / 50 / 75 %, completamento o annullamento e mantiene il focus nella finestra.
+- Lingua del documento: `lang="it"`, definita in un solo punto (`src/i18n/locale.ts`).
+
+### Movimento ridotto e alto contrasto
+
+- Con "Riduci movimento" attivo nel sistema operativo le animazioni dell'interfaccia sono azzerate e **il canvas parte in pausa**; resta sotto il tuo controllo (`Spazio` o il pulsante Riproduci lo avviano).
+- In modalità **Contrasto elevato di Windows** (colori forzati) controlli, bordi, anello di focus, stati premuto / selezionato, slider e finestre usano i colori di sistema; le palette colore mantengono i loro colori.
+
+### Limiti noti
+
+- L'orbita della camera 3D (trascinamento sul canvas) non ha ancora un equivalente da tastiera: le pose e gli oggetti sono comunque regolabili con gli slider.
+- Il testo ASCII del fotogramma è una descrizione "grezza": per uno screen reader il riassunto in prosa è più utile del fotogramma.
+- Nessuna prova con screen reader reali è stata ancora eseguita.

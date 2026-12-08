@@ -123,7 +123,7 @@ const CompactSlider: React.FC<CompactSliderProps> = ({
     <input
       type="range"
       aria-label={label}
-      aria-valuetext={display}
+      aria-valuetext={display ?? value.toFixed(step < 1 ? 2 : 0)}
       min={min}
       max={max}
       step={step}
@@ -571,23 +571,22 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
               return (
                 <div
                   key={obj.id}
-                  onClick={() => setSelectedId(isSelected ? null : obj.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedId(isSelected ? null : obj.id);
-                    }
-                  }}
-                  className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border cursor-pointer transition-colors ${
+                  role="group"
+                  aria-label={`Oggetto ${obj.name}`}
+                  className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border transition-colors ${
                     isSelected
                       ? 'bg-sky-500/15 border-sky-400/50 text-white'
                       : 'bg-white/[0.02] border-white/[0.08] text-white/75 hover:bg-white/[0.05]'
                   } ${!isVisible ? 'opacity-50' : ''}`}
                 >
-                  <div className="flex items-center gap-1.5 min-w-0">
+                  <button
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedId(isSelected ? null : obj.id)}
+                    className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer rounded"
+                  >
                     <span
+                      aria-hidden="true"
                       className="w-2.5 h-2.5 rounded-full shrink-0 border border-white/30"
                       style={{
                         backgroundColor: obj.color,
@@ -598,7 +597,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                     <span className="font-mono text-[9px] uppercase text-glyph-muted shrink-0">
                       {obj.kind === 'text3d' ? '3D TXT' : obj.kind}
                     </span>
-                  </div>
+                  </button>
                   <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
