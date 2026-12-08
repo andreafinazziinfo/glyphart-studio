@@ -12,13 +12,13 @@ export default defineConfig({
     css: false,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src/**/*.{ts,tsx}', 'packages/player/index.ts'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',
-      // Ratchet: just under the measured values (63.74 / 63.28 / 62.66 / 59.95, after the Paint characterization
-      // and unit tests, TD-002). Raise when coverage grows, never lower.
-      thresholds: { lines: 63.2, statements: 62.7, functions: 62.1, branches: 59.4 },
+      // Ratchet: just under the measured values (83.36 lines / 82.04 statements / 73.48 functions / 73.48 branches,
+      // Piano v9 M4, with `packages/player` now inside the perimeter). Raise when coverage grows, never lower.
+      thresholds: { lines: 82.8, statements: 81.5, functions: 72.9, branches: 72.9 },
     },
   },
 });
