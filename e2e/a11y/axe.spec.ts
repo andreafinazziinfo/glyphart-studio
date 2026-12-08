@@ -215,3 +215,45 @@ test.describe('axe-core ratchet: failures that depend on blocked requests', () =
     await scan(page, 'error-export');
   });
 });
+
+/**
+ * English UI (ADR-014): a few key views with the browser in en-US. New scenarios have no baseline entry, so they
+ * must have zero critical/serious violations.
+ */
+test.describe('axe-core ratchet (English UI)', () => {
+  test.use({ locale: 'en-US' });
+  test.beforeEach(async ({ page }) => {
+    await openStudio(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await callApi(page, 'setConfig', { playing: false });
+    await nextFrames(page, 3);
+  });
+
+  test('en: main view', async ({ page }) => {
+    await scan(page, 'en-main');
+  });
+
+  test('en: Export Center', async ({ page }) => {
+    await page.locator('#hdr-export').click();
+    await expect(page.getByRole('dialog', { name: /Export Center/ })).toBeVisible();
+    await scan(page, 'en-modal-export');
+  });
+
+  test('en: Command palette', async ({ page }) => {
+    await page.keyboard.press('Control+k');
+    await expect(page.getByLabel('Search command')).toBeVisible();
+    await scan(page, 'en-modal-command-palette');
+  });
+
+  test('en: Gallery', async ({ page }) => {
+    await page.locator('header').getByRole('button', { name: 'Gallery', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: 'Gallery', exact: true })).toBeVisible();
+    await scan(page, 'en-modal-gallery');
+  });
+
+  test('en: workspace Paint Pro', async ({ page }) => {
+    await callApi(page, 'setWorkspace', 'paint');
+    await expect(page.getByRole('toolbar', { name: 'Drawing tools' })).toBeVisible({ timeout: 15_000 });
+    await scan(page, 'en-workspace-paint');
+  });
+});

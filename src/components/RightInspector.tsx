@@ -39,6 +39,7 @@ import {
   StudioConfig,
 } from '../types/studio';
 import { useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
 
 interface RightInspectorProps {
   config: StudioConfig;
@@ -605,7 +606,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               >
                                 {availableScenes.map((s) => (
                                   <option key={s.id} value={s.id}>
-                                    {s.name}
+                                    {dataText('scene', s.id, 'name', s.name)}
                                   </option>
                                 ))}
                               </select>
@@ -726,7 +727,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         >
                           {COMPOSITOR_SCENES.map((s) => (
                             <option key={s.id} value={s.id}>
-                              {s.name}
+                              {dataText('scene', s.id, 'name', s.name)}
                             </option>
                           ))}
                         </select>
@@ -962,7 +963,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     >
                       <div className="min-w-0">
                         <div className="text-[11px] font-semibold truncate">{st.name}</div>
-                        <div className="text-[9px] text-glyph-muted truncate">{st.desc}</div>
+                        <div className="text-[9px] text-glyph-muted truncate">{dataText('renderStyle', st.id, 'desc', st.desc)}</div>
                       </div>
                       <span
                         className={`px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 ${
@@ -1112,7 +1113,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         }`}
                       >
                         <div className="text-[11px] font-medium truncate">
-                          {ASCII_RAMPS[key].name}
+                          {dataText('ramp', key, 'name', ASCII_RAMPS[key].name)}
                         </div>
                         <div className="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">
                           {ASCII_RAMPS[key].preview}
@@ -1267,7 +1268,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           : 'bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20'
                       }`}
                     >
-                      <span className="text-xs font-medium">{p.name}</span>
+                      <span className="text-xs font-medium">{dataText('palette', p.id, 'name', p.name)}</span>
                       <div className="flex items-center gap-1">
                         {p.colors.map((hex, i) => (
                           <span

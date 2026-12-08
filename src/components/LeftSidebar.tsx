@@ -33,6 +33,7 @@ import { useStore } from '../state/createStore';
 import { selectAudioLevel, type AudioLevelStore } from '../state/audioStore';
 import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
 import { useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
 
 export interface LeftSidebarProps {
   config: StudioConfig;
@@ -209,7 +210,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     }`}
                   />
                   <span className="text-xs font-semibold text-white truncate">
-                    {scene.name}
+                    {dataText('scene', scene.id, 'name', scene.name)}
                   </span>
                 </div>
                 <span
@@ -223,7 +224,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                 </span>
               </div>
               <p className="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">
-                {scene.description}
+                {dataText('scene', scene.id, 'description', scene.description)}
               </p>
             </button>
           );

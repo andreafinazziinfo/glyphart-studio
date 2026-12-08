@@ -543,7 +543,6 @@ export const en: Catalogue = {
   "lang.switchTo": "Switch to Italian (Italiano)",
   "lang.paletteTitle": "Language: {name}",
   "lang.paletteDesc": "Change the interface language (saved in this browser)",
-  "lang.changed": "Language: English",
   "lang.moreActions": "More actions",
 
   // left
@@ -590,7 +589,7 @@ export const en: Catalogue = {
   "nodes.lfoAddHint": "Add a modular LFO oscillator node (max 3)",
   "nodes.lfoRemove": "Remove LFO node",
   "nodes.styleEngine": "GPU style engine",
-  "nodes.wireHint": "Drag handles to wire · Double-click or press Del on a cable to bypass stage",
+  "nodes.wireHint": "Drag handles to wire · Double-click a cable or press Delete on it to bypass the stage",
   "nodes.addLfo": "+ LFO node",
   "nodes.invert": "Invert",
   "nodes.lfoTarget": "LFO target parameter",

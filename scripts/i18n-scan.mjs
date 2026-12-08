@@ -30,7 +30,7 @@ const ACCENTED = /[àèéìòùÀÈÉÌÒÙ]/;
  */
 const ITALIAN_WORDS = [
   'il', 'lo', 'gli', 'della', 'dello', 'delle', 'degli', 'dei', 'del', 'nel', 'nella', 'nelle', 'negli', 'alla', 'alle', 'allo',
-  'dal', 'dalla', 'sul', 'sulla', 'per', 'con', 'non', 'una', 'uno', 'sono', 'questo', 'questa', 'nessun', 'nessuna', 'nessuno',
+  'dal', 'dalla', 'sul', 'sulla', 'con', 'non', 'una', 'uno', 'sono', 'questo', 'questa', 'nessun', 'nessuna', 'nessuno',
   'salva', 'salvato', 'carica', 'caricato', 'caricamento', 'errore', 'apri', 'chiudi', 'aggiungi', 'elimina', 'esporta', 'esportazione',
   'scegli', 'seleziona', 'selezionato', 'modalita', 'impostazioni', 'colore', 'colori', 'sfondo', 'livello', 'livelli', 'cella', 'celle',
   'tavolozza', 'anteprima', 'scarica', 'copia', 'copiato', 'incolla', 'annulla', 'ripeti', 'riproduci', 'ferma', 'attiva', 'attivo',

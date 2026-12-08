@@ -546,7 +546,6 @@ export const it = {
   "lang.switchTo": "Passa all’inglese (English)",
   "lang.paletteTitle": "Lingua: {name}",
   "lang.paletteDesc": "Cambia la lingua dell’interfaccia (salvata nel browser)",
-  "lang.changed": "Lingua: Italiano",
   "lang.moreActions": "Altre azioni",
 
   // left

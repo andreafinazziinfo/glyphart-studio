@@ -63,6 +63,7 @@ import type {
   StudioConfig,
 } from '../types/studio';
 import { useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
 
 export interface NodeGraphSnapshot {
   nodes: unknown[];
@@ -836,12 +837,12 @@ const SourceNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
         >
           {SCENES.map((s) => (
             <option key={s.id} value={s.id} className="bg-[#0a0d16] text-white">
-              [{s.tag}] {s.name}
+              [{s.tag}] {dataText('scene', s.id, 'name', s.name)}
             </option>
           ))}
         </select>
         <p className="text-[9.5px] text-glyph-muted leading-snug line-clamp-2 pt-0.5">
-          {activeScene.description}
+          {dataText('scene', activeScene.id, 'description', activeScene.description)}
         </p>
       </div>
 
@@ -1384,7 +1385,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
         >
           {rampEntries.map(([id, info]) => (
             <option key={id} value={id} className="bg-[#0a0d16] text-white">
-              {info.name}
+              {dataText('ramp', id, 'name', info.name)}
             </option>
           ))}
           <option value="custom" className="bg-[#0a0d16] text-white">
@@ -1607,7 +1608,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
                   }}
                 />
                 <div className="text-[9.5px] text-white/80 group-hover:text-white truncate font-medium">
-                  {preset.name}
+                  {dataText('palette', preset.id, 'name', preset.name)}
                 </div>
               </button>
             );

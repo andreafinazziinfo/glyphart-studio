@@ -127,13 +127,14 @@ test.describe('forced-colors: active', () => {
 });
 
 test.describe('document language', () => {
-  test('<html lang> comes from the single locale constant and is kept at runtime', async ({ page }) => {
+  test('<html lang> comes from the single locale source and follows the detected language', async ({ page }) => {
     await openStudio(page);
+    // The browser is it-IT (playwright.config.ts): the runtime locale is Italian.
     await expect(page.locator('html')).toHaveAttribute('lang', 'it');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    // The served HTML carries the value too (no flash of an unlabelled document for assistive tech).
+    // The served HTML carries the default locale (English, ADR-014) so the document is never unlabelled.
     const served = await (await page.request.get('/')).text();
-    expect(served).toMatch(/<html lang="it"/);
+    expect(served).toMatch(/<html lang="en"/);
     expect(served).not.toContain('%UI_LOCALE%');
   });
 });
