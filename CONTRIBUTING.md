@@ -44,6 +44,8 @@ Golden frames (`e2e/golden/`) compare the ASCII grids of `AsciiWebGLEngine.rende
 3. The `update-baselines` job regenerates them with the CI Chromium, re-verifies them and pushes a `test(e2e): regenerate ... baselines` commit to your branch.
 4. Pull the branch and review the baseline diff like any other code before merging.
 
+Each scene of `engine-frames.spec.ts` is an independent test, so one failing scene does not hide the others. For local runs only, `GOLDEN_LOCAL_TOLERANT=1 npm run test:e2e` records baseline diffs as `golden-diff-tolerated` annotations instead of failing (ignored when `CI` is set; CI behaviour and tolerances are unchanged).
+
 `npm run test:e2e:golden:update` (`UPDATE_GOLDEN=1`) still exists for experiments, but its output is not committed. Coverage thresholds in `vitest.config.ts` and the axe baseline in `e2e/a11y/baseline.json` are ratchets: raise them when the numbers improve, never lower them to make a PR pass.
 
 ## Definition of Done

@@ -4,7 +4,7 @@ export const GLYPH_PROJECT_VERSION = '5.0' as const;
 
 /** Magic identifier written into `.glyph` files. */
 export const GLYPH_FORMAT = 'glyphart-project' as const;
-/** Magic identifier written by versions <= 6.x (GlyphForge); still accepted on import. */
+/** Magic identifier written by versions before 6.0 (GlyphForge, renamed in ADR-006); still accepted on import. */
 export const LEGACY_GLYPH_FORMAT = 'glyphforge-project' as const;
 
 export interface PaintProjectSnapshot {

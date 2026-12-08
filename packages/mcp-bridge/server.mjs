@@ -419,7 +419,7 @@ const TOOLS = [
   {
     name: 'list_sculptures_and_assets',
     description:
-      'Returns all 16 offline procedural 3D sculptures, 16 SVG-to-3D extrudable icons, and 12 CC0/Khronos online .glb/.gltf models (with optional category filters).',
+      'Returns all 16 offline procedural 3D sculptures, 16 SVG-to-3D extrudable icons, and 12 online .glb/.gltf models, licenses vary (see catalogue); optional category filters.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -684,7 +684,7 @@ const RESOURCES = [
   {
     uri: 'glyphart://catalog/assets',
     name: 'GlyphArt Studio 3D Sculptures, SVG Icons & CC0 Online Models',
-    description: '16 offline procedural 3D sculptures, 16 SVG-to-3D extrudable icons, and 12 CC0/Khronos online GLB/GLTF models.',
+    description: '16 offline procedural 3D sculptures, 16 SVG-to-3D extrudable icons, and 12 online GLB/GLTF models, licenses vary (see catalogue).',
     mimeType: 'application/json',
   },
   {
