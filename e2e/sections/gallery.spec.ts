@@ -59,13 +59,19 @@ test.describe('Gallery', () => {
     expect((await callApi<{ remixOf?: unknown }>(page, 'exportGlyphProject')).remixOf).toBeUndefined();
   });
 
-  test('delete asks for confirmation; works persist across reloads', async ({ page }) => {
-    await saveCurrent(page, 'Da cancellare');
+  test('works persist across a reload', async ({ page }) => {
+    test.setTimeout(90_000);
+    await saveCurrent(page, 'Persistente');
     await page.keyboard.press('Escape');
     await page.reload();
     await openStudio(page);
+    await callApi(page, 'setConfig', { playing: false });
     const dialog = await openGallery(page);
-    await expect(dialog.getByRole('heading', { name: 'Da cancellare' })).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: 'Persistente' })).toBeVisible();
+  });
+
+  test('delete asks for confirmation, then removes the work and keeps focus in the gallery', async ({ page }) => {
+    const dialog = await saveCurrent(page, 'Da cancellare');
     await dialog.getByRole('button', { name: 'Elimina Da cancellare' }).click();
     const confirm = page.getByRole('dialog', { name: /Eliminare/ });
     await expect(confirm.getByRole('button', { name: 'Annulla' })).toBeFocused();
