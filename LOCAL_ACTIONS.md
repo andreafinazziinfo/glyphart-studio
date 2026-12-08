@@ -310,6 +310,18 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 **Verifica**: monitor "Up" nel pannello del servizio; clone dal mirror con `npm run check` verde; run di deploy da tag verde e sito raggiungibile.
 
+## J. Prima esecuzione dei golden nel container Docker (TD-022, Piano v9 M4)
+
+- [ ] `npm run test:golden:docker` provato sul PC (Docker Desktop installato)
+
+**Perche**: lo script `scripts/golden-docker.sh` e stato scritto da una sessione cloud senza demone Docker: la sintassi e controllata, l'esecuzione no. Serve per sapere se, nello stesso container Playwright della CI, i 9 golden locali tornano a 0 diff (oggi 9/9 divergono sul tuo Chromium).
+
+**Come**: con Docker Desktop avviato, dalla radice della repo: `npm ci` (serve a leggere la versione di Playwright), poi `npm run test:golden:docker`. La prima volta scarica l'immagine `mcr.microsoft.com/playwright:v<versione>-noble` (~2 GB) e fa `npm ci` + build nel container (volume `glyphart-golden-node-modules`). Per tutta la suite: `npm run test:golden:docker -- e2e`.
+
+**Verifica**: 9/9 scene golden verdi. Se divergono ancora, annota quali e di quanto (miniatura) in TD-022: significa che la differenza non e solo il Chromium ma anche font o locale di sistema, e la CI resta l'unica autorita. Se Docker non parte (WSL2 disattivato), dimmelo: non e un problema del repo.
+
+---
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"
