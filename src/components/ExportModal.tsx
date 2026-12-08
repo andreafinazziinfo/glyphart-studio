@@ -32,6 +32,12 @@ import {
 import { logger } from '../utils/logger';
 import { runAsync } from '../utils/asyncHandler';
 import { gifencModule, mediabunnyModule } from '../utils/exportCodecs';
+import {
+  probeWebmAlphaCodec,
+  TRANSPARENCY_SUPPORT,
+  type ExportFrameOptions,
+  type WebmAlphaCodec,
+} from '../utils/transparentExport';
 
 const log = logger.scope('export');
 
@@ -45,8 +51,8 @@ interface ExportModalProps {
   onImportJson: (rawOrPartial: string | Partial<StudioConfig>) => string | null;
   onSaveGlyphProject?: () => void;
   onLoadGlyphFile?: (file: File) => Promise<string | null>;
-  onDownloadPng: () => void;
-  onDownloadSvg: () => void;
+  onDownloadPng: (options?: ExportFrameOptions) => void;
+  onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
   onExportMp4: (
     durationSec: number,
@@ -58,9 +64,18 @@ interface ExportModalProps {
     durationSec: number,
     fps: number,
     onProgress: (pct: number) => void,
-    signal: AbortSignal
+    signal: AbortSignal,
+    options?: ExportFrameOptions
   ) => Promise<void>;
   onExportPngZip?: (
+    durationSec: number,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal,
+    options?: ExportFrameOptions
+  ) => Promise<void>;
+  /** WebM VP9/VP8 with an alpha channel (ADR-011); the button only shows with "Sfondo trasparente". */
+  onExportWebmAlpha?: (
     durationSec: number,
     fps: number,
     onProgress: (pct: number) => void,
@@ -82,6 +97,11 @@ interface ExportModalProps {
 }
 
 type ExportTab = 'media' | 'terminal' | 'embed' | 'react' | 'html' | 'json';
+type OfflineExportKind = 'mp4' | 'gif' | 'zip' | 'webm' | 'ansi';
+type WebmAlphaStatus = 'checking' | WebmAlphaCodec | 'unsupported';
+
+const WEBM_ALPHA_UNSUPPORTED_IT =
+  'WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF.';
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -109,6 +129,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onExportMp4,
   onExportGif,
   onExportPngZip,
+  onExportWebmAlpha,
   onDownloadAnsiFrame,
   onDownloadAnsiScript,
   recording,
@@ -123,14 +144,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   const [exportDuration, setExportDuration] = useState<number>(4);
   const [exportFps, setExportFps] = useState<number>(30);
-  const [busyKind, setBusyKind] = useState<'mp4' | 'gif' | 'zip' | 'ansi' | null>(null);
+  const [busyKind, setBusyKind] = useState<OfflineExportKind | null>(null);
+  // "Sfondo trasparente" (ADR-011): opt-in, off by default so every export stays as before.
+  const [transparent, setTransparent] = useState(false);
+  const [webmAlpha, setWebmAlpha] = useState<WebmAlphaStatus>('checking');
+  const frameOptions: ExportFrameOptions | undefined = transparent ? { transparent: true } : undefined;
   const [progress, setProgress] = useState<number>(0);
   const [exportError, setExportError] = useState<string | null>(null);
   // On-demand encoder chunk (ADR-009): shown instead of "0%" while it downloads.
   const mediabunnyStatus = useSyncExternalStore(mediabunnyModule.subscribe, mediabunnyModule.getStatus);
   const gifencStatus = useSyncExternalStore(gifencModule.subscribe, gifencModule.getStatus);
   const encoderLoading =
-    (busyKind === 'mp4' && mediabunnyStatus === 'loading') || (busyKind === 'gif' && gifencStatus === 'loading');
+    ((busyKind === 'mp4' || busyKind === 'webm') && mediabunnyStatus === 'loading') ||
+    (busyKind === 'gif' && gifencStatus === 'loading');
   const abortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -154,6 +180,22 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, busyKind, onClose]);
 
+  // Feature-detect VP9/VP8 alpha encoding only once transparency is requested (native probe, no chunk download).
+  const needsWebmProbe = open && transparent && Boolean(onExportWebmAlpha) && webmAlpha === 'checking';
+  useEffect(() => {
+    if (!needsWebmProbe) return;
+    let cancelled = false;
+    runAsync(
+      probeWebmAlphaCodec().then((codec) => {
+        if (!cancelled) setWebmAlpha(codec ?? 'unsupported');
+      }),
+      'probe webm alpha'
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [needsWebmProbe]);
+
   const reactCode = useMemo(
     () => (open && tab === 'react' ? generateReactExport(config) : ''),
     [open, tab, config]
@@ -169,6 +211,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const jsonCode = useMemo(() => JSON.stringify(config, null, 2), [config]);
 
   const titleId = useId();
+  const transparentHelpId = useId();
+  const webmHelpId = useId();
+  const showWebmAlpha = transparent && Boolean(onExportWebmAlpha);
 
   if (!open) return null;
 
@@ -239,7 +284,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  const runOfflineExport = async (kind: 'mp4' | 'gif' | 'zip' | 'ansi') => {
+  const runOfflineExport = async (kind: OfflineExportKind) => {
     setExportError(null);
     setBusyKind(kind);
     setProgress(0);
@@ -249,9 +294,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       if (kind === 'mp4') {
         await onExportMp4(exportDuration, exportFps, setProgress, controller.signal);
       } else if (kind === 'gif') {
-        await onExportGif(exportDuration, Math.min(exportFps, 24), setProgress, controller.signal);
+        // Opaque exports keep the exact pre-ADR-011 call; options are passed only when opted in.
+        const gifArgs = [exportDuration, Math.min(exportFps, 24), setProgress, controller.signal] as const;
+        await (frameOptions ? onExportGif(...gifArgs, frameOptions) : onExportGif(...gifArgs));
       } else if (kind === 'zip' && onExportPngZip) {
-        await onExportPngZip(exportDuration, Math.min(exportFps, 30), setProgress, controller.signal);
+        const zipArgs = [exportDuration, Math.min(exportFps, 30), setProgress, controller.signal] as const;
+        await (frameOptions ? onExportPngZip(...zipArgs, frameOptions) : onExportPngZip(...zipArgs));
+      } else if (kind === 'webm' && onExportWebmAlpha) {
+        await onExportWebmAlpha(exportDuration, exportFps, setProgress, controller.signal);
       } else if (kind === 'ansi' && onDownloadAnsiScript) {
         await onDownloadAnsiScript(
           ansiDuration,
@@ -412,6 +462,25 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </div>
                 </div>
 
+                <div className="space-y-1">
+                  <label className="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={transparent}
+                      onChange={(e) => setTransparent(e.target.checked)}
+                      disabled={busyKind !== null}
+                      aria-describedby={transparentHelpId}
+                      className="accent-sky-400"
+                    />
+                    <span>Sfondo trasparente</span>
+                  </label>
+                  <p id={transparentHelpId} className="text-[11px] text-white/55">
+                    {transparent
+                      ? 'Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.'
+                      : 'PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.'}
+                  </p>
+                </div>
+
                 {busyKind ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -420,7 +489,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         <span>
                           {encoderLoading
                             ? `Caricamento codificatore ${busyKind.toUpperCase()}...`
-                            : `Rendering ${busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind.toUpperCase()}... ${Math.round(progress)}%`}
+                            : `Rendering ${busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind === 'webm' ? 'WEBM ALPHA' : busyKind.toUpperCase()}... ${Math.round(progress)}%`}
                         </span>
                       </span>
                       <button
@@ -439,21 +508,39 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className={`grid grid-cols-1 gap-2 ${showWebmAlpha ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
                     <button
                       type="button"
                       onClick={() => runAsync(runOfflineExport('mp4'), 'export mp4')}
-                      className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]"
+                      disabled={transparent}
+                      title={transparent ? TRANSPARENCY_SUPPORT.mp4.note : undefined}
+                      aria-describedby={transparent ? transparentHelpId : undefined}
+                      className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]"
                     >
                       MP4 H.264 ({exportDuration}s · {exportFps}fps)
                     </button>
                     <button
                       type="button"
                       onClick={() => runAsync(runOfflineExport('gif'), 'export gif')}
+                      title={transparent ? TRANSPARENCY_SUPPORT.gif.note : undefined}
                       className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
                     >
-                      GIF ({exportDuration}s · {Math.min(exportFps, 24)}fps)
+                      GIF ({exportDuration}s · {Math.min(exportFps, 24)}fps{transparent ? ' · alpha 1 bit' : ''})
                     </button>
+                    {showWebmAlpha && (
+                      <button
+                        type="button"
+                        onClick={() => runAsync(runOfflineExport('webm'), 'export webm alpha')}
+                        disabled={webmAlpha === 'checking' || webmAlpha === 'unsupported'}
+                        title={webmAlpha === 'unsupported' ? WEBM_ALPHA_UNSUPPORTED_IT : TRANSPARENCY_SUPPORT.webm.note}
+                        aria-describedby={webmAlpha === 'unsupported' ? webmHelpId : undefined}
+                        className="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold"
+                      >
+                        {webmAlpha === 'checking'
+                          ? 'WebM con alpha (verifica...)'
+                          : `WebM con alpha (${exportDuration}s · ${exportFps}fps)`}
+                      </button>
+                    )}
                     {onExportPngZip && (
                       <button
                         type="button"
@@ -465,6 +552,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       </button>
                     )}
                   </div>
+                )}
+
+                {showWebmAlpha && webmAlpha === 'unsupported' && !busyKind && (
+                  <p id={webmHelpId} className="text-[11px] text-amber-200/80">
+                    {WEBM_ALPHA_UNSUPPORTED_IT}
+                  </p>
                 )}
 
                 {exportError && (
@@ -507,7 +600,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={onDownloadPng}
+                    onClick={() => (frameOptions ? onDownloadPng(frameOptions) : onDownloadPng())}
                     className="w-full py-2 px-3 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-semibold"
                   >
                     Scarica PNG
@@ -524,7 +617,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={onDownloadSvg}
+                    onClick={() => (frameOptions ? onDownloadSvg(frameOptions) : onDownloadSvg())}
                     className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
                   >
                     Scarica SVG

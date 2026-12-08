@@ -72,6 +72,8 @@ audit "Fase 0" hardening.
 |---|---|
 | Config strings interpolated raw into `<title>`, HTML comments, JSX header comment, attributes | `safeLabel` (allow-list charset) for comment/title text, `escapeHtml` for element content, numeric coercion for attributes |
 | Inline JSON breaking out of `<script>` | `safeScriptJson` escapes `<`, `>`, `&`, U+2028, U+2029 (`\uXXXX`), so `</script>` and `<!--` cannot appear; runtime value is unchanged |
+| `capturePng` / `captureSvg` options from untrusted callers (postMessage, relay, Copilot; API 5.6.0, ADR-011) | `parseExportFrameOptions` accepts only a plain object with `transparent === true` and copies nothing else (no prototype keys, no other fields); any other value falls back to the previous opaque call. Allowlist unchanged (18 methods), relay payload limits unchanged |
+| Resource exhaustion through transparent captures (extra RGBA8 target + readback per call) | Same cost class as the existing captures: one target sized like the canvas, created once and reused, released on `dispose` and context restore; no size argument is accepted from callers |
 
 ### 3.6 CLI renderer and app shell
 

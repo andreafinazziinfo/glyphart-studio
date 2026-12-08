@@ -9,6 +9,7 @@ export {
   Mp4OutputFormat,
   Output,
   QUALITY_HIGH,
+  WebMOutputFormat,
   canEncodeAudio,
   canEncodeVideo,
 } from 'mediabunny';

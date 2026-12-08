@@ -9,7 +9,7 @@ Everything an external program can do with GlyphArt Studio goes through **one al
 | Live relay + MCP tools `live_studio_status` / `live_studio_call` | Claude Desktop, Cursor, Windsurf, Antigravity | `npm run mcp:relay`, the tab connected from **AI Copilot -> Live MCP** |
 | `.glyph` files + the MCP catalog tools + the CLI renderer | CI, scripts, agents without a browser | Node.js `>= 20` |
 
-The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.5.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
+The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.6.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
 
 > `npm run check:docs` fails when a method or tool defined in the code is missing from this page.
 
@@ -42,14 +42,16 @@ const caps = window.__GLYPHART__.listCapabilities();   // always call first: val
 | `setKeyframes(keyframes, duration?)` | `TimelineKeyframe[], number?` | `true` | `duration` is applied only when a number |
 | `loadGlyphProject(rawJson)` | JSON string | `{ ok, error? }` | A `.glyph` project or a legacy `StudioConfig` JSON; untrusted-input validation applies |
 | `exportGlyphProject()` | none | `GlyphProjectFile` | The live project |
-| `capturePng()` | none | `Promise<string \| null>` | `data:image/png;base64,...` |
-| `captureSvg()` | none | `Promise<string \| null>` | Multi-style vector SVG document |
+| `capturePng(options?)` | `{ transparent?: boolean }` | `Promise<string \| null>` | `data:image/png;base64,...`; `{ transparent: true }` (API 5.6.0) gives a PNG whose background has alpha 0 |
+| `captureSvg(options?)` | `{ transparent?: boolean }` | `Promise<string \| null>` | Multi-style vector SVG document; `{ transparent: true }` (API 5.6.0) omits the page background |
 | `captureTxt()` | none | `Promise<string \| null>` | Plain-text frame |
 | `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | `Promise<string \| null>` | 24-bit ANSI string |
 
 **Always `await` the four `capture*` methods.** They return a Promise whenever the frame has to wait for an on-demand asset (the 3D engine chunk, ADR-007) and a plain value otherwise; `await` handles both, and `null` means no frame could be produced. All other methods are synchronous.
 
-Extra, not part of the allowlist: `version` (`'5.5.0'`) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
+**Transparent background (API 5.6.0, [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md)).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`. Omitted, or anything other than the boolean `true`, gives exactly the previous opaque output, so existing callers are unaffected. PNG alpha: the background is alpha 0, glyph pixels carry their anti-aliased coverage, bloom and glow keep a partial alpha equal to their brightness; composited over black the PNG matches the opaque capture. SVG: the root `<svg>` has no `background` style; per-cell ANSI background rectangles (`ansiBg`) are kept. Over `postMessage` and the relay pass it as the first argument: `args: [{ transparent: true }]`. `captureTxt` and `captureAnsi` have no background to remove. Video and sequence exports with transparency (PNG sequence ZIP, WebM with alpha, GIF with 1-bit transparency) are in the Export Center UI only, not in the API.
+
+Extra, not part of the allowlist: `version` (`'5.6.0'`) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
 
 ### Example
 
@@ -60,6 +62,7 @@ gf.setConfig({ renderStyle: 'braille_dots', bloom: 0.7, seamlessLoop: true, loop
 const check = gf.setGlslShader('void mainImage(out vec4 c, in vec2 p){ c = vec4(p / iResolution.xy, 0.5, 1.0); }', true);
 if (!check.ok) console.warn(`GLSL error on line ${check.line}: ${check.error}`);
 const png = await gf.capturePng();
+const pngAlpha = await gf.capturePng({ transparent: true }); // API 5.6.0: transparent background
 const ansi = await gf.captureAnsi(100, 40, true);
 ```
 

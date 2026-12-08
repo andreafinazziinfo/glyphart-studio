@@ -256,6 +256,7 @@ Press **`Cmd/Ctrl + E`** ("Esporta"). Six tabs:
 - **PNG sequence `.zip`**: a standard PKZIP with CRC-32 and numbered PNG frames, ready for After Effects, DaVinci Resolve, Premiere Pro or Blender.
 - **Live WebM 60 FPS**: real-time viewport recording (includes live audio); useful where WebCodecs H.264 is missing.
 - **Stills**: HD PNG, multi-style vector SVG, plain `.txt`.
+- **Transparent background** ("Sfondo trasparente" checkbox): exports with the background at alpha 0, to composite over video, slides or web pages. Works for **PNG**, **PNG sequence `.zip`**, **SVG** (no background; per-cell ANSI background rectangles stay), **WebM with alpha** (VP9/VP8; the button appears only with the option on and is disabled with an explanation if the browser cannot encode alpha) and **GIF** (1-bit transparency). **MP4 H.264** has no alpha channel and is disabled. Glyphs stay solid (dark ones too); bloom halo and glow become semi-transparent; over black the result matches the normal export. The viewport does not update during a transparent export. See [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md).
 
 ### 8.2 `ANSI 24-Bit (.ans / .sh)`
 

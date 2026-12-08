@@ -192,7 +192,7 @@ const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 - `setLayers(layers)` (up to 5 layers)
 - `setKeyframes(keyframes, duration?)`
 - `loadGlyphProject(rawJson)` / `exportGlyphProject()`
-- `capturePng()` / `captureSvg()` / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)` (return a value or a `Promise`: always `await` them)
+- `capturePng(options?)` / `captureSvg(options?)` (`{ transparent: true }` for a transparent background, API 5.6.0) / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)` (return a value or a `Promise`: always `await` them)
 
 ---
 

@@ -1,0 +1,321 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`transparent pass snapshots (new, alpha variant only) > ascii: pass sequence of one transparent frame 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii_alpha -> fbo[10] @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.03333
+    u_vignette = 0.22
+    uRenderStyle = 0"
+`;
+
+exports[`transparent pass snapshots (new, alpha variant only) > atkinson: pass sequence of one transparent frame 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii_alpha -> fbo[10] @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.03333
+    u_vignette = 0.22
+    uRenderStyle = 3"
+`;
+
+exports[`transparent pass snapshots (new, alpha variant only) > braille_dots: pass sequence of one transparent frame 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii_alpha -> fbo[10] @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.03333
+    u_vignette = 0.22
+    uRenderStyle = 4"
+`;
+
+exports[`transparent pass snapshots (new, alpha variant only) > halftone: pass sequence of one transparent frame 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii_alpha -> fbo[10] @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.03333
+    u_vignette = 0.22
+    uRenderStyle = 1"
+`;
+
+exports[`transparent pass snapshots (new, alpha variant only) > pixel: pass sequence of one transparent frame 1`] = `
+"#0 scene -> fbo[0] @600x337
+    u_audio = 0,0,0
+    u_fluidTex = 0
+    u_hasMedia = 0
+    u_intensity = 1
+    u_kaleidoscope = 0
+    u_mediaSize = 1024,512
+    u_mediaTex = 1
+    u_mirrorX = 0
+    u_mirrorY = 0
+    u_mouse = 0.5,0.5
+    u_orbit = 0,0
+    u_particles = 0.35
+    u_pose = 0,0,0,1
+    u_resolution = 600,337
+    u_scale = 1
+    u_scene = 1
+    u_time = 0.03333
+    u_twist = 0
+    u_waveWarp = 0
+#1 trails -> fbo[5] @600x337
+    u_curr = 0
+    u_prev = 1
+    u_temporal = 0.15
+    u_trails = 0.25
+#2 bloom -> fbo[6] @320x320
+    u_dir = 0.00563,0
+    u_extract = 1
+    u_tex = 0
+#3 bloom -> fbo[7] @320x320
+    u_dir = 0,0.00563
+    u_extract = 0
+#4 ascii_alpha -> fbo[10] @800x450
+    u_ansiBg = 0
+    u_bloom = 0.55
+    u_bloomTex = 1
+    u_brightness = 0
+    u_c0 = 0.08627,0.21961,0.72157
+    u_c1 = 0.21961,0.74118,0.97255
+    u_c2 = 0.65882,0.33333,0.96863
+    u_c3 = 1,1,1
+    u_cell = 8,11.84
+    u_colorMode = 0
+    u_contrast = 1.12
+    u_dither = 0
+    u_edgeAtlas = 3
+    u_edgeOn = 1
+    u_edgeThreshold = 0.28
+    u_fillAtlas = 2
+    u_glitch = 0
+    u_glow = 0.3
+    u_invert = 0
+    u_resolution = 800,450
+    u_rgbSplit = 0.12
+    u_scanlines = 0
+    u_sceneTex = 0
+    u_splitOn = 0
+    u_splitPos = 0.48
+    u_time = 0.03333
+    u_vignette = 0.22
+    uRenderStyle = 2"
+`;

@@ -11,6 +11,7 @@ import {
 } from '../data/presets';
 import { TEMPLATES } from '../data/templates';
 import { getLogEntries, logger, type LogEntry } from './logger';
+import { parseExportFrameOptions, type ExportFrameOptions } from './transparentExport';
 import type { GlyphProjectFile } from '../types/project';
 import type {
   BlendModeId,
@@ -26,7 +27,7 @@ import type {
   WorkspaceMode,
 } from '../types/studio';
 
-export const GLYPHART_API_VERSION = '5.5.0' as const;
+export const GLYPHART_API_VERSION = '5.6.0' as const;
 
 export const ALLOWED_RPC_METHODS = [
   'listCapabilities',
@@ -151,8 +152,8 @@ export interface GlyphArtAutomationHooks {
   setKeyframes: (keyframes: TimelineKeyframe[], duration?: number) => void;
   loadGlyphProject: (rawJson: string) => { ok: boolean; error?: string };
   exportGlyphProject: () => GlyphProjectFile;
-  capturePng: () => MaybePromise<string | null>;
-  captureSvg: () => MaybePromise<string | null>;
+  capturePng: (options?: ExportFrameOptions) => MaybePromise<string | null>;
+  captureSvg: (options?: ExportFrameOptions) => MaybePromise<string | null>;
   captureTxt: () => MaybePromise<string | null>;
   captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => MaybePromise<string | null>;
 }
@@ -179,8 +180,10 @@ export interface GlyphArtPublicApi {
   setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
   loadGlyphProject(rawJson: string): { ok: boolean; error?: string };
   exportGlyphProject(): GlyphProjectFile;
-  capturePng(): MaybePromise<string | null>;
-  captureSvg(): MaybePromise<string | null>;
+  /** `{ transparent: true }` (API 5.6.0, ADR-011): background as alpha = 0. Omit for the opaque frame. */
+  capturePng(options?: ExportFrameOptions): MaybePromise<string | null>;
+  /** `{ transparent: true }` (API 5.6.0, ADR-011): no page background on the <svg>. */
+  captureSvg(options?: ExportFrameOptions): MaybePromise<string | null>;
   captureTxt(): MaybePromise<string | null>;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>;
   /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
@@ -385,10 +388,14 @@ function dispatchRpcMethod(
     }
     case 'exportGlyphProject':
       return api.exportGlyphProject();
-    case 'capturePng':
-      return api.capturePng();
-    case 'captureSvg':
-      return api.captureSvg();
+    case 'capturePng': {
+      const options = parseExportFrameOptions(args[0]);
+      return options ? api.capturePng(options) : api.capturePng();
+    }
+    case 'captureSvg': {
+      const options = parseExportFrameOptions(args[0]);
+      return options ? api.captureSvg(options) : api.captureSvg();
+    }
     case 'captureTxt':
       return api.captureTxt();
     case 'captureAnsi': {
@@ -489,11 +496,14 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
     exportGlyphProject(): GlyphProjectFile {
       return hooks.exportGlyphProject();
     },
-    capturePng(): MaybePromise<string | null> {
-      return hooks.capturePng();
+    capturePng(options?: ExportFrameOptions): MaybePromise<string | null> {
+      // Untrusted callers (Copilot, scripts): only an explicit `transparent: true` changes the output.
+      const safe = parseExportFrameOptions(options);
+      return safe ? hooks.capturePng(safe) : hooks.capturePng();
     },
-    captureSvg(): MaybePromise<string | null> {
-      return hooks.captureSvg();
+    captureSvg(options?: ExportFrameOptions): MaybePromise<string | null> {
+      const safe = parseExportFrameOptions(options);
+      return safe ? hooks.captureSvg(safe) : hooks.captureSvg();
     },
     captureTxt(): MaybePromise<string | null> {
       return hooks.captureTxt();

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../data/presets';
 import { Modal } from './ui/Modal';
+import { parseExportFrameOptions } from '../utils/transparentExport';
 import type {
   BuiltInSculptureId,
   CompositorLayer,
@@ -654,9 +655,9 @@ export function executeAllowlistedAction(
       case 'exportGlyphProject':
         return { ok: true, result: api.exportGlyphProject() };
       case 'capturePng':
-        return { ok: true, result: api.capturePng() };
+        return { ok: true, result: args[0] === undefined ? api.capturePng() : api.capturePng(parseExportFrameOptions(args[0])) };
       case 'captureSvg':
-        return { ok: true, result: api.captureSvg() };
+        return { ok: true, result: args[0] === undefined ? api.captureSvg() : api.captureSvg(parseExportFrameOptions(args[0])) };
       case 'captureTxt':
         return { ok: true, result: api.captureTxt() };
       case 'captureAnsi':
