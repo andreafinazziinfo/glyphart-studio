@@ -30,8 +30,12 @@
 
 - I dati vivono solo nel browser: cancellare i dati del sito o la pressione di spazio li elimina; l'export `.glyph` per lavoro e il backup.
 - Il link di condivisione porta l'aspetto, non timeline/3D/Paint/nodi.
-- L'adattatore IndexedDB non ha test unitari (solo E2E).
+- L'adattatore IndexedDB non ha test unitari (solo E2E). *(Superato il 2026-12-08, vedi nota sotto.)*
 
 ## Criterio di falsificazione
 
 Se gli utenti perdono lavori per eviction del browser in modo ricorrente, chiedere `navigator.storage.persist()` e/o aggiungere un backup completo (ZIP). Se il limite di 60 lavori o 8 MB e troppo stretto nei dati reali, alzarlo con una stima di quota (`navigator.storage.estimate()`).
+
+## Nota 2026-12-08 (Piano v9 M4): `fake-indexeddb` come devDependency
+
+L'alternativa "Aggiungere `fake-indexeddb`" scartata sopra e stata riconsiderata: copertura di `galleryStorage.ts` 43% e di `autosaveDb.ts` 39%, e la logica di sanitizzazione dei record (`sanitizeMeta`, limiti di dimensione, quota) vive proprio nell'adattatore reale. Decisione: `fake-indexeddb` 6.x e **solo devDependency** (mai nel bundle ne in CI come passo a parte). Verifiche: licenza Apache-2.0 (compatibile con il progetto MIT, non ridistribuita), nessuna dipendenza transitiva, `npm audit` a 0 vulnerabilita. Un test di contratto (`src/__tests__/gallery_storage_contract.test.ts`) esegue le stesse asserzioni sull'adattatore in memoria e su `createIndexedDbStorage`, piu casi ostili (record corrotti, payload oltre il limite, quota, `indexedDB` assente o che lancia); `autosave_db.test.ts` copre l'autosave (IndexedDB, fallback `localStorage`, dati legacy GlyphForge). Copertura dopo la nota: `galleryStorage.ts` 98%, `autosaveDb.ts` 94%. L'E2E della galleria resta per il cablaggio con un IndexedDB vero.

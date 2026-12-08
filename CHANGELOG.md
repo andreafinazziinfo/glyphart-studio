@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Tests — coverage where it was low (Piano v9 M4, TD-005 / TD-022)
+- New characterization tests (no source change): `WebcamVisionEngine` (1.2% to 99.7% lines; fake 2D context feeding synthetic frames through segmentation and pose estimation), `AudioReactiveEngine` (24.9% to 99.8%; fake `AudioContext` / `AnalyserNode` with deterministic spectra: band mapping, smoothing, beat detection, tap tempo, offline FFT extraction), `ThreeModelRenderer` (40.7% to 87.2%; scene-object sync, primitives, text / SVG, gizmo drag maths, model loading with a fake GLTF loader, VRM, animation clips, context states, dispose), `broadcastExporter` (50.6% to 97.9%; MP4 audio-mux decisions and video-only fallback, WebM alpha, GIF), `galleryStorage` and `autosaveDb` (adapter contract test run against both the in-memory and the IndexedDB adapter), and the standalone `@glyphart/player` runtime and `<glyph-player>` element (now inside the coverage perimeter).
+- `fake-indexeddb` added as a dev-only dependency (Apache-2.0, no dependencies, `npm audit` clean; ADR-013 note).
+- Global coverage 69.0% to 83.4% lines (branches 63.2% to 73.5%); vitest thresholds raised to 82.8 / 81.5 / 72.9 / 72.9.
+- `npm run test:golden:docker` (`scripts/golden-docker.sh`): runs the golden frames in the official Playwright image matching the locked version (unverified without a Docker daemon; see `LOCAL_ACTIONS.md`).
+
 ### Docs — final audit v8
 - `docs/audits/07-audit-finale-v8.md`: evidence-based audit after PRs #12-#34 with the same 12 weighted sections as v7: **7.75 / 10** (v7 6.90, initial 5.84), Engineering Gate, maturity level 3, DoD sample of 5 PRs, competitor table, owner-only actions verified via API, and plan v9 (M1-M10 quality items, N1-N5 product items) with GitNexus blast radius. Audit index updated; ledger: TD-040..TD-043 added, TD-001/003/005/022/025 refreshed.
 

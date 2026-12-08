@@ -44,6 +44,8 @@ Golden frames (`e2e/golden/`) compare the ASCII grids of `AsciiWebGLEngine.rende
 3. The `update-baselines` job regenerates them with the CI Chromium, re-verifies them and pushes a `test(e2e): regenerate ... baselines` commit to your branch.
 4. Pull the branch and review the baseline diff like any other code before merging.
 
+**Reproducing CI locally (TD-022)**: `npm run test:golden:docker` runs `e2e/golden` inside the official Playwright image (`mcr.microsoft.com/playwright:v<locked version>-noble`, the same Chromium build that CI installs for the locked `@playwright/test`), with `node_modules` in a named Docker volume so host binaries never mix with the Linux ones. Pass a target to run more (`npm run test:golden:docker -- e2e`); `PLAYWRIGHT_IMAGE` overrides the image. Status: the script was written without a Docker daemon available, so it is **unverified** until the first run on a machine with Docker (see `LOCAL_ACTIONS.md`). Even inside the container, CI stays the authority for committed baselines.
+
 Each scene of `engine-frames.spec.ts` is an independent test, so one failing scene does not hide the others. For local runs only, `GOLDEN_LOCAL_TOLERANT=1 npm run test:e2e` records baseline diffs as `golden-diff-tolerated` annotations instead of failing (ignored when `CI` is set; CI behaviour and tolerances are unchanged).
 
 `npm run test:e2e:golden:update` (`UPDATE_GOLDEN=1`) still exists for experiments, but its output is not committed. Coverage thresholds in `vitest.config.ts` and the axe baseline in `e2e/a11y/baseline.json` are ratchets: raise them when the numbers improve, never lower them to make a PR pass.
