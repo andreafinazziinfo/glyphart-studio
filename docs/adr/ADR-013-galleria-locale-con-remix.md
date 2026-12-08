@@ -1,4 +1,4 @@
-# ADR-012: Galleria locale con remix (IndexedDB)
+# ADR-013: Galleria locale con remix (IndexedDB)
 
 **Stato**: Accettato
 **Data**: 2026-12-08
