@@ -5,5 +5,8 @@
   "workspace-glsl": [],
   "modal-export": [],
   "modal-templates": [],
-  "modal-command-palette": []
+  "modal-command-palette": [],
+  "modal-gallery": [],
+  "modal-gallery-featured": [],
+  "modal-gallery-save-dialog": []
 }

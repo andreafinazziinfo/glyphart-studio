@@ -196,6 +196,19 @@ Press **`T`** to browse **60 templates** with live animated previews, then **"Re
 | 3D Showcase | 7 | Vaporwave bust, chrome torus, VRM/GLB stage |
 | Typography | 7 | Kinetic brand waves, editorial posters, glitch 404 titles |
 
+### 5.1 Personal gallery with remix (`G`)
+
+Press **`G`** (the **Galleria** header button, or Command Palette -> "Apri Galleria") to open the local gallery. Works are stored **only on this device** (browser IndexedDB); nothing is sent over the network.
+
+- **I miei lavori -> "Salva nella galleria"**: saves the current project (scene, timeline, 3D objects, Paint, nodes) with a viewport thumbnail. Every save creates a new work (max 60 works, max 8 MB each). If browser storage is full a message is shown: delete some works or export the `.glyph` files you no longer need in the gallery.
+- **In evidenza** (featured): the 60 built-in templates with a static thumbnail painted only when the card scrolls into view. **Apri** applies the template to the current project (like the `T` gallery); **Remix** loads a copy as a new untitled project.
+- **Remix**: loads the work as a **new untitled project** and keeps its origin (`remixOf` in the `.glyph`: source, id and name of the original). The next save suggests "Remix di ...", and the card shows "Remix di ...".
+- **Per-work actions**: Open, Remix, Duplicate, Rename, Delete (with confirmation), Export `.glyph`, Copy link.
+- **Copy link**: the same `#preset=` link as the Export Center, so it carries **the look only** (configuration), not timeline, 3D objects, Paint or nodes; export the `.glyph` for those. A project too large for a link (64 KB) is refused with a hint to export the file.
+- **Keyboard**: `Tab` walks the buttons; on a card's **Apri** button the **arrow keys**, `Home` and `End` move to the next/previous card. `Esc` closes and returns focus to the Galleria button.
+
+`.glyph` files saved before the gallery open as before: `remixOf` is an optional field.
+
 ---
 
 ## 6. Audio FFT, MIDI and webcam
@@ -271,6 +284,7 @@ All three generate dependency-free production code with full 5-layer support and
 - **Save `.glyph`** (`Cmd/Ctrl + S`): one JSON file (`format: "glyphart-project"`, `version: "5.0"`) with the whole `StudioConfig` (scene, style, palette, VFX, GLSL, layers, active sculpture), all custom 3D objects, the timeline (keyframes, track masks, Bézier curves, duration), all Paint Pro frames and layers, and the Node Graph (nodes, links, LFOs). Older files with `format: "glyphforge-project"` still open.
 - **Open**: from this tab or by dropping the file on the window.
 - **Copy share link** (`#preset=...`): the configuration encoded in the URL fragment. A shared link never auto-compiles custom GLSL: you must confirm.
+- **Remix attribution** (`remixOf`, optional): projects born from a gallery remix carry `{ source: "template" | "gallery" | "file", id, name }`. Files without it stay valid; older readers ignore it.
 
 ---
 
@@ -286,6 +300,7 @@ All three generate dependency-free production code with full 5-layer support and
 | `1` `2` `3` `4` | Studio / Node Graph | Switch workspace (3D Studio, Node Graph, Paint Pro, GLSL Lab) |
 | `A` | Studio / Node Graph | Asset Library |
 | `T` | Studio / Node Graph | Template gallery |
+| `G` | Studio / Node Graph | Personal gallery (save, remix, share) |
 | `H` | Studio / Node Graph | Zen mode |
 | `Space` | 3D Studio | Play / pause |
 | `Cmd/Ctrl + Z` | Studio / Paint | Undo |

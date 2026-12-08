@@ -6,6 +6,7 @@ import {
   type GlyphProjectFile,
   type NodeGraphProjectSnapshot,
   type PaintProjectSnapshot,
+  type RemixAttribution,
 } from '../types/project';
 import {
   cleanText,
@@ -299,6 +300,36 @@ function normalizeNodeGraphSnapshot(raw: unknown): NodeGraphProjectSnapshot | nu
   };
 }
 
+const REMIX_SOURCES: readonly RemixAttribution['source'][] = ['template', 'gallery', 'file'];
+const MAX_REMIX_ID_CHARS = 64;
+const MAX_REMIX_NAME_CHARS = 80;
+
+/** Strips markup-significant characters and control chars from a display name (plain text only). */
+export function sanitizeDisplayName(value: string, maxLen: number, fallback: string): string {
+  const clean = cleanText(value, maxLen * 4)
+    .replace(/[<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen)
+    .trim();
+  return clean.length > 0 ? clean : fallback;
+}
+
+/** Validates an untrusted `remixOf` value; returns undefined when it is absent or malformed. */
+export function normalizeRemixOf(raw: unknown): RemixAttribution | undefined {
+  if (!isRecord(raw)) return undefined;
+  if (typeof raw.source !== 'string' || !(REMIX_SOURCES as readonly string[]).includes(raw.source)) {
+    return undefined;
+  }
+  if (typeof raw.name !== 'string') return undefined;
+  const id = typeof raw.id === 'string' ? cleanText(raw.id, MAX_REMIX_ID_CHARS).replace(/[^A-Za-z0-9._:-]/g, '') : '';
+  return {
+    source: raw.source as RemixAttribution['source'],
+    id,
+    name: sanitizeDisplayName(raw.name, MAX_REMIX_NAME_CHARS, 'Senza titolo'),
+  };
+}
+
 function sanitizeProjectFilename(rawName: string): string {
   const withoutExt = rawName.trim().replace(/\.(glyph|json)$/i, '');
   const safe = withoutExt
@@ -394,6 +425,8 @@ export function parseGlyphProject(
       paint: normalizePaintSnapshot(parsed.paint),
       nodeGraph: normalizeNodeGraphSnapshot(parsed.nodeGraph),
     };
+    const remixOf = normalizeRemixOf(parsed.remixOf);
+    if (remixOf) project.remixOf = remixOf;
 
     return {
       ok: true,

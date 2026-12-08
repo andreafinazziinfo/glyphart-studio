@@ -52,6 +52,13 @@ test.describe('Accessibility — axe-core', () => {
     await expectNoSeriousViolations(page, 'templates');
   });
 
+  test('Gallery modal has 0 critical and 0 serious violations', async ({ page }) => {
+    await openApp(page);
+    await page.keyboard.press('g');
+    await expect(page.getByRole('dialog', { name: 'Galleria', exact: true })).toBeVisible();
+    await expectNoSeriousViolations(page, 'gallery');
+  });
+
   test('Export modal has 0 critical and 0 serious violations', async ({ page }) => {
     await openApp(page);
     await page.locator('#hdr-export').click();
