@@ -1,0 +1,1759 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`RightInspector (characterization) > variant brailleDots: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "5b463d07",
+      "lines": 271,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"93233967"}",
+      "10:button:ASCII": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "11:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "12:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "13:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "14:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "15:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "16:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "17:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "18:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "19:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "21:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "22:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "23:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "24:button:Sobel Edge DetectionSolo ASCII": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "25:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "26:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "27:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "28:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":false}]]}}",
+      "29:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":false}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant customRampFont: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "1cba58ad",
+      "lines": 288,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"5fa97e2d"}",
+      "10:button:Reset Custom": "{"action":"click","calls":{"onClearCustomFont":[["<event>"]]}}",
+      "11:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]],"onClearCustomFont":[["<event>"]]}}",
+      "12:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]],"onClearCustomFont":[["<event>"]]}}",
+      "13:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]],"onClearCustomFont":[["<event>"]]}}",
+      "14:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]],"onClearCustomFont":[["<event>"]]}}",
+      "15:input[file]:": "{"action":"skipped-file","calls":{"onClearCustomFont":[["<event>"]]}}",
+      "16:button:Custom: MyFont": "{"action":"click","calls":{"onClearCustomFont":[["<event>"]]}}",
+      "17:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]],"onClearCustomFont":[["<event>"]]}}",
+      "18:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]],"onClearCustomFont":[["<event>"]]}}",
+      "19:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]],"onClearCustomFont":[["<event>"]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]],"onClearCustomFont":[["<event>"]]}}",
+      "21:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]],"onClearCustomFont":[["<event>"]]}}",
+      "22:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]],"onClearCustomFont":[["<event>"]]}}",
+      "23:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]],"onClearCustomFont":[["<event>"]]}}",
+      "24:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]],"onClearCustomFont":[["<event>"]]}}",
+      "25:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]],"onClearCustomFont":[["<event>"]]}}",
+      "26:input[text]:Rampa di caratteri personalizzata": "{"action":"change:abc","calls":{"onChange":[[{"customRamp":"abc"}]],"onClearCustomFont":[["<event>"]]}}",
+      "27:button:Sobel Edge DetectionContorni d": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]],"onClearCustomFont":[["<event>"]]}}",
+      "28:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]],"onClearCustomFont":[["<event>"]]}}",
+      "29:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]],"onClearCustomFont":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]],"onClearCustomFont":[["<event>"]]}}",
+      "31:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]],"onClearCustomFont":[["<event>"]]}}",
+      "32:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]],"onClearCustomFont":[["<event>"]]}}",
+      "33:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]],"onClearCustomFont":[["<event>"]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant default: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": "<aside aria-label="Ispettore proprietà" class="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+<div role="tablist" aria-label="Sezioni ispettore" class="p-2 border-b border-white/10 grid grid-cols-4 gap-1">
+<button type="button" role="tab" id="inspector-tab-scene" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-vertical lucide-sliders w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 8h4">
+</path>
+<path d="M12 21v-9">
+</path>
+<path d="M12 8V3">
+</path>
+<path d="M17 16h4">
+</path>
+<path d="M19 12V3">
+</path>
+<path d="M19 21v-5">
+</path>
+<path d="M3 14h4">
+</path>
+<path d="M5 10V3">
+</path>
+<path d="M5 21v-7">
+</path>
+</svg>
+<span>Scena</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-ascii" aria-selected="true" aria-controls="inspector-tabpanel" tabindex="0" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all bg-sky-500/20 text-white border border-sky-400/40">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg>
+<span>Stile</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-color" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z">
+</path>
+<circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg>
+<span>Colori</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-fx" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars w-3.5 h-3.5" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+<span>VFX</span>
+</button>
+</div>
+<div role="tabpanel" id="inspector-tabpanel" aria-labelledby="inspector-tab-ascii" class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-[11px]">
+<span class="text-white/75 font-medium">Motore Stile GPU</span>
+<span class="font-mono text-[9px] text-sky-300">5 STILI</span>
+</div>
+<div class="grid grid-cols-1 gap-1.5">
+<button type="button" aria-pressed="true" class="px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 bg-sky-500/20 border-sky-400/55 text-white shadow-[0_0_16px_rgba(56,189,248,0.12)]">
+<div class="min-w-0">
+<div class="text-[11px] font-semibold truncate">ASCII HD 64</div>
+<div class="text-[9px] text-glyph-muted truncate">Atlante 64 glifi + Sobel Edge direzionale</div>
+</div>
+<span class="px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 bg-sky-400/25 text-sky-200">GLYPH</span>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 bg-white/[0.025] border-white/10 text-white/65 hover:text-white hover:border-white/20">
+<div class="min-w-0">
+<div class="text-[11px] font-semibold truncate">Halftone Dots</div>
+<div class="text-[9px] text-glyph-muted truncate">Retino tipografico circolare CMYK/neon</div>
+</div>
+<span class="px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 bg-white/5 text-glyph-muted">PRINT</span>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 bg-white/[0.025] border-white/10 text-white/65 hover:text-white hover:border-white/20">
+<div class="min-w-0">
+<div class="text-[11px] font-semibold truncate">Pixel / Mosaic</div>
+<div class="text-[9px] text-glyph-muted truncate">Tassellatura pixel-art con micro-bevel</div>
+</div>
+<span class="px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 bg-white/5 text-glyph-muted">8-BIT</span>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 bg-white/[0.025] border-white/10 text-white/65 hover:text-white hover:border-white/20">
+<div class="min-w-0">
+<div class="text-[11px] font-semibold truncate">Atkinson Dither</div>
+<div class="text-[9px] text-glyph-muted truncate">Dithering storico stile Macintosh 1984</div>
+</div>
+<span class="px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 bg-white/5 text-glyph-muted">MAC</span>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 bg-white/[0.025] border-white/10 text-white/65 hover:text-white hover:border-white/20">
+<div class="min-w-0">
+<div class="text-[11px] font-semibold truncate">Braille Matrix</div>
+<div class="text-[9px] text-glyph-muted truncate">Matrice 2×4 punti Braille ad alta densità</div>
+</div>
+<span class="px-1.5 py-0.5 rounded font-mono text-[9px] shrink-0 bg-white/5 text-glyph-muted">DOTS</span>
+</button>
+</div>
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id1:" title="Doppio clic per ripristinare (8)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Dimensione Cella / Glifo</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">8px</span>
+</div>
+<input id=":id1:" aria-valuetext="8px" min="6" max="18" step="1" class="studio-slider" type="range" value="8">
+</div>
+<div class="space-y-4 transition-opacity opacity-100">
+<div class="space-y-1.5">
+<div class="flex items-center justify-between text-[11px] gap-1.5">
+<span class="text-white/70 flex items-center gap-1.5 min-w-0">
+<span class="truncate">Font Tipografico ASCII</span>
+</span>
+</div>
+<div class="grid grid-cols-2 gap-1.5">
+<button type="button" aria-pressed="true" class="px-2 py-1.5 rounded-lg text-[11px] border transition-colors bg-sky-500/20 border-sky-400/50 text-white">Modern Mono</button>
+<button type="button" aria-pressed="false" class="px-2 py-1.5 rounded-lg text-[11px] border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">Tech Condensed</button>
+<button type="button" aria-pressed="false" class="px-2 py-1.5 rounded-lg text-[11px] border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">Bold Geometric</button>
+<button type="button" aria-pressed="false" class="px-2 py-1.5 rounded-lg text-[11px] border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">Editorial Serif</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between text-[11px] gap-1.5">
+<span class="text-white/70 flex items-center gap-1.5 min-w-0">
+<span class="truncate">Set Caratteri (64 Livelli)</span>
+</span>
+<span class="font-mono text-[9px] text-sky-300/80 shrink-0">A-Z · 0-9 · @#</span>
+</div>
+<div class="grid grid-cols-2 gap-1.5">
+<button type="button" aria-pressed="true" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-sky-500/20 border-sky-400/50 text-white">
+<div class="text-[11px] font-medium truncate">Full ASCII (64)</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">.,:;i1tfxXY0O#W&amp;@$</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Dettagliato (16)</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">.'\`:-~=+*x%#W&amp;@</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Lettere &amp; Numeri</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">i1l7vcrz352sxaen0869OGQDBHM</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Solo Simboli</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">.'^,:;~-_+&lt;&gt;!|/\\?=*#%&amp;$@</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Binary / Hex</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">0123456789ABCDEF#</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Tech / Code</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">.,;!/|[{+?%08#@</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Blocchi Shade</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">..::░░▒▒▓▓███@</div>
+</button>
+<button type="button" aria-pressed="false" class="px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium truncate">Braille HD</div>
+<div class="font-mono text-[9px] text-sky-300/75 truncate mt-0.5">⠁⠃⠇⠏⠟⠿⣿</div>
+</button>
+<button type="button" class="col-span-2 px-2.5 py-2 rounded-lg text-left border transition-colors bg-white/[0.03] border-white/10 text-white/65 hover:text-white">
+<div class="text-[11px] font-medium">Stringa Personalizzata (Custom)</div>
+<div class="font-mono text-[9px] text-purple-300/80 truncate mt-0.5">Usa qualsiasi lettera, numero o simbolo...</div>
+</button>
+</div>
+</div>
+</div>
+<div class="pt-2 border-t border-white/10 space-y-2.5">
+<div class="space-y-2.5 transition-opacity opacity-100">
+<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Sobel Edge Detection</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Contorni direzionali | - / \\ (stile Acerola)</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-sky-500">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-4">
+</div>
+</div>
+</button>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id2:" title="Doppio clic per ripristinare (0.28)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Soglia Contorni</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0.28</span>
+</div>
+<input id=":id2:" aria-valuetext="0.28" min="0.08" max="0.65" step="0.02" class="studio-slider" type="range" value="0.28">
+</div>
+</div>
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">ANSI Dual-Color BG</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Sfondo cella colorato stile terminale ANSI</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id3:" title="Doppio clic per ripristinare (0.15)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Anti-Flicker Temporale</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">15%</span>
+</div>
+<input id=":id3:" aria-valuetext="15%" min="0" max="0.85" step="0.05" class="studio-slider" type="range" value="0.15">
+</div>
+<div class="transition-opacity opacity-100">
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Bayer Dithering 4x4</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Retino ordinato editoriale hi-tech</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+</div>
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Inverti Luminanza</span>
+</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+</div>
+</div>
+<div class="p-3 border-t border-white/10">
+<button type="button" disabled="" class="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-35 border border-white/10 text-xs font-mono text-white/75 flex items-center justify-center gap-2 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw w-3.5 h-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>
+<span>Ripristina Default</span>
+</button>
+</div>
+</aside>",
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"8a949b66"}",
+      "10:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "11:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "12:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "13:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "14:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "15:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "16:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "17:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "18:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "19:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "21:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "22:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "23:button:Sobel Edge DetectionContorni d": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "24:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "25:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "26:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "27:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]]}}",
+      "28:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]]}}",
+      "29:button:Ripristina Default": "{"action":"disabled","calls":{}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"41501b45"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f0f813a7"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+  "color": {
+    "dom": "<aside aria-label="Ispettore proprietà" class="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+<div role="tablist" aria-label="Sezioni ispettore" class="p-2 border-b border-white/10 grid grid-cols-4 gap-1">
+<button type="button" role="tab" id="inspector-tab-scene" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-vertical lucide-sliders w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 8h4">
+</path>
+<path d="M12 21v-9">
+</path>
+<path d="M12 8V3">
+</path>
+<path d="M17 16h4">
+</path>
+<path d="M19 12V3">
+</path>
+<path d="M19 21v-5">
+</path>
+<path d="M3 14h4">
+</path>
+<path d="M5 10V3">
+</path>
+<path d="M5 21v-7">
+</path>
+</svg>
+<span>Scena</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-ascii" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg>
+<span>Stile</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-color" aria-selected="true" aria-controls="inspector-tabpanel" tabindex="0" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all bg-sky-500/20 text-white border border-sky-400/40">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z">
+</path>
+<circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg>
+<span>Colori</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-fx" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars w-3.5 h-3.5" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+<span>VFX</span>
+</button>
+</div>
+<div role="tabpanel" id="inspector-tabpanel" aria-labelledby="inspector-tab-color" class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+<div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
+<button type="button" aria-pressed="true" class="py-1.5 rounded-lg text-xs font-medium transition-colors bg-sky-500/25 text-white border border-sky-400/40">Palette 4-Stop</button>
+<button type="button" aria-pressed="false" class="py-1.5 rounded-lg text-xs font-medium transition-colors text-white/55 hover:text-white">Colore Originale</button>
+</div>
+<div class="space-y-2">
+<div class="text-[11px] text-white/70">Palette Curate</div>
+<div class="space-y-1.5">
+<button type="button" aria-pressed="true" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.08] border-sky-400/50 text-white">
+<span class="text-xs font-medium">GlyphArt Cosmic</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(22, 56, 184);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(56, 189, 248);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(168, 85, 247);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(255, 255, 255);">
+</span>
+</div>
+</button>
+<button type="button" aria-pressed="false" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20">
+<span class="text-xs font-medium">Molten Glass (Foto)</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(30, 58, 138);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(234, 88, 12);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(251, 191, 36);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(255, 255, 255);">
+</span>
+</div>
+</button>
+<button type="button" aria-pressed="false" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20">
+<span class="text-xs font-medium">Ice Chrome</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(15, 41, 107);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(2, 132, 199);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(125, 211, 252);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(255, 255, 255);">
+</span>
+</div>
+</button>
+<button type="button" aria-pressed="false" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20">
+<span class="text-xs font-medium">Ultraviolet</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(46, 16, 101);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(124, 58, 237);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(56, 189, 248);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(245, 243, 255);">
+</span>
+</div>
+</button>
+<button type="button" aria-pressed="false" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20">
+<span class="text-xs font-medium">Terminal Mint</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(6, 78, 59);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(16, 185, 129);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(94, 234, 212);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(236, 253, 245);">
+</span>
+</div>
+</button>
+<button type="button" aria-pressed="false" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border transition-all bg-white/[0.02] border-white/[0.07] text-white/70 hover:border-white/20">
+<span class="text-xs font-medium">Pure Silver</span>
+<div class="flex items-center gap-1">
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(39, 39, 42);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(113, 113, 122);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(212, 212, 216);">
+</span>
+<span class="w-3.5 h-3.5 rounded-full border border-white/25" style="background-color: rgb(255, 255, 255);">
+</span>
+</div>
+</button>
+</div>
+</div>
+<div class="space-y-2 pt-2 border-t border-white/10">
+<div class="text-[11px] text-white/70">Stop Colore Custom</div>
+<div class="grid grid-cols-4 gap-2">
+<label class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-sky-400/40">
+<input class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" type="color" value="#1638b8">
+<span class="text-[9px] font-mono text-white/60">Ombra</span>
+</label>
+<label class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-sky-400/40">
+<input class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" type="color" value="#38bdf8">
+<span class="text-[9px] font-mono text-white/60">Medio 1</span>
+</label>
+<label class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-sky-400/40">
+<input class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" type="color" value="#a855f7">
+<span class="text-[9px] font-mono text-white/60">Medio 2</span>
+</label>
+<label class="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-sky-400/40">
+<input class="w-7 h-7 rounded cursor-pointer bg-transparent border-0" type="color" value="#ffffff">
+<span class="text-[9px] font-mono text-white/60">Luce</span>
+</label>
+</div>
+</div>
+<div class="space-y-4 pt-2 border-t border-white/10">
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id1:" title="Doppio clic per ripristinare (1.12)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Contrasto</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">1.12</span>
+</div>
+<input id=":id1:" aria-valuetext="1.12" min="0.6" max="2" step="0.04" class="studio-slider" type="range" value="1.12">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id2:" title="Doppio clic per ripristinare (0.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Luminosità</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0.00</span>
+</div>
+<input id=":id2:" aria-valuetext="0.00" min="-0.3" max="0.4" step="0.02" class="studio-slider" type="range" value="0">
+</div>
+</div>
+</div>
+<div class="p-3 border-t border-white/10">
+<button type="button" disabled="" class="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-35 border border-white/10 text-xs font-mono text-white/75 flex items-center justify-center gap-2 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw w-3.5 h-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>
+<span>Ripristina Default</span>
+</button>
+</div>
+</aside>",
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"8a949b66"}",
+      "10:button:Terminal Mint": "{"action":"click","calls":{"onChange":[[{"paletteId":"cyber_emerald","colors":["#064e3b","#10b981","#5eead4","#ecfdf5"],"colorMode":"palette"}]]}}",
+      "11:button:Pure Silver": "{"action":"click","calls":{"onChange":[[{"paletteId":"monochrome","colors":["#27272a","#71717a","#d4d4d8","#ffffff"],"colorMode":"palette"}]]}}",
+      "12:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#123456","#38bdf8","#a855f7","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "13:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#123456","#a855f7","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "14:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#38bdf8","#123456","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "15:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#38bdf8","#a855f7","#123456"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "16:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"contrast":1.3}]]}}",
+      "17:input[range]:": "{"action":"change:0.05000000000000002","calls":{"onChange":[[{"brightness":0.05000000000000002}]]}}",
+      "18:button:Ripristina Default": "{"action":"disabled","calls":{}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"f6e0d90e"}",
+      "2:button:Colori": "{"action":"click","calls":{}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f0f813a7"}",
+      "4:button:Palette 4-Stop": "{"action":"click","calls":{"onChange":[[{"colorMode":"palette"}]]}}",
+      "5:button:Colore Originale": "{"action":"click","calls":{"onChange":[[{"colorMode":"source"}]]}}",
+      "6:button:GlyphArt Cosmic": "{"action":"click","calls":{"onChange":[[{"paletteId":"glyphart_cosmic","colors":["#1638b8","#38bdf8","#a855f7","#ffffff"],"colorMode":"palette"}]]}}",
+      "7:button:Molten Glass (Foto)": "{"action":"click","calls":{"onChange":[[{"paletteId":"molten_glass","colors":["#1e3a8a","#ea580c","#fbbf24","#ffffff"],"colorMode":"palette"}]]}}",
+      "8:button:Ice Chrome": "{"action":"click","calls":{"onChange":[[{"paletteId":"ice_chrome","colors":["#0f296b","#0284c7","#7dd3fc","#ffffff"],"colorMode":"palette"}]]}}",
+      "9:button:Ultraviolet": "{"action":"click","calls":{"onChange":[[{"paletteId":"ultraviolet","colors":["#2e1065","#7c3aed","#38bdf8","#f5f3ff"],"colorMode":"palette"}]]}}",
+    },
+  },
+  "fx": {
+    "dom": "<aside aria-label="Ispettore proprietà" class="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+<div role="tablist" aria-label="Sezioni ispettore" class="p-2 border-b border-white/10 grid grid-cols-4 gap-1">
+<button type="button" role="tab" id="inspector-tab-scene" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-vertical lucide-sliders w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 8h4">
+</path>
+<path d="M12 21v-9">
+</path>
+<path d="M12 8V3">
+</path>
+<path d="M17 16h4">
+</path>
+<path d="M19 12V3">
+</path>
+<path d="M19 21v-5">
+</path>
+<path d="M3 14h4">
+</path>
+<path d="M5 10V3">
+</path>
+<path d="M5 21v-7">
+</path>
+</svg>
+<span>Scena</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-ascii" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg>
+<span>Stile</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-color" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z">
+</path>
+<circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg>
+<span>Colori</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-fx" aria-selected="true" aria-controls="inspector-tabpanel" tabindex="0" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all bg-sky-500/20 text-white border border-sky-400/40">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars w-3.5 h-3.5" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+<span>VFX</span>
+</button>
+</div>
+<div role="tabpanel" id="inspector-tabpanel" aria-labelledby="inspector-tab-fx" class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+<div class="font-mono text-[10px] uppercase tracking-wider text-sky-300">Pro VFX Stack (Multi-Pass GPU)</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id1:" title="Doppio clic per ripristinare (0.55)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Unreal Bloom (Multi-Pass)</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">55%</span>
+</div>
+<input id=":id1:" aria-valuetext="55%" min="0" max="1" step="0.04" class="studio-slider" type="range" value="0.55">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id2:" title="Doppio clic per ripristinare (0.25)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Motion Trails / Afterimage</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">25%</span>
+</div>
+<input id=":id2:" aria-valuetext="25%" min="0" max="0.92" step="0.02" class="studio-slider" type="range" value="0.25">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id3:" title="Doppio clic per ripristinare (0.12)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Chromatic Aberration (RGB)</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">12%</span>
+</div>
+<input id=":id3:" aria-valuetext="12%" min="0" max="1" step="0.04" class="studio-slider" type="range" value="0.12">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id4:" title="Doppio clic per ripristinare (0.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>ASCII Glitch / Row-Tear</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0%</span>
+</div>
+<input id=":id4:" aria-valuetext="0%" min="0" max="1" step="0.04" class="studio-slider" type="range" value="0">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id5:" title="Doppio clic per ripristinare (0.35)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>GPU 3D Particle Field</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">35%</span>
+</div>
+<input id=":id5:" aria-valuetext="35%" min="0" max="1" step="0.05" class="studio-slider" type="range" value="0.35">
+</div>
+<div class="pt-2 border-t border-white/10 space-y-3">
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id6:" title="Doppio clic per ripristinare (0.30)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Surface Glow</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">30%</span>
+</div>
+<input id=":id6:" aria-valuetext="30%" min="0" max="1" step="0.04" class="studio-slider" type="range" value="0.3">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id7:" title="Doppio clic per ripristinare (0.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>CRT Scanlines</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0%</span>
+</div>
+<input id=":id7:" aria-valuetext="0%" min="0" max="0.6" step="0.02" class="studio-slider" type="range" value="0">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id8:" title="Doppio clic per ripristinare (0.22)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Vignetta</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">27%</span>
+</div>
+<input id=":id8:" aria-valuetext="27%" min="0" max="0.8" step="0.04" class="studio-slider" type="range" value="0.22">
+</div>
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Split-View (Originale / ASCII)</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Confronta 3D/video grezzo vs ASCII</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+</div>
+</div>
+<div class="p-3 border-t border-white/10">
+<button type="button" disabled="" class="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-35 border border-white/10 text-xs font-mono text-white/75 flex items-center justify-center gap-2 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw w-3.5 h-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>
+<span>Ripristina Default</span>
+</button>
+</div>
+</aside>",
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"8a949b66"}",
+      "10:input[range]:": "{"action":"change:0.3","calls":{"onChange":[[{"scanlines":0.3}]]}}",
+      "11:input[range]:": "{"action":"change:0.4","calls":{"onChange":[[{"vignette":0.4}]]}}",
+      "12:button:Split-View (Originale / ASCII)": "{"action":"click","calls":{"onChange":[[{"splitView":true}]]}}",
+      "13:button:Ripristina Default": "{"action":"disabled","calls":{}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"f6e0d90e"}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"41501b45"}",
+      "3:button:VFX": "{"action":"click","calls":{}}",
+      "4:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"bloom":0.5}]]}}",
+      "5:input[range]:": "{"action":"change:0.46","calls":{"onChange":[[{"trails":0.46}]]}}",
+      "6:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"rgbSplit":0.5}]]}}",
+      "7:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"glitch":0.5}]]}}",
+      "8:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"particles":0.5}]]}}",
+      "9:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"glow":0.5}]]}}",
+    },
+  },
+  "scene": {
+    "dom": "<aside aria-label="Ispettore proprietà" class="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+<div role="tablist" aria-label="Sezioni ispettore" class="p-2 border-b border-white/10 grid grid-cols-4 gap-1">
+<button type="button" role="tab" id="inspector-tab-scene" aria-selected="true" aria-controls="inspector-tabpanel" tabindex="0" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all bg-sky-500/20 text-white border border-sky-400/40">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sliders-vertical lucide-sliders w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 8h4">
+</path>
+<path d="M12 21v-9">
+</path>
+<path d="M12 8V3">
+</path>
+<path d="M17 16h4">
+</path>
+<path d="M19 12V3">
+</path>
+<path d="M19 21v-5">
+</path>
+<path d="M3 14h4">
+</path>
+<path d="M5 10V3">
+</path>
+<path d="M5 21v-7">
+</path>
+</svg>
+<span>Scena</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-ascii" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg>
+<span>Stile</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-color" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-palette w-3.5 h-3.5" aria-hidden="true">
+<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z">
+</path>
+<circle cx="13.5" cy="6.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="17.5" cy="10.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="6.5" cy="12.5" r=".5" fill="currentColor">
+</circle>
+<circle cx="8.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg>
+<span>Colori</span>
+</button>
+<button type="button" role="tab" id="inspector-tab-fx" aria-selected="false" aria-controls="inspector-tabpanel" tabindex="-1" class="py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all text-glyph-muted hover:text-white/85 hover:bg-white/5 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars w-3.5 h-3.5" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+<span>VFX</span>
+</button>
+</div>
+<div role="tabpanel" id="inspector-tabpanel" aria-labelledby="inspector-tab-scene" class="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id1:" title="Doppio clic per ripristinare (1.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Velocità Animazione</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">1.00x</span>
+</div>
+<input id=":id1:" aria-valuetext="1.00x" min="0.1" max="2.5" step="0.05" class="studio-slider" type="range" value="1">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id2:" title="Doppio clic per ripristinare (1.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Ampiezza / Intensità</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">1.00</span>
+</div>
+<input id=":id2:" aria-valuetext="1.00" min="0.3" max="2" step="0.05" class="studio-slider" type="range" value="1">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id3:" title="Doppio clic per ripristinare (1.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Scala / Zoom 3D</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">1.00</span>
+</div>
+<input id=":id3:" aria-valuetext="1.00" min="0.5" max="2" step="0.05" class="studio-slider" type="range" value="1">
+</div>
+<button type="button" role="switch" aria-checked="true" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Interazione &amp; Orbita 360°</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Trascina sul canvas per ruotare</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-sky-500">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-4">
+</div>
+</div>
+</button>
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Seamless Loop Armonico</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Ciclo matematicamente perfetto senza stacchi per GIF/MP4</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+<div class="pt-3 border-t border-white/10 space-y-2.5">
+<div class="flex items-center justify-between">
+<span class="font-mono text-[10px] uppercase tracking-wider text-sky-300 flex items-center gap-1.5">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-layers lucide-layers-3 w-3.5 h-3.5" aria-hidden="true">
+<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z">
+</path>
+<path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12">
+</path>
+<path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17">
+</path>
+</svg>
+<span>N-Layer Compositor</span>
+</span>
+<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/30">0/5 · BASE+5</span>
+</div>
+<div class="px-2.5 py-1.5 rounded-lg bg-white/[0.025] border border-white/10 flex items-center justify-between gap-2 text-[10px] font-mono">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="px-1.5 py-0.5 rounded bg-white/10 text-white/80 text-[9px] shrink-0">BASE</span>
+<span class="text-white/75 truncate">Humanoid 3D ASCII</span>
+</div>
+<span class="text-glyph-muted text-[9px] shrink-0">100%</span>
+</div>
+<button type="button" role="switch" aria-checked="false" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.07] transition-colors text-left">
+<div class="min-w-0">
+<div class="text-xs text-white/90 font-medium flex items-center gap-1.5">
+<span class="truncate">Attiva Layer Overlay (2ª Sorgente)</span>
+</div>
+<div class="text-[10px] text-glyph-muted truncate">Modalità rapida 2-layer · compatibile con template v4</div>
+</div>
+<div class="w-9 h-5 rounded-full transition-colors p-0.5 shrink-0 bg-white/15">
+<div class="w-4 h-4 rounded-full bg-white shadow transition-transform translate-x-0">
+</div>
+</div>
+</button>
+<button type="button" class="w-full py-2 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 disabled:opacity-35 disabled:hover:bg-sky-500/15 border border-sky-400/35 text-[11px] font-mono text-sky-100 flex items-center justify-center gap-1.5 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus w-3.5 h-3.5 text-sky-300" aria-hidden="true">
+<path d="M5 12h14">
+</path>
+<path d="M12 5v14">
+</path>
+</svg>
+<span>+ Aggiungi Layer (max 5)</span>
+</button>
+</div>
+<div class="pt-3 border-t border-white/10 space-y-3">
+<div class="font-mono text-[10px] uppercase tracking-wider text-sky-300">Modificatori No-Code</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id4:" title="Doppio clic per ripristinare (0.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Wave Warp</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0%</span>
+</div>
+<input id=":id4:" aria-valuetext="0%" min="0" max="1" step="0.04" class="studio-slider" type="range" value="0">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id5:" title="Doppio clic per ripristinare (0)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Caleidoscopio</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">Off</span>
+</div>
+<input id=":id5:" aria-valuetext="Off" min="0" max="10" step="1" class="studio-slider" type="range" value="0">
+</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id6:" title="Doppio clic per ripristinare (0.00)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Torsione / Twist</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">0.00</span>
+</div>
+<input id=":id6:" aria-valuetext="0.00" min="-2" max="2" step="0.05" class="studio-slider" type="range" value="0">
+</div>
+<div class="grid grid-cols-2 gap-1.5">
+<button type="button" aria-pressed="false" class="py-1.5 rounded-lg border text-[11px] font-mono bg-white/[0.03] border-white/10 text-white/60">Specchio X</button>
+<button type="button" aria-pressed="false" class="py-1.5 rounded-lg border text-[11px] font-mono bg-white/[0.03] border-white/10 text-white/60">Specchio Y</button>
+</div>
+</div>
+<div class="pt-3 border-t border-white/10 space-y-2.5">
+<div class="font-mono text-[10px] uppercase tracking-wider text-purple-300">Audio FFT Routing Matrix</div>
+<div class="space-y-1.5 group">
+<div class="flex items-center justify-between text-[11px] gap-2">
+<label for=":id7:" title="Doppio clic per ripristinare (1.30)" class="inline-flex items-center gap-1.5 select-none transition-colors text-white/75 hover:text-sky-200 cursor-pointer">
+<span>Sensibilità Audio</span>
+<span aria-hidden="true" class="opacity-0 group-hover:opacity-100 text-[9px] font-mono text-sky-300/75 transition-opacity">↺ 2×</span>
+</label>
+<span class="font-mono text-sky-300 tabular-nums shrink-0">1.3x</span>
+</div>
+<input id=":id7:" aria-valuetext="1.3x" min="0.3" max="3" step="0.1" class="studio-slider" type="range" value="1.3">
+</div>
+<div class="flex items-center justify-between gap-2 text-[11px]">
+<span class="font-mono uppercase text-white/65">bass</span>
+<select aria-label="Destinazione audio bass" class="bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-sky-200 focus:outline-none">
+<option value="none">Off</option>
+<option value="intensity">Ampiezza</option>
+<option value="bloom">Unreal Bloom</option>
+<option value="glitch">ASCII Glitch</option>
+<option value="rgbSplit">RGB Split</option>
+<option value="scale">Zoom / Scala</option>
+<option value="kaleidoscope">Caleidoscopio</option>
+</select>
+</div>
+<div class="flex items-center justify-between gap-2 text-[11px]">
+<span class="font-mono uppercase text-white/65">mid</span>
+<select aria-label="Destinazione audio mid" class="bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-sky-200 focus:outline-none">
+<option value="none">Off</option>
+<option value="intensity">Ampiezza</option>
+<option value="bloom">Unreal Bloom</option>
+<option value="glitch">ASCII Glitch</option>
+<option value="rgbSplit">RGB Split</option>
+<option value="scale">Zoom / Scala</option>
+<option value="kaleidoscope">Caleidoscopio</option>
+</select>
+</div>
+<div class="flex items-center justify-between gap-2 text-[11px]">
+<span class="font-mono uppercase text-white/65">treble</span>
+<select aria-label="Destinazione audio treble" class="bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-sky-200 focus:outline-none">
+<option value="none">Off</option>
+<option value="intensity">Ampiezza</option>
+<option value="bloom">Unreal Bloom</option>
+<option value="glitch">ASCII Glitch</option>
+<option value="rgbSplit">RGB Split</option>
+<option value="scale">Zoom / Scala</option>
+<option value="kaleidoscope">Caleidoscopio</option>
+</select>
+</div>
+</div>
+</div>
+<div class="p-3 border-t border-white/10">
+<button type="button" disabled="" class="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-35 border border-white/10 text-xs font-mono text-white/75 flex items-center justify-center gap-2 transition-colors">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw w-3.5 h-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>
+<span>Ripristina Default</span>
+</button>
+</div>
+</aside>",
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_1","name":"Layer 1","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "11:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "12:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "13:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "14:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "15:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "16:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "17:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "18:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "19:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"f6e0d90e"}",
+      "20:button:Ripristina Default": "{"action":"disabled","calls":{}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"41501b45"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f0f813a7"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant fxOn: DOM and wiring of every tab 1`] = `
+{
+  "fx": {
+    "dom": {
+      "hash": "cdca1cac",
+      "lines": 188,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"26ce63ae"}",
+      "10:input[range]:": "{"action":"change:0.32","calls":{"onChange":[[{"scanlines":0.32}]]}}",
+      "11:input[range]:": "{"action":"change:0.4","calls":{"onChange":[[{"vignette":0.4}]]}}",
+      "12:button:Split-View (Originale / ASCII)": "{"action":"click","calls":{"onChange":[[{"splitView":true}]]}}",
+      "13:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{}}",
+      "4:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"bloom":0.5}]]}}",
+      "5:input[range]:": "{"action":"change:0.46","calls":{"onChange":[[{"trails":0.46}]]}}",
+      "6:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"rgbSplit":0.5}]]}}",
+      "7:input[range]:": "{"action":"change:0.54","calls":{"onChange":[[{"glitch":0.54}]]}}",
+      "8:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"particles":0.5}]]}}",
+      "9:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"glow":0.5}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant halftone: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "137f42aa",
+      "lines": 271,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"5fa97e2d"}",
+      "10:button:ASCII": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "11:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "12:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "13:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "14:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "15:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "16:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "17:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "18:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "19:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "21:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "22:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "23:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "24:button:Sobel Edge DetectionSolo ASCII": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "25:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "26:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "27:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "28:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]]}}",
+      "29:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant humanoid: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "7bcdffd5",
+      "lines": 264,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"5fa97e2d"}",
+      "10:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "11:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "12:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "13:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "14:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "15:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "16:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "17:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "18:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "19:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "21:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "22:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "23:button:Sobel Edge DetectionContorni d": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "24:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "25:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "26:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "27:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]]}}",
+      "28:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]]}}",
+      "29:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+  "scene": {
+    "dom": {
+      "hash": "5fa97e2d",
+      "lines": 261,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_1","name":"Layer 1","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "11:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "12:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "13:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "14:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "15:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "16:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "17:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "18:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "19:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant kinetic: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "7bcdffd5",
+      "lines": 264,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"66eb5b4d"}",
+      "10:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "11:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "12:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "13:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "14:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "15:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "16:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "17:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "18:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "19:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "21:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "22:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "23:button:Sobel Edge DetectionContorni d": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "24:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "25:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "26:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "27:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]]}}",
+      "28:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]]}}",
+      "29:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+  "scene": {
+    "dom": {
+      "hash": "66eb5b4d",
+      "lines": 261,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_1","name":"Layer 1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "11:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "12:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "13:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "14:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "15:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "16:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "17:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "18:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "19:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant layers: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "69fee5da",
+      "lines": 417,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:L1Curl Aurora PlasmaScreen · 3": "{"action":"click","calls":{},"domAfter":"f609e958"}",
+      "11:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":false,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "12:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":true,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "13:button:Sposta su": "{"action":"disabled","calls":{}}",
+      "14:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "15:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "16:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"3583c6cf"}",
+      "17:button:L23D Builder (VRM/GLB)Add (Glo": "{"action":"click","calls":{},"domAfter":"3583c6cf"}",
+      "18:button:Mostra layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "19:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":true,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "21:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "22:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "23:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"47183bc9"}",
+      "24:button:L3Topographic RidgeDifference ": "{"action":"click","calls":{},"domAfter":"47183bc9"}",
+      "25:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":false,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "26:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":false,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "27:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "28:button:Sposta giù": "{"action":"disabled","calls":{}}",
+      "29:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.35,"blendMode":"screen","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"model_3d","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1},{"id":"layer_1700000000000_4","name":"Layer 4","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"topo_waves","opacity":0.5,"blendMode":"difference","scale":1,"speed":1}}]]}}",
+      "31:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "32:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "33:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "34:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "35:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "36:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "37:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "38:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "39:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "40:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"f609e958"}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant layersExpanded0: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "8eec993b",
+      "lines": 413,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:L1Curl Aurora PlasmaAdd (Glow)": "{"action":"click","calls":{},"domAfter":"3e11ed80"}",
+      "11:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":false,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "12:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":true,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "13:button:Sposta su": "{"action":"disabled","calls":{}}",
+      "14:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "15:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "16:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"8e9afca5"}",
+      "17:button:L2Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"8e9afca5"}",
+      "18:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "19:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "21:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "22:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "23:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"4ef1922a"}",
+      "24:button:L3Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"4ef1922a"}",
+      "25:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":false,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "26:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "27:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "28:button:Sposta giù": "{"action":"disabled","calls":{}}",
+      "29:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"layer_1700000000000_4","name":"Layer 4","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "31:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "32:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "33:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "34:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "35:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "36:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "37:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "38:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "39:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "40:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"3e11ed80"}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant layersExpanded2: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "f0108fb3",
+      "lines": 417,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:L1Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"b56bc238"}",
+      "11:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "12:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "13:button:Sposta su": "{"action":"disabled","calls":{}}",
+      "14:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "15:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "16:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"504fe0dd"}",
+      "17:button:L2Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"504fe0dd"}",
+      "18:button:Mostra layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "19:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "21:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "22:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "23:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"5edad522"}",
+      "24:button:L3Liquid Ribbons 3DLuma Mask ·": "{"action":"click","calls":{},"domAfter":"5edad522"}",
+      "25:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":false,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "26:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "27:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "28:button:Sposta giù": "{"action":"disabled","calls":{}}",
+      "29:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"a","name":"a","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"b","name":"b","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"c","name":"c","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1},{"id":"layer_1700000000000_4","name":"Layer 4","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"mask","scale":1,"speed":1}}]]}}",
+      "31:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "32:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "33:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "34:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "35:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "36:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "37:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "38:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "39:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "40:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"b56bc238"}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant layersFull: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "470cb44c",
+      "lines": 521,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:L1Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"a5f2cabd"}",
+      "11:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "12:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "13:button:Sposta su": "{"action":"disabled","calls":{}}",
+      "14:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "15:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "16:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"3b43ba2"}",
+      "17:button:L2Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"3b43ba2"}",
+      "18:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "19:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "21:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "22:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "23:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"daa38067"}",
+      "24:button:L3Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"daa38067"}",
+      "25:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "26:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "27:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "28:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "29:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"a551ed8c"}",
+      "31:button:L4Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"a551ed8c"}",
+      "32:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "33:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "34:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "35:button:Sposta giù": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "36:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "37:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"fa82db31"}",
+      "38:button:L5Liquid Ribbons 3DAdd (Glow) ": "{"action":"click","calls":{},"domAfter":"fa82db31"}",
+      "39:button:Nascondi layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":false,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "40:button:Solo layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "41:button:Sposta su": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l4","name":"l4","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "42:button:Sposta giù": "{"action":"disabled","calls":{}}",
+      "43:button:Elimina layer": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"l0","name":"l0","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l1","name":"l1","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l2","name":"l2","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1},{"id":"l3","name":"l3","enabled":true,"solo":false,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"ribbons","opacity":0.5,"blendMode":"add","scale":1,"speed":1}}]]}}",
+      "44:button:Limite raggiunto (5/5 Layer)": "{"action":"disabled","calls":{}}",
+      "45:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "46:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "47:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "48:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "49:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "50:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "51:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "52:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "53:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "54:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Espandi controlli": "{"action":"click","calls":{},"domAfter":"a5f2cabd"}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant legacyOverlayOn: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "67ea0ed6",
+      "lines": 332,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:+ Converti in N-Layer Stack": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_0","name":"Layer 1 · Curl Aurora Plasma","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+      "11:select:Humanoid 3D ASCIILiquid Ribbon": "{"action":"select:kinetic_text","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+      "12:button:Normal": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"normal","scale":2,"speed":3}}]]}}",
+      "13:button:Add (Glow)": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"add","scale":2,"speed":3}}]]}}",
+      "14:button:Screen": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+      "15:button:Difference": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"difference","scale":2,"speed":3}}]]}}",
+      "16:button:Luma Mask": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"mask","scale":2,"speed":3}}]]}}",
+      "17:input[range]:": "{"action":"change:0.525","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.525,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+      "18:input[range]:": "{"action":"change:1.4","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":1.4,"speed":3}}]]}}",
+      "19:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":1.3}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_0","name":"Layer 1 · Curl Aurora Plasma","enabled":true,"solo":false,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3},{"id":"layer_1700000000000_2","name":"Layer 2","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"add","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+      "21:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "22:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "23:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "24:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "25:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "26:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "27:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "28:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "29:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "30:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":false,"scene":"curl_aurora","opacity":0.4,"blendMode":"screen","scale":2,"speed":3}}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant seamlessLoop: DOM and wiring of every tab 1`] = `
+{
+  "scene": {
+    "dom": {
+      "hash": "48f6f43c",
+      "lines": 271,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "11:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_1","name":"Layer 1","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "12:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]]}}",
+      "13:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]]}}",
+      "14:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]]}}",
+      "15:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]]}}",
+      "16:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]]}}",
+      "17:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]]}}",
+      "18:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]]}}",
+      "19:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]]}}",
+      "21:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":true}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":false}]]}}",
+      "9:input[range]:": "{"action":"change:9","calls":{"onChange":[[{"loopDuration":9}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant shaderEnabled: DOM and wiring of every tab 1`] = `
+{
+  "fx": {
+    "dom": {
+      "hash": "f681ccee",
+      "lines": 172,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{"onOpenGlslLab":[["<event>"]]},"domAfter":"3a765ea2"}",
+      "10:input[range]:": "{"action":"change:0.3","calls":{"onChange":[[{"scanlines":0.3}]],"onOpenGlslLab":[["<event>"]]}}",
+      "11:input[range]:": "{"action":"change:0.4","calls":{"onChange":[[{"vignette":0.4}]],"onOpenGlslLab":[["<event>"]]}}",
+      "12:button:Split-View (Originale / ASCII)": "{"action":"click","calls":{"onChange":[[{"splitView":true}]],"onOpenGlslLab":[["<event>"]]}}",
+      "13:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]],"onOpenGlslLab":[["<event>"]]}}",
+      "1:button:Stile": "{"action":"click","calls":{"onOpenGlslLab":[["<event>"]]},"domAfter":"7bcdffd5"}",
+      "2:button:Colori": "{"action":"click","calls":{"onOpenGlslLab":[["<event>"]]},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{"onOpenGlslLab":[["<event>"]]}}",
+      "4:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"bloom":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "5:input[range]:": "{"action":"change:0.46","calls":{"onChange":[[{"trails":0.46}]],"onOpenGlslLab":[["<event>"]]}}",
+      "6:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"rgbSplit":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "7:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"glitch":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "8:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"particles":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "9:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"glow":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+    },
+  },
+  "scene": {
+    "dom": {
+      "hash": "3a765ea2",
+      "lines": 272,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{}}",
+      "10:button:+ Aggiungi Layer (max 5)": "{"action":"click","calls":{"onChange":[[{"layers":[{"id":"layer_1700000000000_1","name":"Layer 1","enabled":true,"solo":false,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}],"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+      "11:button:GLSL Shader Attivo · Modifica": "{"action":"click","calls":{"onOpenGlslLab":[["<event>"]]}}",
+      "12:input[range]:": "{"action":"change:0.5","calls":{"onChange":[[{"waveWarp":0.5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "13:input[range]:": "{"action":"change:5","calls":{"onChange":[[{"kaleidoscope":5}]],"onOpenGlslLab":[["<event>"]]}}",
+      "14:input[range]:": "{"action":"change:0.05","calls":{"onChange":[[{"twist":0.05}]],"onOpenGlslLab":[["<event>"]]}}",
+      "15:button:Specchio X": "{"action":"click","calls":{"onChange":[[{"mirrorX":true}]],"onOpenGlslLab":[["<event>"]]}}",
+      "16:button:Specchio Y": "{"action":"click","calls":{"onChange":[[{"mirrorY":true}]],"onOpenGlslLab":[["<event>"]]}}",
+      "17:input[range]:": "{"action":"change:1.65","calls":{"onChange":[[{"audioGain":1.65}]],"onOpenGlslLab":[["<event>"]]}}",
+      "18:select:Destinazione audio bass": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"kaleidoscope","mid":"bloom","treble":"rgbSplit"}}]],"onOpenGlslLab":[["<event>"]]}}",
+      "19:select:Destinazione audio mid": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"kaleidoscope","treble":"rgbSplit"}}]],"onOpenGlslLab":[["<event>"]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "20:select:Destinazione audio treble": "{"action":"select:kaleidoscope","calls":{"onChange":[[{"audioRouting":{"bass":"intensity","mid":"bloom","treble":"kaleidoscope"}}]],"onOpenGlslLab":[["<event>"]]}}",
+      "21:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]],"onOpenGlslLab":[["<event>"]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"b922f78c"}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"speed":1.3}]]}}",
+      "5:input[range]:": "{"action":"change:1.15","calls":{"onChange":[[{"intensity":1.15}]]}}",
+      "6:input[range]:": "{"action":"change:1.25","calls":{"onChange":[[{"scale":1.25}]]}}",
+      "7:button:Interazione & Orbita 360°Trasc": "{"action":"click","calls":{"onChange":[[{"interactive":false}]]}}",
+      "8:button:Seamless Loop ArmonicoCiclo ma": "{"action":"click","calls":{"onChange":[[{"seamlessLoop":true}]]}}",
+      "9:button:Attiva Layer Overlay (2ª Sorge": "{"action":"click","calls":{"onChange":[[{"overlay":{"enabled":true,"scene":"kinetic_text","opacity":0.65,"blendMode":"screen","scale":1,"speed":1}}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant sourceColor: DOM and wiring of every tab 1`] = `
+{
+  "color": {
+    "dom": {
+      "hash": "b5acb2c5",
+      "lines": 207,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"5fa97e2d"}",
+      "10:button:Terminal Mint": "{"action":"click","calls":{"onChange":[[{"paletteId":"cyber_emerald","colors":["#064e3b","#10b981","#5eead4","#ecfdf5"],"colorMode":"palette"}]]}}",
+      "11:button:Pure Silver": "{"action":"click","calls":{"onChange":[[{"paletteId":"monochrome","colors":["#27272a","#71717a","#d4d4d8","#ffffff"],"colorMode":"palette"}]]}}",
+      "12:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#123456","#38bdf8","#a855f7","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "13:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#123456","#a855f7","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "14:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#38bdf8","#123456","#ffffff"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "15:input[color]:": "{"action":"change:#123456","calls":{"onChange":[[{"colors":["#1638b8","#38bdf8","#a855f7","#123456"],"paletteId":"custom","colorMode":"palette"}]]}}",
+      "16:input[range]:": "{"action":"change:1.3","calls":{"onChange":[[{"contrast":1.3}]]}}",
+      "17:input[range]:": "{"action":"change:0.05000000000000002","calls":{"onChange":[[{"brightness":0.05000000000000002}]]}}",
+      "18:button:Ripristina Default": "{"action":"click","calls":{"onReset":[["<event>"]]}}",
+      "1:button:Stile": "{"action":"click","calls":{},"domAfter":"7bcdffd5"}",
+      "2:button:Colori": "{"action":"click","calls":{}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f681ccee"}",
+      "4:button:Palette 4-Stop": "{"action":"click","calls":{"onChange":[[{"colorMode":"palette"}]]}}",
+      "5:button:Colore Originale": "{"action":"click","calls":{"onChange":[[{"colorMode":"source"}]]}}",
+      "6:button:GlyphArt Cosmic": "{"action":"click","calls":{"onChange":[[{"paletteId":"glyphart_cosmic","colors":["#1638b8","#38bdf8","#a855f7","#ffffff"],"colorMode":"palette"}]]}}",
+      "7:button:Molten Glass (Foto)": "{"action":"click","calls":{"onChange":[[{"paletteId":"molten_glass","colors":["#1e3a8a","#ea580c","#fbbf24","#ffffff"],"colorMode":"palette"}]]}}",
+      "8:button:Ice Chrome": "{"action":"click","calls":{"onChange":[[{"paletteId":"ice_chrome","colors":["#0f296b","#0284c7","#7dd3fc","#ffffff"],"colorMode":"palette"}]]}}",
+      "9:button:Ultraviolet": "{"action":"click","calls":{"onChange":[[{"paletteId":"ultraviolet","colors":["#2e1065","#7c3aed","#38bdf8","#f5f3ff"],"colorMode":"palette"}]]}}",
+    },
+  },
+}
+`;
+
+exports[`RightInspector (characterization) > variant uploadFontNoName: DOM and wiring of every tab 1`] = `
+{
+  "ascii": {
+    "dom": {
+      "hash": "dd49b56d",
+      "lines": 278,
+    },
+    "pokes": {
+      "0:button:Scena": "{"action":"click","calls":{},"domAfter":"8a949b66"}",
+      "10:button:Modern Mono": "{"action":"click","calls":{"onChange":[[{"fontId":"mono","customFontName":null}]]}}",
+      "11:button:Tech Condensed": "{"action":"click","calls":{"onChange":[[{"fontId":"condensed","customFontName":null}]]}}",
+      "12:button:Bold Geometric": "{"action":"click","calls":{"onChange":[[{"fontId":"slab","customFontName":null}]]}}",
+      "13:button:Editorial Serif": "{"action":"click","calls":{"onChange":[[{"fontId":"retro","customFontName":null}]]}}",
+      "14:input[file]:": "{"action":"skipped-file","calls":{}}",
+      "15:button:Carica Font (.ttf / .otf / .wo": "{"action":"click","calls":{}}",
+      "16:button:Full ASCII (64).,:;i1tfxXY0O#W": "{"action":"click","calls":{"onChange":[[{"rampId":"full_ascii_64"}]]}}",
+      "17:button:Dettagliato (16).'\`:-~=+*x%#W&": "{"action":"click","calls":{"onChange":[[{"rampId":"detailed"}]]}}",
+      "18:button:Lettere & Numerii1l7vcrz352sxa": "{"action":"click","calls":{"onChange":[[{"rampId":"letters_digits"}]]}}",
+      "19:button:Solo Simboli.'^,:;~-_+<>!|/\\?=": "{"action":"click","calls":{"onChange":[[{"rampId":"symbols_only"}]]}}",
+      "1:button:Stile": "{"action":"click","calls":{}}",
+      "20:button:Binary / Hex0123456789ABCDEF#": "{"action":"click","calls":{"onChange":[[{"rampId":"binary_hex"}]]}}",
+      "21:button:Tech / Code.,;!/|[{+?%08#@": "{"action":"click","calls":{"onChange":[[{"rampId":"tech"}]]}}",
+      "22:button:Blocchi Shade..::░░▒▒▓▓███@": "{"action":"click","calls":{"onChange":[[{"rampId":"blocks"}]]}}",
+      "23:button:Braille HD⠁⠃⠇⠏⠟⠿⣿": "{"action":"click","calls":{"onChange":[[{"rampId":"braille"}]]}}",
+      "24:button:Stringa Personalizzata (Custom": "{"action":"click","calls":{"onChange":[[{"rampId":"custom"}]]}}",
+      "25:button:Sobel Edge DetectionContorni d": "{"action":"click","calls":{"onChange":[[{"edgeDetection":false}]]}}",
+      "26:input[range]:": "{"action":"change:0.365","calls":{"onChange":[[{"edgeThreshold":0.365}]]}}",
+      "27:button:ANSI Dual-Color BGSfondo cella": "{"action":"click","calls":{"onChange":[[{"ansiBg":true}]]}}",
+      "28:input[range]:": "{"action":"change:0.425","calls":{"onChange":[[{"temporalSmooth":0.425}]]}}",
+      "29:button:Bayer Dithering 4x4Retino ordi": "{"action":"click","calls":{"onChange":[[{"dithering":true}]]}}",
+      "2:button:Colori": "{"action":"click","calls":{},"domAfter":"41501b45"}",
+      "30:button:Inverti Luminanza": "{"action":"click","calls":{"onChange":[[{"invert":true}]]}}",
+      "31:button:Ripristina Default": "{"action":"disabled","calls":{}}",
+      "3:button:VFX": "{"action":"click","calls":{},"domAfter":"f0f813a7"}",
+      "4:button:ASCII HD 64Atlante 64 glifi + ": "{"action":"click","calls":{"onChange":[[{"renderStyle":"ascii"}]]}}",
+      "5:button:Halftone DotsRetino tipografic": "{"action":"click","calls":{"onChange":[[{"renderStyle":"halftone"}]]}}",
+      "6:button:Pixel / MosaicTassellatura pix": "{"action":"click","calls":{"onChange":[[{"renderStyle":"pixel"}]]}}",
+      "7:button:Atkinson DitherDithering stori": "{"action":"click","calls":{"onChange":[[{"renderStyle":"atkinson"}]]}}",
+      "8:button:Braille MatrixMatrice 2×4 punt": "{"action":"click","calls":{"onChange":[[{"renderStyle":"braille_dots"}]]}}",
+      "9:input[range]:": "{"action":"change:12","calls":{"onChange":[[{"cellSize":12}]]}}",
+    },
+  },
+}
+`;
