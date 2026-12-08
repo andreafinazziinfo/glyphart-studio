@@ -3,6 +3,7 @@ import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './c
 import { createExportSlice, type ExportSlice } from './exportStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
+import { createTimelineSlice, type TimelineSlice } from './timelineStore';
 import { createToastSlice, type ToastSlice } from './toastStore';
 import { createUiSlice, type UiSlice } from './uiStore';
 
@@ -18,6 +19,7 @@ export interface AppStores {
   config: ConfigSlice;
   telemetry: TelemetrySlice;
   presets: PresetSlice;
+  timeline: TimelineSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -29,6 +31,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     config: createConfigSlice(initialConfig),
     telemetry: createTelemetrySlice(),
     presets: createPresetSlice(),
+    timeline: createTimelineSlice(),
   };
 }
 

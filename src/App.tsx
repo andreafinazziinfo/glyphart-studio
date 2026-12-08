@@ -10,7 +10,6 @@ import {
 } from './components/CommandPaletteModal';
 import { ExportModal } from './components/ExportModal';
 import { LeftSidebar } from './components/LeftSidebar';
-import { MultiTrackTimeline } from './components/MultiTrackTimeline';
 import { PanelErrorBoundary } from './components/ui/PanelErrorBoundary';
 import type {
   NodeGraphRestoredSnapshot,
@@ -18,6 +17,7 @@ import type {
 } from './components/NodeGraphEditor';
 import { RightInspector } from './components/RightInspector';
 import { StudioHeader } from './components/StudioHeader';
+import { StudioTimelineDock } from './components/StudioTimelineDock';
 import { ToastViewport } from './components/ToastViewport';
 import {
   GizmoModeToolbar,
@@ -47,7 +47,7 @@ import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
-import type { PresetState } from './state/presetStore';
+import type { TimelineState } from './state/timelineStore';
 import type { TelemetryState } from './state/telemetryStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
@@ -63,8 +63,8 @@ import {
   MidiTargetParam,
   SceneObject3D,
   StudioConfig,
+  SavedPreset,
   TemplateItem,
-  TimelineKeyframe,
   TimelineTrackId,
   WebcamVisionMode,
 } from './types/studio';
@@ -152,7 +152,9 @@ const selectHistoryPastCount = (s: ConfigState) => s.historyPast.length;
 const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
 const selectTelemetry = (s: TelemetryState) => s.telemetry;
 const selectNothing = () => null;
-const selectSavedPresets = (s: PresetState) => s.savedPresets;
+const selectKeyframes = (s: TimelineState) => s.keyframes;
+const selectTimelineDuration = (s: TimelineState) => s.duration;
+const selectTimelinePlaying = (s: TimelineState) => s.playing;
 
 export default function App() {
   // External per-instance stores (TD-001, ADR-008): UI, toast, export, config + history, telemetry.
@@ -262,13 +264,13 @@ export default function App() {
   // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
   const { recording, recordSeconds } = useStore(stores.exports.store);
 
-  // Multi-Track Timeline & Saved Presets (presets slice, persisted to localStorage by the slice)
-  const savedPresets = useStore(stores.presets.store, selectSavedPresets);
-  const [keyframes, setKeyframes] = useState<TimelineKeyframe[]>([]);
-  const [timelineDuration, setTimelineDuration] = useState<number>(8);
-  const [timelineTime, setTimelineTime] = useState<number>(0);
-  const [playingTimeline, setPlayingTimeline] = useState<boolean>(false);
-  const [orbitReadout, setOrbitReadout] = useState<{ yaw: number; pitch: number }>({ yaw: 0, pitch: 0 });
+  // Multi-Track Timeline (timeline slice) & Saved Presets (preset slice, read by the timeline dock)
+  // Timeline slice: App reads keyframes, duration and the playback flag (they change on edits only).
+  // The playhead changes every frame while playing: only the dock subscribes to it.
+  const keyframes = useStore(stores.timeline.store, selectKeyframes);
+  const timelineDuration = useStore(stores.timeline.store, selectTimelineDuration);
+  const playingTimeline = useStore(stores.timeline.store, selectTimelinePlaying);
+  const timeline = stores.timeline.actions;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<AsciiWebGLEngine | null>(null);
@@ -345,7 +347,7 @@ export default function App() {
   // Evaluate Multi-Track Keyframes at timestamp t (supports independent Camera/Motion/VFX/Palette tracks)
   const evaluateTimelineAt = useCallback(
     (timeSec: number) => {
-      const sample = sampleTimelineAt(keyframes, timeSec);
+      const sample = sampleTimelineAt(stores.timeline.store.getState().keyframes, timeSec);
       if (!sample) return;
       if (sample.orbitYaw !== undefined && sample.orbitPitch !== undefined) {
         engineRef.current?.setOrbit(sample.orbitYaw, sample.orbitPitch);
@@ -354,13 +356,15 @@ export default function App() {
         updateConfig(sample.patch, false);
       }
     },
-    [keyframes, updateConfig]
+    [stores, updateConfig]
   );
 
   // Unified .glyph Project Snapshot Builder (Config + Timeline + 3D Objects + Paint Pro + Node Graph)
   const buildCurrentGlyphProject = useCallback(
     (): GlyphProjectFile => {
+      // Read every slice at call time: automation calls in one tick see each other (TD-034).
       const cfg = latestConfig();
+      const { duration, keyframes: kfs } = stores.timeline.store.getState();
       return {
         format: GLYPH_FORMAT,
         version: GLYPH_PROJECT_VERSION,
@@ -368,15 +372,15 @@ export default function App() {
         savedAt: Date.now(),
         config: cfg,
         timeline: {
-          duration: timelineDuration,
-          keyframes,
+          duration,
+          keyframes: kfs,
         },
         sceneObjects,
         paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
         nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
       };
     },
-    [latestConfig, timelineDuration, keyframes, sceneObjects]
+    [latestConfig, stores, sceneObjects]
   );
 
   // Crash-Recovery IndexedDB Autosave
@@ -415,11 +419,11 @@ export default function App() {
       const result = parseGlyphProject(raw);
       if (!result.ok) return result.error;
       const proj = result.project;
-      setPlayingTimeline(false);
+      timeline.setPlaying(false);
       updateConfig(proj.config);
       if (!result.isLegacyConfig) {
-        setTimelineDuration(proj.timeline.duration);
-        setKeyframes(proj.timeline.keyframes);
+        timeline.setDuration(proj.timeline.duration);
+        timeline.setKeyframes(proj.timeline.keyframes);
         setSceneObjects(proj.sceneObjects);
         if (proj.paint) {
           setPaintMounted(true);
@@ -447,7 +451,7 @@ export default function App() {
       );
       return null;
     },
-    [updateConfig, showToast, setNodesMounted, setPaintMounted]
+    [updateConfig, showToast, setNodesMounted, setPaintMounted, timeline]
   );
 
   const handleRestoreAutosave = useCallback(() => {
@@ -477,20 +481,19 @@ export default function App() {
     if (!playingTimeline || keyframes.length < 2) return;
     let raf = 0;
     let last = performance.now();
-    let cur = timelineTime;
+    let cur = stores.timeline.store.getState().time;
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) * 0.001, 0.05);
       last = now;
       cur = (cur + dt) % timelineDuration;
-      setTimelineTime(cur);
+      timeline.setTime(cur);
       evaluateTimelineAt(cur);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playingTimeline, keyframes, timelineDuration, evaluateTimelineAt]);
+  }, [playingTimeline, keyframes, timelineDuration, evaluateTimelineAt, stores, timeline]);
 
   // Collision-Free Global Keyboard Shortcuts
   useEffect(() => {
@@ -995,8 +998,8 @@ export default function App() {
       const baseCfg = latestConfig();
       const baseOrbit = engine.getOrbit();
       const baseSimTime = engine.getSimTime();
-      const kfs = keyframes;
-      const dur = Math.max(0.5, timelineDuration);
+      const { keyframes: kfs, duration } = stores.timeline.store.getState();
+      const dur = Math.max(0.5, duration);
       let elapsed = 0;
       let frameIdx = 0;
 
@@ -1032,7 +1035,7 @@ export default function App() {
 
       return { stepFrame, restore };
     },
-    [latestConfig, keyframes, timelineDuration]
+    [latestConfig, stores]
   );
 
   const extractOfflineAudioForExport = useCallback(
@@ -1303,7 +1306,7 @@ export default function App() {
   // Template Gallery 1-Click Remix
   const handleApplyTemplate = useCallback(
     (tpl: TemplateItem) => {
-      setPlayingTimeline(false);
+      timeline.setPlaying(false);
       const next = mergeStudioConfig(tpl.config);
       updateConfig(next);
       setActiveTemplateId(tpl.id);
@@ -1322,16 +1325,16 @@ export default function App() {
       setTemplatesOpen(false);
       showToast(`Template "${tpl.name}" applicato!`);
     },
-    [updateConfig, showToast, setTemplatesOpen]
+    [updateConfig, showToast, setTemplatesOpen, timeline]
   );
 
   const handleResetAll = useCallback(() => {
-    setPlayingTimeline(false);
+    timeline.setPlaying(false);
     setActiveTemplateId(null);
     updateConfig(DEFAULT_CONFIG);
     engineRef.current?.resetOrbit();
     showToast('Configurazione ripristinata al default');
-  }, [updateConfig, showToast]);
+  }, [updateConfig, showToast, timeline]);
 
   // Command Palette (Cmd+K) Actions
   const commandPaletteActions = useMemo<CommandPaletteAction[]>(() => {
@@ -1562,7 +1565,7 @@ export default function App() {
     dragRef.current.active = false;
     activeGizmoAxisRef.current = null;
     engineRef.current?.setGizmoActiveAxis(null);
-    if (engineRef.current) setOrbitReadout(engineRef.current.getOrbit());
+    if (engineRef.current) timeline.setOrbitReadout(engineRef.current.getOrbit());
   };
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1599,41 +1602,53 @@ export default function App() {
     }
   };
 
-  const handleAddKeyframe = (track?: TimelineTrackId) => {
-    const orb = engineRef.current?.getOrbit() ?? { yaw: 0, pitch: 0 };
-    const trackLabel = track ? ` [${track.toUpperCase()}]` : '';
-    const kf: TimelineKeyframe = {
-      id: `kf_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-      time: Number(timelineTime.toFixed(2)),
-      easing: 'easeInOut',
-      label: `KF ${keyframes.length + 1}${trackLabel}`,
-      trackMask: track ? [track] : undefined,
-      values: {
-        speed: config.speed,
-        intensity: config.intensity,
-        scale: config.scale,
-        cellSize: config.cellSize,
-        bloom: config.bloom,
-        trails: config.trails,
-        glitch: config.glitch,
-        rgbSplit: config.rgbSplit,
-        kaleidoscope: config.kaleidoscope,
-        waveWarp: config.waveWarp,
-        orbitYaw: orb.yaw,
-        orbitPitch: orb.pitch,
-        colors: [...config.colors],
-      },
-    };
-    setKeyframes((prev) => {
-      const filtered = prev.filter((k) => {
-        if (Math.abs(k.time - kf.time) > 0.08) return true;
-        const aMask = (k.trackMask ?? []).join(',');
-        const bMask = (kf.trackMask ?? []).join(',');
-        return aMask !== bMask;
+  const handleAddKeyframe = useCallback(
+    (track?: TimelineTrackId) => {
+      const orb = engineRef.current?.getOrbit() ?? { yaw: 0, pitch: 0 };
+      const cfg = latestConfig();
+      const { time, keyframes: kfs } = stores.timeline.store.getState();
+      const trackLabel = track ? ` [${track.toUpperCase()}]` : '';
+      timeline.addKeyframe({
+        id: `kf_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        time: Number(time.toFixed(2)),
+        easing: 'easeInOut',
+        label: `KF ${kfs.length + 1}${trackLabel}`,
+        trackMask: track ? [track] : undefined,
+        values: {
+          speed: cfg.speed,
+          intensity: cfg.intensity,
+          scale: cfg.scale,
+          cellSize: cfg.cellSize,
+          bloom: cfg.bloom,
+          trails: cfg.trails,
+          glitch: cfg.glitch,
+          rgbSplit: cfg.rgbSplit,
+          kaleidoscope: cfg.kaleidoscope,
+          waveWarp: cfg.waveWarp,
+          orbitYaw: orb.yaw,
+          orbitPitch: orb.pitch,
+          colors: [...cfg.colors],
+        },
       });
-      return [...filtered, kf].sort((a, b) => a.time - b.time);
-    });
-  };
+    },
+    [latestConfig, stores, timeline]
+  );
+
+  const handleTimelineSeek = useCallback(
+    (t: number) => {
+      timeline.setTime(t);
+      evaluateTimelineAt(t);
+    },
+    [timeline, evaluateTimelineAt]
+  );
+
+  const handleLoadPreset = useCallback(
+    (p: SavedPreset) => {
+      timeline.setPlaying(false);
+      updateConfig({ ...p.config });
+    },
+    [timeline, updateConfig]
+  );
 
   // Modular AI-Native Browser Automation Bridge (window.__GLYPHART__ + structured postMessage RPC)
   const aiHooks = useMemo<GlyphArtAutomationHooks>(
@@ -1642,8 +1657,8 @@ export default function App() {
         workspace: workspaceMode,
         config: latestConfig(),
         sceneObjects,
-        keyframes,
-        timelineDuration,
+        keyframes: stores.timeline.store.getState().keyframes,
+        timelineDuration: stores.timeline.store.getState().duration,
         gpuTelemetry: stores.telemetry.store.getState().telemetry,
       }),
       setConfig: (patch) => {
@@ -1721,11 +1736,11 @@ export default function App() {
       setKeyframes: (nextKeyframes, duration) => {
         // Relay / Copilot / postMessage input is untrusted: same normalizer as the .glyph import.
         const next = normalizeTimeline({
-          duration: duration ?? timelineDuration,
+          duration: duration ?? stores.timeline.store.getState().duration,
           keyframes: nextKeyframes,
         });
-        setKeyframes(next.keyframes);
-        if (typeof duration === 'number') setTimelineDuration(next.duration);
+        timeline.setKeyframes(next.keyframes);
+        if (typeof duration === 'number') timeline.setDuration(next.duration);
       },
       loadGlyphProject: (rawJson) => {
         const err = handleLoadGlyphRaw(rawJson);
@@ -1755,9 +1770,8 @@ export default function App() {
       latestConfig,
       workspaceMode,
       sceneObjects,
-      keyframes,
-      timelineDuration,
       stores,
+      timeline,
       updateConfig,
       switchWorkspace,
       handleApplyTemplate,
@@ -2092,7 +2106,7 @@ export default function App() {
                 onPointerMove={handlePointerMove}
                 onDoubleClick={() => {
                   engineRef.current?.resetOrbit();
-                  setOrbitReadout({ yaw: 0, pitch: 0 });
+                  timeline.setOrbitReadout({ yaw: 0, pitch: 0 });
                 }}
                 role="img"
                 aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
@@ -2129,7 +2143,7 @@ export default function App() {
               config={config}
               onChange={updateConfig}
               onReset={() => {
-                setPlayingTimeline(false);
+                timeline.setPlaying(false);
                 setActiveTemplateId(null);
                 updateConfig(DEFAULT_CONFIG);
                 engineRef.current?.resetOrbit();
@@ -2144,73 +2158,12 @@ export default function App() {
 
       {/* BOTTOM MULTI-TRACK TIMELINE & SAVED PRESETS DOCK */}
       {!zenMode && workspaceMode !== 'paint' && (
-        <PanelErrorBoundary name="Timeline" resetKey={keyframes}>
-          <MultiTrackTimeline
-            config={config}
-            orbit={orbitReadout}
-            keyframes={keyframes}
-            duration={timelineDuration}
-            currentTime={timelineTime}
-            playingTimeline={playingTimeline}
-            onDurationChange={setTimelineDuration}
-            onSeek={(t) => {
-              setTimelineTime(t);
-              evaluateTimelineAt(t);
-            }}
-            onTogglePlay={() => setPlayingTimeline((p) => !p)}
-            onAddKeyframe={handleAddKeyframe}
-            onDeleteKeyframe={(id) => setKeyframes((prev) => prev.filter((k) => k.id !== id))}
-            onMoveKeyframe={(id, newTime) =>
-              setKeyframes((prev) =>
-                prev
-                  .map((k) => (k.id === id ? { ...k, time: Number(newTime.toFixed(2)) } : k))
-                  .sort((a, b) => a.time - b.time)
-              )
-            }
-            onDuplicateKeyframe={(id) =>
-              setKeyframes((prev) => {
-                const src = prev.find((k) => k.id === id);
-                if (!src) return prev;
-                const nextTime = Math.min(timelineDuration, Number((src.time + 0.5).toFixed(2)));
-                const copy: TimelineKeyframe = {
-                  ...src,
-                  id: `kf_${Date.now()}_${prev.length}`,
-                  time: nextTime,
-                  label: `${src.label}*`,
-                  values: { ...src.values, colors: [...src.values.colors] },
-                };
-                return [...prev, copy].sort((a, b) => a.time - b.time);
-              })
-            }
-            audioSpectrum={audioTelemetry?.spectrum}
-            onUpdateKeyframeEasing={(id, easing) =>
-              setKeyframes((prev) => prev.map((k) => (k.id === id ? { ...k, easing } : k)))
-            }
-            onUpdateKeyframeTracks={(id, tracks) =>
-              setKeyframes((prev) =>
-                prev.map((k) =>
-                  k.id === id
-                    ? { ...k, trackMask: tracks.length === 4 ? undefined : tracks }
-                    : k
-                )
-              )
-            }
-            onUpdateKeyframeBezier={(id, cubicBezier) =>
-              setKeyframes((prev) =>
-                prev.map((k) =>
-                  k.id === id ? { ...k, easing: 'bezier', cubicBezier } : k
-                )
-              )
-            }
-            presets={savedPresets}
-            onSavePreset={(name) => stores.presets.actions.save(name, config)}
-            onLoadPreset={(p) => {
-              setPlayingTimeline(false);
-              updateConfig({ ...p.config });
-            }}
-            onDeletePreset={stores.presets.actions.remove}
-          />
-        </PanelErrorBoundary>
+        <StudioTimelineDock
+          onSeek={handleTimelineSeek}
+          onAddKeyframe={handleAddKeyframe}
+          onLoadPreset={handleLoadPreset}
+          audioSpectrum={audioTelemetry?.spectrum}
+        />
       )}
 
       {/* COMMAND PALETTE (Cmd+K / Ctrl+K) */}
