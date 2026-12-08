@@ -31,6 +31,13 @@
 
 Rivedere se gli utenti segnalano l'attesa al primo export (aggiungere prefetch su apertura del pannello Esporta), oppure se il budget iniziale viene superato senza ragione funzionale.
 
+## Reversibilita
+
+- **Come si annulla**: in `exportCodecs.ts` sostituire i due `createLazyModule` con import statici di `mediabunnyEntry` e `gifenc` (e togliere il messaggio "Caricamento codificatore" in `ExportModal`).
+- **Costo**: **basso**, ma `vendor-media` (~65 kB gzip) e `vendor-gif` tornano nel carico iniziale e `check:bundle` fallisce (`LAZY_ONLY`): serve rialzare il budget.
+- **Dati e formati**: nessuno.
+- **Prova**: `export_codecs.test.ts`, E2E `lazy-media`, `check:bundle`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-003](./ADR-003-mediabunny-mpl2-per-mp4-webcodecs.md) · [ADR-007](./ADR-007-lazy-loading-3d-e-decoder-draco-unico.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md)

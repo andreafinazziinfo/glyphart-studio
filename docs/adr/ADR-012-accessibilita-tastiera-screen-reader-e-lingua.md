@@ -34,6 +34,13 @@
 
 Rivedere se le prove manuali con NVDA/TalkBack (LOCAL_ACTIONS voce G) mostrano che il modello a cursore di Paint o gli annunci risultano inutilizzabili, oppure se si introduce un livello i18n completo (allora spostare le stringhe di `describeScene` nei cataloghi).
 
+## Reversibilita
+
+- **Come si annulla**: per parti indipendenti. Roving focus (`roving.ts`), tastiera di Paint (`role="application"`), `kind` dei toast, `describeScene`, `usePauseOnReducedMotion`, blocco `forced-colors` in `index.css` e `locale.ts` si possono rimuovere o rifare uno alla volta; nessuna altera dati.
+- **Costo**: per singola parte **basso**, ma **non conviene**: ogni parte e coperta da E2E (`a11y/keyboard`, `semantics`, `preferences`, axe con baseline vuota) che fallirebbero e riporterebbero i difetti di TD-024 (Paint solo mouse, toggle senza stato). `Modal` che ignora `tabindex="-1"` e un fix da tenere comunque.
+- **Dati e formati**: nessuno. `UI_LOCALE` resta la fonte di `<html lang>` anche dopo ADR-014.
+- **Prova**: suite `e2e/a11y/` e `a11y_helpers.test.tsx`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-024, TD-014) · [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md)

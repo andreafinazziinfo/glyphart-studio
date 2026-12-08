@@ -30,6 +30,13 @@
 
 Rivedere se: l'attesa del chunk 3D e segnalata come fastidiosa (aggiungere prefetch su hover/idle), **oppure** un bump di three fa fallire il plugin due volte consecutive (passare a un alias del modulo), **oppure** il budget del carico iniziale viene superato senza una ragione funzionale.
 
+## Reversibilita
+
+- **Come si annulla**: tornare all'import statico di `ThreeModelRenderer` in `AsciiWebGLEngine` (togliere `threeModelLoader.ts`, `ThreeLoadingBadge`, il plugin Vite `glyphart-draco-single-decoder`). Si puo anche solo precaricare il chunk in idle senza toccare il resto.
+- **Costo**: **basso** nel codice (un modulo e un plugin), ma ripristina ~228 kB gzip di JS iniziale per tutti e fa fallire `npm run check:bundle` (`vendor-3d` e `draco_*` sono `LAZY_ONLY`): il budget andrebbe rialzato con una motivazione. I metodi `capture*` dell'API restano dichiarati `MaybePromise`: tornare indietro non rompe chi fa `await`.
+- **Dati e formati**: nessuno.
+- **Prova**: E2E `lazy-3d`, `check:bundle`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-002](./ADR-002-three-js-e-pixiv-three-vrm.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md)

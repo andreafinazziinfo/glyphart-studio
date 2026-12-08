@@ -6,7 +6,9 @@
  *     and every MCP tool (packages/mcp-bridge/server.mjs);
  *  3. the argument names in the MCP tool table of docs/AI_AGENT_GUIDE.md match the inputSchema
  *     in server.mjs (TD-033: `relayPort` vs `port`), and the public surfaces (AI_AGENT_GUIDE,
- *     public/llms.txt) do not regress to `postMessage(..., '*')` or the legacy project format.
+ *     public/llms.txt) do not regress to `postMessage(..., '*')` or the legacy project format;
+ *  4. the automation API version (GLYPHART_API_VERSION) matches every doc and the MCP bridge
+ *     that states it, and every ADR-NNN cited in Markdown has a file in docs/adr/ and a row in its index.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -108,6 +110,38 @@ for (const block of toolBlocks) {
 if (/postMessage\([^)]*,\s*['"]\*['"]\s*\)/.test(guide)) errors.push("docs/AI_AGENT_GUIDE.md: postMessage example uses targetOrigin '*'");
 if (!llms.includes('USER_MANUAL.en.md') || !llms.includes('USER_MANUAL.md')) errors.push('public/llms.txt: must link both the Italian and the English manual');
 if (/format: "glyphforge-project"/.test(llms)) errors.push('public/llms.txt: documents the legacy project format as current');
+
+// 4. API version drift (5.5.0 vs 5.6.0 went unnoticed in AI_AGENT_GUIDE) and ADR references.
+const apiVersion = apiSrc.match(/GLYPHART_API_VERSION = '(\d+\.\d+\.\d+)'/)?.[1];
+if (!apiVersion) errors.push('src/utils/aiAutomationApi.ts: GLYPHART_API_VERSION not found');
+else {
+  const checks = [
+    ['docs/AI_AGENT_GUIDE.md', /readonly version: '(\d+\.\d+\.\d+)'/g],
+    ['docs/AUTOMATION_API.md', /API version `(\d+\.\d+\.\d+)`/g],
+    ['docs/AUTOMATION_API.md', /`version` \(`'(\d+\.\d+\.\d+)'`\)/g],
+    ['packages/mcp-bridge/server.mjs', /^\s{4}version: '(\d+\.\d+\.\d+)',$/gm],
+  ];
+  for (const [rel, re] of checks) {
+    const found = [...fs.readFileSync(path.join(root, rel), 'utf8').matchAll(re)].map((m) => m[1]);
+    if (found.length === 0) errors.push(`${rel}: no API version found for pattern ${re}`);
+    for (const v of found) if (v !== apiVersion) errors.push(`${rel}: API version ${v} but src/utils/aiAutomationApi.ts says ${apiVersion}`);
+  }
+}
+const adrFiles = fs.readdirSync(path.join(root, 'docs/adr')).filter((f) => /^ADR-\d{3}-.*\.md$/.test(f));
+const adrIds = new Set(adrFiles.map((f) => f.slice(0, 7)));
+const adrIndex = fs.readFileSync(path.join(root, 'docs/adr/README.md'), 'utf8');
+for (const id of adrIds) if (!adrIndex.includes(`[${id}]`)) errors.push(`docs/adr/README.md: ${id} is missing from the index`);
+for (const file of adrFiles) {
+  const body = fs.readFileSync(path.join(root, 'docs/adr', file), 'utf8');
+  if (!/^## Reversibilita\s*$/m.test(body)) errors.push(`docs/adr/${file}: missing "## Reversibilita" section`);
+}
+for (const rel of files) {
+  if (rel.startsWith('docs/audits/')) continue; // audits quote wrong numbers on purpose (findings)
+  const text = fs.readFileSync(path.join(root, rel), 'utf8');
+  for (const m of text.matchAll(/\bADR-(\d{3})\b/g)) {
+    if (!adrIds.has(`ADR-${m[1]}`)) errors.push(`${rel}: cites ADR-${m[1]}, which does not exist in docs/adr/`);
+  }
+}
 
 if (methods.length !== 18) errors.push(`expected 18 RPC methods, found ${methods.length}: update the docs that say 18`);
 if (tools.length !== 12) errors.push(`expected 12 MCP tools, found ${tools.length}: update the docs that say 12`);

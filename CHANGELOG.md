@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Docs — governance, reversibility, SLO/DR (Piano v9 M3, M7 docs, M10)
+- PR template aligned with the framework DoD per tier: test strategy before code, coverage on touched modules (>= 80% or reasoned), pre-mortem, rollback, and an explicit "Review registrata" item for CRITICO (owner GitHub review or a second agent's review with a checklist). `docs/GOVERNANCE.md` explains how PRs are reviewed and merged with agents; `.github/rulesets/main.json` is a ready-to-import ruleset (required checks, no force push, no deletion). LOCAL_ACTIONS 7/F updated (TD-041).
+- `runbooks/post-mortem-2026-12-07-pr-impilate.md`: post-mortem of the stacked-PR incident (#6-#9, recovered by #10/#11), built from `gh api` data.
+- All 14 ADRs have a "Reversibilita" section (how to revert, cost, data/format implications); `check:docs` fails if one is missing.
+- `docs/AI_AGENT_GUIDE.md`: API 5.6.0 and `capturePng/captureSvg({ transparent: true })` (TD-037). `check:docs` now also checks the API version in the guide, `AUTOMATION_API.md` and `server.mjs` against `GLYPHART_API_VERSION`, the ADR index, and that every cited `ADR-NNN` exists.
+- `docs/SLO.md` (3 SLOs with measurement commands and a first reading) and `docs/DR_BACKUP_PLAN.md` (Pages restore, mirror, npm deprecate/unpublish policy); drills listed in LOCAL_ACTIONS I (TD-043). Audits 01-05 marked as historical.
+
 ### Tests — coverage where it was low (Piano v9 M4, TD-005 / TD-022)
 - New characterization tests (no source change): `WebcamVisionEngine` (1.2% to 99.7% lines; fake 2D context feeding synthetic frames through segmentation and pose estimation), `AudioReactiveEngine` (24.9% to 99.8%; fake `AudioContext` / `AnalyserNode` with deterministic spectra: band mapping, smoothing, beat detection, tap tempo, offline FFT extraction), `ThreeModelRenderer` (40.7% to 87.2%; scene-object sync, primitives, text / SVG, gizmo drag maths, model loading with a fake GLTF loader, VRM, animation clips, context states, dispose), `broadcastExporter` (50.6% to 97.9%; MP4 audio-mux decisions and video-only fallback, WebM alpha, GIF), `galleryStorage` and `autosaveDb` (adapter contract test run against both the in-memory and the IndexedDB adapter), and the standalone `@glyphart/player` runtime and `<glyph-player>` element (now inside the coverage perimeter).
 - `fake-indexeddb` added as a dev-only dependency (Apache-2.0, no dependencies, `npm audit` clean; ADR-013 note).
