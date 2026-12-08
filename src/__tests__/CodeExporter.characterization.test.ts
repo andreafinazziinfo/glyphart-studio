@@ -3,7 +3,6 @@
  * unrefactored code (Piano v9 M5): sha256 + length of each generated source for a matrix of configs.
  * The snapshot must never be updated by a refactor.
  */
-import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '../data/presets';
 import type { StudioConfig } from '../types/studio';
@@ -59,17 +58,21 @@ const CASES: Record<string, Partial<StudioConfig>> = {
   } as unknown as Partial<StudioConfig>,
 };
 
-const digest = (s: string) => ({ len: s.length, sha256: createHash('sha256').update(s).digest('hex') });
+async function digest(s: string) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  const sha256 = Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('');
+  return { len: s.length, sha256 };
+}
 
 describe('code exporters (characterization)', () => {
-  it('produces byte-identical output for every config', () => {
+  it('produces byte-identical output for every config', async () => {
     const out: Record<string, unknown> = {};
     for (const [name, patch] of Object.entries(CASES)) {
       const cfg = { ...base(), ...patch } as StudioConfig;
       out[name] = {
-        react: digest(generateReactExport(cfg)),
-        html: digest(generateHtmlExport(cfg)),
-        webComponent: digest(generateWebComponentEmbed(cfg)),
+        react: await digest(generateReactExport(cfg)),
+        html: await digest(generateHtmlExport(cfg)),
+        webComponent: await digest(generateWebComponentEmbed(cfg)),
       };
     }
     expect(out).toMatchSnapshot();
