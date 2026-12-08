@@ -264,7 +264,6 @@ export default function App() {
   // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
   const { recording, recordSeconds } = useStore(stores.exports.store);
 
-  // Multi-Track Timeline (timeline slice) & Saved Presets (preset slice, read by the timeline dock)
   // 3D scene slice: App reads the objects (engine sync, gizmo, autosave key); model label and clips
   // are read by the left panel only.
   const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
