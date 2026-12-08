@@ -3,6 +3,7 @@ import { createAudioSlice, type AudioSlice } from './audioStore';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
 import { createMediaSlice, type MediaSlice } from './mediaStore';
+import { createMidiSlice, type MidiSlice } from './midiStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
 import { createSceneSlice, type SceneSlice } from './sceneStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
@@ -26,6 +27,7 @@ export interface AppStores {
   scene: SceneSlice;
   audio: AudioSlice;
   media: MediaSlice;
+  midi: MidiSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -41,6 +43,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     scene: createSceneSlice(),
     audio: createAudioSlice(),
     media: createMediaSlice(),
+    midi: createMidiSlice(),
   };
 }
 

@@ -27,7 +27,11 @@ type StoreFedProps =
   | 'webcamSensitivity'
   | 'onChangeWebcamSensitivity'
   | 'mediaLabel'
-  | 'videoInfo';
+  | 'videoInfo'
+  | 'midiConnected'
+  | 'midiInputs'
+  | 'midiMappings'
+  | 'midiLearningTarget';
 
 export type StudioLeftSidebarProps = Omit<LeftSidebarProps, StoreFedProps>;
 
@@ -45,6 +49,7 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
   const audioTelemetry = useStore(stores.audio.store, selectAudioTelemetry);
   // Media slice, including the 200 ms video position poll.
   const { webcamActive, webcamVisionMode, webcamSensitivity, mediaLabel, videoInfo } = useStore(stores.media.store);
+  const midi = useStore(stores.midi.store);
   return (
     <LeftSidebar
       {...props}
@@ -64,6 +69,10 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
       onChangeWebcamSensitivity={stores.media.actions.setWebcamSensitivity}
       mediaLabel={mediaLabel}
       videoInfo={videoInfo}
+      midiConnected={midi.connected}
+      midiInputs={midi.inputs}
+      midiMappings={midi.mappings}
+      midiLearningTarget={midi.learningTarget}
     />
   );
 }

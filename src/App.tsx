@@ -61,7 +61,6 @@ import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/p
 import {
   AspectRatioId,
   BuiltInSculptureId,
-  MidiMapping,
   MidiTargetParam,
   SceneObject3D,
   StudioConfig,
@@ -258,11 +257,8 @@ export default function App() {
   const audioMode = useStore(stores.audio.store, selectAudioMode);
   const audio = stores.audio.actions;
 
-  // WebMIDI Live VJ State
-  const [midiConnected, setMidiConnected] = useState<boolean>(false);
-  const [midiInputs, setMidiInputs] = useState<string[]>([]);
-  const [midiMappings, setMidiMappings] = useState<MidiMapping[]>([]);
-  const [midiLearningTarget, setMidiLearningTarget] = useState<MidiTargetParam | null>(null);
+  // WebMIDI Live VJ state: MIDI slice, read by the left panel only
+  const midiState = stores.midi.actions;
 
   // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
   const { recording, recordSeconds } = useStore(stores.exports.store);
@@ -924,17 +920,17 @@ export default function App() {
         }
       };
       midi.onLearnComplete = (mapping) => {
-        setMidiLearningTarget(null);
-        setMidiMappings(midi.getMappings());
+        midiState.setLearningTarget(null);
+        midiState.setMappings(midi.getMappings());
         showToast(`MIDI mappato: CC${mapping.cc} → ${mapping.target}`);
       };
-      midi.onDevicesChange = (inputs) => setMidiInputs(inputs);
+      midi.onDevicesChange = (inputs) => midiState.setInputs(inputs);
       midiEngineRef.current = midi;
     }
     const res = await midiEngineRef.current.connect();
     if (res.ok) {
-      setMidiConnected(true);
-      setMidiInputs(res.inputs);
+      midiState.setConnected(true);
+      midiState.setInputs(res.inputs);
       showToast(
         res.inputs.length > 0
           ? `WebMIDI connesso (${res.inputs.length} controller)`
@@ -943,7 +939,7 @@ export default function App() {
     } else {
       showToast(res.error ?? 'WebMIDI non supportato da questo browser');
     }
-  }, [updateConfig, setConfig, showToast]);
+  }, [updateConfig, setConfig, showToast, midiState]);
 
   const handleStartMidiLearn = useCallback(
     (target: MidiTargetParam) => {
@@ -951,23 +947,23 @@ export default function App() {
       if (!midi) return;
       const [min, max] = MIDI_RANGES[target];
       midi.startLearn(target, min, max);
-      setMidiLearningTarget(target);
+      midiState.setLearningTarget(target);
       showToast(`MIDI Learn: muovi un knob/fader per mappare "${target}"`);
     },
-    [MIDI_RANGES, showToast]
+    [MIDI_RANGES, showToast, midiState]
   );
 
   const handleCancelMidiLearn = useCallback(() => {
     midiEngineRef.current?.cancelLearn();
-    setMidiLearningTarget(null);
-  }, []);
+    midiState.setLearningTarget(null);
+  }, [midiState]);
 
   const handleRemoveMidiMapping = useCallback((id: string) => {
     const midi = midiEngineRef.current;
     if (!midi) return;
     midi.removeMapping(id);
-    setMidiMappings(midi.getMappings());
-  }, []);
+    midiState.setMappings(midi.getMappings());
+  }, [midiState]);
 
   // Live WebM Recorder (with real Audio Muxing when Audio FFT is active!)
   const handleToggleRecord = useCallback(() => {
@@ -1940,10 +1936,6 @@ export default function App() {
               onAudioSeek={(sec) => engineRef.current?.audioEngine.seek(sec)}
               onAudioVolume={(vol) => engineRef.current?.audioEngine.setVolume(vol)}
               onAudioTapTempo={() => engineRef.current?.audioEngine.tapTempo()}
-              midiConnected={midiConnected}
-              midiInputs={midiInputs}
-              midiMappings={midiMappings}
-              midiLearningTarget={midiLearningTarget}
               onConnectMidi={() => runAsync(handleConnectMidi(), 'handleConnectMidi')}
               onStartMidiLearn={handleStartMidiLearn}
               onCancelMidiLearn={handleCancelMidiLearn}
