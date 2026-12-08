@@ -16,8 +16,9 @@ export default defineConfig({
       exclude: ['src/__tests__/**', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',
-      // Ratchet: just under the measured values (55.40 / 54.49 / 50.21 / 49.50, after TD-023 engine tests). Raise when coverage grows, never lower.
-      thresholds: { lines: 54.9, statements: 53.9, functions: 49.7, branches: 49 },
+      // Ratchet: just under the measured values (63.74 / 63.28 / 62.66 / 59.95, after the Paint characterization
+      // and unit tests, TD-002). Raise when coverage grows, never lower.
+      thresholds: { lines: 63.2, statements: 62.7, functions: 62.1, branches: 59.4 },
     },
   },
 });
