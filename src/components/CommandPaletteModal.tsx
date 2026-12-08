@@ -315,7 +315,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                         </span>
                         {action.active && (
                           <span className="px-1.5 py-0.5 rounded-full text-[9px] font-mono uppercase tracking-wider bg-sky-500/15 border border-sky-400/30 text-sky-300 shrink-0">
-                            Attivo
+                            {t('palette.active')}
                           </span>
                         )}
                       </div>

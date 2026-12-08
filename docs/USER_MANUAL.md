@@ -231,6 +231,19 @@ Premi **`T`** (o clicca **Template** nella barra superiore) per aprire la galler
 
 Usa la **barra di ricerca** o i **filtri per categoria** e clicca su una card per applicare immediatamente scena, stile, palette, N-Layer e VFX.
 
+### 5.1 Galleria personale con remix `[G]`
+
+Premi **`G`** (pulsante **Galleria** nella barra superiore, o Command Palette → "Apri Galleria") per aprire la galleria locale. I lavori restano **solo su questo dispositivo** (IndexedDB del browser): nulla viene inviato in rete.
+
+- **I miei lavori → "Salva nella galleria"**: salva il progetto corrente (scena, timeline, oggetti 3D, Paint, nodi) con una miniatura del viewport. Ogni salvataggio crea un lavoro nuovo (max 60 lavori, max 8 MB l'uno). Se lo spazio del browser e esaurito compare un messaggio: elimina qualche lavoro o esporta i `.glyph` che non ti servono.
+- **In evidenza**: i 60 template integrati, con miniatura statica generata solo quando la card entra nella vista. **Apri** applica il template al progetto corrente (come la galleria `T`); **Remix** carica una copia come nuovo progetto senza titolo.
+- **Remix**: carica il lavoro come **nuovo progetto senza titolo** e ne conserva l'origine (`remixOf` nel file `.glyph`: sorgente, id e nome dell'originale). Quando poi salvi, il nome proposto e "Remix di ...", e la card mostra "Remix di ...".
+- **Azioni per ogni lavoro**: Apri, Remix, Duplica, Rinomina, Elimina (con conferma), Esporta `.glyph`, Copia link.
+- **Copia link**: usa lo stesso link `#preset=` dell'Export Center, quindi contiene **solo l'aspetto** (configurazione), non timeline, oggetti 3D, Paint e nodi: per quelli esporta il `.glyph`. Se il progetto e troppo grande per un link (64 KB) viene proposto il file.
+- **Tastiera**: `Tab` scorre i pulsanti; sul pulsante **Apri** di una card le **frecce**, `Home` e `Fine` passano alla card successiva/precedente. `Esc` chiude e riporta il focus sul pulsante Galleria.
+
+I file `.glyph` salvati prima della galleria si aprono come sempre: `remixOf` e un campo opzionale.
+
 ---
 
 ## 6. Audio FFT 2048, Auto-BPM, WebMIDI Live VJ & Webcam Silhouette / 3D MoCap
@@ -311,6 +324,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
   - Nodi, collegamenti e oscillatori LFO del **Visual Node Graph**
 - **Carica `.glyph` / `.json`:** Dal tab JSON oppure trascinando il file `.glyph` ovunque nella finestra.
 - **Copia Link Condivisibile (`#preset=...`):** Codifica la configurazione nell'hash URL per condividere una scena istantaneamente via link.
+- **Attribuzione remix (`remixOf`, opzionale):** i progetti nati da un remix dalla [Galleria](#51-galleria-personale-con-remix-g) portano `{ source: "template" | "gallery" | "file", id, name }`. I file senza questo campo restano validi; i lettori piu vecchi lo ignorano.
 
 ---
 
@@ -326,6 +340,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 | **`1`** / **`2`** / **`3`** / **`4`** | Studio & Nodes | Cambia Workspace (`1` 3D Studio, `2` Node Graph, `3` Paint Pro, `4` GLSL Lab) |
 | **`A`** | Studio & Nodes | Apri / Chiudi **Libreria Asset 3D** |
 | **`T`** | Studio & Nodes | Apri / Chiudi **Galleria 60 Template Live** |
+| **`G`** | Studio & Nodes | Apri / Chiudi la **Galleria** personale (salva, remix, condividi) |
 | **`H`** | Studio & Nodes | Attiva / Disattiva **Zen Mode** (canvas a tutto schermo) |
 | **`Space`** | 3D Studio | Play / Pausa animazione |
 | **`Cmd / Ctrl + Z`** | Studio / Paint | Annulla (Undo) |

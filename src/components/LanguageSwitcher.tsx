@@ -5,6 +5,7 @@ import { isUiLocale, SUPPORTED_LOCALES, type UiLocale } from '../i18n/locale';
 import { logger } from '../utils/logger';
 
 /** Native names: each option is shown in its own language, whatever the active locale (ADR-014). */
+// i18n-ignore: native language names are shown as-is in every locale
 export const LOCALE_NATIVE_NAMES: Record<UiLocale, string> = { en: 'English', it: 'Italiano' };
 
 /** UI language selector (header and settings). The choice is persisted in localStorage. */

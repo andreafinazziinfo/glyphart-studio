@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 /**
  * Service worker registration + "new version" toast.
  * Only active in production builds served over https or localhost; the single-file build
@@ -20,10 +21,10 @@ function showUpdateToast(onReload: () => void): void {
     'padding:10px 14px;border-radius:12px;background:#0b1220;color:#e0f2fe;border:1px solid rgba(56,189,248,.45);' +
     'font:12px ui-monospace,monospace;box-shadow:0 8px 30px rgba(0,0,0,.6)';
   const text = document.createElement('span');
-  text.textContent = 'Nuova versione disponibile';
+  text.textContent = t('app.updateAvailable');
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.textContent = 'Ricarica';
+  btn.textContent = t('app.updateReload');
   btn.style.cssText =
     'padding:4px 10px;border-radius:8px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.25);color:#e0f2fe;cursor:pointer;font:inherit';
   btn.addEventListener('click', onReload);

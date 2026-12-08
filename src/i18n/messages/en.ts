@@ -56,6 +56,8 @@ export const en: Catalogue = {
   "app.previewCanvas": "Live GPU ASCII preview. Drag to orbit, double-click to recenter.",
   "app.original": "ORIGINAL",
   "app.model3dLabelError": "3D load error",
+  "app.updateAvailable": "New version available",
+  "app.updateReload": "Reload",
 
   // export
   "export.webmAlphaUnsupported": "WebM with alpha unavailable: this browser cannot encode VP9/VP8 with WebCodecs. Use PNG Seq .ZIP or GIF.",
@@ -169,6 +171,8 @@ export const en: Catalogue = {
   "header.assetsMenu": "3D asset library",
   "header.stopRec": "Stop recording ({seconds}s)",
   "header.rec": "Record (REC)",
+  "header.gallery": "Gallery",
+  "header.galleryTitle": "Open the gallery: saved works and remixes [G]",
 
   // inspector
   "inspector.resetHint": "Double-click to reset ({value})",
@@ -345,6 +349,9 @@ export const en: Catalogue = {
   "palette.style": "Style: {name}",
   "palette.scene": "Scene: {name}",
   "palette.cat.workspace": "Workspace",
+  "palette.openGallery": "Open the gallery (saved works and remixes)",
+  "palette.openGallerySub": "Save to the local gallery, remix, duplicate, export and share",
+  "palette.active": "Active",
   "palette.title": "Command Palette",
   "palette.placeholder": "Search workspaces, GPU styles, scenes, templates or actions...",
   "palette.search": "Search command",

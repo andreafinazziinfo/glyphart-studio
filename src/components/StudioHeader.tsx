@@ -8,6 +8,7 @@ import {
   Download,
   EyeOff,
   GitBranch,
+  Images,
   Languages,
   Layers,
   LayoutGrid,
@@ -70,7 +71,7 @@ export function StudioHeader({
   onSaveGlyphProject,
 }: StudioHeaderProps) {
   const { t, locale, setLocale } = useI18n();
-  const { ui, exports, telemetry } = useAppStores();
+  const { ui, exports, telemetry, gallery } = useAppStores();
   const liveFps = useStore(telemetry.store, selectFps);
   const liveFrameMs = useStore(telemetry.store, selectFrameMs);
   const shownFps = fps ?? liveFps;
@@ -171,6 +172,19 @@ export function StudioHeader({
         >
           <LayoutGrid className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
           <span className="sr-only 2xl:not-sr-only">{t('header.templatesShort')}</span>
+        </button>
+
+        {/* Local gallery of saved works with remix */}
+        <button
+          id="hdr-gallery"
+          type="button"
+          onClick={() => gallery.actions.setOpen(true)}
+          aria-haspopup="dialog"
+          className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-fuchsia-500/15 hover:bg-fuchsia-500/25 border border-fuchsia-400/35 text-[11px] font-mono text-fuchsia-200 items-center gap-1.5 transition-colors shrink-0"
+          title={t('header.galleryTitle')}
+        >
+          <Images className="w-3.5 h-3.5 text-fuchsia-300" aria-hidden="true" />
+          <span className="sr-only 2xl:not-sr-only">{t('header.gallery')}</span>
         </button>
 
         {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
@@ -357,6 +371,7 @@ export function StudioHeader({
           className="min-[900px]:hidden"
           items={[
             { id: 'templates', label: t('header.templatesMenu'), icon: <LayoutGrid className="w-4 h-4" />, shortcut: 'T', onSelect: () => setTemplatesOpen(true) },
+            { id: 'gallery', label: t('header.gallery'), icon: <Images className="w-4 h-4" />, shortcut: 'G', onSelect: () => gallery.actions.setOpen(true) },
             { id: 'assets', label: t('header.assetsMenu'), icon: <Boxes className="w-4 h-4" />, shortcut: 'A', onSelect: () => setAssetLibraryOpen(true) },
             { id: 'copilot', label: 'AI Copilot', icon: <Sparkles className="w-4 h-4" />, onSelect: () => setCopilotOpen(true) },
             { id: 'palette', label: 'Command Palette', icon: <Command className="w-4 h-4" />, shortcut: 'Ctrl+K', onSelect: () => setCommandPaletteOpen(true) },

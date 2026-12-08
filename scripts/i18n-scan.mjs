@@ -45,7 +45,7 @@ const ITALIAN_WORDS = [
   'inglese', 'descrivi', 'descrizione', 'esempio', 'esempi', 'ruota', 'qui', 'ecco', 'tuo', 'tua', 'tuoi', 'questi', 'perche',
   'sei', 'hai', 'puoi', 'vuoi', 'deve', 'serve', 'servono', 'sempre', 'mai', 'ogni', 'anche', 'ancora', 'gia', 'piu', 'meno',
 ];
-const WORD_RE = new RegExp(`(^|[^\\p{L}])(${ITALIAN_WORDS.join('|')})(?=$|[^\\p{L}])`, 'iu');
+const WORD_RE = new RegExp(`(^|[^\\p{L}-])(${ITALIAN_WORDS.join('|')})(?=$|[^\\p{L}-])`, 'iu');
 
 /** True when a piece of text looks like Italian prose meant for a user. */
 /** Proper names with accents that are not Italian prose. */

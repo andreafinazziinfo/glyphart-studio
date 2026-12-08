@@ -59,6 +59,8 @@ export const it = {
   "app.previewCanvas": "Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare.",
   "app.original": "ORIGINALE",
   "app.model3dLabelError": "Errore caricamento 3D",
+  "app.updateAvailable": "Nuova versione disponibile",
+  "app.updateReload": "Ricarica",
 
   // export
   "export.webmAlphaUnsupported": "WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF.",
@@ -172,6 +174,8 @@ export const it = {
   "header.assetsMenu": "Libreria Asset 3D",
   "header.stopRec": "Ferma registrazione ({seconds}s)",
   "header.rec": "Registra (REC)",
+  "header.gallery": "Galleria",
+  "header.galleryTitle": "Apri la Galleria: lavori salvati e remix [G]",
 
   // inspector
   "inspector.resetHint": "Doppio clic per ripristinare ({value})",
@@ -348,6 +352,9 @@ export const it = {
   "palette.style": "Stile: {name}",
   "palette.scene": "Scena: {name}",
   "palette.cat.workspace": "Workspace",
+  "palette.openGallery": "Apri Galleria (lavori salvati e remix)",
+  "palette.openGallerySub": "Salva nella galleria locale, remixa, duplica, esporta e condividi",
+  "palette.active": "Attivo",
   "palette.title": "Command Palette",
   "palette.placeholder": "Cerca workspace, stile GPU, scena, template o azione...",
   "palette.search": "Cerca comando",

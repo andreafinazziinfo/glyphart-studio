@@ -90,6 +90,19 @@ test.describe('axe-core ratchet', () => {
     await scan(page, 'modal-templates');
   });
 
+  test('modal: Gallery (my works + featured)', async ({ page }) => {
+    await page.locator('header').getByRole('button', { name: 'Galleria', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Galleria', exact: true });
+    await expect(dialog).toBeVisible();
+    await scan(page, 'modal-gallery');
+    await dialog.getByRole('tab', { name: /In evidenza/ }).click();
+    await expect(dialog.getByRole('list', { name: 'Lavori in evidenza' })).toBeVisible();
+    await scan(page, 'modal-gallery-featured');
+    await dialog.getByRole('button', { name: 'Salva nella galleria' }).click();
+    await expect(page.getByRole('dialog', { name: 'Salva nella galleria' })).toBeVisible();
+    await scan(page, 'modal-gallery-save-dialog');
+  });
+
   test('modal: Command palette', async ({ page }) => {
     await page.keyboard.press('Control+k');
     await expect(page.getByLabel('Cerca comando')).toBeVisible();
