@@ -1,4 +1,5 @@
 import React from 'react';
+import { t } from '../../i18n/i18n';
 import { logger } from '../../utils/logger';
 
 const log = logger.scope('react');
@@ -59,14 +60,14 @@ export class PanelErrorBoundary extends React.Component<
           'w-full h-full min-h-16 flex flex-col items-center justify-center gap-2 p-3 bg-[#05060a] border border-red-400/30 font-mono text-xs text-red-200'
         }
       >
-        <div className="font-semibold">Errore nel pannello {this.props.name}</div>
+        <div className="font-semibold">{t('viewport.panelError', { name: this.props.name })}</div>
         <div className="max-w-xl text-center text-red-200/80 break-words">{error.message}</div>
         <button
           type="button"
           onClick={this.recover}
           className="px-3 py-1 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100"
         >
-          Riprova
+          {t('viewport.retry')}
         </button>
       </div>
     );

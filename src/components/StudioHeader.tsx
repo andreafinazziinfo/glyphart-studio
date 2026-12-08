@@ -8,6 +8,7 @@ import {
   Download,
   EyeOff,
   GitBranch,
+  Languages,
   Layers,
   LayoutGrid,
   PanelLeft,
@@ -24,7 +25,9 @@ import { useAppStores } from '../state/appStores';
 import { useStore } from '../state/createStore';
 import type { TelemetryState } from '../state/telemetryStore';
 import type { AspectRatioId, StudioConfig, WorkspaceMode } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
 import { HeaderOverflowMenu } from './HeaderOverflowMenu';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 const selectFps = (s: TelemetryState) => s.fps;
 const selectFrameMs = (s: TelemetryState) => s.telemetry.frameMs;
@@ -66,6 +69,7 @@ export function StudioHeader({
   onToggleRecord,
   onSaveGlyphProject,
 }: StudioHeaderProps) {
+  const { t, locale, setLocale } = useI18n();
   const { ui, exports, telemetry } = useAppStores();
   const liveFps = useStore(telemetry.store, selectFps);
   const liveFrameMs = useStore(telemetry.store, selectFrameMs);
@@ -88,7 +92,7 @@ export function StudioHeader({
 
   return (
     <header
-      aria-label="Barra strumenti GlyphArt Studio"
+      aria-label={t('header.toolbar')}
       className="h-12 shrink-0 px-2 sm:px-3 border-b border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex items-center justify-between gap-1.5 z-30"
     >
       <h1 className="sr-only">GlyphArt Studio</h1>
@@ -98,8 +102,8 @@ export function StudioHeader({
           <button
             type="button"
             onClick={() => setLeftOpen((v) => !v)}
-            aria-label="Pannello sinistro"
-            title="Mostra/Nascondi pannello sinistro"
+            aria-label={t('header.leftPanel')}
+            title={t('header.leftPanelTitle')}
             aria-pressed={leftOpen}
             className={`p-1.5 rounded-lg border transition-colors shrink-0 ${
               leftOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'
@@ -163,10 +167,10 @@ export function StudioHeader({
           type="button"
           onClick={() => setTemplatesOpen(true)}
           className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 items-center gap-1.5 transition-colors shrink-0"
-          title="Apri Galleria 60 Template con Preview Live [T]"
+          title={t('header.templatesTitle')}
         >
           <LayoutGrid className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">Templates (60)</span>
+          <span className="sr-only 2xl:not-sr-only">{t('header.templatesShort')}</span>
         </button>
 
         {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
@@ -175,10 +179,10 @@ export function StudioHeader({
           type="button"
           onClick={() => setAssetLibraryOpen(true)}
           className="hidden min-[900px]:flex px-2 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 items-center gap-1.5 transition-colors shrink-0"
-          title="Apri Libreria Asset 3D (Animali, Oggetti, SVG → 3D, CC0) [A]"
+          title={t('header.assetsTitle')}
         >
           <Boxes className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">Asset 3D</span>
+          <span className="sr-only 2xl:not-sr-only">{t('header.assetsShort')}</span>
         </button>
 
         {/* Optional AI Copilot & Live MCP Relay Drawer Button */}
@@ -193,7 +197,7 @@ export function StudioHeader({
               ? 'bg-emerald-500/25 border-emerald-400/55 text-emerald-100'
               : 'bg-emerald-500/10 hover:bg-emerald-500/20 border-emerald-400/30 text-emerald-200'
           }`}
-          title="AI Copilot (Offline Prompt, BYOK/Ollama & Live MCP Relay)"
+          title={t('header.copilotTitle')}
         >
           <Sparkles className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
           <span className="sr-only 2xl:not-sr-only">AI Copilot</span>
@@ -220,8 +224,8 @@ export function StudioHeader({
             type="button"
             disabled={!canUndo}
             onClick={onUndo}
-            title="Annulla (Ctrl+Z)"
-            aria-label="Annulla"
+            title={t('header.undoTitle')}
+            aria-label={t('header.undo')}
             className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
           >
             <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -230,8 +234,8 @@ export function StudioHeader({
             type="button"
             disabled={!canRedo}
             onClick={onRedo}
-            title="Ripeti (Ctrl+Shift+Z)"
-            aria-label="Ripeti"
+            title={t('header.redoTitle')}
+            aria-label={t('header.redo')}
             className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white/75"
           >
             <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -241,14 +245,14 @@ export function StudioHeader({
         <button
           type="button"
           onClick={() => onUpdateConfig({ playing: !playing }, false)}
-          aria-label={playing ? 'Pausa animazione' : 'Riproduci animazione'}
-          title={playing ? 'Pausa (Spazio)' : 'Riproduci (Spazio)'}
+          aria-label={playing ? t('header.pause') : t('header.play')}
+          title={playing ? t('header.pauseTitle') : t('header.playTitle')}
           className="px-2 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-mono text-white flex items-center gap-1"
         >
           {playing ? <Pause className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" /> : <Play className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />}
         </button>
 
-        <div role="group" aria-label="Proporzioni" className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
+        <div role="group" aria-label={t('header.aspect')} className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
           {(['full', '16:9', '1:1', '9:16'] as AspectRatioId[]).map((ratio) => (
             <button
               key={ratio}
@@ -267,8 +271,8 @@ export function StudioHeader({
         <button
           type="button"
           onClick={() => onUpdateConfig({ splitView: !splitView })}
-          title="Split-View Originale vs ASCII"
-          aria-label="Split-View Originale vs ASCII"
+          title={t('header.split')}
+          aria-label={t('header.split')}
           aria-pressed={splitView}
           className={`hidden min-[900px]:flex px-2 py-1.5 rounded-lg border text-xs font-mono items-center gap-1 ${
             splitView
@@ -282,7 +286,7 @@ export function StudioHeader({
         <button
           type="button"
           onClick={() => setShowTelemetry((v) => !v)}
-          title="Mostra/Nascondi GPU Telemetry HUD"
+          title={t('header.telemetryTitle')}
           aria-pressed={showTelemetry}
           className={`hidden min-[1280px]:flex items-center gap-1.5 px-2 py-1 rounded-lg border font-mono text-[11px] tabular-nums transition-colors ${
             showTelemetry
@@ -290,7 +294,7 @@ export function StudioHeader({
               : 'bg-black border-white/10 text-sky-300/80 hover:text-white'
           }`}
         >
-          <span className="sr-only">Telemetria GPU</span>
+          <span className="sr-only">{t('header.telemetry')}</span>
           <Activity className="w-3 h-3 text-sky-400" aria-hidden="true" />
           <span>{shownFps} FPS</span>
           <span className="text-white/60" aria-hidden="true">·</span>
@@ -317,8 +321,8 @@ export function StudioHeader({
         <button
           type="button"
           onClick={onSaveGlyphProject}
-          title="Salva Progetto Completo .glyph (Cmd+S)"
-          aria-label="Salva progetto .glyph"
+          title={t('header.saveTitle')}
+          aria-label={t('header.save')}
           className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-white"
         >
           <Save className="w-4 h-4" aria-hidden="true" />
@@ -328,7 +332,7 @@ export function StudioHeader({
           type="button"
           onClick={() => setZenMode(true)}
           title="Zen Mode [H]"
-          aria-label="Modalità Zen"
+          aria-label={t('header.zen')}
           className="hidden min-[900px]:flex p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-white/70 hover:text-white"
         >
           <EyeOff className="w-4 h-4" aria-hidden="true" />
@@ -339,28 +343,31 @@ export function StudioHeader({
           type="button"
           onClick={() => setExportOpen(true)}
           aria-haspopup="dialog"
-          title="Esporta (Ctrl+E)"
+          title={t('header.exportTitle')}
           className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-sky-100 text-black text-xs font-semibold flex items-center gap-1.5"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span className="sr-only min-[700px]:not-sr-only">Esporta</span>
+          <span className="sr-only min-[700px]:not-sr-only">{t('header.export')}</span>
         </button>
+
+        <LanguageSwitcher className="hidden min-[900px]:flex" />
 
         <HeaderOverflowMenu
           triggerId="hdr-menu"
           className="min-[900px]:hidden"
           items={[
-            { id: 'templates', label: 'Template (60)', icon: <LayoutGrid className="w-4 h-4" />, shortcut: 'T', onSelect: () => setTemplatesOpen(true) },
-            { id: 'assets', label: 'Libreria Asset 3D', icon: <Boxes className="w-4 h-4" />, shortcut: 'A', onSelect: () => setAssetLibraryOpen(true) },
+            { id: 'templates', label: t('header.templatesMenu'), icon: <LayoutGrid className="w-4 h-4" />, shortcut: 'T', onSelect: () => setTemplatesOpen(true) },
+            { id: 'assets', label: t('header.assetsMenu'), icon: <Boxes className="w-4 h-4" />, shortcut: 'A', onSelect: () => setAssetLibraryOpen(true) },
             { id: 'copilot', label: 'AI Copilot', icon: <Sparkles className="w-4 h-4" />, onSelect: () => setCopilotOpen(true) },
             { id: 'palette', label: 'Command Palette', icon: <Command className="w-4 h-4" />, shortcut: 'Ctrl+K', onSelect: () => setCommandPaletteOpen(true) },
-            { id: 'undo', label: 'Annulla', icon: <Undo2 className="w-4 h-4" />, disabled: !canUndo, onSelect: onUndo },
-            { id: 'redo', label: 'Ripeti', icon: <Redo2 className="w-4 h-4" />, disabled: !canRedo, onSelect: onRedo },
-            { id: 'split', label: 'Split-View Originale vs ASCII', icon: <Columns2 className="w-4 h-4" />, checked: splitView, onSelect: () => onUpdateConfig({ splitView: !splitView }) },
-            { id: 'telemetry', label: 'Telemetria GPU', icon: <Activity className="w-4 h-4" />, checked: showTelemetry, onSelect: () => setShowTelemetry((v) => !v) },
-            { id: 'rec', label: recording ? `Ferma registrazione (${recordSeconds}s)` : 'Registra (REC)', icon: <Radio className="w-4 h-4" />, onSelect: onToggleRecord },
-            { id: 'save', label: 'Salva progetto .glyph', icon: <Save className="w-4 h-4" />, shortcut: 'Ctrl+S', onSelect: onSaveGlyphProject },
-            { id: 'zen', label: 'Modalità Zen', icon: <EyeOff className="w-4 h-4" />, shortcut: 'H', onSelect: () => setZenMode(true) },
+            { id: 'undo', label: t('header.undo'), icon: <Undo2 className="w-4 h-4" />, disabled: !canUndo, onSelect: onUndo },
+            { id: 'redo', label: t('header.redo'), icon: <Redo2 className="w-4 h-4" />, disabled: !canRedo, onSelect: onRedo },
+            { id: 'split', label: t('header.split'), icon: <Columns2 className="w-4 h-4" />, checked: splitView, onSelect: () => onUpdateConfig({ splitView: !splitView }) },
+            { id: 'telemetry', label: t('header.telemetry'), icon: <Activity className="w-4 h-4" />, checked: showTelemetry, onSelect: () => setShowTelemetry((v) => !v) },
+            { id: 'rec', label: recording ? t('header.stopRec', { seconds: String(recordSeconds) }) : t('header.rec'), icon: <Radio className="w-4 h-4" />, onSelect: onToggleRecord },
+            { id: 'save', label: t('header.save'), icon: <Save className="w-4 h-4" />, shortcut: 'Ctrl+S', onSelect: onSaveGlyphProject },
+            { id: 'language', label: t('lang.switchTo'), icon: <Languages className="w-4 h-4" />, onSelect: () => void setLocale(locale === 'it' ? 'en' : 'it') },
+            { id: 'zen', label: t('header.zen'), icon: <EyeOff className="w-4 h-4" />, shortcut: 'H', onSelect: () => setZenMode(true) },
           ]}
         />
 
@@ -368,8 +375,8 @@ export function StudioHeader({
           <button
             type="button"
             onClick={() => setRightOpen((v) => !v)}
-            aria-label="Pannello destro"
-            title="Mostra/Nascondi pannello destro"
+            aria-label={t('header.rightPanel')}
+            title={t('header.rightPanelTitle')}
             aria-pressed={rightOpen}
             className={`p-1.5 rounded-lg border transition-colors ${
               rightOpen ? 'bg-white/10 border-white/15 text-white' : 'border-white/10 text-white/60 hover:text-white'

@@ -38,6 +38,7 @@ import {
   SceneId,
   StudioConfig,
 } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
 
 interface RightInspectorProps {
   config: StudioConfig;
@@ -69,6 +70,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
   display,
   onChange,
 }) => {
+  const { t } = useI18n();
   const inputId = useId();
   const canReset = defaultValue !== undefined;
   const isModified = canReset && Math.abs(value - defaultValue) > step * 0.25;
@@ -83,7 +85,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
           }}
           title={
             canReset
-              ? `Doppio clic per ripristinare (${defaultValue.toFixed(step < 1 ? 2 : 0)})`
+              ? t('inspector.resetHint', { value: defaultValue.toFixed(step < 1 ? 2 : 0) })
               : undefined
           }
           className={`inline-flex items-center gap-1.5 select-none transition-colors ${
@@ -168,15 +170,8 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ label, hint, badge, checked, onCh
   </button>
 );
 
-const AUDIO_TARGETS: { id: AudioTarget; label: string }[] = [
-  { id: 'none', label: 'Off' },
-  { id: 'intensity', label: 'Ampiezza' },
-  { id: 'bloom', label: 'Unreal Bloom' },
-  { id: 'glitch', label: 'ASCII Glitch' },
-  { id: 'rgbSplit', label: 'RGB Split' },
-  { id: 'scale', label: 'Zoom / Scala' },
-  { id: 'kaleidoscope', label: 'Caleidoscopio' },
-];
+/** Audio routing targets; labels come from the catalogue (`inspector.audioTarget.<id>`). */
+const AUDIO_TARGETS: readonly AudioTarget[] = ['none', 'intensity', 'bloom', 'glitch', 'rgbSplit', 'scale', 'kaleidoscope'];
 
 const MAX_OVERLAY_LAYERS = 5;
 
@@ -208,14 +203,15 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onClearCustomFont,
   onOpenGlslLab,
 }) => {
+  const { t } = useI18n();
   const [tab, setTab] = useState<InspectorTab>('ascii');
   const [expandedLayerId, setExpandedLayerId] = useState<string | null>(null);
   const fontInputRef = useRef<HTMLInputElement | null>(null);
 
   const tabs: { id: InspectorTab; label: string; icon: React.ReactNode }[] = [
-    { id: 'scene', label: 'Scena', icon: <Sliders className="w-3.5 h-3.5" /> },
-    { id: 'ascii', label: 'Stile', icon: <Terminal className="w-3.5 h-3.5" /> },
-    { id: 'color', label: 'Colori', icon: <Palette className="w-3.5 h-3.5" /> },
+    { id: 'scene', label: t('inspector.tabScene'), icon: <Sliders className="w-3.5 h-3.5" /> },
+    { id: 'ascii', label: t('inspector.tabStyle'), icon: <Terminal className="w-3.5 h-3.5" /> },
+    { id: 'color', label: t('inspector.tabColor'), icon: <Palette className="w-3.5 h-3.5" /> },
     { id: 'fx', label: 'VFX', icon: <Sparkles className="w-3.5 h-3.5" /> },
   ];
 
@@ -334,10 +330,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   const activeStyleMeta = RENDER_STYLES.find((st) => st.id === config.renderStyle);
 
   return (
-    <aside aria-label="Ispettore proprietà" className="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
+    <aside aria-label={t('inspector.aside')} className="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
       <div
         role="tablist"
-        aria-label="Sezioni ispettore"
+        aria-label={t('inspector.sections')}
         onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
         className="p-2 border-b border-white/10 grid grid-cols-4 gap-1"
       >
@@ -375,7 +371,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         {tab === 'scene' && (
           <>
             <SliderRow
-              label="Velocità Animazione"
+              label={t('inspector.speed')}
               value={config.speed}
               min={0.1}
               max={2.5}
@@ -385,7 +381,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               onChange={(speed) => onChange({ speed })}
             />
             <SliderRow
-              label="Ampiezza / Intensità"
+              label={t('inspector.amplitude')}
               value={config.intensity}
               min={0.3}
               max={2.0}
@@ -394,7 +390,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               onChange={(intensity) => onChange({ intensity })}
             />
             <SliderRow
-              label="Scala / Zoom 3D"
+              label={t('inspector.scale3d')}
               value={config.scale}
               min={0.5}
               max={2.0}
@@ -403,20 +399,20 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               onChange={(scale) => onChange({ scale })}
             />
             <ToggleRow
-              label="Interazione & Orbita 360°"
-              hint="Trascina sul canvas per ruotare"
+              label={t('inspector.orbit')}
+              hint={t('inspector.orbitHint')}
               checked={config.interactive}
               onChange={(interactive) => onChange({ interactive })}
             />
             <ToggleRow
-              label="Seamless Loop Armonico"
-              hint="Ciclo matematicamente perfetto senza stacchi per GIF/MP4"
+              label={t('inspector.loop')}
+              hint={t('inspector.loopHint')}
               checked={config.seamlessLoop}
               onChange={(seamlessLoop) => onChange({ seamlessLoop })}
             />
             {config.seamlessLoop && (
               <SliderRow
-                label="Durata Ciclo Loop"
+                label={t('inspector.loopDuration')}
                 value={config.loopDuration}
                 min={2}
                 max={16}
@@ -479,8 +475,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               setExpandedLayerId(isExpanded ? null : layer.id)
                             }
                             className="p-0.5 text-white/55 hover:text-white shrink-0"
-                            title={isExpanded ? 'Comprimi controlli' : 'Espandi controlli'}
-                            aria-label={isExpanded ? 'Comprimi controlli' : 'Espandi controlli'}
+                            title={isExpanded ? t('inspector.collapse') : t('inspector.expand')}
+                            aria-label={isExpanded ? t('inspector.collapse') : t('inspector.expand')}
                           >
                             {isExpanded ? (
                               <ChevronDown className="w-3.5 h-3.5" />
@@ -517,8 +513,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             onClick={() =>
                               handleUpdateLayer(layer.id, { enabled: !layer.enabled })
                             }
-                            title={layer.enabled ? 'Nascondi layer' : 'Mostra layer'}
-                            aria-label={layer.enabled ? 'Nascondi layer' : 'Mostra layer'}
+                            title={layer.enabled ? t('inspector.hideLayer') : t('inspector.showLayer')}
+                            aria-label={layer.enabled ? t('inspector.hideLayer') : t('inspector.showLayer')}
                             className={`p-1 rounded-md border transition-colors shrink-0 ${
                               layer.enabled
                                 ? 'bg-sky-500/20 border-sky-400/40 text-sky-200'
@@ -536,9 +532,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           <button
                             type="button"
                             aria-pressed={layer.solo}
-                            aria-label="Solo layer"
+                            aria-label={t('inspector.soloLayer')}
                             onClick={() => handleToggleSolo(layer.id)}
-                            title={layer.solo ? 'Disattiva Solo' : 'Solo questo layer'}
+                            title={layer.solo ? t('inspector.unsolo') : t('inspector.soloThis')}
                             className={`w-5 h-5 rounded-md border font-mono text-[10px] font-bold flex items-center justify-center transition-colors shrink-0 ${
                               layer.solo
                                 ? 'bg-amber-400/30 border-amber-300/70 text-amber-100'
@@ -554,8 +550,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               type="button"
                               disabled={index === 0}
                               onClick={() => handleMoveLayer(index, -1)}
-                              title="Sposta su"
-                              aria-label="Sposta su"
+                              title={t('inspector.moveUp')}
+                              aria-label={t('inspector.moveUp')}
                               className="p-0.5 text-white/55 hover:text-white disabled:opacity-25 leading-none"
                             >
                               <ChevronUp className="w-2.5 h-2.5" />
@@ -564,8 +560,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               type="button"
                               disabled={index === layers.length - 1}
                               onClick={() => handleMoveLayer(index, 1)}
-                              title="Sposta giù"
-                              aria-label="Sposta giù"
+                              title={t('inspector.moveDown')}
+                              aria-label={t('inspector.moveDown')}
                               className="p-0.5 text-white/55 hover:text-white disabled:opacity-25 leading-none"
                             >
                               <ChevronDown className="w-2.5 h-2.5" />
@@ -576,8 +572,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           <button
                             type="button"
                             onClick={() => handleDeleteLayer(layer.id)}
-                            title="Elimina layer"
-                            aria-label="Elimina layer"
+                            title={t('inspector.deleteLayer')}
+                            aria-label={t('inspector.deleteLayer')}
                             className="p-1 rounded-md text-glyph-muted hover:text-red-300 hover:bg-red-500/15 transition-colors shrink-0"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -592,7 +588,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                                 htmlFor={`layer-src-${layer.id}`}
                                 className="text-[10px] font-mono text-white/60"
                               >
-                                Sorgente Layer {index + 1}
+                                {t('inspector.layerSourceN', { n: index + 1 })}
                               </label>
                               <select
                                 id={`layer-src-${layer.id}`}
@@ -650,7 +646,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                             </div>
 
                             <SliderRow
-                              label="Opacità"
+                              label={t('inspector.opacity')}
                               value={layer.opacity}
                               min={0.05}
                               max={1}
@@ -662,7 +658,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               }
                             />
                             <SliderRow
-                              label="Scala"
+                              label={t('inspector.scale')}
                               value={layer.scale}
                               min={0.4}
                               max={2.5}
@@ -672,7 +668,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                               onChange={(scale) => handleUpdateLayer(layer.id, { scale })}
                             />
                             <SliderRow
-                              label="Velocità"
+                              label={t('inspector.speedShort')}
                               value={layer.speed}
                               min={0.1}
                               max={3.0}
@@ -693,8 +689,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               {layers.length === 0 && (
                 <>
                   <ToggleRow
-                    label="Attiva Layer Overlay (2ª Sorgente)"
-                    hint="Modalità rapida 2-layer · compatibile con template v4"
+                    label={t('inspector.overlayEnable')}
+                    hint={t('inspector.overlayHint')}
                     checked={config.overlay.enabled}
                     onChange={(enabled) =>
                       onChange({ overlay: { ...config.overlay, enabled } })
@@ -708,7 +704,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         className="w-full py-1.5 px-2.5 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-[10px] font-mono text-purple-100 flex items-center justify-center gap-1.5 transition-colors"
                       >
                         <Layers className="w-3 h-3 text-purple-300" />
-                        <span>+ Converti in N-Layer Stack</span>
+                        <span>{t('inspector.convertStack')}</span>
                       </button>
 
                       <div className="space-y-1">
@@ -716,7 +712,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           htmlFor="overlay-src"
                           className="text-[10px] font-mono text-white/60"
                         >
-                          Sorgente Layer 2
+                          {t('inspector.layer2Source')}
                         </label>
                         <select
                           id="overlay-src"
@@ -765,7 +761,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         </div>
                       </div>
                       <SliderRow
-                        label="Opacità Layer 2"
+                        label={t('inspector.layer2Opacity')}
                         value={config.overlay.opacity}
                         min={0.05}
                         max={1}
@@ -777,7 +773,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         }
                       />
                       <SliderRow
-                        label="Scala Layer 2"
+                        label={t('inspector.layer2Scale')}
                         value={config.overlay.scale}
                         min={0.4}
                         max={2.4}
@@ -789,7 +785,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         }
                       />
                       <SliderRow
-                        label="Velocità Layer 2"
+                        label={t('inspector.layer2Speed')}
                         value={config.overlay.speed}
                         min={0.1}
                         max={2.5}
@@ -815,8 +811,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 <Plus className="w-3.5 h-3.5 text-sky-300" />
                 <span>
                   {layers.length >= MAX_OVERLAY_LAYERS
-                    ? `Limite raggiunto (${MAX_OVERLAY_LAYERS}/${MAX_OVERLAY_LAYERS} Layer)`
-                    : `+ Aggiungi Layer (max ${MAX_OVERLAY_LAYERS})`}
+                    ? t('inspector.layerLimit', { max: MAX_OVERLAY_LAYERS })
+                    : t('inspector.addLayer', { max: MAX_OVERLAY_LAYERS })}
                 </span>
               </button>
 
@@ -829,8 +825,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   <Code2 className="w-3.5 h-3.5 text-purple-300" />
                   <span>
                     {config.customShader.enabled
-                      ? 'GLSL Shader Attivo · Modifica'
-                      : 'Apri Live GLSL / Shadertoy Lab'}
+                      ? t('inspector.glslActive')
+                      : t('inspector.openGlsl')}
                   </span>
                 </button>
               )}
@@ -839,7 +835,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             {/* No-Code Geometry Modifiers */}
             <div className="pt-3 border-t border-white/10 space-y-3">
               <div className="font-mono text-[10px] uppercase tracking-wider text-sky-300">
-                Modificatori No-Code
+                {t('inspector.modifiers')}
               </div>
               <SliderRow
                 label="Wave Warp"
@@ -852,7 +848,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 onChange={(waveWarp) => onChange({ waveWarp })}
               />
               <SliderRow
-                label="Caleidoscopio"
+                label={t('inspector.kaleidoscope')}
                 value={config.kaleidoscope}
                 min={0}
                 max={10}
@@ -862,7 +858,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 onChange={(kaleidoscope) => onChange({ kaleidoscope })}
               />
               <SliderRow
-                label="Torsione / Twist"
+                label={t('inspector.twist')}
                 value={config.twist}
                 min={-2}
                 max={2}
@@ -881,7 +877,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       : 'bg-white/[0.03] border-white/10 text-white/60'
                   }`}
                 >
-                  Specchio X
+                  {t('inspector.mirrorX')}
                 </button>
                 <button
                   type="button"
@@ -893,7 +889,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       : 'bg-white/[0.03] border-white/10 text-white/60'
                   }`}
                 >
-                  Specchio Y
+                  {t('inspector.mirrorY')}
                 </button>
               </div>
             </div>
@@ -904,7 +900,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 Audio FFT Routing Matrix
               </div>
               <SliderRow
-                label="Sensibilità Audio"
+                label={t('inspector.audioSensitivity')}
                 value={config.audioGain}
                 min={0.3}
                 max={3.0}
@@ -917,7 +913,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 <div key={band} className="flex items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono uppercase text-white/65">{band}</span>
                   <select
-                    aria-label={`Destinazione audio ${band}`}
+                    aria-label={t('inspector.audioDestination', { band })}
                     value={config.audioRouting[band]}
                     onChange={(e) =>
                       onChange({
@@ -929,9 +925,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     }
                     className="bg-black border border-white/15 rounded-lg px-2 py-1 text-[11px] font-mono text-sky-200 focus:outline-none"
                   >
-                    {AUDIO_TARGETS.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.label}
+                    {AUDIO_TARGETS.map((target) => (
+                      <option key={target} value={target}>
+                        {t(`inspector.audioTarget.${target}`)}
                       </option>
                     ))}
                   </select>
@@ -946,8 +942,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             {/* v4.0 Multi-Style Engine Selector */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-white/75 font-medium">Motore Stile GPU</span>
-                <span className="font-mono text-[9px] text-sky-300">5 STILI</span>
+                <span className="text-white/75 font-medium">{t('inspector.styleEngine')}</span>
+                <span className="font-mono text-[9px] text-sky-300">{t('inspector.fiveStyles')}</span>
               </div>
               <div className="grid grid-cols-1 gap-1.5">
                 {RENDER_STYLES.map((st) => {
@@ -982,7 +978,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             </div>
 
             <SliderRow
-              label="Dimensione Cella / Glifo"
+              label={t('inspector.cellSize')}
               value={config.cellSize}
               min={6}
               max={18}
@@ -995,8 +991,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             {!isAsciiStyle && (
               <div className="px-2.5 py-2 rounded-xl bg-amber-500/[0.07] border border-amber-400/25 text-[10px] text-amber-100/85 flex items-center justify-between gap-2">
                 <span className="leading-snug">
-                  Modalità <strong className="font-mono">{activeStyleMeta?.name}</strong> attiva:
-                  Font, Ramp e Sobel Edge si applicano solo ad ASCII HD 64.
+                  {t('inspector.nonAsciiBefore')} <strong className="font-mono">{activeStyleMeta?.name}</strong>{' '}
+                  {t('inspector.nonAsciiAfter')}
                 </span>
                 <button
                   type="button"
@@ -1018,10 +1014,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] gap-1.5">
                   <span className="text-white/70 flex items-center gap-1.5 min-w-0">
-                    <span className="truncate">Font Tipografico ASCII</span>
+                    <span className="truncate">{t('inspector.font')}</span>
                     {!isAsciiStyle && (
                       <span className="px-1 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 font-mono text-[8px] uppercase text-amber-200 shrink-0">
-                        Solo ASCII
+                        {t('inspector.asciiOnly')}
                       </span>
                     )}
                   </span>
@@ -1032,7 +1028,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       className="text-[10px] font-mono text-purple-300 hover:text-white flex items-center gap-0.5 shrink-0"
                     >
                       <X className="w-3 h-3" />
-                      <span>Reset Custom</span>
+                      <span>{t('inspector.resetCustom')}</span>
                     </button>
                   )}
                 </div>
@@ -1078,8 +1074,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       <Upload className="w-3.5 h-3.5 text-purple-300" />
                       <span className="truncate">
                         {config.customFontName
-                          ? `Custom: ${config.customFontName}`
-                          : 'Carica Font (.ttf / .otf / .woff2)'}
+                          ? t('inspector.customFont', { name: config.customFontName })
+                          : t('inspector.loadFont')}
                       </span>
                     </button>
                   </div>
@@ -1089,10 +1085,10 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] gap-1.5">
                   <span className="text-white/70 flex items-center gap-1.5 min-w-0">
-                    <span className="truncate">Set Caratteri (64 Livelli)</span>
+                    <span className="truncate">{t('inspector.charset')}</span>
                     {!isAsciiStyle && (
                       <span className="px-1 py-0.5 rounded bg-amber-500/15 border border-amber-400/30 font-mono text-[8px] uppercase text-amber-200 shrink-0">
-                        Solo ASCII
+                        {t('inspector.asciiOnly')}
                       </span>
                     )}
                   </span>
@@ -1133,19 +1129,19 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                         : 'bg-white/[0.03] border-white/10 text-white/65 hover:text-white'
                     }`}
                   >
-                    <div className="text-[11px] font-medium">Stringa Personalizzata (Custom)</div>
+                    <div className="text-[11px] font-medium">{t('inspector.customRamp')}</div>
                     <div className="font-mono text-[9px] text-purple-300/80 truncate mt-0.5">
-                      Usa qualsiasi lettera, numero o simbolo...
+                      {t('inspector.customRampHint')}
                     </div>
                   </button>
                 </div>
 
                 {config.rampId === 'custom' && (
-                  <input aria-label="Rampa di caratteri personalizzata"
+                  <input aria-label={t('inspector.customRampLabel')}
                     type="text"
                     value={config.customRamp}
                     onChange={(e) => onChange({ customRamp: e.target.value })}
-                    placeholder="Da scuro a chiaro:  .:-=+*0123ABC#@"
+                    placeholder={t('inspector.customRampPlaceholder')}
                     className="w-full px-2.5 py-1.5 rounded-lg bg-black border border-purple-400/40 font-mono text-xs text-white focus:outline-none"
                   />
                 )}
@@ -1160,14 +1156,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               >
                 <ToggleRow
                   label="Sobel Edge Detection"
-                  hint="Contorni direzionali | - / \ (stile Acerola)"
-                  badge={!isAsciiStyle ? 'Solo ASCII' : undefined}
+                  hint={t('inspector.sobelHint')}
+                  badge={!isAsciiStyle ? t('inspector.asciiOnly') : undefined}
                   checked={config.edgeDetection}
                   onChange={(edgeDetection) => onChange({ edgeDetection })}
                 />
                 {config.edgeDetection && (
                   <SliderRow
-                    label="Soglia Contorni"
+                    label={t('inspector.edgeThreshold')}
                     value={config.edgeThreshold}
                     min={0.08}
                     max={0.65}
@@ -1179,12 +1175,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               </div>
               <ToggleRow
                 label="ANSI Dual-Color BG"
-                hint="Sfondo cella colorato stile terminale ANSI"
+                hint={t('inspector.ansiHint')}
                 checked={config.ansiBg}
                 onChange={(ansiBg) => onChange({ ansiBg })}
               />
               <SliderRow
-                label="Anti-Flicker Temporale"
+                label={t('inspector.antiFlicker')}
                 value={config.temporalSmooth}
                 min={0}
                 max={0.85}
@@ -1202,8 +1198,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                   label="Bayer Dithering 4x4"
                   hint={
                     config.renderStyle === 'atkinson'
-                      ? 'Atkinson usa già il proprio retino ordinato'
-                      : 'Retino ordinato editoriale hi-tech'
+                      ? t('inspector.ditherAtkinson')
+                      : t('inspector.ditherHint')
                   }
                   badge={config.renderStyle === 'atkinson' ? 'Auto' : undefined}
                   checked={config.dithering}
@@ -1211,7 +1207,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 />
               </div>
               <ToggleRow
-                label="Inverti Luminanza"
+                label={t('inspector.invert')}
                 checked={config.invert}
                 onChange={(invert) => onChange({ invert })}
               />
@@ -1244,12 +1240,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     : 'text-white/55 hover:text-white'
                 }`}
               >
-                Colore Originale
+                {t('inspector.originalColor')}
               </button>
             </div>
 
             <div className="space-y-2">
-              <div className="text-[11px] text-white/70">Palette Curate</div>
+              <div className="text-[11px] text-white/70">{t('inspector.palettes')}</div>
               <div className="space-y-1.5">
                 {PALETTE_PRESETS.map((p) => {
                   const active = config.paletteId === p.id && config.colorMode === 'palette';
@@ -1288,9 +1284,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             </div>
 
             <div className="space-y-2 pt-2 border-t border-white/10">
-              <div className="text-[11px] text-white/70">Stop Colore Custom</div>
+              <div className="text-[11px] text-white/70">{t('inspector.customStops')}</div>
               <div className="grid grid-cols-4 gap-2">
-                {(['Ombra', 'Medio 1', 'Medio 2', 'Luce'] as const).map((label, idx) => (
+                {([t('inspector.stopShadow'), t('inspector.stopMid1'), t('inspector.stopMid2'), t('inspector.stopLight')] as const).map((label, idx) => (
                   <label
                     key={label}
                     className="flex flex-col items-center gap-1.5 p-2 rounded-xl bg-white/[0.03] border border-white/10 cursor-pointer hover:border-sky-400/40"
@@ -1309,7 +1305,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
             <div className="space-y-4 pt-2 border-t border-white/10">
               <SliderRow
-                label="Contrasto"
+                label={t('inspector.contrast')}
                 value={config.contrast}
                 min={0.6}
                 max={2.0}
@@ -1318,7 +1314,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 onChange={(contrast) => onChange({ contrast })}
               />
               <SliderRow
-                label="Luminosità"
+                label={t('inspector.brightness')}
                 value={config.brightness}
                 min={-0.3}
                 max={0.4}
@@ -1408,7 +1404,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 onChange={(scanlines) => onChange({ scanlines })}
               />
               <SliderRow
-                label="Vignetta"
+                label={t('inspector.vignette')}
                 value={config.vignette}
                 min={0}
                 max={0.8}
@@ -1418,14 +1414,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 onChange={(vignette) => onChange({ vignette })}
               />
               <ToggleRow
-                label="Split-View (Originale / ASCII)"
-                hint="Confronta 3D/video grezzo vs ASCII"
+                label={t('inspector.splitView')}
+                hint={t('inspector.splitHint')}
                 checked={config.splitView}
                 onChange={(splitView) => onChange({ splitView })}
               />
               {config.splitView && (
                 <SliderRow
-                  label="Posizione Divisore"
+                  label={t('inspector.splitPosition')}
                   value={config.splitPos}
                   min={0.05}
                   max={0.95}
@@ -1448,7 +1444,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
           className="w-full py-2 px-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-35 border border-white/10 text-xs font-mono text-white/75 flex items-center justify-center gap-2 transition-colors"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          <span>Ripristina Default</span>
+          <span>{t('inspector.resetDefault')}</span>
         </button>
       </div>
     </aside>

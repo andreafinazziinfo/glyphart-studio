@@ -78,9 +78,12 @@ import {
   frameToAnsi24Bit,
 } from './utils/ansiAndZipExporter';
 import { exportAnimatedGif, exportOfflineMp4, exportOfflineWebmAlpha } from './utils/broadcastExporter';
-import { ENCODER_LOAD_ERROR_IT } from './utils/exportCodecs';
+import { EncoderLoadError } from './utils/exportCodecs';
 import type { ExportFrameOptions } from './utils/transparentExport';
 import { logger } from './utils/logger';
+import { formatDate, t, useI18n } from './i18n/i18n';
+import { dataText } from './i18n/dataText';
+import { LOCALE_NATIVE_NAMES } from './components/LanguageSwitcher';
 import { runAsync } from './utils/asyncHandler';
 import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './utils/configValidation';
 import {
@@ -220,6 +223,9 @@ export default function App() {
   const [glslError, setGlslError] = useState<{ error: string; line: number | null } | null>(null);
   const audioFileRef = useRef<File | null>(null);
 
+  // Re-render on a language switch (ADR-014); handlers call the module-level `t` at call time.
+  const { locale, setLocale } = useI18n();
+
   // Toast slice: stable function, the banner subscribes on its own (<ToastViewport />).
   const showToast = stores.toast.show;
 
@@ -228,7 +234,7 @@ export default function App() {
     (job: () => Promise<void>) => {
       void job().catch((err: unknown) => {
         log.error('Frame export failed', err);
-        showToast('Esportazione non riuscita: motore 3D non disponibile. Riprova.', 6000, 'error');
+        showToast(t('app.exportNo3d'), 6000, 'error');
       });
     },
     [showToast]
@@ -416,7 +422,7 @@ export default function App() {
   const handleSaveGlyphProject = useCallback(() => {
     const project = buildCurrentGlyphProject();
     downloadGlyphProject(project, project.name);
-    showToast('Progetto .glyph salvato (Scene + Timeline + 3D + Paint + Nodi)');
+    showToast(t('app.glyphSaved'));
   }, [buildCurrentGlyphProject, showToast]);
 
   const handleLoadGlyphRaw = useCallback(
@@ -446,15 +452,15 @@ export default function App() {
       if (proj.config.customShader.enabled && proj.config.customShader.code) {
         const res = engineRef.current?.compileCustomShader(proj.config.customShader.code);
         if (res && !res.ok) {
-          setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
+          setGlslError({ error: res.error ?? t('app.glslError'), line: res.line });
         } else {
           setGlslError(null);
         }
       }
       showToast(
         result.isLegacyConfig
-          ? 'Preset JSON caricato!'
-          : `Progetto "${proj.name}" caricato (.glyph v${proj.version})`
+          ? t('app.presetLoaded')
+          : t('app.projectLoaded', { name: proj.name, version: String(proj.version) })
       );
       return null;
     },
@@ -471,13 +477,13 @@ export default function App() {
     async (file: File): Promise<string | null> => {
       try {
         if (file.size > LIMITS.MAX_GLYPH_BYTES) {
-          return `File troppo grande (max ${Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024)} MB).`;
+          return t('app.fileTooLarge', { mb: Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024) });
         }
         const text = await file.text();
         return handleLoadGlyphRaw(text);
       } catch (err) {
         log.warn('Reading .glyph file failed', err);
-        return 'Impossibile leggere il file selezionato.';
+        return t('app.fileUnreadable');
       }
     },
     [handleLoadGlyphRaw]
@@ -664,8 +670,8 @@ export default function App() {
       updateConfig({ scene: 'media_upload' });
     } catch (err) {
       log.warn('Webcam start failed', err);
-      media.setMediaLabel('Webcam non disponibile');
-      showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000, 'error');
+      media.setMediaLabel(t('app.webcamUnavailable'));
+      showToast(t('app.webcamUnavailableToast'), 6000, 'error');
     }
   }, [stores, media, stopMediaStreams, updateConfig, showToast]);
 
@@ -679,8 +685,8 @@ export default function App() {
         updateConfig({ scene: 'model_3d' });
       } catch (err) {
         log.error('3D model load failed', file.name, err);
-        scene.setModelLabel('Errore caricamento 3D');
-        showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000, 'error');
+        scene.setModelLabel(t('app.model3dLabelError'));
+        showToast(t('app.model3dFailed', { name: file.name }), 6000, 'error');
       }
     },
     [updateConfig, showToast, scene]
@@ -708,7 +714,7 @@ export default function App() {
       audio.started('mic', ae.label);
       updateConfig({ audioReactive: true }, false);
     } else {
-      audio.setLabel('Microfono non disponibile');
+      audio.setLabel(t('app.micUnavailable'));
       showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'mic'), 6000);
     }
   }, [stores, audio, updateConfig, showToast]);
@@ -747,7 +753,7 @@ export default function App() {
         customShader: { ...latestConfig().customShader, enabled: false },
       });
       setAssetLibraryOpen(false);
-      showToast(`Scultura 3D "${name}" caricata nello Studio!`);
+      showToast(t('app.sculptureLoaded', { name }));
     },
     [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
@@ -777,7 +783,7 @@ export default function App() {
       });
       setGizmoMode('translate');
       setAssetLibraryOpen(false);
-      showToast(`SVG "${name}" estruso in 3D con PBR & Auto-Spin!`);
+      showToast(t('app.svgExtruded', { name }));
     },
     [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode, scene]
   );
@@ -787,14 +793,14 @@ export default function App() {
       try {
         const text = await file.text();
         if (!text.includes('<svg')) {
-          showToast('File SVG non valido', undefined, 'error');
+          showToast(t('app.svgInvalid'), undefined, 'error');
           return;
         }
         const label = file.name.replace(/\.svg$/i, '');
         handleAddSvg3D(label, text, latestConfig().colors[1] || '#38bdf8');
       } catch (err) {
         log.warn('SVG file read failed', file.name, err);
-        showToast('Errore nella lettura del file .svg', undefined, 'error');
+        showToast(t('app.svgReadError'), undefined, 'error');
       }
     },
     [latestConfig, handleAddSvg3D, showToast]
@@ -811,7 +817,7 @@ export default function App() {
         customShader: { ...latestConfig().customShader, enabled: false },
       });
       setAssetLibraryOpen(false);
-      showToast(`Modello CC0 "${res.name}" caricato!`);
+      showToast(t('app.cc0Loaded', { name: res.name }));
     },
     [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
@@ -924,7 +930,7 @@ export default function App() {
       midi.onLearnComplete = (mapping) => {
         midiState.setLearningTarget(null);
         midiState.setMappings(midi.getMappings());
-        showToast(`MIDI mappato: CC${mapping.cc} → ${mapping.target}`);
+        showToast(t('app.midiMapped', { cc: String(mapping.cc), target: mapping.target }));
       };
       midi.onDevicesChange = (inputs) => midiState.setInputs(inputs);
       midiEngineRef.current = midi;
@@ -935,11 +941,11 @@ export default function App() {
       midiState.setInputs(res.inputs);
       showToast(
         res.inputs.length > 0
-          ? `WebMIDI connesso (${res.inputs.length} controller)`
-          : 'WebMIDI attivo (collega un controller USB/MIDI)'
+          ? t('app.midiConnected', { count: res.inputs.length })
+          : t('app.midiActive')
       );
     } else {
-      showToast(res.error ?? 'WebMIDI non supportato da questo browser');
+      showToast(res.error ?? t('app.midiUnsupported'));
     }
   }, [updateConfig, setConfig, showToast, midiState]);
 
@@ -950,7 +956,7 @@ export default function App() {
       const [min, max] = MIDI_RANGES[target];
       midi.startLearn(target, min, max);
       midiState.setLearningTarget(target);
-      showToast(`MIDI Learn: muovi un knob/fader per mappare "${target}"`);
+      showToast(t('app.midiLearn', { target }));
     },
     [MIDI_RANGES, showToast, midiState]
   );
@@ -978,7 +984,7 @@ export default function App() {
       download: downloadBlob,
     });
     if (result === 'failed') {
-      showToast('Registrazione non avviata: il browser non supporta MediaRecorder o il canvas non è disponibile.', 6000);
+      showToast(t('app.recordFailed'), 6000);
     }
   }, [stores, config.scene, showToast]);
 
@@ -1055,7 +1061,7 @@ export default function App() {
   // noticed even if the modal is closed while the chunk downloads (TD-029). The error still propagates.
   const toastEncoderLoadError = useCallback(
     (err: unknown) => {
-      if (err instanceof Error && err.message === ENCODER_LOAD_ERROR_IT) showToast(ENCODER_LOAD_ERROR_IT, 6000, 'error');
+      if (err instanceof EncoderLoadError) showToast(err.message, 6000, 'error');
     },
     [showToast]
   );
@@ -1236,7 +1242,7 @@ export default function App() {
         onProgress?.(0);
         for (let i = 0; i < totalFrames; i++) {
           if (signal?.aborted) {
-            const abortErr = new Error('Esportazione annullata');
+            const abortErr = new Error('Export cancelled');
             abortErr.name = 'AbortError';
             throw abortErr;
           }
@@ -1267,10 +1273,10 @@ export default function App() {
       try {
         const familyName = await loadCustomFontFile(file);
         updateConfig({ customFontName: familyName });
-        showToast(`Font custom "${file.name}" caricato nell'atlante GPU!`);
+        showToast(t('app.fontLoaded', { name: file.name }));
       } catch (err) {
         log.error('Custom font load failed', file.name, err);
-        showToast(`Errore nel caricamento del font "${file.name}"`, undefined, 'error');
+        showToast(t('app.fontError', { name: file.name }), undefined, 'error');
       }
     },
     [updateConfig, showToast]
@@ -1282,22 +1288,22 @@ export default function App() {
       const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
       if (ext === 'glyph' || ext === 'json') {
         const err = await handleLoadGlyphFile(file);
-        if (err) showToast(`Errore progetto: ${err}`);
+        if (err) showToast(t('app.projectError', { error: err }));
       } else if (ext === 'svg') {
         await handleUploadSvgFile(file);
       } else if (['ttf', 'otf', 'woff', 'woff2'].includes(ext)) {
         await handleUploadCustomFont(file);
       } else if (['glb', 'gltf', 'vrm', 'obj'].includes(ext)) {
         await handleModelFile(file);
-        showToast(`Modello 3D "${file.name}" caricato!`);
+        showToast(t('app.modelLoaded', { name: file.name }));
       } else if (file.type.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'flac'].includes(ext)) {
         await handleAudioFile(file);
-        showToast(`Audio FFT "${file.name}" attivo!`);
+        showToast(t('app.audioActive', { name: file.name }));
       } else if (file.type.startsWith('image/') || file.type.startsWith('video/')) {
         handleMediaFile(file);
-        showToast(`Media "${file.name}" caricato nel motore GPU!`);
+        showToast(t('app.mediaLoaded', { name: file.name }));
       } else {
-        showToast(`Formato non supportato: .${ext || 'file'}`);
+        showToast(t('app.unsupportedFormat', { ext: ext || 'file' }));
       }
     },
     [
@@ -1319,7 +1325,7 @@ export default function App() {
     if (res.ok) {
       setGlslError(null);
     } else {
-      setGlslError({ error: res.error ?? 'Errore di compilazione GLSL', line: res.line });
+      setGlslError({ error: res.error ?? t('app.glslCompileError'), line: res.line });
     }
   }, []);
 
@@ -1328,7 +1334,7 @@ export default function App() {
     if (!pendingShaderCode) return;
     const res = engineRef.current?.compileCustomShader(pendingShaderCode);
     if (res && !res.ok) {
-      setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
+      setGlslError({ error: res.error ?? t('app.glslError'), line: res.line });
     } else {
       setGlslError(null);
       updateConfig({
@@ -1352,13 +1358,13 @@ export default function App() {
       if (next.customShader.enabled && next.customShader.code) {
         const res = engineRef.current?.compileCustomShader(next.customShader.code);
         if (res && !res.ok) {
-          setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
+          setGlslError({ error: res.error ?? t('app.glslError'), line: res.line });
         } else {
           setGlslError(null);
         }
       }
       setTemplatesOpen(false);
-      showToast(`Template "${tpl.name}" applicato!`);
+      showToast(t('app.templateApplied', { name: tpl.name }));
     },
     [updateConfig, showToast, setTemplatesOpen, timeline, scene]
   );
@@ -1368,7 +1374,7 @@ export default function App() {
     setActiveTemplateId(null);
     updateConfig(DEFAULT_CONFIG);
     engineRef.current?.resetOrbit();
-    showToast('Configurazione ripristinata al default');
+    showToast(t('app.configReset'));
   }, [updateConfig, showToast, timeline]);
 
   // Command Palette (Cmd+K) Actions
@@ -1378,8 +1384,8 @@ export default function App() {
       {
         id: 'ws_studio',
         label: '3D Studio',
-        subtitle: 'Viewport principale + Inspector & Timeline',
-        category: 'Workspace',
+        subtitle: t('palette.wsStudioSub'),
+        category: 'workspace',
         shortcut: '1',
         active: workspaceMode === 'studio',
         onSelect: () => switchWorkspace('studio'),
@@ -1387,8 +1393,8 @@ export default function App() {
       {
         id: 'ws_nodes',
         label: 'Visual Node Graph',
-        subtitle: 'Editor visuale pipeline a nodi & LFO modulari',
-        category: 'Workspace',
+        subtitle: t('palette.wsNodesSub'),
+        category: 'workspace',
         shortcut: '2',
         active: workspaceMode === 'nodes',
         onSelect: () => switchWorkspace('nodes'),
@@ -1396,8 +1402,8 @@ export default function App() {
       {
         id: 'ws_paint',
         label: 'ASCII Paint Pro',
-        subtitle: 'Disegno Multi-Layer FG+BG, Smart Box-Draw & GIF/Spritesheet',
-        category: 'Workspace',
+        subtitle: t('palette.wsPaintSub'),
+        category: 'workspace',
         shortcut: '3',
         active: workspaceMode === 'paint',
         onSelect: () => switchWorkspace('paint'),
@@ -1405,8 +1411,8 @@ export default function App() {
       {
         id: 'ws_glsl',
         label: 'Live GLSL / Shadertoy Lab',
-        subtitle: 'Syntax Highlighting, @slider live, u_audio & hot-reload',
-        category: 'Workspace',
+        subtitle: t('palette.wsGlslSub'),
+        category: 'workspace',
         shortcut: '4',
         active: workspaceMode === 'glsl',
         onSelect: () => switchWorkspace('glsl'),
@@ -1414,61 +1420,61 @@ export default function App() {
       // Project & Quick Actions
       {
         id: 'proj_assets',
-        label: 'Apri Libreria Asset 3D & SVG (Animali, Oggetti, CC0)',
-        subtitle: '16 Sculture 3D offline + 16 SVG → 3D + 12 Modelli .GLB CC0',
-        category: 'Progetto',
+        label: t('palette.openAssets'),
+        subtitle: t('palette.openAssetsSub'),
+        category: 'project',
         shortcut: 'A',
         keywords: 'animals wolf dragon skull svg 3d glb cc0 objects library',
         onSelect: () => setAssetLibraryOpen(true),
       },
       {
         id: 'proj_templates',
-        label: 'Apri Galleria 60 Template (Preview Live)',
-        subtitle: 'Esplora e remixa 60 preset pronti in 8 categorie',
-        category: 'Progetto',
+        label: t('palette.openTemplates'),
+        subtitle: t('palette.openTemplatesSub'),
+        category: 'project',
         shortcut: 'T',
         keywords: 'presets gallery remix templates',
         onSelect: () => setTemplatesOpen(true),
       },
       {
         id: 'proj_save',
-        label: 'Salva Progetto Completo (.glyph)',
-        subtitle: 'Esporta Scene + Timeline + 3D + Paint + Nodi',
-        category: 'Progetto',
+        label: t('palette.save'),
+        subtitle: t('palette.saveSub'),
+        category: 'project',
         shortcut: '⌘S',
         keywords: 'save export project file backup',
         onSelect: handleSaveGlyphProject,
       },
       {
         id: 'proj_export',
-        label: 'Apri Broadcast Export Center',
-        subtitle: 'MP4 con Audio Mux, GIF, PNG ZIP, ANSI .ans/.sh, <glyph-embed>, React',
-        category: 'Progetto',
+        label: t('palette.export'),
+        subtitle: t('palette.exportSub'),
+        category: 'project',
         shortcut: '⌘E',
         keywords: 'mp4 gif zip ansi html react embed',
         onSelect: () => setExportOpen(true),
       },
       {
         id: 'fx_split',
-        label: config.splitView ? 'Disattiva Split-View' : 'Attiva Split-View Originale vs GPU',
-        subtitle: 'Confronto in tempo reale prima/dopo',
-        category: 'VFX & Azioni',
+        label: config.splitView ? t('palette.splitOff') : t('palette.splitOn'),
+        subtitle: t('palette.splitSub'),
+        category: 'vfx',
         active: config.splitView,
         onSelect: () => updateConfig({ splitView: !latestConfig().splitView }),
       },
       {
         id: 'fx_loop',
-        label: config.seamlessLoop ? 'Disattiva Seamless Loop' : 'Attiva Seamless Loop Armonico',
-        subtitle: `Ciclo perfetto senza stacchi (${config.loopDuration}s)`,
-        category: 'VFX & Azioni',
+        label: config.seamlessLoop ? t('palette.loopOff') : t('palette.loopOn'),
+        subtitle: t('palette.loopSub', { seconds: config.loopDuration }),
+        category: 'vfx',
         active: config.seamlessLoop,
         onSelect: () => updateConfig({ seamlessLoop: !latestConfig().seamlessLoop }),
       },
       {
         id: 'fx_overlay',
-        label: config.overlay.enabled ? 'Disattiva Multi-Layer Overlay' : 'Attiva Multi-Layer Compositor',
+        label: config.overlay.enabled ? t('palette.overlayOff') : t('palette.overlayOn'),
         subtitle: `Layer 2: ${config.overlay.scene} (${config.overlay.blendMode})`,
-        category: 'VFX & Azioni',
+        category: 'vfx',
         active: config.overlay.enabled,
         onSelect: () => {
           const { overlay } = latestConfig();
@@ -1477,54 +1483,54 @@ export default function App() {
       },
       {
         id: 'fx_zen',
-        label: zenMode ? 'Esci da Zen Mode' : 'Attiva Zen Mode (Schermo Pulito)',
-        subtitle: 'Nascondi tutti i pannelli UI',
-        category: 'VFX & Azioni',
+        label: zenMode ? t('palette.zenOff') : t('palette.zenOn'),
+        subtitle: t('palette.zenSub'),
+        category: 'vfx',
         shortcut: 'H',
         active: zenMode,
         onSelect: () => setZenMode((z) => !z),
       },
       {
         id: 'fx_telemetry',
-        label: showTelemetry ? 'Nascondi GPU Telemetry HUD' : 'Mostra GPU Telemetry HUD',
+        label: showTelemetry ? t('palette.telemetryOff') : t('palette.telemetryOn'),
         subtitle: (() => {
-          const t = paletteTelemetry ?? stores.telemetry.store.getState().telemetry;
-          return `${t.fps} FPS · ${t.passes} pass GPU · ${t.vramMb.toFixed(1)} MB`;
+          const tel = paletteTelemetry ?? stores.telemetry.store.getState().telemetry;
+          return t('palette.telemetrySub', { fps: tel.fps, passes: tel.passes, mb: tel.vramMb.toFixed(1) });
         })(),
-        category: 'VFX & Azioni',
+        category: 'vfx',
         active: showTelemetry,
         onSelect: () => setShowTelemetry((v) => !v),
       },
       {
         id: 'fx_undo',
-        label: 'Annulla (Undo)',
-        subtitle: `${historyPastCount} passi disponibili`,
-        category: 'VFX & Azioni',
+        label: t('palette.undo'),
+        subtitle: t('palette.steps', { count: historyPastCount }),
+        category: 'vfx',
         shortcut: '⌘Z',
         onSelect: handleUndo,
       },
       {
         id: 'fx_redo',
-        label: 'Ripeti (Redo)',
-        subtitle: `${historyFutureCount} passi disponibili`,
-        category: 'VFX & Azioni',
+        label: t('palette.redo'),
+        subtitle: t('palette.steps', { count: historyFutureCount }),
+        category: 'vfx',
         shortcut: '⌘⇧Z',
         onSelect: handleRedo,
       },
       {
         id: 'fx_reset',
-        label: 'Ripristina Configurazione Default',
-        subtitle: 'Reset completo parametri e camera',
-        category: 'VFX & Azioni',
+        label: t('palette.reset'),
+        subtitle: t('palette.resetSub'),
+        category: 'vfx',
         onSelect: handleResetAll,
       },
     ];
 
     const styleActions: CommandPaletteAction[] = RENDER_STYLES.map((st) => ({
       id: `style_${st.id}`,
-      label: `Stile: ${st.name}`,
-      subtitle: st.desc,
-      category: 'Stile GPU',
+      label: t('palette.style', { name: st.name }),
+      subtitle: dataText('renderStyle', st.id, 'desc', st.desc, locale),
+      category: 'style',
       keywords: `${st.tag} render style`,
       active: config.renderStyle === st.id,
       onSelect: () => updateConfig({ renderStyle: st.id }),
@@ -1532,9 +1538,9 @@ export default function App() {
 
     const sceneActions: CommandPaletteAction[] = SCENES.map((sc) => ({
       id: `scene_${sc.id}`,
-      label: `Scena: ${sc.name}`,
-      subtitle: sc.description,
-      category: 'Scena',
+      label: t('palette.scene', { name: sc.name }),
+      subtitle: dataText('scene', sc.id, 'description', sc.description, locale),
+      category: 'scene',
       keywords: `${sc.category} ${sc.tag}`,
       active: config.scene === sc.id,
       onSelect: () => {
@@ -1545,16 +1551,27 @@ export default function App() {
 
     const templateActions: CommandPaletteAction[] = TEMPLATES.map((tpl) => ({
       id: `tpl_${tpl.id}`,
-      label: tpl.name,
-      subtitle: `${tpl.category} · ${tpl.description}`,
-      category: 'Template',
+      label: dataText('template', tpl.id, 'name', tpl.name, locale),
+      subtitle: `${dataText('templateCategory', tpl.category, 'name', tpl.category, locale)} · ${dataText('template', tpl.id, 'description', tpl.description, locale)}`,
+      category: 'template',
       keywords: `${tpl.badge} ${tpl.category}`,
       active: activeTemplateId === tpl.id,
       onSelect: () => handleApplyTemplate(tpl),
     }));
 
-    return [...baseActions, ...styleActions, ...sceneActions, ...templateActions];
+    const languageAction: CommandPaletteAction = {
+      id: 'lang_switch',
+      label: t('lang.paletteTitle', { name: LOCALE_NATIVE_NAMES[locale === 'it' ? 'en' : 'it'] }),
+      subtitle: t('lang.paletteDesc'),
+      category: 'project',
+      keywords: 'language lingua english italiano i18n locale', // i18n-ignore: search terms in both languages
+      onSelect: () => void setLocale(locale === 'it' ? 'en' : 'it'),
+    };
+
+    return [...baseActions, languageAction, ...styleActions, ...sceneActions, ...templateActions];
   }, [
+    locale,
+    setLocale,
     latestConfig,
     workspaceMode,
     switchWorkspace,
@@ -1765,7 +1782,7 @@ export default function App() {
             customShader: { ...latestConfig().customShader, code, enabled: enable },
           });
         } else {
-          setGlslError({ error: res.error ?? 'Errore GLSL', line: res.line });
+          setGlslError({ error: res.error ?? t('app.glslError'), line: res.line });
         }
         return res;
       },
@@ -1853,7 +1870,7 @@ export default function App() {
         }}
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-lg focus:bg-white focus:text-black focus:text-xs focus:font-semibold"
       >
-        Vai al contenuto principale
+        {t('app.skipLink')}
       </a>
 
       {/* Global Drag & Drop Overlay */}
@@ -1870,9 +1887,9 @@ export default function App() {
           className="fixed bottom-20 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-amber-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3"
         >
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-amber-200">Shader GLSL dal link non attivato</div>
+            <div className="text-xs font-semibold text-amber-200">{t('app.pendingShaderTitle')}</div>
             <div className="text-[10px] font-mono text-white/60">
-              Il link contiene uno shader personalizzato ({pendingShaderCode.length} caratteri). Attivalo solo se ti fidi della fonte.
+              {t('app.pendingShaderBody', { count: pendingShaderCode.length })}
             </div>
           </div>
           <button
@@ -1880,14 +1897,14 @@ export default function App() {
             onClick={handleEnablePendingShader}
             className="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-[11px] font-mono text-amber-100"
           >
-            Attiva
+            {t('app.enable')}
           </button>
           <button
             type="button"
             onClick={() => setPendingShaderCode(null)}
             className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/60"
           >
-            Ignora
+            {t('app.ignore')}
           </button>
         </div>
       )}
@@ -1896,9 +1913,9 @@ export default function App() {
       {recoverableEntry && !zenMode && (
         <div role="status" className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-purple-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3">
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold text-purple-200">Sessione precedente trovata</div>
+            <div className="text-xs font-semibold text-purple-200">{t('app.previousSession')}</div>
             <div className="text-[10px] font-mono text-white/60 truncate">
-              Autosave: {new Date(recoverableEntry.savedAt).toLocaleTimeString()}
+              {t('app.autosaveAt', { time: formatDate(recoverableEntry.savedAt, { timeStyle: 'medium' }, locale) })}
             </div>
           </div>
           <button
@@ -1906,14 +1923,14 @@ export default function App() {
             onClick={handleRestoreAutosave}
             className="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/45 text-[11px] font-mono text-purple-100"
           >
-            Ripristina
+            {t('app.restore')}
           </button>
           <button
             type="button"
             onClick={dismissRecovery}
             className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/60"
           >
-            Ignora
+            {t('app.ignore')}
           </button>
         </div>
       )}
@@ -1947,15 +1964,15 @@ export default function App() {
                 media.setWebcamVisionMode(mode);
                 if (mode === 'mocap' && config.scene === 'media_upload') {
                   updateConfig({ scene: 'humanoid_3d' });
-                  showToast('3D MoCap attivo: muoviti davanti alla webcam per guidare l’umanoide!');
+                  showToast(t('app.mocapActive'));
                 } else if (mode === 'silhouette') {
                   updateConfig({ scene: 'media_upload' });
-                  showToast('Silhouette attiva: premi "Ricalibra Sfondo" se serve');
+                  showToast(t('app.silhouetteActive'));
                 }
               }}
               onRecalibrateWebcamBg={() => {
                 visionEngineRef.current?.recalibrateBackground();
-                showToast('Sfondo webcam ricalibrato!');
+                showToast(t('app.webcamRecalibrated'));
               }}
               onClearMedia={() => {
                 stopMediaStreams();
@@ -1969,7 +1986,7 @@ export default function App() {
                 if (v.paused) {
                   v.play().catch((err: unknown) => {
                     log.warn('Video play failed', err);
-                    showToast('Impossibile riprodurre il video.', undefined, 'error');
+                    showToast(t('app.videoPlayFailed'), undefined, 'error');
                   });
                 }
                 else v.pause();
@@ -2012,7 +2029,7 @@ export default function App() {
               <Suspense
                 fallback={
                   <div className="w-full h-full flex items-center justify-center bg-[#05060a] font-mono text-xs text-sky-300">
-                    Caricamento Visual Node Graph...
+                    {t('app.loadingNodeGraph')}
                   </div>
                 }
               >
@@ -2036,7 +2053,7 @@ export default function App() {
             <Suspense
               fallback={
                 <div className="w-full h-full flex items-center justify-center bg-[#07070c] font-mono text-xs text-purple-300">
-                  Caricamento Live GLSL / Shadertoy Lab...
+                  {t('app.loadingGlsl')}
                 </div>
               }
             >
@@ -2079,7 +2096,7 @@ export default function App() {
               <Suspense
                 fallback={
                   <div className="w-full h-full flex items-center justify-center bg-black font-mono text-xs text-sky-300">
-                    Caricamento ASCII Paint Pro...
+                    {t('app.loadingPaint')}
                   </div>
                 }
               >
@@ -2102,7 +2119,7 @@ export default function App() {
         <main
           id="main-content"
           tabIndex={-1}
-          aria-label="Anteprima GPU live"
+          aria-label={t('app.previewRegion')}
           className={`${
             workspaceMode === 'paint' && !zenMode
               ? 'hidden'
@@ -2128,7 +2145,7 @@ export default function App() {
                   timeline.setOrbitReadout({ yaw: 0, pitch: 0 });
                 }}
                 role="img"
-                aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
+                aria-label={t('app.previewCanvas')}
                 aria-describedby={VIEWPORT_SUMMARY_ID}
                 className="w-full h-full block bg-black cursor-grab active:cursor-grabbing"
               />
@@ -2144,7 +2161,7 @@ export default function App() {
               {config.splitView && !zenMode && (
                 <>
                   <div className="pointer-events-none absolute top-3 left-3 px-2 py-0.5 rounded bg-black/70 border border-white/15 font-mono text-[10px] text-white/80">
-                    ORIGINALE
+                    {t('app.original')}
                   </div>
                   <div className="pointer-events-none absolute top-3 right-3 px-2 py-0.5 rounded bg-black/70 border border-sky-400/35 font-mono text-[10px] text-sky-300">
                     {config.renderStyle.toUpperCase()} GPU

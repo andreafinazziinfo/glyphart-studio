@@ -22,6 +22,7 @@ import {
   X,
 } from 'lucide-react';
 import { encodeConfigToHash } from '../data/presets';
+import { useI18n } from '../i18n/i18n';
 import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
 import {
@@ -101,8 +102,6 @@ type ExportTab = 'media' | 'terminal' | 'embed' | 'react' | 'html' | 'json';
 type OfflineExportKind = 'mp4' | 'gif' | 'zip' | 'webm' | 'ansi';
 type WebmAlphaStatus = 'checking' | WebmAlphaCodec | 'unsupported';
 
-const WEBM_ALPHA_UNSUPPORTED_IT =
-  'WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF.';
 
 function triggerDownload(content: string, filename: string, mime: string) {
   const blob = new Blob([content], { type: mime });
@@ -137,6 +136,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   recordSeconds,
   onToggleRecord,
 }) => {
+  const { t } = useI18n();
   const [tab, setTab] = useState<ExportTab>('media');
   const [copied, setCopied] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -186,7 +186,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   // Screen readers hear progress in 25% steps, not on every frame.
   const progressBucket = Math.min(100, Math.floor(progress / 25) * 25);
   const liveText =
-    busyKind && progressBucket > 0 ? `Esportazione ${busyKind.toUpperCase()} in corso: ${progressBucket}%` : announcement;
+    busyKind && progressBucket > 0 ? t('export.progressLive', { kind: busyKind.toUpperCase(), percent: progressBucket }) : announcement;
 
   // The "Annulla" button that held focus unmounts when a job ends: keep focus inside the dialog.
   const wasBusyRef = useRef(false);
@@ -265,7 +265,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       await navigator.clipboard.writeText(shareUrl);
     } catch (err) {
       log.warn('Copying share link to clipboard failed', err);
-      setExportError('Copia negli appunti non riuscita: il link di condivisione è comunque nella barra degli indirizzi.');
+      setExportError(t('export.copyLinkFailed'));
     }
     window.history.replaceState(null, '', `#preset=${hash}`);
     setCopiedLink(true);
@@ -303,7 +303,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setExportError(null);
     setBusyKind(kind);
     setProgress(0);
-    setAnnouncement(`Esportazione ${kind.toUpperCase()} avviata`);
+    setAnnouncement(t('export.started', { kind: kind.toUpperCase() }));
     const controller = new AbortController();
     abortRef.current = controller;
     try {
@@ -329,14 +329,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           controller.signal
         );
       }
-      setAnnouncement(`Esportazione ${kind.toUpperCase()} completata`);
+      setAnnouncement(t('export.done', { kind: kind.toUpperCase() }));
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
         log.error('Export failed', err);
-        setExportError(err instanceof Error ? err.message : 'Errore durante la esportazione');
+        setExportError(err instanceof Error ? err.message : t('export.failed'));
         setAnnouncement('');
       } else {
-        setAnnouncement(`Esportazione ${kind.toUpperCase()} annullata`);
+        setAnnouncement(t('export.cancelled', { kind: kind.toUpperCase() }));
       }
     } finally {
       setBusyKind(null);
@@ -369,10 +369,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div>
             <h2 id={titleId} className="text-sm font-semibold text-white flex items-center gap-2">
               <Download className="w-4 h-4 text-sky-400" />
-              <span>Broadcast & Pro Export Center — GlyphArt Studio v6.0</span>
+              <span>{t('export.title')}</span>
             </h2>
             <p className="text-[11px] font-mono text-glyph-muted mt-0.5">
-              MP4 H.264, GIF, PNG Sequence ZIP, Progetto .glyph, ANSI 24-Bit (.ans/.sh) e &lt;glyph-embed&gt;.
+              {t('export.subtitle')}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -381,10 +381,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 type="button"
                 onClick={onSaveGlyphProject}
                 className="px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 flex items-center gap-1.5"
-                title="Salva intero progetto (.glyph) inclusi Timeline, 3D, Paint e Nodi"
+                title={t('export.saveGlyphTitle')}
               >
                 <Save className="w-3.5 h-3.5" />
-                <span>Salva .glyph</span>
+                <span>{t('export.saveGlyph')}</span>
               </button>
             )}
             <button
@@ -393,14 +393,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 flex items-center gap-1.5"
             >
               {copiedLink ? <Check className="w-3.5 h-3.5 text-sky-300" /> : <Link2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? 'Link Copiato!' : 'Copia Link'}</span>
+              <span>{copiedLink ? t('export.linkCopied') : t('export.copyLink')}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               disabled={busyKind !== null}
-              aria-label="Chiudi esportazione"
-              title="Chiudi"
+              aria-label={t('export.close')}
+              title={t('export.closeShort')}
               className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white"
             >
               <X className="w-4 h-4" />
@@ -411,7 +411,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         {/* Tabs */}
         <div
           role="tablist"
-          aria-label="Formato di esportazione"
+          aria-label={t('export.formats')}
           onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
           className="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-white/10 pb-3"
         >
@@ -421,7 +421,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             { id: 'embed' as ExportTab, label: '<glyph-embed>', icon: <Box className="w-3.5 h-3.5" /> },
             { id: 'react' as ExportTab, label: 'React (.jsx)', icon: <Code2 className="w-3.5 h-3.5" /> },
             { id: 'html' as ExportTab, label: 'HTML', icon: <FileCode className="w-3.5 h-3.5" /> },
-            { id: 'json' as ExportTab, label: 'Progetto .glyph / JSON', icon: <FileJson className="w-3.5 h-3.5" /> },
+            { id: 'json' as ExportTab, label: t('export.tabProject'), icon: <FileJson className="w-3.5 h-3.5" /> },
           ].map((item) => (
             <button
               key={item.id}
@@ -461,21 +461,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     <div className="text-xs font-semibold text-white flex flex-wrap items-center gap-2">
                       <span className="flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                        <span>Render Offline Frame-Accurate (Zero Frame Drop)</span>
+                        <span>{t('export.offlineTitle')}</span>
                       </span>
                       {timelineKeyframesCount >= 2 && (
                         <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 font-mono text-[10px] text-emerald-200">
-                          ✓ Timeline Baked ({timelineKeyframesCount} KF)
+                          {t('export.timelineBaked', { count: timelineKeyframesCount })}
                         </span>
                       )}
                     </div>
                     <p className="text-[11px] text-white/55 mt-0.5">
-                      Esporta ogni fotogramma deterministicamente (includendo i keyframe Timeline): MP4 H.264, GIF o PNG Sequence .zip.
+                      {t('export.offlineDesc')}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11px]">
                     <select
-                      aria-label="Durata esportazione"
+                      aria-label={t('export.duration')}
                       value={exportDuration}
                       onChange={(e) => setExportDuration(Number(e.target.value))}
                       disabled={busyKind !== null}
@@ -483,12 +483,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     >
                       {durationOptions.map((sec) => (
                         <option key={sec} value={sec}>
-                          {sec} sec{timelineKeyframesCount >= 2 && sec === Math.round(timelineDuration) ? ' (Timeline)' : ''}
+                          {sec} sec{timelineKeyframesCount >= 2 && sec === Math.round(timelineDuration) ? t('export.timelineOption') : ''}
                         </option>
                       ))}
                     </select>
                     <select
-                      aria-label="Fotogrammi al secondo"
+                      aria-label={t('export.fps')}
                       value={exportFps}
                       onChange={(e) => setExportFps(Number(e.target.value))}
                       disabled={busyKind !== null}
@@ -511,12 +511,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       aria-describedby={transparentHelpId}
                       className="accent-sky-400"
                     />
-                    <span>Sfondo trasparente</span>
+                    <span>{t('export.transparent')}</span>
                   </label>
                   <p id={transparentHelpId} className="text-[11px] text-white/55">
                     {transparent
-                      ? 'Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.'
-                      : 'PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.'}
+                      ? t('export.transparentOn')
+                      : t('export.transparentOff')}
                   </p>
                 </div>
 
@@ -527,8 +527,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
                         <span>
                           {encoderLoading
-                            ? `Caricamento codificatore ${busyKind.toUpperCase()}...`
-                            : `Rendering ${busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind === 'webm' ? 'WEBM ALPHA' : busyKind.toUpperCase()}... ${Math.round(progress)}%`}
+                            ? t('export.loadingEncoder', { kind: busyKind.toUpperCase() })
+                            : t('export.rendering', { kind: busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind === 'webm' ? 'WEBM ALPHA' : busyKind.toUpperCase(), percent: Math.round(progress) })}
                         </span>
                       </span>
                       <button
@@ -537,12 +537,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         autoFocus
                         className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
                       >
-                        Annulla
+                        {t('export.cancel')}
                       </button>
                     </div>
                     <div
                       role="progressbar"
-                      aria-label={`Avanzamento esportazione ${busyKind.toUpperCase()}`}
+                      aria-label={t('export.progress', { kind: busyKind.toUpperCase() })}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(progress)}
@@ -573,20 +573,20 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       title={transparent ? TRANSPARENCY_SUPPORT.gif.note : undefined}
                       className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
                     >
-                      GIF ({exportDuration}s · {Math.min(exportFps, 24)}fps{transparent ? ' · alpha 1 bit' : ''})
+                      {t('export.gifLabel', { seconds: exportDuration, fps: Math.min(exportFps, 24), alpha: transparent ? t('export.gifAlpha') : '' })}
                     </button>
                     {showWebmAlpha && (
                       <button
                         type="button"
                         onClick={() => runAsync(runOfflineExport('webm'), 'export webm alpha')}
                         disabled={webmAlpha === 'checking' || webmAlpha === 'unsupported'}
-                        title={webmAlpha === 'unsupported' ? WEBM_ALPHA_UNSUPPORTED_IT : TRANSPARENCY_SUPPORT.webm.note}
+                        title={webmAlpha === 'unsupported' ? t('export.webmAlphaUnsupported') : TRANSPARENCY_SUPPORT.webm.note}
                         aria-describedby={webmAlpha === 'unsupported' ? webmHelpId : undefined}
                         className="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold"
                       >
                         {webmAlpha === 'checking'
-                          ? 'WebM con alpha (verifica...)'
-                          : `WebM con alpha (${exportDuration}s · ${exportFps}fps)`}
+                          ? t('export.webmChecking')
+                          : t('export.webmAlpha', { seconds: exportDuration, fps: exportFps })}
                       </button>
                     )}
                     {onExportPngZip && (
@@ -604,7 +604,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
                 {showWebmAlpha && webmAlpha === 'unsupported' && !busyKind && (
                   <p id={webmHelpId} className="text-[11px] text-amber-200/80">
-                    {WEBM_ALPHA_UNSUPPORTED_IT}
+                    {t('export.webmAlphaUnsupported')}
                   </p>
                 )}
 
@@ -621,9 +621,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
                       <Film className="w-4 h-4 text-purple-400" />
-                      <span>Registrazione Live WebM (60 FPS)</span>
+                      <span>{t('export.recTitle')}</span>
                     </div>
-                    <p className="text-[11px] text-white/55">Registra in tempo reale mentre muovi camera e mouse.</p>
+                    <p className="text-[11px] text-white/55">{t('export.recDesc')}</p>
                   </div>
                   <button
                     type="button"
@@ -634,7 +634,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         : 'bg-white/10 hover:bg-white/15 border border-white/15 text-white'
                     }`}
                   >
-                    {recording ? `[■] Ferma & Scarica (${recordSeconds}s)` : '[●] Avvia REC Live'}
+                    {recording ? t('export.recStop', { seconds: recordSeconds }) : t('export.recStart')}
                   </button>
                 </div>
 
@@ -642,16 +642,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
                       <ImageIcon className="w-4 h-4 text-sky-400" />
-                      <span>Snapshot PNG Alta Risoluzione</span>
+                      <span>{t('export.pngTitle')}</span>
                     </div>
-                    <p className="text-[11px] text-white/55">Fotogramma nitido con Bloom, RGB Split e tutti i VFX.</p>
+                    <p className="text-[11px] text-white/55">{t('export.pngDesc')}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => (frameOptions ? onDownloadPng(frameOptions) : onDownloadPng())}
                     className="w-full py-2 px-3 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-semibold"
                   >
-                    Scarica PNG
+                    {t('export.pngDownload')}
                   </button>
                 </div>
 
@@ -659,16 +659,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
                       <Layers className="w-4 h-4 text-sky-300" />
-                      <span>Frame Vettoriale SVG</span>
+                      <span>{t('export.svgTitle')}</span>
                     </div>
-                    <p className="text-[11px] text-white/55">SVG scalabile con caratteri &lt;text&gt; colorati per stampa/web.</p>
+                    <p className="text-[11px] text-white/55">{t('export.svgDesc')}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => (frameOptions ? onDownloadSvg(frameOptions) : onDownloadSvg())}
                     className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
                   >
-                    Scarica SVG
+                    {t('export.svgDownload')}
                   </button>
                 </div>
 
@@ -676,16 +676,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div>
                     <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
                       <FileText className="w-4 h-4 text-blue-300" />
-                      <span>Testo ASCII Puro (.txt)</span>
+                      <span>{t('export.txtTitle')}</span>
                     </div>
-                    <p className="text-[11px] text-white/55">Pronto per README, terminale o banner CLI.</p>
+                    <p className="text-[11px] text-white/55">{t('export.txtDesc')}</p>
                   </div>
                   <button
                     type="button"
                     onClick={onDownloadTxt}
                     className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
                   >
-                    Scarica .TXT
+                    {t('export.txtDownload')}
                   </button>
                 </div>
               </div>
@@ -697,17 +697,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   <div>
                     <div className="text-xs font-semibold text-white flex items-center gap-2">
                       <Terminal className="w-4 h-4 text-emerald-400" />
-                      <span>Export Terminale ANSI 24-Bit TrueColor</span>
+                      <span>{t('export.ansiTitle')}</span>
                     </div>
                     <p className="text-[11px] text-white/55 mt-0.5">
-                      Genera codici escape RGB <code className="text-emerald-300">\x1b[38;2;R;G;Bm</code> riproducibili su macOS, Linux, iTerm2, Kitty, Warp e Windows Terminal.
+                      {t('export.ansiDescBefore')} <code className="text-emerald-300">\x1b[38;2;R;G;Bm</code> {t('export.ansiDescAfter')}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-mono">
                   <label className="space-y-1">
-                    <span className="text-white/55 block">Colonne</span>
+                    <span className="text-white/55 block">{t('export.columns')}</span>
                     <input
                       type="number"
                       min={40}
@@ -718,7 +718,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-white/55 block">Righe</span>
+                    <span className="text-white/55 block">{t('export.rows')}</span>
                     <input
                       type="number"
                       min={16}
@@ -729,7 +729,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     />
                   </label>
                   <label className="space-y-1">
-                    <span className="text-white/55 block">Durata .sh</span>
+                    <span className="text-white/55 block">{t('export.shDuration')}</span>
                     <select
                       value={ansiDuration}
                       onChange={(e) => setAnsiDuration(Number(e.target.value))}
@@ -761,7 +761,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     onChange={(e) => setAnsiBgOverride(e.target.checked)}
                     className="rounded border-white/20 bg-black"
                   />
-                  <span>Includi colori di sfondo cella TrueColor (\x1b[48;2;...m)</span>
+                  <span>{t('export.ansiBg')}</span>
                 </label>
 
                 {busyKind === 'ansi' ? (
@@ -769,7 +769,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     <div className="flex items-center justify-between text-xs font-mono text-emerald-200">
                       <span className="flex items-center gap-2">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                        <span>Generazione script ANSI .SH... {Math.round(progress)}%</span>
+                        <span>{t('export.ansiGenerating', { percent: Math.round(progress) })}</span>
                       </span>
                       <button
                         type="button"
@@ -777,12 +777,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         autoFocus
                         className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
                       >
-                        Annulla
+                        {t('export.cancel')}
                       </button>
                     </div>
                     <div
                       role="progressbar"
-                      aria-label={`Avanzamento esportazione ANSI`}
+                      aria-label={t('export.ansiProgress')}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(progress)}
@@ -803,7 +803,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       className="py-2.5 px-4 rounded-xl bg-white text-black hover:bg-emerald-100 text-xs font-semibold flex items-center justify-center gap-2"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Scarica Frame .ANS (cat frame.ans)</span>
+                      <span>{t('export.ansiFrame')}</span>
                     </button>
                     <button
                       type="button"
@@ -811,16 +811,16 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-2"
                     >
                       <Terminal className="w-3.5 h-3.5" />
-                      <span>Scarica Animazione .SH ({ansiDuration}s · {ansiFps}fps)</span>
+                      <span>{t('export.ansiAnim', { seconds: ansiDuration, fps: ansiFps })}</span>
                     </button>
                   </div>
                 )}
               </div>
 
               <div className="p-3.5 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-white/65 space-y-1.5">
-                <div className="text-emerald-300 font-semibold"># Come riprodurre nel tuo terminale:</div>
+                <div className="text-emerald-300 font-semibold">{t('export.howToPlay')}</div>
                 <div>$ cat glyphart_{config.scene}.ans</div>
-                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-glyph-muted"># Ctrl+C per uscire</span></div>
+                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-glyph-muted">{t('export.ctrlC')}</span></div>
               </div>
             </div>
           ) : (
@@ -829,7 +829,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               {isCodeEmbedTab && onUpdateConfig && (
                 <div className="p-3 rounded-xl bg-sky-500/[0.06] border border-sky-400/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                   <span className="font-mono text-sky-200 uppercase text-[10px]">
-                    Web Embed Pro Triggers:
+                    {t('export.embedTriggers')}
                   </span>
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
@@ -863,13 +863,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-white/65">
                   {tab === 'embed' &&
-                    'Custom Element <glyph-embed> zero-dipendenze per Webflow, Framer, WordPress e siti statici (con variabili CSS/JS runtime).'}
+                    t('export.embedDesc')}
                   {tab === 'react' &&
-                    'Componente React single-file autonomo (include Multi-Style, Bloom, Trails, Auto-Pause, Scroll e Hover props).'}
+                    t('export.reactDesc')}
                   {tab === 'html' &&
-                    'File HTML singolo pronto da aprire in qualsiasi browser senza dipendenze.'}
+                    t('export.htmlDesc')}
                   {tab === 'json' &&
-                    'Salva/carica un file di progetto completo (.glyph: Scene + Timeline + 3D + Paint + Nodi) o preset JSON.'}
+                    t('export.jsonDesc')}
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
@@ -878,7 +878,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white flex items-center gap-1.5"
                   >
                     {copied ? <Check className="w-3.5 h-3.5 text-sky-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? 'Copiato!' : 'Copia'}</span>
+                    <span>{copied ? t('export.copied') : t('export.copy')}</span>
                   </button>
                   <button
                     type="button"
@@ -886,14 +886,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-medium flex items-center gap-1.5"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Scarica</span>
+                    <span>{t('export.download')}</span>
                   </button>
                 </div>
               </div>
 
               <pre
                 tabIndex={0}
-                aria-label="Codice generato"
+                aria-label={t('export.code')}
                 className="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll"
               >
                 {activeCode}
@@ -926,7 +926,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                         className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-mono text-sky-100 flex items-center gap-2"
                       >
                         <FolderOpen className="w-3.5 h-3.5 text-sky-300" />
-                        <span>Carica File Progetto (.glyph / .json)</span>
+                        <span>{t('export.loadProject')}</span>
                       </button>
                       {onSaveGlyphProject && (
                         <button
@@ -935,7 +935,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                           className="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-xs font-mono text-purple-100 flex items-center gap-2"
                         >
                           <Save className="w-3.5 h-3.5 text-purple-300" />
-                          <span>Scarica Progetto Completo (.glyph)</span>
+                          <span>{t('export.downloadProject')}</span>
                         </button>
                       )}
                     </div>
@@ -943,14 +943,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
                   <label htmlFor="export-json-input" className="text-xs text-white/75 flex items-center gap-1.5">
                     <Upload className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
-                    <span>Oppure incolla JSON / .glyph</span>
+                    <span>{t('export.pasteLabel')}</span>
                   </label>
                   <textarea
                     id="export-json-input"
                     rows={3}
                     value={jsonInput}
                     onChange={(e) => setJsonInput(e.target.value)}
-                    placeholder="Incolla qui un file .glyph o un preset JSON..."
+                    placeholder={t('export.pastePlaceholder')}
                     className="w-full p-2.5 rounded-lg bg-black border border-white/15 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
                   />
                   {jsonError && <p role="alert" className="text-xs text-red-400 font-mono">{jsonError}</p>}
@@ -960,7 +960,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     disabled={!jsonInput.trim()}
                     className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-xs font-medium text-white"
                   >
-                    Applica Progetto / Preset
+                    {t('export.apply')}
                   </button>
                 </div>
               )}

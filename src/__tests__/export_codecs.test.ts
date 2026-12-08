@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exportAnimatedGif, exportOfflineMp4 } from '../utils/broadcastExporter';
-import { ENCODER_LOAD_ERROR_IT, type GifencModule, type MediabunnyModule } from '../utils/exportCodecs';
+import { t } from '../i18n/i18n';
+import { type GifencModule, type MediabunnyModule } from '../utils/exportCodecs';
+
+// Tests run in Italian (setup/global.ts): the user-facing message of EncoderLoadError.
+const ENCODER_LOAD_ERROR_IT = t('export.encoderLoadError');
 import { createLazyModule } from '../utils/lazyModule';
 
 const mocks = vi.hoisted(() => ({ load: vi.fn(), loadGif: vi.fn() }));

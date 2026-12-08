@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { createLazyModule } from './lazyModule';
 
 /**
@@ -51,14 +52,19 @@ export const gifencModule = createLazyModule<GifencModule>(
   () => import('gifenc') as Promise<GifencModule>
 );
 
-export const ENCODER_LOAD_ERROR_IT =
-  'Impossibile scaricare il codificatore per l’esportazione (connessione assente o interrotta). Controlla la rete e riprova.';
+/** A lazy export encoder chunk could not be downloaded; the message is user-facing, in the UI language. */
+export class EncoderLoadError extends Error {
+  constructor(options?: ErrorOptions) {
+    super(t('export.encoderLoadError'), options);
+    this.name = 'EncoderLoadError';
+  }
+}
 
 async function loadOrExplain<T>(mod: { load: () => Promise<T> }): Promise<T> {
   try {
     return await mod.load();
   } catch (err) {
-    throw new Error(ENCODER_LOAD_ERROR_IT, { cause: err });
+    throw new EncoderLoadError({ cause: err });
   }
 }
 

@@ -1,18 +1,14 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Command, CornerDownLeft, Search, X } from 'lucide-react';
+import { t as translateNow, useI18n } from '../i18n/i18n';
 import { Modal } from './ui/Modal';
 
 export interface CommandPaletteAction {
   id: string;
   label: string;
   subtitle?: string;
-  category:
-    | 'Workspace'
-    | 'Stile GPU'
-    | 'Scena'
-    | 'Template'
-    | 'VFX & Azioni'
-    | 'Progetto';
+  /** Category id; the shown (and searched) name comes from the catalogue (`palette.cat.<id>`). */
+  category: 'workspace' | 'style' | 'scene' | 'template' | 'vfx' | 'project';
   shortcut?: string;
   keywords?: string;
   active?: boolean;
@@ -26,12 +22,12 @@ export interface CommandPaletteModalProps {
 }
 
 const CATEGORY_BADGE_STYLES: Record<CommandPaletteAction['category'], string> = {
-  Workspace: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
-  'Stile GPU': 'bg-purple-500/15 text-purple-300 border-purple-400/25',
-  Scena: 'bg-blue-500/15 text-blue-300 border-blue-400/25',
-  Template: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/25',
-  'VFX & Azioni': 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
-  Progetto: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
+  workspace: 'bg-sky-500/15 text-sky-300 border-sky-400/25',
+  style: 'bg-purple-500/15 text-purple-300 border-purple-400/25',
+  scene: 'bg-blue-500/15 text-blue-300 border-blue-400/25',
+  template: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/25',
+  vfx: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
+  project: 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
 };
 
 function fuzzySubsequenceScore(query: string, target: string): number {
@@ -59,7 +55,7 @@ function fuzzySubsequenceScore(query: string, target: string): number {
 function scoreAction(action: CommandPaletteAction, tokens: string[]): number {
   const label = action.label.toLowerCase();
   const subtitle = (action.subtitle ?? '').toLowerCase();
-  const category = action.category.toLowerCase();
+  const category = translateNow(`palette.cat.${action.category}`).toLowerCase();
   const keywords = (action.keywords ?? '').toLowerCase();
   const combined = `${label} ${subtitle} ${category} ${keywords}`;
 
@@ -95,6 +91,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
   onClose,
   actions,
 }) => {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listboxId = useId();
@@ -187,7 +184,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
     <Modal
       open
       onClose={onClose}
-      label="Command Palette"
+      label={t('palette.title')}
       initialFocusRef={inputRef}
       fallbackFocusSelector="#hdr-palette, #hdr-menu"
       overlayClassName="fixed inset-0 z-50 flex items-start justify-center px-3 pt-[11vh] sm:px-5 sm:pt-[14vh] bg-black/75 backdrop-blur-md"
@@ -208,8 +205,8 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Cerca workspace, stile GPU, scena, template o azione..."
-            aria-label="Cerca comando"
+            placeholder={t('palette.placeholder')}
+            aria-label={t('palette.search')}
             role="combobox"
             aria-expanded="true"
             aria-controls={listboxId}
@@ -226,7 +223,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                 setSelectedIndex(0);
                 inputRef.current?.focus();
               }}
-              aria-label="Cancella ricerca"
+              aria-label={t('palette.clear')}
               className="p-1 rounded-lg text-glyph-muted hover:text-white hover:bg-white/10 transition-colors shrink-0"
             >
               <X className="w-3.5 h-3.5" />
@@ -236,7 +233,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="ESC, chiudi Command Palette"
+            aria-label={t('palette.close')}
             className="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-white/55 hover:text-white transition-colors shrink-0"
           >
             ESC
@@ -248,7 +245,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
           className="max-h-[54vh] overflow-y-auto p-2 space-y-1"
           role="listbox"
           id={listboxId}
-          aria-label="Risultati comandi"
+          aria-label={t('palette.results')}
         >
           {filteredActions.length === 0 ? (
             <div className="py-12 px-4 text-center flex flex-col items-center gap-2.5">
@@ -256,7 +253,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                 <Command className="w-4 h-4 text-glyph-muted" />
               </div>
               <p className="text-xs text-white/65">
-                Nessun comando trovato per{' '}
+                {t('palette.noResults')}{' '}
                 <span className="font-mono text-sky-300">&ldquo;{query.trim()}&rdquo;</span>
               </p>
               <button
@@ -268,7 +265,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                 }}
                 className="mt-1 px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-[11px] font-mono text-sky-300 transition-colors"
               >
-                Mostra tutti i comandi
+                {t('palette.showAll')}
               </button>
             </div>
           ) : (
@@ -334,7 +331,7 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${badgeStyle}`}
                     >
-                      {action.category}
+                      {t(`palette.cat.${action.category}`)}
                     </span>
 
                     {action.shortcut && (
@@ -355,10 +352,9 @@ const CommandPaletteContent: React.FC<CommandPaletteContentProps> = ({
 
         {/* Footer Hint */}
         <div className="px-4 py-2.5 bg-[#05070d] border-t border-white/10 flex items-center justify-between gap-2 text-[11px] font-mono text-glyph-muted">
-          <span>↑↓ Naviga · ↵ Esegui · ESC Chiudi</span>
+          <span>{t('palette.hint')}</span>
           <span className="text-glyph-muted">
-            {filteredActions.length}{' '}
-            {filteredActions.length === 1 ? 'comando' : 'comandi'}
+            {t('palette.count', { count: filteredActions.length })}
           </span>
         </div>
       </>

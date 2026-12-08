@@ -1,6 +1,20 @@
 // Global test setup. Runs in every test file; DOM-specific bits only when a DOM exists.
 import '@testing-library/jest-dom/vitest';
 import { afterEach, vi } from 'vitest';
+import { registerCatalogue, setLoadedLocale } from '../../i18n/i18n';
+import { en } from '../../i18n/messages/en';
+import { enData } from '../../i18n/messages/data.en';
+import { it as itMessages } from '../../i18n/messages/it';
+
+// i18n (ADR-014): both catalogues are available synchronously and every test starts in Italian, the language
+// the existing assertions and characterization snapshots were written in. Tests that need English switch
+// explicitly with `setLoadedLocale('en')`; the locale is reset after each test.
+registerCatalogue('it', itMessages);
+registerCatalogue('en', en, enData);
+setLoadedLocale('it');
+afterEach(() => {
+  setLoadedLocale('it');
+});
 
 if (typeof window !== 'undefined') {
   const { cleanup } = await import('@testing-library/react');
