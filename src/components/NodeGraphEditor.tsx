@@ -688,6 +688,7 @@ const NodeTogglePill: React.FC<NodeTogglePillProps> = ({
 }) => (
   <button
     type="button"
+    aria-pressed={checked}
     disabled={disabled}
     onClick={() => onChange(!checked)}
     onPointerDown={(e) => e.stopPropagation()}
@@ -891,6 +892,7 @@ const GeometryWarpNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }
       statusControl={
         <button
           type="button"
+          aria-label="Stadio Geometry Warp" aria-pressed={geometryConnected}
           onClick={() => onToggleStage('geometry')}
           onPointerDown={(e) => e.stopPropagation()}
           title={
@@ -1052,6 +1054,7 @@ const AudioFftRouterNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected
       statusControl={
         <button
           type="button"
+          aria-label="Bus audio FFT" aria-pressed={audioConnected}
           onClick={() => onToggleStage('audio')}
           onPointerDown={(e) => e.stopPropagation()}
           title={audioConnected ? 'Disconnect Audio FFT bus' : 'Reconnect Audio FFT bus'}
@@ -1177,6 +1180,7 @@ const ProVfxStackNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
       statusControl={
         <button
           type="button"
+          aria-label="Stadio Pro VFX" aria-pressed={vfxConnected}
           onClick={() => onToggleStage('vfx')}
           onPointerDown={(e) => e.stopPropagation()}
           title={
@@ -1340,6 +1344,7 @@ const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={style.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onChange({ renderStyle: style.id })}
                 onPointerDown={(e) => e.stopPropagation()}
                 title={`Stile GPU: ${style.label}`}
@@ -1549,6 +1554,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={mode}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setColorMode(mode)}
                 onPointerDown={(e) => e.stopPropagation()}
                 className={`nodrag nopan py-1 rounded-md text-[10px] font-mono capitalize transition-all cursor-pointer ${
@@ -1577,6 +1583,7 @@ const ColorOutputNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected })
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() =>
                   onChange({
                     paletteId: preset.id,
@@ -1747,6 +1754,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
           <div className="flex items-center gap-1">
             <button
               type="button"
+              aria-label="Modulazione LFO" aria-pressed={lfo.enabled}
               onClick={() => onUpdateLfo(id, { enabled: !lfo.enabled })}
               onPointerDown={(e) => e.stopPropagation()}
               title={lfo.enabled ? 'Disattiva modulazione LFO' : 'Attiva modulazione LFO'}
@@ -1855,6 +1863,7 @@ const LfoOscillatorNode: React.FC<NodeProps<StudioFlowNode>> = memo(
                 <button
                   key={wf.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => onUpdateLfo(id, { waveform: wf.value })}
                   onPointerDown={(e) => e.stopPropagation()}
                   className={`nodrag nopan py-1 rounded-md text-[9.5px] font-mono border transition-all cursor-pointer ${
@@ -2824,6 +2833,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
               <button
                 key={recipe.id}
                 type="button"
+                aria-pressed={isRecipeActive}
                 onClick={() => applyRecipe(recipe)}
                 className={`group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-medium border transition-all cursor-pointer ${
                   isRecipeActive

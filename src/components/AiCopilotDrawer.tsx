@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../data/presets';
 import { Modal } from './ui/Modal';
+import { handleRovingKeyDown } from './ui/roving';
 import type {
   BuiltInSculptureId,
   CompositorLayer,
@@ -1225,9 +1226,19 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         </div>
 
         {/* Tab Bar */}
-        <div className="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+        <div
+          role="tablist"
+          aria-label="Modalità Copilot"
+          onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
+          className="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5"
+        >
           <button
             type="button"
+            role="tab"
+            id="copilot-tab-instant"
+            aria-selected={activeTab === 'instant'}
+            aria-controls="copilot-tabpanel"
+            tabIndex={activeTab === 'instant' ? 0 : -1}
             onClick={() => setActiveTab('instant')}
             className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
               activeTab === 'instant'
@@ -1240,6 +1251,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           </button>
           <button
             type="button"
+            role="tab"
+            id="copilot-tab-llm"
+            aria-selected={activeTab === 'llm'}
+            aria-controls="copilot-tabpanel"
+            tabIndex={activeTab === 'llm' ? 0 : -1}
             onClick={() => setActiveTab('llm')}
             className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
               activeTab === 'llm'
@@ -1252,6 +1268,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
           </button>
           <button
             type="button"
+            role="tab"
+            id="copilot-tab-relay"
+            aria-selected={activeTab === 'relay'}
+            aria-controls="copilot-tabpanel"
+            tabIndex={activeTab === 'relay' ? 0 : -1}
             onClick={() => setActiveTab('relay')}
             className={`flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition ${
               activeTab === 'relay'
@@ -1265,7 +1286,12 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div
+          role="tabpanel"
+          id="copilot-tabpanel"
+          aria-labelledby={`copilot-tab-${activeTab}`}
+          className="flex-1 overflow-y-auto p-4 space-y-4"
+        >
           {activeTab === 'instant' && (
             <div className="space-y-4">
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">

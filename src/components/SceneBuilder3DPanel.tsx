@@ -413,6 +413,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
               <button
                 key={preset.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => onPoseChange({ preset: preset.id })}
                 className={`py-1.5 px-1 rounded-lg font-mono text-[10px] border transition-all truncate ${
                   active
@@ -900,6 +901,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                     <button
                       key={swatch}
                       type="button"
+                      aria-pressed={selectedObject.color.toLowerCase() === swatch}
                       onClick={() => handleUpdateSelected({ color: swatch })}
                       title={swatch}
                       aria-label={`Colore ${swatch}`}

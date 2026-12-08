@@ -32,6 +32,7 @@ import {
 import { logger } from '../utils/logger';
 import { runAsync } from '../utils/asyncHandler';
 import { gifencModule, mediabunnyModule } from '../utils/exportCodecs';
+import { handleRovingKeyDown } from './ui/roving';
 
 const log = logger.scope('export');
 
@@ -126,6 +127,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [busyKind, setBusyKind] = useState<'mp4' | 'gif' | 'zip' | 'ansi' | null>(null);
   const [progress, setProgress] = useState<number>(0);
   const [exportError, setExportError] = useState<string | null>(null);
+  /** Text of the always-mounted polite live region (start / 25% steps / done / cancelled). */
+  const [announcement, setAnnouncement] = useState('');
   // On-demand encoder chunk (ADR-009): shown instead of "0%" while it downloads.
   const mediabunnyStatus = useSyncExternalStore(mediabunnyModule.subscribe, mediabunnyModule.getStatus);
   const gifencStatus = useSyncExternalStore(gifencModule.subscribe, gifencModule.getStatus);
@@ -243,6 +246,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     setExportError(null);
     setBusyKind(kind);
     setProgress(0);
+    setAnnouncement(`Esportazione ${kind.toUpperCase()} avviata`);
     const controller = new AbortController();
     abortRef.current = controller;
     try {
@@ -263,10 +267,14 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           controller.signal
         );
       }
+      setAnnouncement(`Esportazione ${kind.toUpperCase()} completata`);
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
         log.error('Export failed', err);
         setExportError(err instanceof Error ? err.message : 'Errore durante la esportazione');
+        setAnnouncement('');
+      } else {
+        setAnnouncement(`Esportazione ${kind.toUpperCase()} annullata`);
       }
     } finally {
       setBusyKind(null);
@@ -274,6 +282,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       abortRef.current = null;
     }
   };
+
+  // Screen readers hear progress in 25% steps, not on every frame.
+  const progressBucket = Math.min(100, Math.floor(progress / 25) * 25);
+  useEffect(() => {
+    if (busyKind && progressBucket > 0) {
+      setAnnouncement(`Esportazione ${busyKind.toUpperCase()} in corso: ${progressBucket}%`);
+    }
+  }, [busyKind, progressBucket]);
+
+  // The "Annulla" button that held focus unmounts when a job ends: keep focus inside the dialog.
+  const wasBusyRef = useRef(false);
+  useEffect(() => {
+    if (wasBusyRef.current && busyKind === null) document.getElementById('export-tabpanel')?.focus({ preventScroll: true });
+    wasBusyRef.current = busyKind !== null;
+  }, [busyKind]);
 
   const isCodeEmbedTab = tab === 'embed' || tab === 'react' || tab === 'html';
   const durationOptions = Array.from(
@@ -291,6 +314,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       panelClassName="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden"
     >
       <>
+        <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+          {announcement}
+        </div>
         {/* Header */}
         <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
           <div>
@@ -336,7 +362,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* Tabs */}
-        <div className="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-white/10 pb-3">
+        <div
+          role="tablist"
+          aria-label="Formato di esportazione"
+          onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
+          className="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-white/10 pb-3"
+        >
           {[
             { id: 'media' as ExportTab, label: 'MP4 / GIF / ZIP / PNG', icon: <Film className="w-3.5 h-3.5" /> },
             { id: 'terminal' as ExportTab, label: 'ANSI 24-Bit (.ans / .sh)', icon: <Terminal className="w-3.5 h-3.5" /> },
@@ -348,6 +379,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <button
               key={item.id}
               type="button"
+              role="tab"
+              id={`export-tab-${item.id}`}
+              aria-selected={tab === item.id}
+              aria-controls="export-tabpanel"
+              tabIndex={tab === item.id ? 0 : -1}
               onClick={() => setTab(item.id)}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors ${
                 tab === item.id
@@ -362,7 +398,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto studio-scroll p-5">
+        <div
+          role="tabpanel"
+          id="export-tabpanel"
+          aria-labelledby={`export-tab-${tab}`}
+          tabIndex={-1}
+          className="focus:outline-none flex-1 overflow-y-auto studio-scroll p-5"
+        >
           {tab === 'media' ? (
             <div className="space-y-4">
               {/* Broadcast Offline MP4 / GIF / PNG Sequence ZIP Section */}
@@ -426,12 +468,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       <button
                         type="button"
                         onClick={() => abortRef.current?.abort()}
+                        autoFocus
                         className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
                       >
                         Annulla
                       </button>
                     </div>
-                    <div className="h-2 rounded-full bg-black border border-white/10 overflow-hidden">
+                    <div
+                      role="progressbar"
+                      aria-label={`Avanzamento esportazione ${busyKind.toUpperCase()}`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(progress)}
+                      aria-valuetext={`${Math.round(progress)}%`}
+                      className="h-2 rounded-full bg-black border border-white/10 overflow-hidden"
+                    >
                       <div
                         className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-100"
                         style={{ width: `${Math.round(progress)}%` }}
@@ -468,7 +519,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 )}
 
                 {exportError && (
-                  <p className="text-[11px] font-mono text-red-300 bg-red-500/10 border border-red-400/30 rounded-lg px-3 py-2">
+                  <p role="alert" className="text-[11px] font-mono text-red-300 bg-red-500/10 border border-red-400/30 rounded-lg px-3 py-2">
                     {exportError}
                   </p>
                 )}
@@ -633,12 +684,21 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                       <button
                         type="button"
                         onClick={() => abortRef.current?.abort()}
+                        autoFocus
                         className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
                       >
                         Annulla
                       </button>
                     </div>
-                    <div className="h-2 rounded-full bg-black border border-white/10 overflow-hidden">
+                    <div
+                      role="progressbar"
+                      aria-label={`Avanzamento esportazione ANSI`}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={Math.round(progress)}
+                      aria-valuetext={`${Math.round(progress)}%`}
+                      className="h-2 rounded-full bg-black border border-white/10 overflow-hidden"
+                    >
                       <div
                         className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-100"
                         style={{ width: `${Math.round(progress)}%` }}
@@ -799,7 +859,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     placeholder="Incolla qui un file .glyph o un preset JSON..."
                     className="w-full p-2.5 rounded-lg bg-black border border-white/15 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
                   />
-                  {jsonError && <p className="text-xs text-red-400 font-mono">{jsonError}</p>}
+                  {jsonError && <p role="alert" className="text-xs text-red-400 font-mono">{jsonError}</p>}
                   <button
                     type="button"
                     onClick={handleApplyJson}

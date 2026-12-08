@@ -1,4 +1,5 @@
 import React, { useId, useRef, useState } from 'react';
+import { handleRovingKeyDown } from './ui/roving';
 import {
   ChevronDown,
   ChevronRight,
@@ -334,13 +335,23 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
 
   return (
     <aside aria-label="Ispettore proprietà" className="w-72 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
-      <div className="p-2 border-b border-white/10 grid grid-cols-4 gap-1">
+      <div
+        role="tablist"
+        aria-label="Sezioni ispettore"
+        onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
+        className="p-2 border-b border-white/10 grid grid-cols-4 gap-1"
+      >
         {tabs.map((t) => {
           const active = tab === t.id;
           return (
             <button
               key={t.id}
               type="button"
+              role="tab"
+              id={`inspector-tab-${t.id}`}
+              aria-selected={active}
+              aria-controls="inspector-tabpanel"
+              tabIndex={active ? 0 : -1}
               onClick={() => setTab(t.id)}
               className={`py-2 rounded-lg flex flex-col items-center justify-center gap-1 text-[10px] font-mono transition-all ${
                 active
@@ -355,7 +366,12 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         })}
       </div>
 
-      <div className="flex-1 overflow-y-auto studio-scroll p-4 space-y-4">
+      <div
+        role="tabpanel"
+        id="inspector-tabpanel"
+        aria-labelledby={`inspector-tab-${tab}`}
+        className="flex-1 overflow-y-auto studio-scroll p-4 space-y-4"
+      >
         {tab === 'scene' && (
           <>
             <SliderRow
@@ -519,6 +535,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                           {/* Solo (S) Toggle */}
                           <button
                             type="button"
+                            aria-pressed={layer.solo}
+                            aria-label="Solo layer"
                             onClick={() => handleToggleSolo(layer.id)}
                             title={layer.solo ? 'Disattiva Solo' : 'Solo questo layer'}
                             className={`w-5 h-5 rounded-md border font-mono text-[10px] font-bold flex items-center justify-center transition-colors shrink-0 ${
@@ -855,6 +873,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               <div className="grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
+                  aria-pressed={config.mirrorX}
                   onClick={() => onChange({ mirrorX: !config.mirrorX })}
                   className={`py-1.5 rounded-lg border text-[11px] font-mono ${
                     config.mirrorX
@@ -866,6 +885,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-pressed={config.mirrorY}
                   onClick={() => onChange({ mirrorY: !config.mirrorY })}
                   className={`py-1.5 rounded-lg border text-[11px] font-mono ${
                     config.mirrorY
@@ -936,6 +956,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     <button
                       key={st.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => onChange({ renderStyle: st.id as RenderStyleId })}
                       className={`px-2.5 py-2 rounded-xl text-left border transition-all flex items-center justify-between gap-2 ${
                         active
@@ -1020,6 +1041,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     <button
                       key={fid}
                       type="button"
+                      aria-pressed={config.fontId === fid && !config.customFontName}
                       onClick={() => onChange({ fontId: fid, customFontName: null })}
                       className={`px-2 py-1.5 rounded-lg text-[11px] border transition-colors ${
                         config.fontId === fid && !config.customFontName
@@ -1085,6 +1107,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={active}
                         onClick={() => onChange({ rampId: key })}
                         className={`px-2.5 py-2 rounded-lg text-left border transition-colors ${
                           active
@@ -1201,6 +1224,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
             <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.04] border border-white/10">
               <button
                 type="button"
+                aria-pressed={config.colorMode === 'palette'}
                 onClick={() => onChange({ colorMode: 'palette' })}
                 className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   config.colorMode === 'palette'
@@ -1212,6 +1236,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
               </button>
               <button
                 type="button"
+                aria-pressed={config.colorMode === 'source'}
                 onClick={() => onChange({ colorMode: 'source' })}
                 className={`py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   config.colorMode === 'source'
@@ -1232,6 +1257,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
                     <button
                       key={p.id}
                       type="button"
+                      aria-pressed={active}
                       onClick={() =>
                         onChange({
                           paletteId: p.id,

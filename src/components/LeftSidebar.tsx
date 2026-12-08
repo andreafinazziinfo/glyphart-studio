@@ -168,6 +168,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             <button
               key={scene.id}
               type="button"
+              aria-pressed={active}
               onClick={() => handleSelectScene(scene.id)}
               className={`w-full text-left p-2.5 rounded-xl border transition-all group ${
                 active
@@ -303,6 +304,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                     <button
                       key={m.id}
                       type="button"
+                      aria-pressed={webcamVisionMode === m.id}
                       onClick={() => onChangeWebcamVisionMode(m.id)}
                       className={`py-1 px-1.5 rounded-md border text-[10px] font-mono transition-colors ${
                         webcamVisionMode === m.id
@@ -420,6 +422,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           <div className="grid grid-cols-2 gap-1.5">
             <button
               type="button"
+              aria-pressed={audioMode === 'mic'}
               onClick={onToggleAudioMic}
               className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors ${
                 audioMode === 'mic'
@@ -432,6 +435,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             </button>
             <button
               type="button"
+              aria-pressed={audioMode === 'file'}
               onClick={() => audioInputRef.current?.click()}
               className={`py-1.5 px-2 rounded-lg border text-[11px] font-medium flex items-center justify-center gap-1.5 transition-colors ${
                 audioMode === 'file'
