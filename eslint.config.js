@@ -49,6 +49,23 @@ export default tseslint.config(
     },
   },
   {
+    // Complexity ratchet for the App composition root and its domain hooks (TD-001/TD-003, Piano v9
+    // M2): `App` was a 2,009-line function with complexity 46 before the extraction into src/app/.
+    // Set at the M2 acceptance limit (20); lower it, never raise it.
+    files: [
+      'src/App.tsx',
+      'src/app/**/*.{ts,tsx}',
+      'src/components/StudioShell.tsx',
+      'src/components/StudioWorkspace.tsx',
+      'src/components/StudioViewport.tsx',
+      'src/components/StudioModals.tsx',
+      'src/components/AppBanners.tsx',
+    ],
+    rules: {
+      complexity: ['error', 20],
+    },
+  },
+  {
     // Complexity ratchet for ASCII Paint (TD-002): the component was a single 2,882-line function
     // with complexity 74 before the split into src/components/paint/. Set at the current max
     // (generateAnsi24Bit); lower it, never raise it.

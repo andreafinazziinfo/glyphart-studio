@@ -1,0 +1,146 @@
+import { Suspense, lazy, type ComponentProps } from 'react';
+import { useCommandPaletteActions, type CommandPaletteHandlers } from '../app/useCommandPaletteActions';
+import { useAppStores } from '../state/appStores';
+import type { ConfigState } from '../state/configStore';
+import { useStore } from '../state/createStore';
+import type { TimelineState } from '../state/timelineStore';
+import type { GlyphProjectFile } from '../types/project';
+import type { AssetLibraryModalProps } from './AssetLibraryModal';
+import { CommandPaletteModal } from './CommandPaletteModal';
+import { ExportModal } from './ExportModal';
+
+const TemplateGalleryModal = lazy(() =>
+  import('./TemplateGalleryModal').then((m) => ({ default: m.TemplateGalleryModal }))
+);
+const GalleryModal = lazy(() =>
+  import('./gallery/GalleryModal').then((m) => ({ default: m.GalleryModal }))
+);
+const AssetLibraryModal = lazy(() =>
+  import('./AssetLibraryModal').then((m) => ({ default: m.AssetLibraryModal }))
+);
+const AiCopilotDrawer = lazy(() =>
+  import('./AiCopilotDrawer').then((m) => ({ default: m.AiCopilotDrawer }))
+);
+
+const selectConfig = (s: ConfigState) => s.config;
+const selectKeyframeCount = (s: TimelineState) => s.keyframes.length;
+const selectDuration = (s: TimelineState) => s.duration;
+
+type ExportModalProps = ComponentProps<typeof ExportModal>;
+
+/** Export handlers `App` passes through (open state, config, timeline and recording come from the stores). */
+export type ExportModalHandlers = Pick<
+  ExportModalProps,
+  | 'onImportJson'
+  | 'onSaveGlyphProject'
+  | 'onLoadGlyphFile'
+  | 'onDownloadPng'
+  | 'onDownloadSvg'
+  | 'onDownloadTxt'
+  | 'onExportMp4'
+  | 'onExportGif'
+  | 'onExportPngZip'
+  | 'onExportWebmAlpha'
+  | 'onDownloadAnsiFrame'
+  | 'onDownloadAnsiScript'
+  | 'onToggleRecord'
+>;
+
+export interface StudioModalsProps {
+  palette: CommandPaletteHandlers;
+  project: {
+    getProject: () => GlyphProjectFile;
+    captureFrame: () => Promise<string | null>;
+    onLoadProject: (json: string) => string | null;
+  };
+  assets: Omit<AssetLibraryModalProps, 'open' | 'onClose' | 'activeSculpture'>;
+  exports: ExportModalHandlers;
+}
+
+/**
+ * Overlays of the studio (TD-001, Piano v9 M2): command palette, Copilot, templates, gallery, asset
+ * library and the export center, moved from `App`'s JSX. Open flags, config, timeline and recording
+ * state come from the stores; lazy chunks load on first open, as before.
+ */
+export function StudioModals({ palette, project, assets, exports }: StudioModalsProps) {
+  const stores = useAppStores();
+  const ui = stores.ui.actions;
+  const { templatesOpen, assetLibraryOpen, commandPaletteOpen, copilotOpen, exportOpen } = useStore(stores.ui.store);
+  const galleryOpen = useStore(stores.gallery.store, (s) => s.open);
+  const config = useStore(stores.config.store, selectConfig);
+  const keyframeCount = useStore(stores.timeline.store, selectKeyframeCount);
+  const timelineDuration = useStore(stores.timeline.store, selectDuration);
+  const { recording, recordSeconds } = useStore(stores.exports.store);
+  const paletteActions = useCommandPaletteActions(stores, palette);
+  const showToast = stores.toast.show;
+
+  return (
+    <>
+      {/* COMMAND PALETTE (Cmd+K / Ctrl+K) */}
+      <CommandPaletteModal
+        open={commandPaletteOpen}
+        onClose={() => ui.setCommandPaletteOpen(false)}
+        actions={paletteActions}
+      />
+
+      {/* OPTIONAL IN-APP AI COPILOT & LIVE MCP RELAY DRAWER */}
+      {copilotOpen && (
+        <Suspense fallback={null}>
+          <AiCopilotDrawer open={copilotOpen} onClose={() => ui.setCopilotOpen(false)} onNotify={showToast} />
+        </Suspense>
+      )}
+
+      {/* 60 REMIXABLE TEMPLATES GALLERY MODAL (LIVE PREVIEWS) */}
+      {templatesOpen && (
+        <Suspense fallback={null}>
+          <TemplateGalleryModal
+            open={templatesOpen}
+            onClose={() => ui.setTemplatesOpen(false)}
+            onApplyTemplate={palette.applyTemplate}
+            activeTemplateId={palette.activeTemplateId}
+          />
+        </Suspense>
+      )}
+
+      {/* LOCAL GALLERY WITH REMIX (lazy chunk, IndexedDB) */}
+      {galleryOpen && (
+        <Suspense fallback={null}>
+          <GalleryModal
+            open={galleryOpen}
+            onClose={() => stores.gallery.actions.setOpen(false)}
+            getProject={project.getProject}
+            captureFrame={project.captureFrame}
+            onLoadProject={project.onLoadProject}
+            onApplyTemplate={palette.applyTemplate}
+            onNotify={showToast}
+          />
+        </Suspense>
+      )}
+
+      {/* 3D SCULPTURES, SVG->3D & CC0 ASSET LIBRARY MODAL */}
+      {assetLibraryOpen && (
+        <Suspense fallback={null}>
+          <AssetLibraryModal
+            open={assetLibraryOpen}
+            onClose={() => ui.setAssetLibraryOpen(false)}
+            activeSculpture={config.builtInSculpture}
+            {...assets}
+          />
+        </Suspense>
+      )}
+
+      {/* BROADCAST & PRO EXPORT CENTER */}
+      <ExportModal
+        open={exportOpen}
+        onClose={() => ui.setExportOpen(false)}
+        config={config}
+        timelineKeyframesCount={keyframeCount}
+        timelineDuration={timelineDuration}
+        onUpdateConfig={stores.config.actions.update}
+        recording={recording}
+        recordSeconds={recordSeconds}
+        {...exports}
+      />
+    </>
+  );
+}
