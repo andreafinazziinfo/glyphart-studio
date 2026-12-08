@@ -26,6 +26,13 @@ Rinomina **graduale**: nome pubblico, pacchetti e documentazione passano a Glyph
 
 Rimuovere l'alias quando: migrazione `localStorage` implementata e rilasciata, bridge e Copilot passati al nome nuovo, e almeno una release major (7.0) ha dichiarato la deprecazione nel CHANGELOG. Se dopo 7.0 qualcuno segnala rotture, ripristinare l'alias e riaprire questo ADR.
 
+## Reversibilita
+
+- **Come si annulla**: la rinomina e stata fatta con alias, quindi il passo successivo (rimuovere gli alias in 7.0) e reversibile finche gli alias restano nel codice: `window.__GLYPHFORGE__`, messaggi `glyphforge:*`, URI `glyphforge://`, `GLYPHFORGE_RELAY_PORT`, formato `glyphforge-project` in lettura. Tornare ai nomi legacy non ha senso e non e previsto.
+- **Costo**: rimuovere gli alias **basso nel codice** ma **rompe** script, agenti e file di terzi che li usano; per questo e legato a una release major e a una nota nel CHANGELOG. Ripristinare un alias gia tolto: basso (revert della PR).
+- **Dati e formati**: la migrazione `plety_ascii_hub_presets_v3` -> `glyphart_presets_v1` e una lettura una tantum che **non cancella** la chiave vecchia, quindi un rollback del codice ritrova i preset. L'autosave `glyphforge_autosave_v1` e letto come ripiego. I `.glyph` nuovi dichiarano `glyphart-project`: una versione molto vecchia che conosce solo `glyphforge-project` non li aprirebbe (accettato).
+- **Prova**: `studio.test.ts` (migrazione dei preset) e import di un file `glyphforge-project`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)

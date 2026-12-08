@@ -143,17 +143,24 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 - [ ] Secret scanning + push protection
 - [ ] Private vulnerability reporting
-- [ ] Branch protection su `main` con check obbligatori
+- [ ] Ruleset su `main` (file pronto: `.github/rulesets/main.json`) con check obbligatori, niente force push ne cancellazione
+- [ ] Cancellazione automatica dei branch uniti ("Automatically delete head branches")
 - [ ] Discussions attive
 
 **Perche**: difendono la repo (segreti, merge non verificati) e abilitano il canale di [SECURITY.md](./SECURITY.md).
 
 **Come** (repo -> Settings):
 1. **Code security** (o *Advanced Security*): *Secret scanning* **Enable**, *Push protection* **Enable**, *Private vulnerability reporting* **Enable**, *Dependabot alerts* e *security updates* **Enable**.
-2. **Branches** -> **Add branch ruleset** per `main`: *Require a pull request before merging*, *Require status checks to pass* con `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Suite (Chromium SwiftShader, shard 1/2)`, `E2E WebGL Suite (Chromium SwiftShader, shard 2/2)`, `Analyze (javascript-typescript)` (compaiono dopo il primo run), *Block force pushes*. Se sei l'unico sviluppatore tieni 0 approvazioni ma i check obbligatori.
+2. **Ruleset su `main`** (il file e pronto, non serve ricostruirlo a mano; regole e motivi in [docs/GOVERNANCE.md](./docs/GOVERNANCE.md)):
+   - **Da PC**: apri il repo su GitHub -> **Settings** -> **Rules** -> **Rulesets** -> **New ruleset** -> **Import a ruleset** -> scegli `.github/rulesets/main.json` (scaricalo da GitHub: apri il file, pulsante *Download raw file*). Controlla che *Enforcement status* sia **Active** e che le righe "Require status checks" siano 7 (Quality & Build Node 22 e 24, E2E shard 1/2 e 2/2, Supply chain, Secret scan, Analyze), poi **Create**.
+   - **Da telefono** (browser Android, "Sito desktop" attivo nel menu di Chrome): stessi passi; se il pulsante *Import a ruleset* non e raggiungibile, usa *New branch ruleset* e inserisci a mano: nome `main protection`, Active, target *Default branch*, spunta *Restrict deletions*, *Block force pushes*, *Require a pull request before merging* (0 approvazioni), *Require status checks to pass* con i 7 check sopra (compaiono nel cercatore dopo il primo run; "Strict" lasciato spento).
+   - Se un check non compare nel cercatore, apri una PR qualsiasi per far girare la CI e riprova.
+   - Facoltativo: spunta anche *Require linear history* solo se vuoi vietare i merge commit (oggi la repo li usa).
+   - Lighthouse resta fuori dai richiesti finche le soglie non sono tarate (TD-021).
+   - **Salva anche**: *Automatically delete head branches* -> **Settings** -> **General** -> sezione *Pull Requests* -> spunta **Automatically delete head branches**. Serve anche a evitare un nuovo incidente delle PR impilate ([post-mortem](./runbooks/post-mortem-2026-12-07-pr-impilate.md)).
 3. **General** -> Features -> spunta **Discussions**.
 
-**Verifica**: una PR con check rossi non e unibile; Security -> "Report a vulnerability" e visibile.
+**Verifica**: `gh api repos/andreafinazziinfo/glyphart-studio/rulesets` non e piu `[]`; una PR con check rossi non e unibile; un `git push --force origin main` viene rifiutato; dopo un merge il branch sparisce da solo; Security -> "Report a vulnerability" e visibile.
 
 ---
 
@@ -233,9 +240,9 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ## F. Check richiesti per i nuovi job CI
 
-- [ ] Impostazioni GitHub (non eseguibili da sessione cloud)
+- [ ] Fatto insieme alla voce 7 (stesso ruleset)
 
-**Come**: GitHub, Settings, Branches (o Rulesets), regola su `main`, "Require status checks": aggiungi `Supply chain (audit, SBOM)` e `Secret scan (gitleaks)` dopo che sono comparsi in una run. Lascia `Lighthouse budget (non-blocking)` fuori finche le soglie non sono tarate (TD-021). **Verifica**: una PR con un `npm audit` rosso o un segreto finto non e mergeabile.
+**Come**: non va fatto a parte. Il ruleset importato nella voce 7 (`.github/rulesets/main.json`) richiede gia `Supply chain (audit, SBOM)` e `Secret scan (gitleaks)` insieme ai check di qualita ed E2E. Lascia `Lighthouse budget (non-blocking)` fuori finche le soglie non sono tarate (TD-021). **Verifica**: una PR con un `npm audit` rosso o un segreto finto non e mergeabile.
 
 ## G. Test accessibilita con screen reader reali (TD-024)
 
@@ -286,6 +293,22 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 **Verifica**: annota OK / non OK per i punti 1-4; per una traduzione sbagliata apri una issue "i18n: <chiave o testo>".
 
 ---
+
+## I. Monitor Pages e drill di ripristino (SLO e DR, Piano v9 M7)
+
+- [ ] Monitor esterno attivo sul sito
+- [ ] Drill di rollback Pages eseguito e annotato
+- [ ] Mirror del repo creato e clone di prova verificato
+
+**Perche**: [docs/SLO.md](./docs/SLO.md) (SLO 1 oggi non misurato) e [docs/DR_BACKUP_PLAN.md](./docs/DR_BACKUP_PLAN.md) (restore mai provato). Servono per il livello 4 di maturita e non si possono fare dal cloud.
+
+**Come** (dal PC; il punto 1 va bene anche dal telefono):
+1. **Monitor**: crea un account gratuito su un servizio di uptime (es. UptimeRobot), nuovo monitor HTTP(s) su `https://andreafinazziinfo.github.io/glyphart-studio/`, intervallo 5 minuti, avviso e-mail. Segna la data in `docs/SLO.md` (tabella Registro).
+2. **Mirror**: `git clone --mirror https://github.com/andreafinazziinfo/glyphart-studio.git glyphart-studio-mirror.git` in una cartella fuori dal repo; poi `git clone glyphart-studio-mirror.git prova && cd prova && npm ci && npm run check` (deve passare). Aggiorna il mirror ogni settimana con `git -C glyphart-studio-mirror.git remote update`.
+3. **Drill di rollback Pages**: su GitHub crea un tag leggero sul commit attuale di `main` (Releases, *Draft a new release*, tag `site-v6.0.0`, *Publish* come pre-release o solo il tag). Poi Actions, *Deploy to GitHub Pages*, *Run workflow*, scegli il tag `site-v6.0.0` e avvia. Cronometra dal clic a quando `curl -fsS https://andreafinazziinfo.github.io/glyphart-studio/ | grep -c './assets/'` risponde >= 1. Se GitHub rifiuta il tag per la regola dell'environment `github-pages`, annotalo: il piano usa allora il revert in PR.
+4. Annota data, tempo ed esito nel "Registro dei drill" di `docs/DR_BACKUP_PLAN.md` (anche solo mandando l'esito alla prossima sessione, che aggiorna il file).
+
+**Verifica**: monitor "Up" nel pannello del servizio; clone dal mirror con `npm run check` verde; run di deploy da tag verde e sito raggiungibile.
 
 ## E. (Facoltativo) Primo publish dal PC
 

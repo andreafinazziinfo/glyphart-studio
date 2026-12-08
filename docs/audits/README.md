@@ -4,15 +4,20 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 
 ---
 
+> [!IMPORTANT]
+> **I report 01-05 sono storici.** Sono stati scritti prima dell'audit con evidenza eseguita (v7, v8): i voti sono **auto-valutazioni** (fino a 9,47 / 10 nella tabella sotto, contro 5,84 nell'audit reale del 2026-12-06), parlano di "GlyphForge" e non vanno usati per decidere. Si leggono per la storia delle idee; lo stato attuale e solo in [`07-audit-finale-v8.md`](./07-audit-finale-v8.md) (e nel [ledger](../../TECHNICAL_DEBT_LEDGER.md)).
+
+---
+
 ## Indice Cronologico dei Report
 
 | # | Report | Fase / Versione | Contenuto Principale |
 | :---: | :--- | :--- | :--- |
-| **01** | **[`01-implementation-plan-v1.md`](./01-implementation-plan-v1.md)** | **v1.0 – v2.0** | Architettura iniziale WebGL ASCII, prima roadmap Studio 3D, scene procedurali ed export base |
-| **02** | **[`02-hub-audit-and-plan-v3.md`](./02-hub-audit-and-plan-v3.md)** | **v2.0 → v3.0** | Primo audit completo su 8 macro-settori (media **7.1 / 10**) e piano di evoluzione v3.0 |
-| **03** | **[`03-competitive-plan-v4.md`](./03-competitive-plan-v4.md)** | **v3.0 → v4.0** | Analisi competitiva vs Unicorn Studio, ASCII Motion, Cables.gl, REXPaint e piano v4.0 (Paint Pro, GLSL Lab, Node Graph) |
-| **04** | **[`04-audit-and-plan-v5.md`](./04-audit-and-plan-v5.md)** | **v4.0 → v5.0 / v5.5** | Audit severo riga-per-riga su 10 settori tecnici (media **5.8 / 10** → target **9.6 / 10**) + piano 5× N-Layer, 16 Sculture 3D, 60 Template, Audio FFT, `.glyph` |
-| **05** | **[`05-audit-and-plan-v6.md`](./05-audit-and-plan-v6.md)** | **v5.5 → v6.0 (AI-Native)** | Audit su 11 settori (incluso controllo autonomo AI/MCP: media **8.77 / 10** → target **9.73 / 10**) e piano 4 Sprint v6.0 |
+| **01** *(storico)* | **[`01-implementation-plan-v1.md`](./01-implementation-plan-v1.md)** | **v1.0 – v2.0** | Architettura iniziale WebGL ASCII, prima roadmap Studio 3D, scene procedurali ed export base |
+| **02** *(storico)* | **[`02-hub-audit-and-plan-v3.md`](./02-hub-audit-and-plan-v3.md)** | **v2.0 → v3.0** | Primo audit completo su 8 macro-settori (media **7.1 / 10**) e piano di evoluzione v3.0 |
+| **03** *(storico)* | **[`03-competitive-plan-v4.md`](./03-competitive-plan-v4.md)** | **v3.0 → v4.0** | Analisi competitiva vs Unicorn Studio, ASCII Motion, Cables.gl, REXPaint e piano v4.0 (Paint Pro, GLSL Lab, Node Graph) |
+| **04** *(storico)* | **[`04-audit-and-plan-v5.md`](./04-audit-and-plan-v5.md)** | **v4.0 → v5.0 / v5.5** | Audit severo riga-per-riga su 10 settori tecnici (media **5.8 / 10** → target **9.6 / 10**) + piano 5× N-Layer, 16 Sculture 3D, 60 Template, Audio FFT, `.glyph` |
+| **05** *(storico)* | **[`05-audit-and-plan-v6.md`](./05-audit-and-plan-v6.md)** | **v5.5 → v6.0 (AI-Native)** | Audit su 11 settori (incluso controllo autonomo AI/MCP: media **8.77 / 10** → target **9.73 / 10**) e piano 4 Sprint v6.0 |
 | **06** | **[`06-audit-confirm-v7.md`](./06-audit-confirm-v7.md)** | **Dopo PR #1–#11 (2026-12-07)** | Audit di conferma basato su comandi eseguiti, 12 settori pesati: **6,9 / 10** (precedente reale 5,8; stima 7,7 non confermata), Engineering Gate, maturity, top 10 gap |
 | **07** | **[`07-audit-finale-v8.md`](./07-audit-finale-v8.md)** | **Dopo PR #12–#34 (2026-12-08)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **7,75 / 10** (v7 6,90; iniziale 5,84), Engineering Gate, maturity (livello 3), DoD delle ultime PR, posizione competitiva, **Piano v9** (miglioramenti M1-M10 e nuove implementazioni N1-N5) |
 

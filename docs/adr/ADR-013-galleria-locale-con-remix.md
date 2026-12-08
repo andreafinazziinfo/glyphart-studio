@@ -35,3 +35,10 @@
 ## Criterio di falsificazione
 
 Se gli utenti perdono lavori per eviction del browser in modo ricorrente, chiedere `navigator.storage.persist()` e/o aggiungere un backup completo (ZIP). Se il limite di 60 lavori o 8 MB e troppo stretto nei dati reali, alzarlo con una stima di quota (`navigator.storage.estimate()`).
+
+## Reversibilita
+
+- **Come si annulla**: la galleria e un chunk lazy (~22 kB) piu la slice `gallery`, il pulsante in testata e `normalizeRemixOf`. Rimuoverli e basso; il punto delicato e il dato.
+- **Costo**: codice **basso-medio** (`src/gallery/`, `src/components/gallery/`, E2E `sections/gallery`). Dati: i lavori vivono solo nell'IndexedDB `glyphart_gallery_v1` del browser dell'utente e **non c'e backup**: prima di rimuovere la funzione serve una versione che offra l'export di ogni lavoro (`.glyph`) e poi cancelli il database, altrimenti i dati restano orfani (non nocivi, ma invisibili) o, peggio, vengono persi.
+- **Dati e formati**: `remixOf` e un campo opzionale del `.glyph` senza cambio di `version`: i lettori vecchi lo ignorano e `parseGlyphProject` lo scarta se malformato; quindi il formato non va ritirato. Nessun metodo dell'API di automazione da deprecare (la galleria non e esposta).
+- **Prova**: E2E `sections/gallery`, snapshot di import invariati.

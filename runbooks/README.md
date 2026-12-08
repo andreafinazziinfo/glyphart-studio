@@ -16,4 +16,12 @@ Runbook operativi di GlyphArt Studio (formato del Operational Engineering Framew
 | Deploy GitHub Pages rotto / rollback | P2 | [deploy-pages-rollback.md](./deploy-pages-rollback.md) |
 | Regressione WebGL dopo bump (three.js / Chromium) | P2 | [regressione-webgl-dopo-bump.md](./regressione-webgl-dopo-bump.md) |
 
+## Post-mortem
+
+| Data | Incidente | File |
+|------|-----------|------|
+| 2026-12-07 | PR impilate unite in branch intermedi (#6-#9, recupero #10/#11) | [post-mortem-2026-12-07-pr-impilate.md](./post-mortem-2026-12-07-pr-impilate.md) |
+
+Formato: [POST_MORTEM_TEMPLATE](https://github.com/andreafinazziinfo/operational-engineering-framework/blob/main/POST_MORTEM_TEMPLATE.md), entro 48 h da ogni P1/P2.
+
 Segnalazioni di sicurezza esterne: [SECURITY.md](../SECURITY.md). Dopo ogni P1/P2 scrivi un post-mortem breve e, se serve, una voce in [TECHNICAL_DEBT_LEDGER.md](../TECHNICAL_DEBT_LEDGER.md).

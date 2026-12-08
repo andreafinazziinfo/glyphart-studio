@@ -27,6 +27,13 @@
 
 Rivedere se: un progetto v4 o v5 reale non si apre dopo una modifica allo schema (test di round-trip rosso), **oppure** gli URL `#preset` superano regolarmente i limiti di condivisione (passare a un link con storage esterno opt-in).
 
+## Reversibilita
+
+- **Come si annulla**: un formato in uso **non si ritira**. I file `.glyph` salvati dagli utenti e i link `#preset=` gia condivisi restano in giro: ogni formato nuovo deve continuare a leggere `version` 5, la v4 e il legacy `glyphforge-project` tramite `parseGlyphProject` / `mergeStudioConfig`. Aggiungere campi opzionali e il modo normale di evolvere (esempio: `remixOf`, ADR-013).
+- **Costo**: aggiungere un campo **basso** (default in `mergeStudioConfig`, test di round-trip); cambiare o togliere un campo, o passare a un formato binario, **alto** (5 ingressi di import, 45 snapshot `config_import_paths`, migrazione per sempre).
+- **Dati e formati**: e esattamente il tema dell'ADR. I link `#preset` gia diffusi non si possono aggiornare: un cambio dello schema li romperebbe senza avviso.
+- **Prova**: `config_import_paths.characterization` invariato e un progetto v4/v5 reale che si apre.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)
