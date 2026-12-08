@@ -21,7 +21,13 @@ type StoreFedProps =
   | 'audioLabel'
   | 'audioLevel'
   | 'audioLevelStore'
-  | 'audioTelemetry';
+  | 'audioTelemetry'
+  | 'webcamActive'
+  | 'webcamVisionMode'
+  | 'webcamSensitivity'
+  | 'onChangeWebcamSensitivity'
+  | 'mediaLabel'
+  | 'videoInfo';
 
 export type StudioLeftSidebarProps = Omit<LeftSidebarProps, StoreFedProps>;
 
@@ -37,6 +43,8 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
   const audioMode = useStore(stores.audio.store, selectAudioMode);
   const audioLabel = useStore(stores.audio.store, selectAudioLabel);
   const audioTelemetry = useStore(stores.audio.store, selectAudioTelemetry);
+  // Media slice, including the 200 ms video position poll.
+  const { webcamActive, webcamVisionMode, webcamSensitivity, mediaLabel, videoInfo } = useStore(stores.media.store);
   return (
     <LeftSidebar
       {...props}
@@ -50,6 +58,12 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
       audioLabel={audioLabel}
       audioLevelStore={stores.audio.store}
       audioTelemetry={audioTelemetry}
+      webcamActive={webcamActive}
+      webcamVisionMode={webcamVisionMode}
+      webcamSensitivity={webcamSensitivity}
+      onChangeWebcamSensitivity={stores.media.actions.setWebcamSensitivity}
+      mediaLabel={mediaLabel}
+      videoInfo={videoInfo}
     />
   );
 }

@@ -46,6 +46,7 @@ import { useAutosave } from './hooks/useAutosave';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import type { AudioState } from './state/audioStore';
+import type { MediaState } from './state/mediaStore';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
 import { activeSceneObject, type SceneState } from './state/sceneStore';
@@ -67,7 +68,6 @@ import {
   SavedPreset,
   TemplateItem,
   TimelineTrackId,
-  WebcamVisionMode,
 } from './types/studio';
 import type { GlyphArtAutomationHooks } from './utils/aiAutomationApi';
 import {
@@ -156,6 +156,9 @@ const selectNothing = () => null;
 const selectKeyframes = (s: TimelineState) => s.keyframes;
 const selectSceneObjects = (s: SceneState) => s.sceneObjects;
 const selectAudioMode = (s: AudioState) => s.mode;
+const selectWebcamActive = (s: MediaState) => s.webcamActive;
+const selectWebcamVisionMode = (s: MediaState) => s.webcamVisionMode;
+const selectWebcamSensitivity = (s: MediaState) => s.webcamSensitivity;
 const selectTimelineDuration = (s: TimelineState) => s.duration;
 const selectTimelinePlaying = (s: TimelineState) => s.playing;
 
@@ -243,11 +246,12 @@ export default function App() {
   const latestConfig = useCallback(() => stores.config.store.getState().config, [stores]);
 
   // Media / 3D / Audio / Vision / MIDI State
-  const [webcamActive, setWebcamActive] = useState<boolean>(false);
-  const [webcamVisionMode, setWebcamVisionMode] = useState<WebcamVisionMode>('off');
-  const [webcamSensitivity, setWebcamSensitivity] = useState<number>(0.45);
-  const [mediaLabel, setMediaLabel] = useState<string | null>(null);
-  const [videoInfo, setVideoInfo] = useState<{ duration: number; currentTime: number; paused: boolean } | null>(null);
+  // Media slice: App reads the webcam flags (they start/stop the video poll and the vision loop);
+  // the label and the polled video position are read by the left panel only.
+  const webcamActive = useStore(stores.media.store, selectWebcamActive);
+  const webcamVisionMode = useStore(stores.media.store, selectWebcamVisionMode);
+  const webcamSensitivity = useStore(stores.media.store, selectWebcamSensitivity);
+  const media = stores.media.actions;
 
   // Audio slice: App reads only the mode (starts/stops the telemetry poll). Level and telemetry
   // change continuously while audio is on: only the meters subscribe to them.
@@ -342,11 +346,11 @@ export default function App() {
     const timer = window.setInterval(() => {
       const v = videoElRef.current;
       if (v && !webcamActive && Number.isFinite(v.duration) && v.duration > 0) {
-        setVideoInfo({ duration: v.duration, currentTime: v.currentTime, paused: v.paused });
+        media.setVideoInfo({ duration: v.duration, currentTime: v.currentTime, paused: v.paused });
       }
     }, 200);
     return () => clearInterval(timer);
-  }, [webcamActive]);
+  }, [webcamActive, media]);
 
   // Evaluate Multi-Track Keyframes at timestamp t (supports independent Camera/Motion/VFX/Palette tracks)
   const evaluateTimelineAt = useCallback(
@@ -582,9 +586,9 @@ export default function App() {
       videoElRef.current.src = '';
       videoElRef.current = null;
     }
-    setWebcamActive(false);
-    setVideoInfo(null);
-  }, []);
+    media.setWebcamActive(false);
+    media.setVideoInfo(null);
+  }, [media]);
 
   useEffect(() => () => stopMediaStreams(), [stopMediaStreams]);
 
@@ -607,22 +611,22 @@ export default function App() {
           });
           videoElRef.current = video;
           engineRef.current?.setMediaElement(video, video.videoWidth, video.videoHeight);
-          setMediaLabel(file.name);
-          setVideoInfo({ duration: video.duration, currentTime: 0, paused: false });
+          media.setMediaLabel(file.name);
+          media.setVideoInfo({ duration: video.duration, currentTime: 0, paused: false });
           updateConfig({ scene: 'media_upload', colorMode: 'source' });
         };
       } else {
         const img = new Image();
         img.onload = () => {
           engineRef.current?.setMediaElement(img, img.naturalWidth, img.naturalHeight);
-          setMediaLabel(file.name);
+          media.setMediaLabel(file.name);
           updateConfig({ scene: 'media_upload', colorMode: 'source' });
           URL.revokeObjectURL(url);
         };
         img.src = url;
       }
     },
-    [stopMediaStreams, updateConfig]
+    [stopMediaStreams, updateConfig, media]
   );
 
   // Send Hand-Drawn Frame from ASCII Paint Studio to GPU VFX Pipeline
@@ -630,18 +634,18 @@ export default function App() {
     (paintCanvas: HTMLCanvasElement) => {
       stopMediaStreams();
       engineRef.current?.setMediaElement(paintCanvas, paintCanvas.width, paintCanvas.height);
-      setMediaLabel('ASCII Paint Frame');
+      media.setMediaLabel('ASCII Paint Frame');
       updateConfig({ scene: 'media_upload', colorMode: 'source', cellSize: 8 });
       setWorkspaceMode('studio');
     },
-    [stopMediaStreams, updateConfig, setWorkspaceMode]
+    [stopMediaStreams, updateConfig, setWorkspaceMode, media]
   );
 
   const handleToggleWebcam = useCallback(async () => {
-    if (webcamActive) {
+    if (stores.media.store.getState().webcamActive) {
       stopMediaStreams();
       engineRef.current?.setMediaElement(null);
-      setMediaLabel(null);
+      media.setMediaLabel(null);
       return;
     }
     try {
@@ -656,16 +660,16 @@ export default function App() {
       await video.play();
       streamRef.current = stream;
       videoElRef.current = video;
-      setWebcamActive(true);
-      setMediaLabel('Webcam Live');
+      media.setWebcamActive(true);
+      media.setMediaLabel('Webcam Live');
       engineRef.current?.setMediaElement(video, video.videoWidth || 1280, video.videoHeight || 720);
       updateConfig({ scene: 'media_upload' });
     } catch (err) {
       log.warn('Webcam start failed', err);
-      setMediaLabel('Webcam non disponibile');
+      media.setMediaLabel('Webcam non disponibile');
       showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000);
     }
-  }, [webcamActive, stopMediaStreams, updateConfig, showToast]);
+  }, [stores, media, stopMediaStreams, updateConfig, showToast]);
 
   // 3D VRM / GLB / GLTF / OBJ Upload
   const handleModelFile = useCallback(
@@ -1888,10 +1892,8 @@ export default function App() {
               onChange={updateConfig}
               onMediaFile={handleMediaFile}
               onToggleWebcam={() => runAsync(handleToggleWebcam(), 'handleToggleWebcam')}
-              webcamActive={webcamActive}
-              webcamVisionMode={webcamVisionMode}
               onChangeWebcamVisionMode={(mode) => {
-                setWebcamVisionMode(mode);
+                media.setWebcamVisionMode(mode);
                 if (mode === 'mocap' && config.scene === 'media_upload') {
                   updateConfig({ scene: 'humanoid_3d' });
                   showToast('3D MoCap attivo: muoviti davanti alla webcam per guidare l’umanoide!');
@@ -1904,16 +1906,12 @@ export default function App() {
                 visionEngineRef.current?.recalibrateBackground();
                 showToast('Sfondo webcam ricalibrato!');
               }}
-              webcamSensitivity={webcamSensitivity}
-              onChangeWebcamSensitivity={setWebcamSensitivity}
-              mediaLabel={mediaLabel}
               onClearMedia={() => {
                 stopMediaStreams();
-                setWebcamVisionMode('off');
+                media.setWebcamVisionMode('off');
                 engineRef.current?.setMediaElement(null);
-                setMediaLabel(null);
+                media.setMediaLabel(null);
               }}
-              videoInfo={videoInfo}
               onVideoTogglePlay={() => {
                 const v = videoElRef.current;
                 if (!v) return;

@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import { createAudioSlice, type AudioSlice } from './audioStore';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
+import { createMediaSlice, type MediaSlice } from './mediaStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
 import { createSceneSlice, type SceneSlice } from './sceneStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
@@ -24,6 +25,7 @@ export interface AppStores {
   timeline: TimelineSlice;
   scene: SceneSlice;
   audio: AudioSlice;
+  media: MediaSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -38,6 +40,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     timeline: createTimelineSlice(),
     scene: createSceneSlice(),
     audio: createAudioSlice(),
+    media: createMediaSlice(),
   };
 }
 
