@@ -38,8 +38,8 @@ export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
         requireHooks().setKeyframes(nextKeyframes, duration),
       loadGlyphProject: (rawJson) => requireHooks().loadGlyphProject(rawJson),
       exportGlyphProject: () => requireHooks().exportGlyphProject(),
-      capturePng: () => requireHooks().capturePng(),
-      captureSvg: () => requireHooks().captureSvg(),
+      capturePng: (options) => requireHooks().capturePng(options),
+      captureSvg: (options) => requireHooks().captureSvg(options),
       captureTxt: () => requireHooks().captureTxt(),
       captureAnsi: (cols, rows, includeBg) =>
         requireHooks().captureAnsi(cols, rows, includeBg),
