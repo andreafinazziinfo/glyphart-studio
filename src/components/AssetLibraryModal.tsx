@@ -29,6 +29,7 @@ import { Modal } from './ui/Modal';
 import { logger } from '../utils/logger';
 import { t as translateNow, useI18n } from '../i18n/i18n';
 import { dataText } from '../i18n/dataText';
+import { isModelUrlAllowedByCsp, REMOTE_MODEL_ORIGINS } from '../security/cspPolicy';
 
 const log = logger.scope('assets');
 
@@ -183,6 +184,10 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
     }
     if (!/^https?:\/\//i.test(trimmed)) {
       setLoadError(t('assets.urlScheme'));
+      return;
+    }
+    if (!isModelUrlAllowedByCsp(trimmed)) {
+      setLoadError(t('assets.hostBlocked', { hosts: REMOTE_MODEL_ORIGINS.map((o) => new URL(o).host).join(', ') }));
       return;
     }
     setLoadError(null);

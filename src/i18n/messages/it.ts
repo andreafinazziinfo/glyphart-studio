@@ -65,6 +65,7 @@ export const it = {
   // assets
   "assets.remoteModel": "Modello Remoto",
   "assets.urlRequired": "Inserisci un URL valido verso un file .glb o .gltf.",
+  "assets.hostBlocked": "Host non consentito dalla Content Security Policy: i modelli online si caricano solo da {hosts} (o da localhost). Scarica il file e aprilo con “Importa .GLB/.VRM/.OBJ”.",
   "assets.urlScheme": "L’URL deve iniziare con https:// o http://.",
   "assets.remoteFailed": "Impossibile caricare il modello remoto (controlla rete o CORS).",
   "assets.all": "Tutti",
@@ -91,7 +92,7 @@ export const it = {
   "assets.noSvg": "Nessuna icona SVG trovata.",
   "assets.extrude": "Estrudi in 3D",
   "assets.remoteUrl": "Carica qualsiasi URL remoto .GLB / .GLTF",
-  "assets.corsHint": "Richiede header CORS pubblici (es. raw.githubusercontent.com)",
+  "assets.corsHint": "Solo raw.githubusercontent.com (CSP), con header CORS pubblici",
   "assets.urlLabel": "URL del modello GLB",
   "assets.loadUrl": "Carica da URL",
   "assets.archives": "Archivi 3D CC0 / Gratuiti Consigliati",

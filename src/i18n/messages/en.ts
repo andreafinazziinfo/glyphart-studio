@@ -62,6 +62,7 @@ export const en: Catalogue = {
   // assets
   "assets.remoteModel": "Remote model",
   "assets.urlRequired": "Enter a valid URL to a .glb or .gltf file.",
+  "assets.hostBlocked": "Host not allowed by the Content Security Policy: online models load only from {hosts} (or localhost). Download the file and open it with “Import .GLB/.VRM/.OBJ”.",
   "assets.urlScheme": "The URL must start with https:// or http://.",
   "assets.remoteFailed": "Could not load the remote model (check network or CORS).",
   "assets.all": "All",
@@ -88,7 +89,7 @@ export const en: Catalogue = {
   "assets.noSvg": "No SVG icon found.",
   "assets.extrude": "Extrude to 3D",
   "assets.remoteUrl": "Load any remote .GLB / .GLTF URL",
-  "assets.corsHint": "Requires public CORS headers (e.g. raw.githubusercontent.com)",
+  "assets.corsHint": "raw.githubusercontent.com only (CSP), with public CORS headers",
   "assets.urlLabel": "GLB model URL",
   "assets.loadUrl": "Load from URL",
   "assets.archives": "Recommended free / CC0 3D archives",

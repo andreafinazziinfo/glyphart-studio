@@ -1,4 +1,5 @@
 import { t } from '../i18n/i18n';
+import { serviceWorkerScriptUrl } from '../security/cspPolicy';
 /**
  * Service worker registration + "new version" toast.
  * Only active in production builds served over https or localhost; the single-file build
@@ -54,7 +55,14 @@ export function registerServiceWorker(): void {
   }
 
   window.addEventListener('load', () => {
-    const swUrl = new URL('sw.js', document.baseURI).href;
+    let swUrl: string;
+    try {
+      // Trusted Types-ready: the URL comes from the `glyphart-sw` policy (same-origin sw.js only).
+      swUrl = serviceWorkerScriptUrl();
+    } catch (err) {
+      console.warn('[GlyphArt Studio] Service worker registration skipped:', err);
+      return;
+    }
     navigator.serviceWorker
       .register(swUrl)
       .then((reg) => {
