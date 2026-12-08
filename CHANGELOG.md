@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Docs — final audit v8
+- `docs/audits/07-audit-finale-v8.md`: evidence-based audit after PRs #12-#34 with the same 12 weighted sections as v7: **7.75 / 10** (v7 6.90, initial 5.84), Engineering Gate, maturity level 3, DoD sample of 5 PRs, competitor table, owner-only actions verified via API, and plan v9 (M1-M10 quality items, N1-N5 product items) with GitNexus blast radius. Audit index updated; ledger: TD-040..TD-043 added, TD-001/003/005/022/025 refreshed.
+
 ### Added — English and Italian UI (TD-014, ADR-014)
 - The whole interface (header, workspaces, inspector, sidebars, timeline, Export Center, Paint, Node Graph, GLSL Lab, 3D builder, asset library, template gallery, local gallery, command palette, AI Copilot, toasts, `aria-label`s, titles, placeholders and user-facing error messages) is available in **English** and **Italian**, plus the display texts of scenes, render styles, templates, sculptures, SVG icons and sample models.
 - Language detection from `navigator.languages` (Italian for `it*`, English otherwise), a language selector in the header, a "More actions" menu entry and a command palette command; the choice is saved in `localStorage` (`glyphart_locale`) and sets `<html lang>` / `dir` at runtime. Numbers and dates use `Intl` for the active language.

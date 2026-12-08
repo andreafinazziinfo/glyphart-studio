@@ -9,7 +9,8 @@
 - 2026-12-07: **non hai il PC**, quindi la parte 1 e pensata per essere fatta *solo dal telefono* (Android: browser + app GitHub). La parte 2 aspetta il PC.
 - I pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` **non sono ancora su npm**; lo scope `glyphart` non e ancora riservato.
 - 2026-12-07: PR #5-#11 unite (la #11, recupero della #6, e in `main`); la PR Dependabot #4 (TypeScript 7) e stata chiusa dal proprietario. Restano i branch da cancellare (verificato: esistono ancora tutti e 9) e le voci npm/GitHub.
-- Ultimo aggiornamento: 2026-12-07 (verifica: `@glyphart/*` ancora 404 su npm)
+- 2026-12-08: PR #12-#35 unite (audit finale v8: **7,75/10**). Dal cloud non resta nulla del piano v8; restano solo le voci di questo file. Le voci 1-6 (npm + release) valgono da sole circa +0,15 sul voto.
+- Ultimo aggiornamento: 2026-12-08 (verifica: `@glyphart/*` ancora 404 su npm; 0 release; cancellazione automatica dei branch disattivata)
 
 Ogni voce: **perche**, **come**, **come verifico**.
 
@@ -20,7 +21,7 @@ Ogni voce: **perche**, **come**, **come verifico**.
 ## 0. Unisci la PR di recupero e pulisci i branch
 
 - [x] PR "PWA e npm su main (recupero di #6)" unita (#11, 2026-12-07)
-- [ ] Branch gia uniti cancellati (tutti gia su `main`, verificato il 2026-12-07; la sessione cloud puo unire le PR ma non cancellare i branch): `debug/paint-undo-ci`, `fix/rename-and-functional-bugs`, `test/coverage-and-golden-frames`, `feat/a11y-and-responsive`, `fix/logger-and-error-handling`, `feat/distribution-pwa-npm-bootstrap`, `feat/node-graph-fix-and-complete-readme`, `security/fase-0-hardening`, `chore/governance-and-release`, `docs/plan-status-2026-12-07`, `docs/audit-v7-confirm`, `perf/bundle-lazy-3d`, `test/engine-safety-net`, `refactor/app-store-slices`, `refactor/render-step-passes`, `docs/handover-2026-12-07-evening`, `perf/lazy-video-export`, `refactor/config-slice`, `fix/timeline-untrusted-keyframes` (e questo `docs/handover-2026-12-07-night` dopo il merge)
+- [ ] Branch gia uniti cancellati (verificato il 2026-12-08: 33 branch, tutti gia su `main`; la sessione cloud puo unire le PR ma non cancellare i branch): `chore/governance-and-release`, `ci/supply-chain-hardening`, `debug/paint-undo-ci`, `docs/audit-v7-confirm`, `docs/audit-v8-final`, `docs/english-docs`, `docs/handover-2026-12-07-evening`, `docs/handover-2026-12-07-night`, `docs/plan-status-2026-12-07`, `docs/public-surfaces-td033`, `feat/a11y-and-responsive`, `feat/a11y-keyboard-sr`, `feat/alpha-exports`, `feat/distribution-pwa-npm-bootstrap`, `feat/gallery-remix`, `feat/i18n-en`, `feat/node-graph-fix-and-complete-readme`, `fix/api-same-tick-updates`, `fix/logger-and-error-handling`, `fix/rename-and-functional-bugs`, `fix/three-context-loss`, `fix/timeline-untrusted-keyframes`, `perf/bundle-lazy-3d`, `perf/lazy-video-export`, `refactor/app-remaining-slices`, `refactor/app-store-slices`, `refactor/config-slice`, `refactor/paint-studio-split`, `refactor/render-step-passes`, `security/fase-0-hardening`, `test/coverage-and-golden-frames`, `test/engine-safety-net`, `test/golden-independent-scenes` (piu `docs/audit-v8-final` dopo il merge)
 - [ ] Impostazioni repo → General → **Automatically delete head branches** attivo (cosi i prossimi branch spariscono da soli dopo il merge)
 
 **Perche**: le PR #5-#10 sono unite; la #6 era finita in un branch intermedio e torna su `main` con la PR di recupero. I branch rimasti non servono piu e la sessione cloud non puo cancellarli.

@@ -1,6 +1,6 @@
 # Storico Audit, Voti & Master Plan — GlyphArt Studio
 
-Questa cartella conserva lo **storico cronologico completo** di tutti gli audit tecnici (con i voti settore per settore) e dei master plan che hanno guidato l'evoluzione di **GlyphArt Studio** dalla v1.0 iniziale fino alla v6.0 attuale.
+Questa cartella conserva lo **storico cronologico completo** di tutti gli audit tecnici (con i voti settore per settore) e dei master plan che hanno guidato l'evoluzione di **GlyphArt Studio** dalla v1.0 iniziale fino alla v6.0, seguiti dagli audit reali a 12 settori pesati (2026-12-06, v7, v8).
 
 ---
 
@@ -14,6 +14,7 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | **04** | **[`04-audit-and-plan-v5.md`](./04-audit-and-plan-v5.md)** | **v4.0 → v5.0 / v5.5** | Audit severo riga-per-riga su 10 settori tecnici (media **5.8 / 10** → target **9.6 / 10**) + piano 5× N-Layer, 16 Sculture 3D, 60 Template, Audio FFT, `.glyph` |
 | **05** | **[`05-audit-and-plan-v6.md`](./05-audit-and-plan-v6.md)** | **v5.5 → v6.0 (AI-Native)** | Audit su 11 settori (incluso controllo autonomo AI/MCP: media **8.77 / 10** → target **9.73 / 10**) e piano 4 Sprint v6.0 |
 | **06** | **[`06-audit-confirm-v7.md`](./06-audit-confirm-v7.md)** | **Dopo PR #1–#11 (2026-12-07)** | Audit di conferma basato su comandi eseguiti, 12 settori pesati: **6,9 / 10** (precedente reale 5,8; stima 7,7 non confermata), Engineering Gate, maturity, top 10 gap |
+| **07** | **[`07-audit-finale-v8.md`](./07-audit-finale-v8.md)** | **Dopo PR #12–#34 (2026-12-08)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **7,75 / 10** (v7 6,90; iniziale 5,84), Engineering Gate, maturity (livello 3), DoD delle ultime PR, posizione competitiva, **Piano v9** (miglioramenti M1-M10 e nuove implementazioni N1-N5) |
 
 ---
 
@@ -38,7 +39,27 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | — | **MEDIA GLOBALE COMPLETA (Tutti gli 11 Settori)** | — | — | **8.38 / 10** | **8.77 / 10** | **9.47 / 10** |
 
 > [!WARNING]
-> Le colonne v5.5 e v6.0 sono **auto-valutazioni** su settori di funzionalita e non sono confrontabili con l'audit reale a 12 settori pesati (5,8 il 2026-12-06, **6,9 il 2026-12-07**, vedi [`06`](./06-audit-confirm-v7.md)). Il nome "GlyphForge" nei report 01-05 e legacy (ADR-006).
+> Le colonne v5.5 e v6.0 sono **auto-valutazioni** su settori di funzionalita e non sono confrontabili con l'audit reale a 12 settori pesati (5,84 il 2026-12-06, 6,90 il 2026-12-07 in [`06`](./06-audit-confirm-v7.md), **7,75 il 2026-12-08** in [`07`](./07-audit-finale-v8.md)). Il nome "GlyphForge" nei report 01-05 e legacy (ADR-006).
+
+---
+
+## Audit reali a 12 settori pesati (confrontabili)
+
+| Settore | Peso | 2026-12-06 | v7 (2026-12-07) | **v8 (2026-12-08)** |
+| :--- | :---: | :---: | :---: | :---: |
+| Sicurezza | 15% | 6,0 | 7,8 | **8,2** |
+| Funzionalita | 14% | 8,5 | 8,7 | **9,0** |
+| Test | 12% | 4,0 | 6,0 | **7,5** |
+| Architettura | 10% | 4,0 | 3,8 | **6,0** |
+| Qualita del codice | 8% | 7,5 | 8,0 | **8,3** |
+| Accessibilita | 7% | 3,5 | 6,5 | **7,8** |
+| Performance | 7% | 7,0 | 7,0 | **7,8** |
+| CI/CD e supply chain | 6% | 7,0 | 7,5 | **8,4** |
+| Documentazione | 6% | 6,5 | 7,0 | **8,0** |
+| Distribuzione | 6% | 4,0 | 5,0 | **5,5** |
+| Affidabilita | 5% | 8,5 | 8,7 | **9,0** |
+| Governance | 4% | 1,5 | 5,5 | **6,0** |
+| **Totale pesato** | 100% | **5,84** | **6,90** | **7,75** |
 
 ---
 
