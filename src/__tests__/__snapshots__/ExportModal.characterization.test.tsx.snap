@@ -3,13 +3,13 @@
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > ansi-10 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_23_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_20_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione ANSI avviata</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_20_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -215,13 +215,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > gif-80 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1r_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1o_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione GIF in corso: 75%</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1o_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -386,10 +386,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1p_" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1p_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="space-y-2">
 <div class="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -502,13 +502,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > mp4-0 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1j_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1g_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione MP4 avviata</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1g_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -673,10 +673,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1h_" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1h_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="space-y-2">
 <div class="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -789,13 +789,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > mp4-63 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1j_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1g_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione MP4 in corso: 50%</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1g_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -960,10 +960,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1h_" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1h_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="space-y-2">
 <div class="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -1076,13 +1076,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > mp4-after-cancel 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1j_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1g_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione MP4 annullata</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1g_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -1247,10 +1247,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1h_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1h_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -1362,13 +1362,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > webm-55 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1v_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1s_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione WEBM in corso: 50%</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1s_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -1533,10 +1533,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1t_" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1t_" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
+<p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
 </div>
 <div class="space-y-2">
 <div class="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -1649,13 +1649,13 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > busy states: mp4 with progress, webm, zip, gif, ansi > zip-30 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1n_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1k_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">Esportazione ZIP in corso: 25%</div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1k_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -1820,10 +1820,10 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1l_" class="accent-sky-400" type="checkbox" disabled="">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox" disabled="">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1l_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="space-y-2">
 <div class="flex items-center justify-between text-xs font-mono text-sky-200">
@@ -1936,14 +1936,14 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 exports[`ExportModal characterization: DOM per state > code tab /<glyph-embed>/ 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_v_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_s_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_s_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -2124,14 +2124,14 @@ exports[`ExportModal characterization: DOM per state > code tab /<glyph-embed>/ 
 exports[`ExportModal characterization: DOM per state > code tab /^HTML$/ 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_17_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_14_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_14_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -2312,14 +2312,14 @@ exports[`ExportModal characterization: DOM per state > code tab /^HTML$/ 1`] = `
 exports[`ExportModal characterization: DOM per state > code tab /Progetto \\.glyph \\/ JSON/ 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1b_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_18_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_18_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -2520,14 +2520,14 @@ exports[`ExportModal characterization: DOM per state > code tab /Progetto \\.gly
 exports[`ExportModal characterization: DOM per state > code tab /React \\(\\.jsx\\)/ 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_13_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_10_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_10_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -2708,14 +2708,14 @@ exports[`ExportModal characterization: DOM per state > code tab /React \\(\\.jsx
 exports[`ExportModal characterization: DOM per state > code tab without onUpdateConfig / load handlers > embed 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1f_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1c_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1c_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -2868,14 +2868,14 @@ exports[`ExportModal characterization: DOM per state > code tab without onUpdate
 exports[`ExportModal characterization: DOM per state > code tab without onUpdateConfig / load handlers > json 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_1f_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_1c_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_1c_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -3044,14 +3044,14 @@ exports[`ExportModal characterization: DOM per state > code tab without onUpdate
 exports[`ExportModal characterization: DOM per state > error states: export failure (Error and non-Error), json import failure > error-instance 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_27_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_24_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_24_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -3216,10 +3216,10 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_25_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_25_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -3332,14 +3332,14 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 exports[`ExportModal characterization: DOM per state > error states: export failure (Error and non-Error), json import failure > error-non-error 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_2b_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_28_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_28_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -3504,10 +3504,10 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_29_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_29_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -3620,14 +3620,14 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 exports[`ExportModal characterization: DOM per state > error states: export failure (Error and non-Error), json import failure > json-error 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_2f_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_2c_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_2c_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -3828,14 +3828,14 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 exports[`ExportModal characterization: DOM per state > media tab, baked timeline (3 keyframes, 10s) and recording 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_b_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_8_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_8_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -4002,10 +4002,10 @@ exports[`ExportModal characterization: DOM per state > media tab, baked timeline
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_9_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_9_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -4117,14 +4117,14 @@ exports[`ExportModal characterization: DOM per state > media tab, baked timeline
 exports[`ExportModal characterization: DOM per state > media tab, defaults 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_3_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_0_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_0_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -4289,10 +4289,10 @@ exports[`ExportModal characterization: DOM per state > media tab, defaults 1`] =
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_1_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_1_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -4404,14 +4404,14 @@ exports[`ExportModal characterization: DOM per state > media tab, defaults 1`] =
 exports[`ExportModal characterization: DOM per state > media tab, minimal props (no optional handlers) and closed 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_7_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_4_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_4_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -4565,10 +4565,10 @@ exports[`ExportModal characterization: DOM per state > media tab, minimal props 
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_5_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_5_" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
+<p id=":id3:" class="text-[11px] text-white/55">PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit) possono avere lo sfondo trasparente.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
 <button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]">MP4 H.264 (4s · 30fps)</button>
@@ -4669,14 +4669,14 @@ exports[`ExportModal characterization: DOM per state > media tab, minimal props 
 exports[`ExportModal characterization: DOM per state > media tab, transparency on: webm supported, unsupported, probing > supported 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_f_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_c_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_c_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -4841,13 +4841,13 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_d_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_d_" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
+<p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
-<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby="_r_d_">MP4 H.264 (4s · 30fps)</button>
+<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby=":id3:">MP4 H.264 (4s · 30fps)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold" title="Trasparenza a 1 bit: ogni pixel è pieno o trasparente (soglia alpha 50%).">GIF (4s · 24fps · alpha 1 bit)</button>
 <button type="button" title="VP9/VP8 con canale alpha (WebCodecs), se il browser codifica VP9 o VP8." class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold">WebM con alpha (4s · 30fps)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5">
@@ -4957,14 +4957,14 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 exports[`ExportModal characterization: DOM per state > media tab, transparency on: webm supported, unsupported, probing > transparent-no-webm-handler 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_n_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_k_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_k_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -5129,13 +5129,13 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_l_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_l_" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
+<p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby="_r_l_">MP4 H.264 (4s · 30fps)</button>
+<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby=":id3:">MP4 H.264 (4s · 30fps)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold" title="Trasparenza a 1 bit: ogni pixel è pieno o trasparente (soglia alpha 50%).">GIF (4s · 24fps · alpha 1 bit)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive w-3.5 h-3.5" aria-hidden="true">
@@ -5244,14 +5244,14 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 exports[`ExportModal characterization: DOM per state > media tab, transparency on: webm supported, unsupported, probing > unsupported 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_j_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_g_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_g_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -5416,15 +5416,15 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </div>
 <div class="space-y-1">
 <label class="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-<input aria-describedby="_r_h_" class="accent-sky-400" type="checkbox">
+<input aria-describedby=":id3:" class="accent-sky-400" type="checkbox">
 <span>Sfondo trasparente</span>
 </label>
-<p id="_r_h_" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
+<p id=":id3:" class="text-[11px] text-white/55">Lo sfondo diventa trasparente (alpha 0) in PNG, PNG Seq .ZIP, SVG, WebM con alpha e GIF (1 bit). MP4 non supporta la trasparenza.</p>
 </div>
 <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
-<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby="_r_h_">MP4 H.264 (4s · 30fps)</button>
+<button type="button" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]" disabled="" title="MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF." aria-describedby=":id3:">MP4 H.264 (4s · 30fps)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold" title="Trasparenza a 1 bit: ogni pixel è pieno o trasparente (soglia alpha 50%).">GIF (4s · 24fps · alpha 1 bit)</button>
-<button type="button" disabled="" title="WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF." class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold" aria-describedby="_r_i_">WebM con alpha (4s · 30fps)</button>
+<button type="button" disabled="" title="WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF." class="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold" aria-describedby=":id4:">WebM con alpha (4s · 30fps)</button>
 <button type="button" class="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-archive w-3.5 h-3.5" aria-hidden="true">
 <rect width="20" height="5" x="2" y="3" rx="1">
@@ -5437,7 +5437,7 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 <span>PNG Seq .ZIP</span>
 </button>
 </div>
-<p id="_r_i_" class="text-[11px] text-amber-200/80">WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF.</p>
+<p id=":id4:" class="text-[11px] text-amber-200/80">WebM con alpha non disponibile: questo browser non codifica VP9/VP8 con WebCodecs. Usa PNG Seq .ZIP o GIF.</p>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
@@ -5533,14 +5533,14 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 exports[`ExportModal characterization: DOM per state > terminal tab, defaults and with ansiBg config, then edited fields > default 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_r_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_o_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_o_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>
@@ -5752,14 +5752,14 @@ exports[`ExportModal characterization: DOM per state > terminal tab, defaults an
 exports[`ExportModal characterization: DOM per state > terminal tab, defaults and with ansiBg config, then edited fields > edited 1`] = `
 "<div inert="" aria-hidden="true">
 </div>
-<div data-modal-host="_r_r_">
+<div data-modal-host=":id1:">
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
-<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby="_r_o_" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-labelledby=":id2:" tabindex="-1" class="w-full max-w-3xl max-h-[88vh] rounded-2xl bg-[#090b12] border border-sky-400/25 shadow-[0_24px_80px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden focus:outline-none">
 <div role="status" aria-live="polite" aria-atomic="true" class="sr-only">
 </div>
 <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
 <div>
-<h2 id="_r_o_" class="text-sm font-semibold text-white flex items-center gap-2">
+<h2 id=":id2:" class="text-sm font-semibold text-white flex items-center gap-2">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download w-4 h-4 text-sky-400" aria-hidden="true">
 <path d="M12 15V3">
 </path>

@@ -1,0 +1,3186 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AiCopilotDrawer characterization: LLM tab > failure modes: http error with body, http error without body, no json, no actions, network error 1`] = `
+{
+  "http-body": "{"notify":[["LLM Copilot errore: HTTP 500: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiHTTP 5"]}",
+  "http-no-body": "{"notify":[["LLM Copilot errore: HTTP 429: Bad"]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiHTTP 4"]}",
+  "json-array": "{"notify":[["LLM Copilot errore: La risposta LLM non contiene un oggetto JSON con array \\"actions\\"."]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiLa ris"]}",
+  "json-no-actions": "{"notify":[["LLM Copilot errore: La risposta LLM non contiene un oggetto JSON con array \\"actions\\"."]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiLa ris"]}",
+  "network": "{"notify":[["LLM Copilot errore: boom"]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed Eseguiboom"]}",
+  "network-non-error": "{"notify":[["LLM Copilot errore: plain"]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed Eseguiplain"]}",
+  "not-json": "{"notify":[["LLM Copilot errore: La risposta LLM non contiene un oggetto JSON con array \\"actions\\"."]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiLa ris"]}",
+  "prose-wrapped": "{"notify":[["LLM Copilot: 0/0 azioni eseguite"]],"text":["azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di window.__GLYPHART__.xInvia all’LLM ed EseguiAzioni"]}",
+}
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > provider presets, persisted session values and password field > openai-preset 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-purple-500/20 text-purple-200 border border-purple-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-llm" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Endpoint OpenAI-Compatibile / Ollama</span>
+<div class="flex gap-1">
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">Ollama</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenAI</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenRouter</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Endpoint URL</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="url" value="https://api.openai.com/v1/chat/completions">
+</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Model</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="text" value="gpt-4o-mini">
+</label>
+<label class="block">
+<span class="flex items-center gap-1 text-[11px] text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round h-3 w-3" aria-hidden="true">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg> API Key (session)</span>
+<input placeholder="Opzionale per Ollama" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none" type="password" value="">
+</label>
+</div>
+</div>
+<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<form class="space-y-2">
+<textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">
+</textarea>
+<button type="submit" disabled="" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z">
+</path>
+<path d="M20.7 3.3 9.34 14.66">
+</path>
+</svg>Invia all’LLM ed Esegui</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > provider presets, persisted session values and password field > session 1`] = `
+{
+  "glyphart_copilot_apikey": "secret-key",
+  "glyphart_copilot_endpoint": null,
+  "glyphart_copilot_model": "m2",
+}
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > refuses without api, with a non-http endpoint, and with an empty prompt > bad-endpoint 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-purple-500/20 text-purple-200 border border-purple-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-llm" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Endpoint OpenAI-Compatibile / Ollama</span>
+<div class="flex gap-1">
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">Ollama</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenAI</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenRouter</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Endpoint URL</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="url" value="ftp://x">
+</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Model</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="text" value="llama3.2">
+</label>
+<label class="block">
+<span class="flex items-center gap-1 text-[11px] text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round h-3 w-3" aria-hidden="true">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg> API Key (session)</span>
+<input placeholder="Opzionale per Ollama" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none" type="password" value="">
+</label>
+</div>
+</div>
+<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<form class="space-y-2">
+<textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">ciao</textarea>
+<button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z">
+</path>
+<path d="M20.7 3.3 9.34 14.66">
+</path>
+</svg>Invia all’LLM ed Esegui</button>
+</form>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">Endpoint non valido: usa un URL http:// o https:// compatibile OpenAI.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > refuses without api, with a non-http endpoint, and with an empty prompt > no-api 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-purple-500/20 text-purple-200 border border-purple-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-llm" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Endpoint OpenAI-Compatibile / Ollama</span>
+<div class="flex gap-1">
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">Ollama</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenAI</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenRouter</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Endpoint URL</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="url" value="http://localhost:11434/v1/chat/completions">
+</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Model</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="text" value="llama3.2">
+</label>
+<label class="block">
+<span class="flex items-center gap-1 text-[11px] text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round h-3 w-3" aria-hidden="true">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg> API Key (session)</span>
+<input placeholder="Opzionale per Ollama" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none" type="password" value="">
+</label>
+</div>
+</div>
+<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<form class="space-y-2">
+<textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">ciao</textarea>
+<button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z">
+</path>
+<path d="M20.7 3.3 9.34 14.66">
+</path>
+</svg>Invia all’LLM ed Esegui</button>
+</form>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">window.__GLYPHART__ non disponibile.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > success: posts the exact request, executes the returned actions and logs them > after-success 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-purple-500/20 text-purple-200 border border-purple-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-llm" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Endpoint OpenAI-Compatibile / Ollama</span>
+<div class="flex gap-1">
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">Ollama</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenAI</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenRouter</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Endpoint URL</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="url" value="http://localhost:11434/v1/chat/completions">
+</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Model</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="text" value="llama3.2">
+</label>
+<label class="block">
+<span class="flex items-center gap-1 text-[11px] text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round h-3 w-3" aria-hidden="true">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg> API Key (session)</span>
+<input placeholder="Opzionale per Ollama" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none" type="password" value=" k ">
+</label>
+</div>
+</div>
+<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<form class="space-y-2">
+<textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">fai qualcosa</textarea>
+<button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z">
+</path>
+<path d="M20.7 3.3 9.34 14.66">
+</path>
+</svg>Invia all’LLM ed Esegui</button>
+</form>
+<div class="rounded-lg border border-emerald-400/25 bg-emerald-500/10 p-2.5 text-[11px] text-emerald-200">Fatto</div>
+</div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Azioni LLM (4)</span>
+<button type="button" class="text-[11px] text-slate-400 hover:text-slate-200">Pulisci</button>
+</div>
+<div class="space-y-1.5 max-h-52 overflow-y-auto pr-1">
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="text-purple-300 font-semibold">setLayers()</span>
+<span class="text-emerald-400 text-[10px]">OK · 0ms</span>
+</div>
+<div class="truncate text-[10px] text-slate-400">()</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="text-purple-300 font-semibold">invalid()</span>
+<span class="text-rose-400 text-[10px]">ERR · 0ms</span>
+</div>
+<div class="truncate text-[10px] text-slate-400">[1]</div>
+<div class="text-[10px] text-rose-300">Method "" is not allowed.</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="text-purple-300 font-semibold">nope()</span>
+<span class="text-rose-400 text-[10px]">ERR · 0ms</span>
+</div>
+<div class="truncate text-[10px] text-slate-400">()</div>
+<div class="text-[10px] text-rose-300">Method "nope" is not allowed.</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="text-purple-300 font-semibold">setConfig()</span>
+<span class="text-emerald-400 text-[10px]">OK · 0ms</span>
+</div>
+<div class="truncate text-[10px] text-slate-400">[{"bloom":1}]</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > success: posts the exact request, executes the returned actions and logs them > api-calls 1`] = `
+[
+  [
+    "setConfig",
+    [
+      {
+        "bloom": 1,
+      },
+    ],
+  ],
+  [
+    "setLayers",
+    [
+      [],
+    ],
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > success: posts the exact request, executes the returned actions and logs them > notify 1`] = `
+[
+  [
+    "LLM Copilot: 2/4 azioni eseguite",
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: LLM tab > success: posts the exact request, executes the returned actions and logs them > request 1`] = `
+{
+  "body": {
+    "messages": [
+      {
+        "content": "You are the GlyphArt Studio AI Studio Director.
+Translate the user creative instruction into a JSON object with this exact shape:
+{ "summary": "short description", "actions": [ { "method": "<allowedMethod>", "args": [...] } ] }
+Return ONLY valid JSON. Use ONLY these allowlisted methods:
+["setConfig"]
+Available scenes:
+["ribbons"]
+Available renderStyles:
+["ascii"]
+Available 3D sculptures (for selectSculpture):
+["wolf_lowpoly"]
+Available palettes:
+[{"id":"p","colors":["#000","#111","#222","#333"]}]
+Sample template IDs (for applyTemplate):
+["t1"]",
+        "role": "system",
+      },
+      {
+        "content": "fai qualcosa",
+        "role": "user",
+      },
+    ],
+    "model": "llama3.2",
+    "temperature": 0.2,
+  },
+  "headers": {
+    "Authorization": "Bearer k",
+    "Content-Type": "application/json",
+  },
+  "method": "POST",
+  "url": "http://localhost:11434/v1/chat/completions",
+}
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > after-close 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-white/5 text-slate-400 border-white/10">Disconnesso</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > api-calls 1`] = `
+[
+  [
+    "setConfig",
+    [
+      {
+        "bloom": 2,
+      },
+    ],
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > connected 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+<span class="flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse">
+</span>MCP LIVE</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border-emerald-400/30">Connesso</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-unplug h-3.5 w-3.5" aria-hidden="true">
+<path d="m19 5 3-3">
+</path>
+<path d="m2 22 3-3">
+</path>
+<path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z">
+</path>
+<path d="M7.5 13.5 10 11">
+</path>
+<path d="M10.5 16.5 13 14">
+</path>
+<path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z">
+</path>
+</svg>Disconnetti Relay</button>
+</div>
+<div class="flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-200">
+<span>Session ID: client-77</span>
+<span>18 metodi attivi</span>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > connecting 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-amber-500/15 text-amber-300 border-amber-400/30">Connessione...</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-unplug h-3.5 w-3.5" aria-hidden="true">
+<path d="m19 5 3-3">
+</path>
+<path d="m2 22 3-3">
+</path>
+<path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z">
+</path>
+<path d="M7.5 13.5 10 11">
+</path>
+<path d="M10.5 16.5 13 14">
+</path>
+<path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z">
+</path>
+</svg>Disconnetti Relay</button>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > hello 1`] = `
+{
+  "clientInfo": {
+    "app": "GlyphArt Studio",
+    "userAgent": "<ua>",
+    "version": "6.0.0",
+  },
+  "type": "glyphart:hello",
+}
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > logs 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+<span class="flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse">
+</span>MCP LIVE</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border-emerald-400/30">Connesso</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890" disabled="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-unplug h-3.5 w-3.5" aria-hidden="true">
+<path d="m19 5 3-3">
+</path>
+<path d="m2 22 3-3">
+</path>
+<path d="M6.3 20.3a2.4 2.4 0 0 0 3.4 0L12 18l-6-6-2.3 2.3a2.4 2.4 0 0 0 0 3.4Z">
+</path>
+<path d="M7.5 13.5 10 11">
+</path>
+<path d="M10.5 16.5 13 14">
+</path>
+<path d="m12 6 6 6 2.3-2.3a2.4 2.4 0 0 0 0-3.4l-2.6-2.6a2.4 2.4 0 0 0-3.4 0Z">
+</path>
+</svg>Disconnetti Relay</button>
+</div>
+<div class="flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-200">
+<span>Session ID: client-77</span>
+<span>18 metodi attivi</span>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (4)</span>
+<button type="button" class="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trash lucide-trash-2 h-3 w-3" aria-hidden="true">
+<path d="M10 11v6">
+</path>
+<path d="M14 11v6">
+</path>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6">
+</path>
+<path d="M3 6h18">
+</path>
+<path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2">
+</path>
+</svg> Pulisci</button>
+</div>
+<div class="space-y-1.5 max-h-60 overflow-y-auto pr-1">
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-3.5 w-3.5 text-rose-400 shrink-0" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<line x1="12" x2="12" y1="8" y2="12">
+</line>
+<line x1="12" x2="12.01" y1="16" y2="16">
+</line>
+</svg>captureTxt()</span>
+<span class="text-[10px] text-slate-500">HH:MM:SS · 0ms</span>
+</div>
+<div class="mt-0.5 truncate text-[10px] text-slate-400">()</div>
+<div class="mt-0.5 text-[10px] text-slate-300">capture failed</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 h-3.5 w-3.5 text-emerald-400 shrink-0" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="m16 9-5.5 5.5L8 12">
+</path>
+</svg>getState()</span>
+<span class="text-[10px] text-slate-500">HH:MM:SS · 0ms</span>
+</div>
+<div class="mt-0.5 truncate text-[10px] text-slate-400">()</div>
+<div class="mt-0.5 text-[10px] text-slate-300">Replied to MCP</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 h-3.5 w-3.5 text-emerald-400 shrink-0" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<path d="m16 9-5.5 5.5L8 12">
+</path>
+</svg>setConfig()</span>
+<span class="text-[10px] text-slate-500">HH:MM:SS · 0ms</span>
+</div>
+<div class="mt-0.5 truncate text-[10px] text-slate-400">[{"bloom":2}]</div>
+<div class="mt-0.5 text-[10px] text-slate-300">Replied to MCP</div>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/40 p-2 font-mono text-[11px]">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-emerald-300 font-semibold">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-exclamation-point lucide-alert-circle lucide-circle-alert h-3.5 w-3.5 text-rose-400 shrink-0" aria-hidden="true">
+<circle cx="12" cy="12" r="10">
+</circle>
+<line x1="12" x2="12" y1="8" y2="12">
+</line>
+<line x1="12" x2="12.01" y1="16" y2="16">
+</line>
+</svg>evilMethod()</span>
+<span class="text-[10px] text-slate-500">HH:MM:SS · 0ms</span>
+</div>
+<div class="mt-0.5 truncate text-[10px] text-slate-400">()</div>
+<div class="mt-0.5 text-[10px] text-slate-300">Method "evilMethod" is not allowed.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > no-api-reply 1`] = `
+{
+  "error": "window.__GLYPHART__ is not mounted.",
+  "id": "c6",
+  "ok": false,
+  "type": "glyphart:result",
+}
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > notify 1`] = `
+[
+  [
+    "Live MCP Relay connesso (ws://127.0.0.1:4179)",
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > replies 1`] = `
+[
+  {
+    "error": "Method "evilMethod" is not allowed.",
+    "id": "c4",
+    "ok": false,
+    "type": "glyphart:result",
+  },
+  {
+    "id": "c1",
+    "ok": true,
+    "result": true,
+    "type": "glyphart:result",
+  },
+  {
+    "id": "c2",
+    "ok": true,
+    "result": {
+      "resolved": true,
+    },
+    "type": "glyphforge:result",
+  },
+  {
+    "error": "capture failed",
+    "id": "c3",
+    "ok": false,
+    "type": "glyphart:result",
+  },
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > connect handshake, welcome, calls (both protocol prefixes), replies, logs, close and disconnect > socket 1`] = `
+[
+  "ws://127.0.0.1:4179",
+  [
+    "glyphart-token.abcdefghijklmnop1234567890",
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > constructor failure is reported; unmount closes the socket; allowed origins editor persists > constructor-failure 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-rose-500/15 text-rose-300 border-rose-400/30">Offline / Errore</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">ws unavailable</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > copy relay command: clipboard success, rejection and absence > notify 1`] = `
+[
+  [
+    "Copia negli appunti non riuscita: copia il comando a mano.",
+  ],
+  [
+    "Appunti non disponibili in questo browser: copia il comando a mano.",
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > error then close keeps the error status; disconnect closes the socket and resets > after-disconnect 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-white/5 text-slate-400 border-white/10">Disconnesso</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > error then close keeps the error status; disconnect closes the socket and resets > error 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-rose-500/15 text-rose-300 border-rose-400/30">Offline / Errore</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">Impossibile connettersi a ws://127.0.0.1:4179. Avvia prima: node packages/mcp-bridge/live-relay.mjs e verifica token e origin consentita (http://localhost:3000).</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > error then close keeps the error status; disconnect closes the socket and resets > error-then-close 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-rose-500/15 text-rose-300 border-rose-400/30">Offline / Errore</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="abcdefghijklmnop1234567890">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">Impossibile connettersi a ws://127.0.0.1:4179. Avvia prima: node packages/mcp-bridge/live-relay.mjs e verifica token e origin consentita (http://localhost:3000).</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > error then close keeps the error status; disconnect closes the socket and resets > notify 1`] = `
+[
+  [
+    "Live MCP Relay disconnesso",
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > validates the url and the token before opening any socket > accepted-urls 1`] = `
+[
+  [
+    "ws://127.0.0.1",
+    [
+      "glyphart-token.abcdefghijklmnop1234567890",
+    ],
+    true,
+  ],
+  [
+    "ws://127.0.0.1:1234",
+    [
+      "glyphart-token.abcdefghijklmnop1234567890",
+    ],
+    true,
+  ],
+  [
+    "ws://localhost:80/x/y",
+    [
+      "glyphart-token.abcdefghijklmnop1234567890",
+    ],
+    true,
+  ],
+  [
+    "WS://LOCALHOST:5",
+    [
+      "glyphart-token.abcdefghijklmnop1234567890",
+    ],
+    true,
+  ],
+]
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > validates the url and the token before opening any socket > bad-token 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-rose-500/15 text-rose-300 border-rose-400/30">Offline / Errore</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://localhost:4179/path">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="short">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">Incolla il token mostrato da live-relay.mjs all'avvio (Relay token).</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: relay tab > validates the url and the token before opening any socket > bad-url 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-rose-500/15 text-rose-300 border-rose-400/30">Offline / Errore</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://evil.example.com:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-rose-400/30 bg-rose-500/10 p-2.5 text-[11px] text-rose-200">Per sicurezza il Live MCP Relay accetta solo ws://127.0.0.1:&lt;port&gt; o ws://localhost:&lt;port&gt;.</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: static DOM > each tab, closed state and header > instant 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-sky-500/20 text-sky-200 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-instant" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3">
+<div class="flex items-center justify-between mb-1.5">
+<span class="text-xs font-medium text-slate-200">Prompt Creativo Offline (Zero API Key)</span>
+<span class="text-[10px] font-mono text-emerald-300">IT / EN</span>
+</div>
+<p class="text-[11px] text-slate-400 mb-3">Scrivi comandi creativi naturali: sculture 3D, stili Braille/Halftone/Pixel, colori, bloom, glitch, testo 3D, shader GLSL o multi-layer.</p>
+<form class="space-y-2">
+<textarea aria-label="Prompt per il Copilot offline" rows="3" placeholder="Es: &quot;lupo cyber con bloom viola e stile braille&quot; oppure &quot;testo 3D HELLO WORLD&quot;" class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400/50 focus:outline-none">
+</textarea>
+<div class="flex items-center justify-between gap-2">
+<button type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-white/10 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rotate-ccw h-3.5 w-3.5" aria-hidden="true">
+<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8">
+</path>
+<path d="M3 3v5h5">
+</path>
+</svg>Reset</button>
+<button type="submit" disabled="" class="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play h-3.5 w-3.5" aria-hidden="true">
+<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z">
+</path>
+</svg>Esegui</button>
+</div>
+</form>
+</div>
+<div class="space-y-2">
+<div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Prompt Rapidi (1-Click)</div>
+<div class="flex flex-wrap gap-1.5">
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Lupo Cyber Braille</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Drago 3D Oro Glitch</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Testo 3D HELLO WORLD</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Shader Plasma Arcobaleno</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Matrix Rain 3 Layer</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Cyber Skull Halftone</button>
+<button type="button" class="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition">Reset Studio</button>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Execution Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">Nessuna azione ancora eseguita. Clicca un chip rapido o scrivi un prompt.</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: static DOM > each tab, closed state and header > llm 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-purple-500/20 text-purple-200 border border-purple-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-llm" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Endpoint OpenAI-Compatibile / Ollama</span>
+<div class="flex gap-1">
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">Ollama</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenAI</button>
+<button type="button" class="rounded border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] text-slate-300 hover:bg-white/10">OpenRouter</button>
+</div>
+</div>
+<div class="space-y-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Endpoint URL</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="url" value="http://localhost:11434/v1/chat/completions">
+</label>
+<div class="grid grid-cols-2 gap-2">
+<label class="block">
+<span class="text-[11px] text-slate-400">Model</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-purple-400/50 focus:outline-none" type="text" value="llama3.2">
+</label>
+<label class="block">
+<span class="flex items-center gap-1 text-[11px] text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-key-round h-3 w-3" aria-hidden="true">
+<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z">
+</path>
+<circle cx="16.5" cy="7.5" r=".5" fill="currentColor">
+</circle>
+</svg> API Key (session)</span>
+<input placeholder="Opzionale per Ollama" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none" type="password" value="">
+</label>
+</div>
+</div>
+<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<form class="space-y-2">
+<textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">
+</textarea>
+<button type="submit" disabled="" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send h-3.5 w-3.5" aria-hidden="true">
+<path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z">
+</path>
+<path d="M20.7 3.3 9.34 14.66">
+</path>
+</svg>Invia all’LLM ed Esegui</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`AiCopilotDrawer characterization: static DOM > each tab, closed state and header > relay 1`] = `
+"<div inert="" aria-hidden="true">
+</div>
+<div data-modal-host=":id1:">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/65">
+<div data-modal-panel="" role="dialog" aria-modal="true" aria-label="GlyphArt Studio AI Copilot" tabindex="-1" class="relative flex h-full w-full max-w-[440px] flex-col border-l border-white/12 bg-[#070910]/98 text-slate-100 shadow-2xl focus:outline-none">
+<div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-sky-500/25 via-purple-500/25 to-fuchsia-500/25 border border-sky-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles lucide-stars h-4 w-4 text-sky-300" aria-hidden="true">
+<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z">
+</path>
+<path d="M20 2v4">
+</path>
+<path d="M22 4h-4">
+</path>
+<circle cx="4" cy="20" r="2">
+</circle>
+</svg>
+</div>
+<div>
+<div class="flex items-center gap-2">
+<h2 class="text-sm font-semibold tracking-tight text-white">AI Copilot</h2>
+<span class="rounded-full border border-sky-400/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">v6.0</span>
+</div>
+<p class="text-[11px] text-slate-400">100% opt-in · Zero chiamate in background</p>
+</div>
+</div>
+<button type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition" aria-label="Chiudi AI Copilot">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-4 w-4" aria-hidden="true">
+<path d="M18 6 6 18">
+</path>
+<path d="m6 6 12 12">
+</path>
+</svg>
+</button>
+</div>
+<div role="tablist" aria-label="Modalità Copilot" class="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5">
+<button type="button" role="tab" id="copilot-tab-instant" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 20v2">
+</path>
+<path d="M12 2v2">
+</path>
+<path d="M17 20v2">
+</path>
+<path d="M17 2v2">
+</path>
+<path d="M2 12h2">
+</path>
+<path d="M2 17h2">
+</path>
+<path d="M2 7h2">
+</path>
+<path d="M20 12h2">
+</path>
+<path d="M20 17h2">
+</path>
+<path d="M20 7h2">
+</path>
+<path d="M7 20v2">
+</path>
+<path d="M7 2v2">
+</path>
+<rect x="4" y="4" width="16" height="16" rx="2">
+</rect>
+<rect x="8" y="8" width="8" height="8" rx="1">
+</rect>
+</svg>
+<span>Instant</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-llm" aria-selected="false" aria-controls="copilot-tabpanel" tabindex="-1" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition text-slate-400 hover:bg-white/5 hover:text-slate-200 border border-transparent">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 8V4H8">
+</path>
+<rect width="16" height="12" x="4" y="8" rx="2">
+</rect>
+<path d="M2 14h2">
+</path>
+<path d="M20 14h2">
+</path>
+<path d="M15 13v2">
+</path>
+<path d="M9 13v2">
+</path>
+</svg>
+<span>BYOK / Ollama</span>
+</button>
+<button type="button" role="tab" id="copilot-tab-relay" aria-selected="true" aria-controls="copilot-tabpanel" tabindex="0" class="flex items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-xs font-medium transition bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-radio h-3.5 w-3.5" aria-hidden="true">
+<path d="M16.247 7.761a6 6 0 0 1 0 8.478">
+</path>
+<path d="M19.075 4.933a10 10 0 0 1 0 14.134">
+</path>
+<path d="M4.925 19.067a10 10 0 0 1 0-14.134">
+</path>
+<path d="M7.753 16.239a6 6 0 0 1 0-8.478">
+</path>
+<circle cx="12" cy="12" r="2">
+</circle>
+</svg>
+<span>Live MCP</span>
+</button>
+</div>
+<div role="tabpanel" id="copilot-tabpanel" aria-labelledby="copilot-tab-relay" class="flex-1 overflow-y-auto p-4 space-y-4">
+<div class="space-y-4">
+<div class="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
+<div class="flex items-center justify-between">
+<span class="text-xs font-medium text-slate-200">Two-Way Live MCP WebSocket Relay</span>
+<span class="rounded-full border px-2 py-0.5 text-[10px] font-medium bg-white/5 text-slate-400 border-white/10">Disconnesso</span>
+</div>
+<p class="text-[11px] text-slate-400">Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong class="text-slate-200">Cursor</strong>, <strong class="text-slate-200">Claude</strong> o <strong class="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.</p>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+<input class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="text" value="ws://127.0.0.1:4179">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+<input autocomplete="off" spellcheck="false" placeholder="incolla il token" data-testid="relay-token-input" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none" type="password" value="">
+</label>
+<label class="block">
+<span class="text-[11px] text-slate-400">Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)</span>
+<textarea rows="2" spellcheck="false" placeholder="https://example.com" class="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white focus:border-emerald-400/50 focus:outline-none">
+</textarea>
+</label>
+<div class="flex gap-2">
+<button type="button" class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-3.5 w-3.5" aria-hidden="true">
+<path d="M12 22v-5">
+</path>
+<path d="M15 8V2">
+</path>
+<path d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z">
+</path>
+<path d="M9 8V2">
+</path>
+</svg>Connetti a Live MCP Relay</button>
+</div>
+<div class="rounded-lg border border-white/10 bg-black/50 p-2.5">
+<div class="flex items-center justify-between mb-1">
+<span class="flex items-center gap-1 text-[10px] font-medium text-slate-400">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal h-3 w-3" aria-hidden="true">
+<path d="M12 19h8">
+</path>
+<path d="m4 17 6-6-6-6">
+</path>
+</svg> Avvia il relay nel terminale</span>
+<button type="button" class="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy h-3 w-3" aria-hidden="true">
+<rect width="14" height="14" x="8" y="8" rx="2" ry="2">
+</rect>
+<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2">
+</path>
+</svg>Copia</button>
+</div>
+<code class="block break-all font-mono text-[11px] text-emerald-300">node packages/mcp-bridge/live-relay.mjs</code>
+</div>
+</div>
+<div class="space-y-2">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Incoming MCP RPC Log (0)</span>
+</div>
+<div class="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">In attesa di chiamate <code class="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
