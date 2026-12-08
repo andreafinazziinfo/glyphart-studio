@@ -11,7 +11,7 @@ src/
                      compositing, snapshot codec, exporters), hooks and presentational panels
   engine/            AsciiWebGLEngine (render loop), shaders, glyph atlas, AudioReactiveEngine,
                      MidiEngine, WebcamVisionEngine, ThreeModelRenderer (lazy), ProceduralSculptures
-  state/             external store slices (createStore, ui/toast/export/config/telemetry)
+  state/             external store slices (createStore + one file per slice, see section 3)
   utils/             projectCodec, configValidation, exporters, aiAutomationApi, autosaveDb, logger
   pwa/               service worker registration + template
   data/              scene/style/palette presets, 60 templates, asset catalogs
@@ -44,7 +44,7 @@ Shaders must stay GLSL ES 1.00 (WebGL1-safe), never `pow` a non-positive base, a
 
 ## 3. State: external store slices (ADR-008)
 
-`App.tsx` was a ~2,500-line component with dozens of `useState`. State is being moved, one slice at a time, into small external stores built on `useSyncExternalStore` (`src/state/createStore.ts`, no dependency):
+`App.tsx` was a ~2,500-line component with 52 `useState`. Its state now lives in small external stores built on `useSyncExternalStore` (`src/state/createStore.ts`, no dependency), one per slice:
 
 | Slice | Holds |
 | :--- | :--- |
@@ -53,8 +53,22 @@ Shaders must stay GLSL ES 1.00 (WebGL1-safe), never `pow` a non-positive base, a
 | `exports` | live-recording state |
 | `config` | `StudioConfig`, undo/redo history (350 ms merge window, 30 steps), pending shader from a link |
 | `telemetry` | FPS and GPU telemetry (updated by the engine every frame) |
+| `timeline` | keyframes, duration, playhead, playback flag, orbit readout; keyframe edit actions |
+| `scene` | 3D builder objects (the gizmo target is the last one), loaded model label and animation clips |
+| `audio` | input mode and label, level (pushed by the engine every 3rd frame), audio telemetry (polled every 85 ms) |
+| `media` | webcam on/off, vision mode and sensitivity, media label, video position (polled every 200 ms) |
+| `midi` | WebMIDI connection, inputs, mappings, MIDI Learn target |
+| `presets` | saved presets; the slice loads, migrates and persists them in `localStorage` |
 
-Stores are created **per `App` mount** (`createAppStores`, exposed through `AppStoresContext`), not as module singletons. `updateConfig` keeps its signature as a facade over the config slice. Still in `App`: media/webcam, audio, MIDI and timeline state; the plan and remaining debt are in ADR-008 and the ledger (Italian).
+Stores are created **per `App` mount** (`createAppStores`, exposed through `AppStoresContext`), not as module singletons. `updateConfig` keeps its signature as a facade over the config slice.
+
+Rules that keep `App` from re-rendering on high-frequency updates:
+
+- Fields that change continuously (playhead, audio level and telemetry, video position, engine telemetry) are subscribed **only by the components that show them**: `StudioTimelineDock` (timeline, presets, spectrum), `StudioLeftSidebar` (scene, audio, media, MIDI), the audio level bar and the Node Graph (which follows the level through a ref, no render), the header/HUD for telemetry. `App` subscribes with selectors to slow fields only (keyframes, duration, playback flag, scene objects, audio mode, webcam flags). During audio-reactive playback `App` re-renders 0 times per second (`app_render_rate.test.tsx`).
+- Handlers and the automation hooks (`window.__GLYPHART__`, postMessage RPC, relay, Copilot) read the stores with `getState()` **at call time**, never render state, so several calls in one tick see each other (TD-032, TD-034).
+- The engine still receives the config through an `App` effect after commit (`engine.updateConfig(config)`); a direct store subscription would change the order and count of engine calls (see ADR-008).
+
+`App` still owns a few local states (template highlight, GLSL compile error, Paint/Node Graph restore snapshots and autosave revisions) and the engine/media refs; the remaining debt is in ADR-008 and the ledger (Italian).
 
 ## 4. Lazy chunks (ADR-007, ADR-009)
 

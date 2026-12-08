@@ -1,7 +1,13 @@
 import { createContext, useContext } from 'react';
+import { createAudioSlice, type AudioSlice } from './audioStore';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
+import { createMediaSlice, type MediaSlice } from './mediaStore';
+import { createMidiSlice, type MidiSlice } from './midiStore';
+import { createPresetSlice, type PresetSlice } from './presetStore';
+import { createSceneSlice, type SceneSlice } from './sceneStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
+import { createTimelineSlice, type TimelineSlice } from './timelineStore';
 import { createToastSlice, type ToastSlice } from './toastStore';
 import { createUiSlice, type UiSlice } from './uiStore';
 
@@ -16,6 +22,12 @@ export interface AppStores {
   exports: ExportSlice;
   config: ConfigSlice;
   telemetry: TelemetrySlice;
+  presets: PresetSlice;
+  timeline: TimelineSlice;
+  scene: SceneSlice;
+  audio: AudioSlice;
+  media: MediaSlice;
+  midi: MidiSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -26,6 +38,12 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     exports: createExportSlice(),
     config: createConfigSlice(initialConfig),
     telemetry: createTelemetrySlice(),
+    presets: createPresetSlice(),
+    timeline: createTimelineSlice(),
+    scene: createSceneSlice(),
+    audio: createAudioSlice(),
+    media: createMediaSlice(),
+    midi: createMidiSlice(),
   };
 }
 

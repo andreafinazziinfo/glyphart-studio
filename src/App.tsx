@@ -9,8 +9,6 @@ import {
   CommandPaletteModal,
 } from './components/CommandPaletteModal';
 import { ExportModal } from './components/ExportModal';
-import { LeftSidebar } from './components/LeftSidebar';
-import { MultiTrackTimeline } from './components/MultiTrackTimeline';
 import { PanelErrorBoundary } from './components/ui/PanelErrorBoundary';
 import type {
   NodeGraphRestoredSnapshot,
@@ -18,6 +16,8 @@ import type {
 } from './components/NodeGraphEditor';
 import { RightInspector } from './components/RightInspector';
 import { StudioHeader } from './components/StudioHeader';
+import { StudioLeftSidebar } from './components/StudioLeftSidebar';
+import { StudioTimelineDock } from './components/StudioTimelineDock';
 import { ToastViewport } from './components/ToastViewport';
 import {
   GizmoModeToolbar,
@@ -45,8 +45,12 @@ import { useAiBridge } from './hooks/useAiBridge';
 import { useAutosave } from './hooks/useAutosave';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
+import type { AudioState } from './state/audioStore';
+import type { MediaState } from './state/mediaStore';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
+import { activeSceneObject, type SceneState } from './state/sceneStore';
+import type { TimelineState } from './state/timelineStore';
 import type { TelemetryState } from './state/telemetryStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
@@ -55,23 +59,14 @@ import {
 } from './hooks/useTimeline';
 import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/project';
 import {
-  LEGACY_PRESETS_STORAGE_KEY,
-  PRESETS_STORAGE_KEY,
-  readWithLegacyFallback,
-} from './utils/storageMigration';
-import {
   AspectRatioId,
-  AudioTelemetry,
   BuiltInSculptureId,
-  MidiMapping,
   MidiTargetParam,
-  SavedPreset,
   SceneObject3D,
   StudioConfig,
+  SavedPreset,
   TemplateItem,
-  TimelineKeyframe,
   TimelineTrackId,
-  WebcamVisionMode,
 } from './types/studio';
 import type { GlyphArtAutomationHooks } from './utils/aiAutomationApi';
 import {
@@ -133,19 +128,6 @@ function downloadBlob(blob: Blob, filename: string) {
 
 const log = logger.scope('app');
 
-function loadStoredPresets(): SavedPreset[] {
-  try {
-    const raw = readWithLegacyFallback(localStorage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
-    // Corrupt or unreadable stored presets: start with an empty list (safe, user presets are re-creatable).
-    log.warn('Could not read stored presets', err);
-    return [];
-  }
-}
-
 /**
  * Config coming from a #preset= link is untrusted: it is schema-validated by mergeStudioConfig and
  * any custom GLSL it carries is NEVER compiled or enabled automatically (GPU hang / abuse). The
@@ -171,6 +153,14 @@ const selectHistoryPastCount = (s: ConfigState) => s.historyPast.length;
 const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
 const selectTelemetry = (s: TelemetryState) => s.telemetry;
 const selectNothing = () => null;
+const selectKeyframes = (s: TimelineState) => s.keyframes;
+const selectSceneObjects = (s: SceneState) => s.sceneObjects;
+const selectAudioMode = (s: AudioState) => s.mode;
+const selectWebcamActive = (s: MediaState) => s.webcamActive;
+const selectWebcamVisionMode = (s: MediaState) => s.webcamVisionMode;
+const selectWebcamSensitivity = (s: MediaState) => s.webcamSensitivity;
+const selectTimelineDuration = (s: TimelineState) => s.duration;
+const selectTimelinePlaying = (s: TimelineState) => s.playing;
 
 export default function App() {
   // External per-instance stores (TD-001, ADR-008): UI, toast, export, config + history, telemetry.
@@ -256,37 +246,35 @@ export default function App() {
   const latestConfig = useCallback(() => stores.config.store.getState().config, [stores]);
 
   // Media / 3D / Audio / Vision / MIDI State
-  const [webcamActive, setWebcamActive] = useState<boolean>(false);
-  const [webcamVisionMode, setWebcamVisionMode] = useState<WebcamVisionMode>('off');
-  const [webcamSensitivity, setWebcamSensitivity] = useState<number>(0.45);
-  const [mediaLabel, setMediaLabel] = useState<string | null>(null);
-  const [videoInfo, setVideoInfo] = useState<{ duration: number; currentTime: number; paused: boolean } | null>(null);
-  const [modelLabel, setModelLabel] = useState<string>('Cyber Humanoid (Built-in 3D)');
-  const [animationClips, setAnimationClips] = useState<string[]>([]);
-  const [activeClipIndex, setActiveClipIndex] = useState<number>(-1);
-  const [sceneObjects, setSceneObjects] = useState<SceneObject3D[]>([]);
+  // Media slice: App reads the webcam flags (they start/stop the video poll and the vision loop);
+  // the label and the polled video position are read by the left panel only.
+  const webcamActive = useStore(stores.media.store, selectWebcamActive);
+  const webcamVisionMode = useStore(stores.media.store, selectWebcamVisionMode);
+  const webcamSensitivity = useStore(stores.media.store, selectWebcamSensitivity);
+  const media = stores.media.actions;
 
-  const [audioMode, setAudioMode] = useState<'off' | 'mic' | 'file'>('off');
-  const [audioLabel, setAudioLabel] = useState<string | null>(null);
-  const [audioLevel, setAudioLevel] = useState<number>(0);
-  const [audioTelemetry, setAudioTelemetry] = useState<AudioTelemetry | null>(null);
+  // Audio slice: App reads only the mode (starts/stops the telemetry poll). Level and telemetry
+  // change continuously while audio is on: only the meters subscribe to them.
+  const audioMode = useStore(stores.audio.store, selectAudioMode);
+  const audio = stores.audio.actions;
 
-  // WebMIDI Live VJ State
-  const [midiConnected, setMidiConnected] = useState<boolean>(false);
-  const [midiInputs, setMidiInputs] = useState<string[]>([]);
-  const [midiMappings, setMidiMappings] = useState<MidiMapping[]>([]);
-  const [midiLearningTarget, setMidiLearningTarget] = useState<MidiTargetParam | null>(null);
+  // WebMIDI Live VJ state: MIDI slice, read by the left panel only
+  const midiState = stores.midi.actions;
 
   // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
   const { recording, recordSeconds } = useStore(stores.exports.store);
 
-  // Multi-Track Timeline & Saved Presets
-  const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(loadStoredPresets);
-  const [keyframes, setKeyframes] = useState<TimelineKeyframe[]>([]);
-  const [timelineDuration, setTimelineDuration] = useState<number>(8);
-  const [timelineTime, setTimelineTime] = useState<number>(0);
-  const [playingTimeline, setPlayingTimeline] = useState<boolean>(false);
-  const [orbitReadout, setOrbitReadout] = useState<{ yaw: number; pitch: number }>({ yaw: 0, pitch: 0 });
+  // 3D scene slice: App reads the objects (engine sync, gizmo, autosave key); model label and clips
+  // are read by the left panel only.
+  const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
+  const scene = stores.scene.actions;
+
+  // Timeline slice: App reads keyframes, duration and the playback flag (they change on edits only).
+  // The playhead changes every frame while playing: only the dock subscribes to it.
+  const keyframes = useStore(stores.timeline.store, selectKeyframes);
+  const timelineDuration = useStore(stores.timeline.store, selectTimelineDuration);
+  const playingTimeline = useStore(stores.timeline.store, selectTimelinePlaying);
+  const timeline = stores.timeline.actions;
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<AsciiWebGLEngine | null>(null);
@@ -306,7 +294,7 @@ export default function App() {
       canvas,
       config,
       stores.telemetry.actions.setFps,
-      setAudioLevel,
+      stores.audio.actions.setLevel,
       stores.telemetry.actions.setTelemetry
     );
     engineRef.current = engine;
@@ -349,31 +337,21 @@ export default function App() {
     engineRef.current?.setPausedOffscreen(hiddenOrCovered);
   }, [workspaceMode, templatesOpen, assetLibraryOpen, exportOpen]);
 
-  // Persist presets
-  useEffect(() => {
-    try {
-      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(savedPresets));
-    } catch (err) {
-      // Storage full or unavailable (private mode): presets stay in memory for this session only.
-      log.debug('Could not persist presets', err);
-    }
-  }, [savedPresets]);
-
   // Video scrub polling
   useEffect(() => {
     const timer = window.setInterval(() => {
       const v = videoElRef.current;
       if (v && !webcamActive && Number.isFinite(v.duration) && v.duration > 0) {
-        setVideoInfo({ duration: v.duration, currentTime: v.currentTime, paused: v.paused });
+        media.setVideoInfo({ duration: v.duration, currentTime: v.currentTime, paused: v.paused });
       }
     }, 200);
     return () => clearInterval(timer);
-  }, [webcamActive]);
+  }, [webcamActive, media]);
 
   // Evaluate Multi-Track Keyframes at timestamp t (supports independent Camera/Motion/VFX/Palette tracks)
   const evaluateTimelineAt = useCallback(
     (timeSec: number) => {
-      const sample = sampleTimelineAt(keyframes, timeSec);
+      const sample = sampleTimelineAt(stores.timeline.store.getState().keyframes, timeSec);
       if (!sample) return;
       if (sample.orbitYaw !== undefined && sample.orbitPitch !== undefined) {
         engineRef.current?.setOrbit(sample.orbitYaw, sample.orbitPitch);
@@ -382,13 +360,16 @@ export default function App() {
         updateConfig(sample.patch, false);
       }
     },
-    [keyframes, updateConfig]
+    [stores, updateConfig]
   );
 
   // Unified .glyph Project Snapshot Builder (Config + Timeline + 3D Objects + Paint Pro + Node Graph)
   const buildCurrentGlyphProject = useCallback(
     (): GlyphProjectFile => {
+      // Read every slice at call time: automation calls in one tick see each other (TD-034).
       const cfg = latestConfig();
+      const { duration, keyframes: kfs } = stores.timeline.store.getState();
+      const { sceneObjects: objects } = stores.scene.store.getState();
       return {
         format: GLYPH_FORMAT,
         version: GLYPH_PROJECT_VERSION,
@@ -396,15 +377,15 @@ export default function App() {
         savedAt: Date.now(),
         config: cfg,
         timeline: {
-          duration: timelineDuration,
-          keyframes,
+          duration,
+          keyframes: kfs,
         },
-        sceneObjects,
+        sceneObjects: objects,
         paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
         nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
       };
     },
-    [latestConfig, timelineDuration, keyframes, sceneObjects]
+    [latestConfig, stores]
   );
 
   // Crash-Recovery IndexedDB Autosave
@@ -443,12 +424,12 @@ export default function App() {
       const result = parseGlyphProject(raw);
       if (!result.ok) return result.error;
       const proj = result.project;
-      setPlayingTimeline(false);
+      timeline.setPlaying(false);
       updateConfig(proj.config);
       if (!result.isLegacyConfig) {
-        setTimelineDuration(proj.timeline.duration);
-        setKeyframes(proj.timeline.keyframes);
-        setSceneObjects(proj.sceneObjects);
+        timeline.setDuration(proj.timeline.duration);
+        timeline.setKeyframes(proj.timeline.keyframes);
+        scene.setSceneObjects(proj.sceneObjects);
         if (proj.paint) {
           setPaintMounted(true);
           restoreCounterRef.current += 1;
@@ -475,7 +456,7 @@ export default function App() {
       );
       return null;
     },
-    [updateConfig, showToast, setNodesMounted, setPaintMounted]
+    [updateConfig, showToast, setNodesMounted, setPaintMounted, timeline, scene]
   );
 
   const handleRestoreAutosave = useCallback(() => {
@@ -505,20 +486,19 @@ export default function App() {
     if (!playingTimeline || keyframes.length < 2) return;
     let raf = 0;
     let last = performance.now();
-    let cur = timelineTime;
+    let cur = stores.timeline.store.getState().time;
 
     const tick = (now: number) => {
       const dt = Math.min((now - last) * 0.001, 0.05);
       last = now;
       cur = (cur + dt) % timelineDuration;
-      setTimelineTime(cur);
+      timeline.setTime(cur);
       evaluateTimelineAt(cur);
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playingTimeline, keyframes, timelineDuration, evaluateTimelineAt]);
+  }, [playingTimeline, keyframes, timelineDuration, evaluateTimelineAt, stores, timeline]);
 
   // Collision-Free Global Keyboard Shortcuts
   useEffect(() => {
@@ -602,9 +582,9 @@ export default function App() {
       videoElRef.current.src = '';
       videoElRef.current = null;
     }
-    setWebcamActive(false);
-    setVideoInfo(null);
-  }, []);
+    media.setWebcamActive(false);
+    media.setVideoInfo(null);
+  }, [media]);
 
   useEffect(() => () => stopMediaStreams(), [stopMediaStreams]);
 
@@ -627,22 +607,22 @@ export default function App() {
           });
           videoElRef.current = video;
           engineRef.current?.setMediaElement(video, video.videoWidth, video.videoHeight);
-          setMediaLabel(file.name);
-          setVideoInfo({ duration: video.duration, currentTime: 0, paused: false });
+          media.setMediaLabel(file.name);
+          media.setVideoInfo({ duration: video.duration, currentTime: 0, paused: false });
           updateConfig({ scene: 'media_upload', colorMode: 'source' });
         };
       } else {
         const img = new Image();
         img.onload = () => {
           engineRef.current?.setMediaElement(img, img.naturalWidth, img.naturalHeight);
-          setMediaLabel(file.name);
+          media.setMediaLabel(file.name);
           updateConfig({ scene: 'media_upload', colorMode: 'source' });
           URL.revokeObjectURL(url);
         };
         img.src = url;
       }
     },
-    [stopMediaStreams, updateConfig]
+    [stopMediaStreams, updateConfig, media]
   );
 
   // Send Hand-Drawn Frame from ASCII Paint Studio to GPU VFX Pipeline
@@ -650,18 +630,18 @@ export default function App() {
     (paintCanvas: HTMLCanvasElement) => {
       stopMediaStreams();
       engineRef.current?.setMediaElement(paintCanvas, paintCanvas.width, paintCanvas.height);
-      setMediaLabel('ASCII Paint Frame');
+      media.setMediaLabel('ASCII Paint Frame');
       updateConfig({ scene: 'media_upload', colorMode: 'source', cellSize: 8 });
       setWorkspaceMode('studio');
     },
-    [stopMediaStreams, updateConfig, setWorkspaceMode]
+    [stopMediaStreams, updateConfig, setWorkspaceMode, media]
   );
 
   const handleToggleWebcam = useCallback(async () => {
-    if (webcamActive) {
+    if (stores.media.store.getState().webcamActive) {
       stopMediaStreams();
       engineRef.current?.setMediaElement(null);
-      setMediaLabel(null);
+      media.setMediaLabel(null);
       return;
     }
     try {
@@ -676,16 +656,16 @@ export default function App() {
       await video.play();
       streamRef.current = stream;
       videoElRef.current = video;
-      setWebcamActive(true);
-      setMediaLabel('Webcam Live');
+      media.setWebcamActive(true);
+      media.setMediaLabel('Webcam Live');
       engineRef.current?.setMediaElement(video, video.videoWidth || 1280, video.videoHeight || 720);
       updateConfig({ scene: 'media_upload' });
     } catch (err) {
       log.warn('Webcam start failed', err);
-      setMediaLabel('Webcam non disponibile');
+      media.setMediaLabel('Webcam non disponibile');
       showToast('Webcam non disponibile: controlla i permessi del browser e che nessun\u2019altra app la usi.', 6000);
     }
-  }, [webcamActive, stopMediaStreams, updateConfig, showToast]);
+  }, [stores, media, stopMediaStreams, updateConfig, showToast]);
 
   // 3D VRM / GLB / GLTF / OBJ Upload
   const handleModelFile = useCallback(
@@ -693,49 +673,43 @@ export default function App() {
       if (!engineRef.current) return;
       try {
         const { name, clips } = await engineRef.current.load3DModel(file);
-        setModelLabel(name);
-        setAnimationClips(clips);
-        setActiveClipIndex(clips.length > 0 ? 0 : -1);
+        scene.setModel(name, clips);
         updateConfig({ scene: 'model_3d' });
       } catch (err) {
         log.error('3D model load failed', file.name, err);
-        setModelLabel('Errore caricamento 3D');
+        scene.setModelLabel('Errore caricamento 3D');
         showToast(`Impossibile caricare il modello 3D "${file.name}": file corrotto o formato non supportato.`, 6000);
       }
     },
-    [updateConfig, showToast]
+    [updateConfig, showToast, scene]
   );
 
   const handleResetModel = useCallback(() => {
     if (!engineRef.current) return;
     const { name, clips } = engineRef.current.reset3DModel();
-    setModelLabel(name);
-    setAnimationClips(clips);
-    setActiveClipIndex(-1);
+    scene.setModel(name, clips, -1);
     engineRef.current.resetOrbit();
-  }, []);
+  }, [scene]);
 
   // Audio FFT
   const handleToggleAudioMic = useCallback(async () => {
     const ae = engineRef.current?.audioEngine;
     if (!ae) return;
-    if (audioMode === 'mic') {
+    if (stores.audio.store.getState().mode === 'mic') {
       ae.stop();
-      setAudioMode('off');
-      setAudioLabel(null);
+      audio.micStopped();
       updateConfig({ audioReactive: false }, false);
       return;
     }
     const ok = await ae.startMic();
     if (ok) {
-      setAudioMode('mic');
-      setAudioLabel(ae.label);
+      audio.started('mic', ae.label);
       updateConfig({ audioReactive: true }, false);
     } else {
-      setAudioLabel('Microfono non disponibile');
+      audio.setLabel('Microfono non disponibile');
       showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'mic'), 6000);
     }
-  }, [audioMode, updateConfig, showToast]);
+  }, [stores, audio, updateConfig, showToast]);
 
   const handleAudioFile = useCallback(
     async (file: File) => {
@@ -744,33 +718,27 @@ export default function App() {
       const ok = await ae.startAudioFile(file);
       if (ok) {
         audioFileRef.current = file;
-        setAudioMode('file');
-        setAudioLabel(ae.label);
+        audio.started('file', ae.label);
         updateConfig({ audioReactive: true }, false);
       } else {
         showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'file', file.name), 6000);
       }
     },
-    [updateConfig, showToast]
+    [audio, updateConfig, showToast]
   );
 
   const handleStopAudio = useCallback(() => {
     engineRef.current?.audioEngine.stop();
     audioFileRef.current = null;
-    setAudioMode('off');
-    setAudioLabel(null);
-    setAudioLevel(0);
-    setAudioTelemetry(null);
+    audio.reset();
     updateConfig({ audioReactive: false }, false);
-  }, [updateConfig]);
+  }, [audio, updateConfig]);
 
   // v5.5 Asset Library Handlers (16 Offline 3D Sculptures, SVG -> 3D Extrusion, Online CC0 .glb URLs)
   const handleSelectSculpture = useCallback(
     (id: BuiltInSculptureId, name: string) => {
       engineRef.current?.setBuiltInSculpture(id);
-      setModelLabel(`${name} (3D Built-in)`);
-      setAnimationClips([]);
-      setActiveClipIndex(-1);
+      scene.setModel(`${name} (3D Built-in)`, [], -1);
       updateConfig({
         scene: 'model_3d',
         builtInSculpture: id,
@@ -779,7 +747,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Scultura 3D "${name}" caricata nello Studio!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
 
   const handleAddSvg3D = useCallback(
@@ -800,7 +768,7 @@ export default function App() {
         autoSpin: 0.55,
         visible: true,
       };
-      setSceneObjects((prev) => [...prev, nextObj]);
+      scene.addSceneObject(nextObj);
       updateConfig({
         scene: 'model_3d',
         customShader: { ...latestConfig().customShader, enabled: false },
@@ -809,7 +777,7 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`SVG "${name}" estruso in 3D con PBR & Auto-Spin!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, setGizmoMode, scene]
   );
 
   const handleUploadSvgFile = useCallback(
@@ -835,9 +803,7 @@ export default function App() {
       const engine = engineRef.current;
       if (!engine) return;
       const res = await engine.loadModelFromUrl(url, name);
-      setModelLabel(res.name);
-      setAnimationClips(res.clips);
-      setActiveClipIndex(res.clips.length > 0 ? 0 : -1);
+      scene.setModel(res.name, res.clips);
       updateConfig({
         scene: 'model_3d',
         customShader: { ...latestConfig().customShader, enabled: false },
@@ -845,15 +811,12 @@ export default function App() {
       setAssetLibraryOpen(false);
       showToast(`Modello CC0 "${res.name}" caricato!`);
     },
-    [latestConfig, updateConfig, showToast, setAssetLibraryOpen]
+    [latestConfig, updateConfig, showToast, setAssetLibraryOpen, scene]
   );
 
   // Sync active 3D Gizmo overlay to ThreeModelRenderer
   useEffect(() => {
-    const activeObj =
-      config.scene === 'model_3d' && sceneObjects.length > 0
-        ? sceneObjects[sceneObjects.length - 1]
-        : null;
+    const activeObj = config.scene === 'model_3d' ? activeSceneObject(sceneObjects) : null;
     engineRef.current?.setGizmoState(
       activeObj ? activeObj.id : null,
       activeObj ? gizmoMode : 'off'
@@ -865,10 +828,10 @@ export default function App() {
     if (audioMode === 'off') return;
     const timer = window.setInterval(() => {
       const tel = engineRef.current?.getAudioTelemetry();
-      if (tel) setAudioTelemetry(tel);
+      if (tel) audio.setTelemetry(tel);
     }, 85);
     return () => clearInterval(timer);
-  }, [audioMode]);
+  }, [audioMode, audio]);
 
   // Webcam Vision Engine Loop (Human Silhouette Segmentation + 3D Humanoid Pose MoCap)
   useEffect(() => {
@@ -957,17 +920,17 @@ export default function App() {
         }
       };
       midi.onLearnComplete = (mapping) => {
-        setMidiLearningTarget(null);
-        setMidiMappings(midi.getMappings());
+        midiState.setLearningTarget(null);
+        midiState.setMappings(midi.getMappings());
         showToast(`MIDI mappato: CC${mapping.cc} → ${mapping.target}`);
       };
-      midi.onDevicesChange = (inputs) => setMidiInputs(inputs);
+      midi.onDevicesChange = (inputs) => midiState.setInputs(inputs);
       midiEngineRef.current = midi;
     }
     const res = await midiEngineRef.current.connect();
     if (res.ok) {
-      setMidiConnected(true);
-      setMidiInputs(res.inputs);
+      midiState.setConnected(true);
+      midiState.setInputs(res.inputs);
       showToast(
         res.inputs.length > 0
           ? `WebMIDI connesso (${res.inputs.length} controller)`
@@ -976,7 +939,7 @@ export default function App() {
     } else {
       showToast(res.error ?? 'WebMIDI non supportato da questo browser');
     }
-  }, [updateConfig, setConfig, showToast]);
+  }, [updateConfig, setConfig, showToast, midiState]);
 
   const handleStartMidiLearn = useCallback(
     (target: MidiTargetParam) => {
@@ -984,23 +947,23 @@ export default function App() {
       if (!midi) return;
       const [min, max] = MIDI_RANGES[target];
       midi.startLearn(target, min, max);
-      setMidiLearningTarget(target);
+      midiState.setLearningTarget(target);
       showToast(`MIDI Learn: muovi un knob/fader per mappare "${target}"`);
     },
-    [MIDI_RANGES, showToast]
+    [MIDI_RANGES, showToast, midiState]
   );
 
   const handleCancelMidiLearn = useCallback(() => {
     midiEngineRef.current?.cancelLearn();
-    setMidiLearningTarget(null);
-  }, []);
+    midiState.setLearningTarget(null);
+  }, [midiState]);
 
   const handleRemoveMidiMapping = useCallback((id: string) => {
     const midi = midiEngineRef.current;
     if (!midi) return;
     midi.removeMapping(id);
-    setMidiMappings(midi.getMappings());
-  }, []);
+    midiState.setMappings(midi.getMappings());
+  }, [midiState]);
 
   // Live WebM Recorder (with real Audio Muxing when Audio FFT is active!)
   const handleToggleRecord = useCallback(() => {
@@ -1027,8 +990,8 @@ export default function App() {
       const baseCfg = latestConfig();
       const baseOrbit = engine.getOrbit();
       const baseSimTime = engine.getSimTime();
-      const kfs = keyframes;
-      const dur = Math.max(0.5, timelineDuration);
+      const { keyframes: kfs, duration } = stores.timeline.store.getState();
+      const dur = Math.max(0.5, duration);
       let elapsed = 0;
       let frameIdx = 0;
 
@@ -1064,7 +1027,7 @@ export default function App() {
 
       return { stepFrame, restore };
     },
-    [latestConfig, keyframes, timelineDuration]
+    [latestConfig, stores]
   );
 
   const extractOfflineAudioForExport = useCallback(
@@ -1376,13 +1339,13 @@ export default function App() {
   // Template Gallery 1-Click Remix
   const handleApplyTemplate = useCallback(
     (tpl: TemplateItem) => {
-      setPlayingTimeline(false);
+      timeline.setPlaying(false);
       const next = mergeStudioConfig(tpl.config);
       updateConfig(next);
       setActiveTemplateId(tpl.id);
       if (next.scene === 'model_3d' && next.builtInSculpture) {
         engineRef.current?.setBuiltInSculpture(next.builtInSculpture);
-        setModelLabel(`${tpl.name} (3D Built-in)`);
+        scene.setModelLabel(`${tpl.name} (3D Built-in)`);
       }
       if (next.customShader.enabled && next.customShader.code) {
         const res = engineRef.current?.compileCustomShader(next.customShader.code);
@@ -1395,16 +1358,16 @@ export default function App() {
       setTemplatesOpen(false);
       showToast(`Template "${tpl.name}" applicato!`);
     },
-    [updateConfig, showToast, setTemplatesOpen]
+    [updateConfig, showToast, setTemplatesOpen, timeline, scene]
   );
 
   const handleResetAll = useCallback(() => {
-    setPlayingTimeline(false);
+    timeline.setPlaying(false);
     setActiveTemplateId(null);
     updateConfig(DEFAULT_CONFIG);
     engineRef.current?.resetOrbit();
     showToast('Configurazione ripristinata al default');
-  }, [updateConfig, showToast]);
+  }, [updateConfig, showToast, timeline]);
 
   // Command Palette (Cmd+K) Actions
   const commandPaletteActions = useMemo<CommandPaletteAction[]>(() => {
@@ -1618,7 +1581,7 @@ export default function App() {
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     dragRef.current = { active: true, x: e.clientX, y: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
-    if (gizmoMode !== 'off' && config.scene === 'model_3d' && sceneObjects.length > 0) {
+    if (gizmoMode !== 'off' && config.scene === 'model_3d' && activeSceneObject(stores.scene.store.getState().sceneObjects)) {
       const rect = e.currentTarget.getBoundingClientRect();
       if (rect.width > 0 && rect.height > 0) {
         const ndcX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1635,7 +1598,7 @@ export default function App() {
     dragRef.current.active = false;
     activeGizmoAxisRef.current = null;
     engineRef.current?.setGizmoActiveAxis(null);
-    if (engineRef.current) setOrbitReadout(engineRef.current.getOrbit());
+    if (engineRef.current) timeline.setOrbitReadout(engineRef.current.getOrbit());
   };
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -1651,8 +1614,8 @@ export default function App() {
       dragRef.current.x = e.clientX;
       dragRef.current.y = e.clientY;
 
-      if (gizmoMode !== 'off' && config.scene === 'model_3d' && sceneObjects.length > 0) {
-        const targetObj = sceneObjects[sceneObjects.length - 1];
+      const targetObj = activeSceneObject(stores.scene.store.getState().sceneObjects);
+      if (gizmoMode !== 'off' && config.scene === 'model_3d' && targetObj) {
         const patch = engineRef.current?.applyViewportGizmoDrag(
           targetObj.id,
           dx,
@@ -1661,64 +1624,79 @@ export default function App() {
           targetObj,
           activeGizmoAxisRef.current
         );
-        if (patch) {
-          setSceneObjects((prev) =>
-            prev.map((o) => (o.id === targetObj.id ? { ...o, ...patch } : o))
-          );
-        }
+        if (patch) scene.patchSceneObject(targetObj.id, patch);
       } else {
         engineRef.current?.addOrbitDelta(dx * 0.0085, dy * 0.0065);
       }
     }
   };
 
-  const handleAddKeyframe = (track?: TimelineTrackId) => {
-    const orb = engineRef.current?.getOrbit() ?? { yaw: 0, pitch: 0 };
-    const trackLabel = track ? ` [${track.toUpperCase()}]` : '';
-    const kf: TimelineKeyframe = {
-      id: `kf_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-      time: Number(timelineTime.toFixed(2)),
-      easing: 'easeInOut',
-      label: `KF ${keyframes.length + 1}${trackLabel}`,
-      trackMask: track ? [track] : undefined,
-      values: {
-        speed: config.speed,
-        intensity: config.intensity,
-        scale: config.scale,
-        cellSize: config.cellSize,
-        bloom: config.bloom,
-        trails: config.trails,
-        glitch: config.glitch,
-        rgbSplit: config.rgbSplit,
-        kaleidoscope: config.kaleidoscope,
-        waveWarp: config.waveWarp,
-        orbitYaw: orb.yaw,
-        orbitPitch: orb.pitch,
-        colors: [...config.colors],
-      },
-    };
-    setKeyframes((prev) => {
-      const filtered = prev.filter((k) => {
-        if (Math.abs(k.time - kf.time) > 0.08) return true;
-        const aMask = (k.trackMask ?? []).join(',');
-        const bMask = (kf.trackMask ?? []).join(',');
-        return aMask !== bMask;
+  const handleAddKeyframe = useCallback(
+    (track?: TimelineTrackId) => {
+      const orb = engineRef.current?.getOrbit() ?? { yaw: 0, pitch: 0 };
+      const cfg = latestConfig();
+      const { time, keyframes: kfs } = stores.timeline.store.getState();
+      const trackLabel = track ? ` [${track.toUpperCase()}]` : '';
+      timeline.addKeyframe({
+        id: `kf_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+        time: Number(time.toFixed(2)),
+        easing: 'easeInOut',
+        label: `KF ${kfs.length + 1}${trackLabel}`,
+        trackMask: track ? [track] : undefined,
+        values: {
+          speed: cfg.speed,
+          intensity: cfg.intensity,
+          scale: cfg.scale,
+          cellSize: cfg.cellSize,
+          bloom: cfg.bloom,
+          trails: cfg.trails,
+          glitch: cfg.glitch,
+          rgbSplit: cfg.rgbSplit,
+          kaleidoscope: cfg.kaleidoscope,
+          waveWarp: cfg.waveWarp,
+          orbitYaw: orb.yaw,
+          orbitPitch: orb.pitch,
+          colors: [...cfg.colors],
+        },
       });
-      return [...filtered, kf].sort((a, b) => a.time - b.time);
-    });
-  };
+    },
+    [latestConfig, stores, timeline]
+  );
+
+  const handleTimelineSeek = useCallback(
+    (t: number) => {
+      timeline.setTime(t);
+      evaluateTimelineAt(t);
+    },
+    [timeline, evaluateTimelineAt]
+  );
+
+  const handleLoadPreset = useCallback(
+    (p: SavedPreset) => {
+      timeline.setPlaying(false);
+      updateConfig({ ...p.config });
+    },
+    [timeline, updateConfig]
+  );
 
   // Modular AI-Native Browser Automation Bridge (window.__GLYPHART__ + structured postMessage RPC)
+  // Every hook reads the stores at call time, never render state: several calls in one tick (Copilot
+  // plans, relay batches, scripts) see each other's writes (TD-032 for the config, TD-034 for scene
+  // objects, timeline and workspace). `useAiBridge` swaps the hooks after commit, so a hook that
+  // closed over render state would be one render late.
   const aiHooks = useMemo<GlyphArtAutomationHooks>(
     () => ({
-      getState: () => ({
-        workspace: workspaceMode,
-        config: latestConfig(),
-        sceneObjects,
-        keyframes,
-        timelineDuration,
-        gpuTelemetry: stores.telemetry.store.getState().telemetry,
-      }),
+      getState: () => {
+        const { keyframes: kfs, duration } = stores.timeline.store.getState();
+        return {
+          workspace: stores.ui.store.getState().workspaceMode,
+          config: latestConfig(),
+          sceneObjects: stores.scene.store.getState().sceneObjects,
+          keyframes: kfs,
+          timelineDuration: duration,
+          gpuTelemetry: stores.telemetry.store.getState().telemetry,
+        };
+      },
       setConfig: (patch) => {
         // Untrusted channel (postMessage / live relay): validate, then merge nested objects.
         const clean = sanitizeStudioConfigPatch(patch);
@@ -1762,14 +1740,14 @@ export default function App() {
           autoSpin: obj.autoSpin ?? 0.4,
           visible: obj.visible ?? true,
         };
-        setSceneObjects((prev) => [...prev, nextObj]);
+        scene.addSceneObject(nextObj);
         updateConfig({
           scene: 'model_3d',
           customShader: { ...latestConfig().customShader, enabled: false },
         });
         return nextObj;
       },
-      setSceneObjects: (objects) => setSceneObjects(objects),
+      setSceneObjects: (objects) => scene.setSceneObjects(objects),
       extrudeSvg: (name, svgMarkup, color) => {
         handleAddSvg3D(name, svgMarkup, color ?? latestConfig().colors[1] ?? '#38bdf8');
         return true;
@@ -1794,11 +1772,11 @@ export default function App() {
       setKeyframes: (nextKeyframes, duration) => {
         // Relay / Copilot / postMessage input is untrusted: same normalizer as the .glyph import.
         const next = normalizeTimeline({
-          duration: duration ?? timelineDuration,
+          duration: duration ?? stores.timeline.store.getState().duration,
           keyframes: nextKeyframes,
         });
-        setKeyframes(next.keyframes);
-        if (typeof duration === 'number') setTimelineDuration(next.duration);
+        timeline.setKeyframes(next.keyframes);
+        if (typeof duration === 'number') timeline.setDuration(next.duration);
       },
       loadGlyphProject: (rawJson) => {
         const err = handleLoadGlyphRaw(rawJson);
@@ -1826,11 +1804,9 @@ export default function App() {
     }),
     [
       latestConfig,
-      workspaceMode,
-      sceneObjects,
-      keyframes,
-      timelineDuration,
       stores,
+      timeline,
+      scene,
       updateConfig,
       switchWorkspace,
       handleApplyTemplate,
@@ -1959,15 +1935,12 @@ export default function App() {
         {/* Left Sidebar (Studio mode — slide-over drawer on mobile/tablet, docked on lg+) */}
         {!zenMode && workspaceMode === 'studio' && leftOpen && (
           <div className="fixed inset-y-12 left-0 z-30 lg:static lg:z-auto h-[calc(100vh-3rem)] lg:h-full shadow-2xl lg:shadow-none">
-            <LeftSidebar
-              config={config}
+            <StudioLeftSidebar
               onChange={updateConfig}
               onMediaFile={handleMediaFile}
               onToggleWebcam={() => runAsync(handleToggleWebcam(), 'handleToggleWebcam')}
-              webcamActive={webcamActive}
-              webcamVisionMode={webcamVisionMode}
               onChangeWebcamVisionMode={(mode) => {
-                setWebcamVisionMode(mode);
+                media.setWebcamVisionMode(mode);
                 if (mode === 'mocap' && config.scene === 'media_upload') {
                   updateConfig({ scene: 'humanoid_3d' });
                   showToast('3D MoCap attivo: muoviti davanti alla webcam per guidare l’umanoide!');
@@ -1980,16 +1953,12 @@ export default function App() {
                 visionEngineRef.current?.recalibrateBackground();
                 showToast('Sfondo webcam ricalibrato!');
               }}
-              webcamSensitivity={webcamSensitivity}
-              onChangeWebcamSensitivity={setWebcamSensitivity}
-              mediaLabel={mediaLabel}
               onClearMedia={() => {
                 stopMediaStreams();
-                setWebcamVisionMode('off');
+                media.setWebcamVisionMode('off');
                 engineRef.current?.setMediaElement(null);
-                setMediaLabel(null);
+                media.setMediaLabel(null);
               }}
-              videoInfo={videoInfo}
               onVideoTogglePlay={() => {
                 const v = videoElRef.current;
                 if (!v) return;
@@ -2006,20 +1975,11 @@ export default function App() {
                 if (v) v.currentTime = sec;
               }}
               onModelFile={(file) => runAsync(handleModelFile(file), 'handleModelFile')}
-              modelLabel={modelLabel}
               onResetModel={handleResetModel}
-              animationClips={animationClips}
-              activeClipIndex={activeClipIndex}
               onSelectClip={(idx) => {
-                setActiveClipIndex(idx);
+                scene.setActiveClipIndex(idx);
                 engineRef.current?.selectAnimationClip(idx);
               }}
-              sceneObjects={sceneObjects}
-              onSceneObjectsChange={setSceneObjects}
-              audioMode={audioMode}
-              audioLabel={audioLabel}
-              audioLevel={audioLevel}
-              audioTelemetry={audioTelemetry}
               onToggleAudioMic={() => runAsync(handleToggleAudioMic(), 'handleToggleAudioMic')}
               onAudioFile={(file) => runAsync(handleAudioFile(file), 'handleAudioFile')}
               onStopAudio={handleStopAudio}
@@ -2027,10 +1987,6 @@ export default function App() {
               onAudioSeek={(sec) => engineRef.current?.audioEngine.seek(sec)}
               onAudioVolume={(vol) => engineRef.current?.audioEngine.setVolume(vol)}
               onAudioTapTempo={() => engineRef.current?.audioEngine.tapTempo()}
-              midiConnected={midiConnected}
-              midiInputs={midiInputs}
-              midiMappings={midiMappings}
-              midiLearningTarget={midiLearningTarget}
               onConnectMidi={() => runAsync(handleConnectMidi(), 'handleConnectMidi')}
               onStartMidiLearn={handleStartMidiLearn}
               onCancelMidiLearn={handleCancelMidiLearn}
@@ -2060,7 +2016,7 @@ export default function App() {
                   config={config}
                   onChange={updateConfig}
                   isActive={workspaceMode === 'nodes' && !zenMode}
-                  audioLevel={audioLevel}
+                  audioLevelStore={stores.audio.store}
                   snapshotGetterRef={nodeSnapshotGetterRef}
                   onContentChange={handleNodeGraphContentChange}
                   restoredSnapshot={nodeRestored}
@@ -2165,7 +2121,7 @@ export default function App() {
                 onPointerMove={handlePointerMove}
                 onDoubleClick={() => {
                   engineRef.current?.resetOrbit();
-                  setOrbitReadout({ yaw: 0, pitch: 0 });
+                  timeline.setOrbitReadout({ yaw: 0, pitch: 0 });
                 }}
                 role="img"
                 aria-label="Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
@@ -2202,7 +2158,7 @@ export default function App() {
               config={config}
               onChange={updateConfig}
               onReset={() => {
-                setPlayingTimeline(false);
+                timeline.setPlaying(false);
                 setActiveTemplateId(null);
                 updateConfig(DEFAULT_CONFIG);
                 engineRef.current?.resetOrbit();
@@ -2217,78 +2173,11 @@ export default function App() {
 
       {/* BOTTOM MULTI-TRACK TIMELINE & SAVED PRESETS DOCK */}
       {!zenMode && workspaceMode !== 'paint' && (
-        <PanelErrorBoundary name="Timeline" resetKey={keyframes}>
-          <MultiTrackTimeline
-            config={config}
-            orbit={orbitReadout}
-            keyframes={keyframes}
-            duration={timelineDuration}
-            currentTime={timelineTime}
-            playingTimeline={playingTimeline}
-            onDurationChange={setTimelineDuration}
-            onSeek={(t) => {
-              setTimelineTime(t);
-              evaluateTimelineAt(t);
-            }}
-            onTogglePlay={() => setPlayingTimeline((p) => !p)}
-            onAddKeyframe={handleAddKeyframe}
-            onDeleteKeyframe={(id) => setKeyframes((prev) => prev.filter((k) => k.id !== id))}
-            onMoveKeyframe={(id, newTime) =>
-              setKeyframes((prev) =>
-                prev
-                  .map((k) => (k.id === id ? { ...k, time: Number(newTime.toFixed(2)) } : k))
-                  .sort((a, b) => a.time - b.time)
-              )
-            }
-            onDuplicateKeyframe={(id) =>
-              setKeyframes((prev) => {
-                const src = prev.find((k) => k.id === id);
-                if (!src) return prev;
-                const nextTime = Math.min(timelineDuration, Number((src.time + 0.5).toFixed(2)));
-                const copy: TimelineKeyframe = {
-                  ...src,
-                  id: `kf_${Date.now()}_${prev.length}`,
-                  time: nextTime,
-                  label: `${src.label}*`,
-                  values: { ...src.values, colors: [...src.values.colors] },
-                };
-                return [...prev, copy].sort((a, b) => a.time - b.time);
-              })
-            }
-            audioSpectrum={audioTelemetry?.spectrum}
-            onUpdateKeyframeEasing={(id, easing) =>
-              setKeyframes((prev) => prev.map((k) => (k.id === id ? { ...k, easing } : k)))
-            }
-            onUpdateKeyframeTracks={(id, tracks) =>
-              setKeyframes((prev) =>
-                prev.map((k) =>
-                  k.id === id
-                    ? { ...k, trackMask: tracks.length === 4 ? undefined : tracks }
-                    : k
-                )
-              )
-            }
-            onUpdateKeyframeBezier={(id, cubicBezier) =>
-              setKeyframes((prev) =>
-                prev.map((k) =>
-                  k.id === id ? { ...k, easing: 'bezier', cubicBezier } : k
-                )
-              )
-            }
-            presets={savedPresets}
-            onSavePreset={(name) =>
-              setSavedPresets((prev) => [
-                { id: `${Date.now()}`, name, createdAt: Date.now(), config: { ...config } },
-                ...prev.slice(0, 9),
-              ])
-            }
-            onLoadPreset={(p) => {
-              setPlayingTimeline(false);
-              updateConfig({ ...p.config });
-            }}
-            onDeletePreset={(id) => setSavedPresets((prev) => prev.filter((p) => p.id !== id))}
-          />
-        </PanelErrorBoundary>
+        <StudioTimelineDock
+          onSeek={handleTimelineSeek}
+          onAddKeyframe={handleAddKeyframe}
+          onLoadPreset={handleLoadPreset}
+        />
       )}
 
       {/* COMMAND PALETTE (Cmd+K / Ctrl+K) */}

@@ -52,6 +52,7 @@ import {
   PALETTE_PRESETS,
   SCENES,
 } from '../data/presets';
+import type { AudioLevelStore } from '../state/audioStore';
 import type {
   AsciiRampId,
   AudioRouting,
@@ -77,6 +78,8 @@ export interface NodeGraphEditorProps {
   onChange: (patch: Partial<StudioConfig>) => void;
   isActive?: boolean;
   audioLevel?: number;
+  /** Live level: followed through a ref (subscription), so level updates never re-render the graph. */
+  audioLevelStore?: AudioLevelStore;
   initialSnapshot?: NodeGraphSnapshot | null;
   snapshotGetterRef?: React.MutableRefObject<(() => NodeGraphSnapshot) | null>;
   getSnapshotRef?: React.MutableRefObject<(() => NodeGraphSnapshot) | null>;
@@ -2128,6 +2131,7 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
   onChange,
   isActive = true,
   audioLevel = 0,
+  audioLevelStore,
   initialSnapshot,
   snapshotGetterRef,
   getSnapshotRef,
@@ -2181,8 +2185,19 @@ const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
   const lfoEnergyRef = useRef<number>(0);
 
   useEffect(() => {
+    if (audioLevelStore) return;
     audioLevelRef.current = Number.isFinite(audioLevel) ? clampNum(audioLevel, 0, 1) : 0;
-  }, [audioLevel]);
+  }, [audioLevel, audioLevelStore]);
+
+  useEffect(() => {
+    if (!audioLevelStore) return;
+    const sync = () => {
+      const level = audioLevelStore.getState().level;
+      audioLevelRef.current = Number.isFinite(level) ? clampNum(level, 0, 1) : 0;
+    };
+    sync();
+    return audioLevelStore.subscribe(sync);
+  }, [audioLevelStore]);
 
   useEffect(() => {
     configRef.current = config;
