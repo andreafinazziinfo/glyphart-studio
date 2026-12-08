@@ -7,10 +7,10 @@ import { CommandPaletteModal, type CommandPaletteAction } from '../components/Co
 function makeActions() {
   const fns = { ws: vi.fn(), halftone: vi.fn(), export: vi.fn(), tpl: vi.fn() };
   const actions: CommandPaletteAction[] = [
-    { id: 'ws', label: 'Vai a Node Graph', category: 'Workspace', onSelect: fns.ws, keywords: 'nodi grafo' },
-    { id: 'halftone', label: 'Stile Halftone', category: 'Stile GPU', onSelect: fns.halftone, active: true },
-    { id: 'export', label: 'Apri Export Center', subtitle: 'MP4 GIF ZIP', category: 'Progetto', onSelect: fns.export },
-    { id: 'tpl', label: 'Template Cyberpunk', category: 'Template', onSelect: fns.tpl },
+    { id: 'ws', label: 'Vai a Node Graph', category: 'workspace', onSelect: fns.ws, keywords: 'nodi grafo' },
+    { id: 'halftone', label: 'Stile Halftone', category: 'style', onSelect: fns.halftone, active: true },
+    { id: 'export', label: 'Apri Export Center', subtitle: 'MP4 GIF ZIP', category: 'project', onSelect: fns.export },
+    { id: 'tpl', label: 'Template Cyberpunk', category: 'template', onSelect: fns.tpl },
   ];
   return { actions, fns };
 }

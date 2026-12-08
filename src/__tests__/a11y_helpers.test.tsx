@@ -132,8 +132,8 @@ describe('reduced motion hooks', () => {
 });
 
 describe('document locale', () => {
-  it('is Italian by default and writes lang / dir', () => {
-    expect(UI_LOCALE).toBe('it');
+  it('defaults to English (ADR-014), tests run in Italian, and writes lang / dir', () => {
+    expect(UI_LOCALE).toBe('en');
     applyDocumentLocale();
     expect(document.documentElement.lang).toBe('it');
     expect(document.documentElement.dir).toBe('ltr');

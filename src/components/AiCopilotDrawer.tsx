@@ -41,6 +41,8 @@ import {
   type GlyphArtPublicApi,
   type GlyphArtRpcMethod,
 } from '../utils/aiAutomationApi';
+import { t as translateNow, useI18n } from '../i18n/i18n';
+import type { PlainMessageKey } from '../i18n/types';
 
 export interface AiCopilotDrawerProps {
   open: boolean;
@@ -78,14 +80,15 @@ const DEFAULT_OLLAMA_ENDPOINT = 'http://localhost:11434/v1/chat/completions';
 const DEFAULT_OLLAMA_MODEL = 'llama3.2';
 const DEFAULT_RELAY_URL = 'ws://127.0.0.1:4179';
 
-const QUICK_PROMPTS: { label: string; prompt: string }[] = [
-  { label: 'Lupo Cyber Braille', prompt: 'lupo cyber con bloom viola e stile braille' },
-  { label: 'Drago 3D Oro Glitch', prompt: 'drago 3D oro con glitch' },
-  { label: 'Testo 3D HELLO WORLD', prompt: 'testo 3D HELLO WORLD' },
-  { label: 'Shader Plasma Arcobaleno', prompt: 'shader plasma arcobaleno' },
-  { label: 'Matrix Rain 3 Layer', prompt: 'matrix rain verde 3 layer' },
-  { label: 'Cyber Skull Halftone', prompt: 'cyber skull halftone neon with bloom and loop' },
-  { label: 'Reset Studio', prompt: 'reset' },
+/** One-click prompts: label and prompt are translated (the offline parser understands Italian and English keywords). */
+const QUICK_PROMPTS: { id: string; label: PlainMessageKey; prompt: PlainMessageKey }[] = [
+  { id: 'wolf', label: 'copilot.quick.wolf', prompt: 'copilot.quick.wolfPrompt' },
+  { id: 'dragon', label: 'copilot.quick.dragon', prompt: 'copilot.quick.dragonPrompt' },
+  { id: 'text', label: 'copilot.quick.text', prompt: 'copilot.quick.textPrompt' },
+  { id: 'plasma', label: 'copilot.quick.plasma', prompt: 'copilot.quick.plasmaPrompt' },
+  { id: 'matrix', label: 'copilot.quick.matrix', prompt: 'copilot.quick.matrixPrompt' },
+  { id: 'skull', label: 'copilot.quick.skull', prompt: 'copilot.quick.skullPrompt' },
+  { id: 'reset', label: 'copilot.quick.reset', prompt: 'copilot.quick.resetPrompt' },
 ];
 
 const SHADER_PRESETS: Record<string, string> = {
@@ -737,6 +740,7 @@ function extractJsonObjectFromLlm(rawText: string): Record<string, unknown> | nu
 }
 
 export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose, onNotify }) => {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<CopilotTab>('instant');
 
   // Tab 1: Offline Instant Prompt
@@ -823,7 +827,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       if (!clean) return;
       const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
       if (!api) {
-        const msg = 'window.__GLYPHART__ non è disponibile in questa sessione.';
+        const msg = translateNow('copilot.apiMissingSession');
         appendOfflineLogs([
           {
             id: `off_${Date.now()}`,
@@ -862,7 +866,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       }
 
       appendOfflineLogs(newLogs.reverse());
-      onNotifyRef.current?.(`AI Copilot: ${successCount}/${plan.length} azioni eseguite`);
+      onNotifyRef.current?.(translateNow('copilot.offlineDone', { ok: successCount, total: plan.length }));
     },
     [appendOfflineLogs]
   );
@@ -873,13 +877,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
     const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
     if (!api) {
-      setLlmError('window.__GLYPHART__ non disponibile.');
+      setLlmError(translateNow('copilot.apiMissing'));
       return;
     }
 
     const endpoint = llmEndpoint.trim();
     if (!/^https?:\/\//i.test(endpoint)) {
-      setLlmError('Endpoint non valido: usa un URL http:// o https:// compatibile OpenAI.');
+      setLlmError(translateNow('copilot.badEndpoint'));
       return;
     }
 
@@ -947,13 +951,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
       const parsed = extractJsonObjectFromLlm(content);
       if (!parsed || !Array.isArray(parsed.actions)) {
-        throw new Error('La risposta LLM non contiene un oggetto JSON con array "actions".');
+        throw new Error(translateNow('copilot.noActions'));
       }
 
       const summaryText =
         typeof parsed.summary === 'string' && parsed.summary.trim()
           ? parsed.summary.trim()
-          : 'Azioni LLM eseguite.';
+          : translateNow('copilot.llmDone');
       setLlmSummary(summaryText);
 
       const executedLogs: LogEntry[] = [];
@@ -980,12 +984,12 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       }
 
       appendLlmLogs(executedLogs.reverse());
-      onNotifyRef.current?.(`LLM Copilot: ${okCount}/${parsed.actions.length} azioni eseguite`);
+      onNotifyRef.current?.(translateNow('copilot.llmDoneCount', { ok: okCount, total: parsed.actions.length }));
     } catch (err) {
       log.warn('LLM Copilot request failed', err);
       const msg = err instanceof Error ? err.message : String(err);
       setLlmError(msg);
-      onNotifyRef.current?.(`LLM Copilot errore: ${msg}`);
+      onNotifyRef.current?.(translateNow('copilot.llmError', { error: msg }));
     } finally {
       setLlmBusy(false);
     }
@@ -1011,14 +1015,14 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
     const trimmedUrl = relayUrl.trim();
     if (!/^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/.*)?$/i.test(trimmedUrl)) {
       setRelayStatus('error');
-      setRelayError('Per sicurezza il Live MCP Relay accetta solo ws://127.0.0.1:<port> o ws://localhost:<port>.');
+      setRelayError(translateNow('copilot.loopbackOnly'));
       return;
     }
 
     const token = relayToken.trim();
     if (!/^[A-Za-z0-9._~-]{16,256}$/.test(token)) {
       setRelayStatus('error');
-      setRelayError('Incolla il token mostrato da live-relay.mjs all\'avvio (Relay token).');
+      setRelayError(translateNow('copilot.tokenRequired'));
       return;
     }
 
@@ -1135,7 +1139,10 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
       ws.onerror = () => {
         setRelayStatus('error');
         setRelayError(
-          `Impossibile connettersi a ${trimmedUrl}. Avvia prima: node packages/mcp-bridge/live-relay.mjs e verifica token e origin consentita (${typeof window !== 'undefined' ? window.location.origin : ''}).`
+          translateNow('copilot.connectFailed', {
+            url: trimmedUrl,
+            origin: typeof window !== 'undefined' ? window.location.origin : '',
+          })
         );
       };
 
@@ -1163,24 +1170,24 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         },
         (err: unknown) => {
           log.warn('Copying relay command to clipboard failed', err);
-          onNotifyRef.current?.('Copia negli appunti non riuscita: copia il comando a mano.');
+          onNotifyRef.current?.(translateNow('copilot.copyFailed'));
         }
       );
       return;
     }
-    onNotifyRef.current?.('Appunti non disponibili in questo browser: copia il comando a mano.');
+    onNotifyRef.current?.(translateNow('copilot.clipboardUnavailable'));
   }, []);
 
   if (!open) return null;
 
   const statusBadge =
     relayStatus === 'connected'
-      ? { label: 'Connesso', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' }
+      ? { label: t('copilot.connected'), cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' }
       : relayStatus === 'connecting'
-        ? { label: 'Connessione...', cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' }
+        ? { label: t('copilot.connecting'), cls: 'bg-amber-500/15 text-amber-300 border-amber-400/30' }
         : relayStatus === 'error'
-          ? { label: 'Offline / Errore', cls: 'bg-rose-500/15 text-rose-300 border-rose-400/30' }
-          : { label: 'Disconnesso', cls: 'bg-white/5 text-slate-400 border-white/10' };
+          ? { label: t('copilot.offlineError'), cls: 'bg-rose-500/15 text-rose-300 border-rose-400/30' }
+          : { label: t('copilot.disconnected'), cls: 'bg-white/5 text-slate-400 border-white/10' };
 
   return (
     <Modal
@@ -1212,7 +1219,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 )}
               </div>
               <p className="text-[11px] text-slate-400">
-                100% opt-in · Zero chiamate in background
+                {t('copilot.optIn')}
               </p>
             </div>
           </div>
@@ -1220,7 +1227,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
             type="button"
             onClick={onClose}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition"
-            aria-label="Chiudi AI Copilot"
+            aria-label={t('copilot.close')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -1229,7 +1236,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
         {/* Tab Bar */}
         <div
           role="tablist"
-          aria-label="Modalità Copilot"
+          aria-label={t('copilot.modes')}
           onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
           className="grid grid-cols-3 gap-1 border-b border-white/10 bg-black/30 p-1.5"
         >
@@ -1298,12 +1305,12 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
                 <div className="flex items-center justify-between mb-1.5">
                   <span className="text-xs font-medium text-slate-200">
-                    Prompt Creativo Offline (Zero API Key)
+                    {t('copilot.offlineTitle')}
                   </span>
                   <span className="text-[10px] font-mono text-emerald-300">IT / EN</span>
                 </div>
                 <p className="text-[11px] text-slate-400 mb-3">
-                  Scrivi comandi creativi naturali: sculture 3D, stili Braille/Halftone/Pixel, colori, bloom, glitch, testo 3D, shader GLSL o multi-layer.
+                  {t('copilot.offlineDesc')}
                 </p>
 
                 <form
@@ -1313,7 +1320,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea aria-label="Prompt per il Copilot offline"
+                  <textarea aria-label={t('copilot.offlinePromptLabel')}
                     value={offlinePrompt}
                     onChange={(e) => setOfflinePrompt(e.target.value)}
                     onKeyDown={(e) => {
@@ -1323,7 +1330,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       }
                     }}
                     rows={3}
-                    placeholder='Es: "lupo cyber con bloom viola e stile braille" oppure "testo 3D HELLO WORLD"'
+                    placeholder={t('copilot.offlinePlaceholder')}
                     className="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-sky-400/50 focus:outline-none"
                   />
                   <div className="flex items-center justify-between gap-2">
@@ -1344,7 +1351,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-40 transition"
                     >
                       <Play className="h-3.5 w-3.5" />
-                      Esegui
+                      {t('copilot.run')}
                     </button>
                   </div>
                 </form>
@@ -1353,20 +1360,20 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
               {/* Quick Prompt Chips */}
               <div className="space-y-2">
                 <div className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                  Prompt Rapidi (1-Click)
+                  {t('copilot.quickTitle')}
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_PROMPTS.map((chip) => (
                     <button
-                      key={chip.label}
+                      key={chip.id}
                       type="button"
                       onClick={() => {
-                        setOfflinePrompt(chip.prompt);
-                        runOfflinePrompt(chip.prompt);
+                        setOfflinePrompt(t(chip.prompt));
+                        runOfflinePrompt(t(chip.prompt));
                       }}
                       className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition"
                     >
-                      {chip.label}
+                      {t(chip.label)}
                     </button>
                   ))}
                 </div>
@@ -1384,13 +1391,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       onClick={() => setOfflineLogs([])}
                       className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
                     >
-                      <Trash2 className="h-3 w-3" /> Pulisci
+                      <Trash2 className="h-3 w-3" /> {t('copilot.clear')}
                     </button>
                   )}
                 </div>
                 {offlineLogs.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">
-                    Nessuna azione ancora eseguita. Clicca un chip rapido o scrivi un prompt.
+                    {t('copilot.noActionsYet')}
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-64 overflow-y-auto pr-1">
@@ -1430,7 +1437,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
               <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-slate-200">
-                    Endpoint OpenAI-Compatibile / Ollama
+                    {t('copilot.endpoint')}
                   </span>
                   <div className="flex gap-1">
                     <button
@@ -1504,7 +1511,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                           setLlmApiKey(e.target.value);
                           writeSessionValue(SESSION_KEY_APIKEY, e.target.value);
                         }}
-                        placeholder="Opzionale per Ollama"
+                        placeholder={t('copilot.apiKeyPlaceholder')}
                         className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none"
                       />
                     </label>
@@ -1512,7 +1519,8 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 </div>
 
                 <p className="text-[10px] text-slate-500">
-                  La API key resta solo in <code className="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code className="text-slate-300">window.__GLYPHART__</code>.
+                  {t('copilot.keyNote1')} <code className="text-slate-300">sessionStorage</code>. {t('copilot.keyNote2')}{' '}
+                  <code className="text-slate-300">window.__GLYPHART__</code>.
                 </p>
 
                 <form
@@ -1522,11 +1530,11 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                   }}
                   className="space-y-2"
                 >
-                  <textarea aria-label="Descrizione della scena da generare"
+                  <textarea aria-label={t('copilot.llmPromptLabel')}
                     value={llmPrompt}
                     onChange={(e) => setLlmPrompt(e.target.value)}
                     rows={3}
-                    placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..."
+                    placeholder={t('copilot.llmPlaceholder')}
                     className="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none"
                   />
                   <button
@@ -1537,12 +1545,12 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                     {llmBusy ? (
                       <>
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        Generazione azioni...
+                        {t('copilot.generating')}
                       </>
                     ) : (
                       <>
                         <Send className="h-3.5 w-3.5" />
-                        Invia all’LLM ed Esegui
+                        {t('copilot.send')}
                       </>
                     )}
                   </button>
@@ -1564,14 +1572,14 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-                      Azioni LLM ({llmLogs.length})
+                      {t('copilot.llmActions', { count: llmLogs.length })}
                     </span>
                     <button
                       type="button"
                       onClick={() => setLlmLogs([])}
                       className="text-[11px] text-slate-400 hover:text-slate-200"
                     >
-                      Pulisci
+                      {t('copilot.clear')}
                     </button>
                   </div>
                   <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
@@ -1611,11 +1619,12 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 </div>
 
                 <p className="text-[11px] text-slate-400">
-                  Collega questa scheda di GlyphArt Studio al relay locale per permettere a <strong className="text-slate-200">Cursor</strong>, <strong className="text-slate-200">Claude</strong> o <strong className="text-slate-200">Antigravity</strong> di pilotare la scena e catturare frame in tempo reale.
+                  {t('copilot.relayIntro1')} <strong className="text-slate-200">Cursor</strong>, <strong className="text-slate-200">Claude</strong>{' '}
+                  {t('copilot.or')} <strong className="text-slate-200">Antigravity</strong> {t('copilot.relayIntro2')}
                 </p>
 
                 <label className="block">
-                  <span className="text-[11px] text-slate-400">Relay WebSocket URL (Loopback)</span>
+                  <span className="text-[11px] text-slate-400">{t('copilot.relayUrl')}</span>
                   <input
                     type="text"
                     value={relayUrl}
@@ -1626,7 +1635,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 </label>
 
                 <label className="block">
-                  <span className="text-[11px] text-slate-400">Relay token (stampato da live-relay.mjs)</span>
+                  <span className="text-[11px] text-slate-400">{t('copilot.relayToken')}</span>
                   <input
                     type="password"
                     autoComplete="off"
@@ -1634,7 +1643,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                     value={relayToken}
                     onChange={(e) => setRelayToken(e.target.value)}
                     disabled={relayStatus === 'connected' || relayStatus === 'connecting'}
-                    placeholder="incolla il token"
+                    placeholder={t('copilot.tokenPlaceholder')}
                     data-testid="relay-token-input"
                     className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white disabled:opacity-60 focus:border-emerald-400/50 focus:outline-none"
                   />
@@ -1642,7 +1651,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
 
                 <label className="block">
                   <span className="text-[11px] text-slate-400">
-                    Origin consentite per postMessage RPC (una per riga, opzionale — di default solo same-origin)
+                    {t('copilot.origins')}
                   </span>
                   <textarea
                     rows={2}
@@ -1665,7 +1674,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-rose-400/35 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/25 transition"
                     >
                       <Unplug className="h-3.5 w-3.5" />
-                      Disconnetti Relay
+                      {t('copilot.disconnect')}
                     </button>
                   ) : (
                     <button
@@ -1674,7 +1683,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-sky-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 transition"
                     >
                       <Plug className="h-3.5 w-3.5" />
-                      Connetti a Live MCP Relay
+                      {t('copilot.connect')}
                     </button>
                   )}
                 </div>
@@ -1682,7 +1691,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 {relayClientId && (
                   <div className="flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-200">
                     <span>Session ID: {relayClientId}</span>
-                    <span>18 metodi attivi</span>
+                    <span>{t('copilot.methodsActive', { count: 18 })}</span>
                   </div>
                 )}
 
@@ -1695,7 +1704,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                 <div className="rounded-lg border border-white/10 bg-black/50 p-2.5">
                   <div className="flex items-center justify-between mb-1">
                     <span className="flex items-center gap-1 text-[10px] font-medium text-slate-400">
-                      <Terminal className="h-3 w-3" /> Avvia il relay nel terminale
+                      <Terminal className="h-3 w-3" /> {t('copilot.startRelay')}
                     </span>
                     <button
                       type="button"
@@ -1703,7 +1712,7 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       className="inline-flex items-center gap-1 text-[10px] text-sky-300 hover:text-sky-200"
                     >
                       {copiedCmd ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedCmd ? 'Copiato' : 'Copia'}
+                      {copiedCmd ? t('copilot.copied') : t('copilot.copy')}
                     </button>
                   </div>
                   <code className="block break-all font-mono text-[11px] text-emerald-300">
@@ -1724,13 +1733,13 @@ export const AiCopilotDrawer: React.FC<AiCopilotDrawerProps> = ({ open, onClose,
                       onClick={() => setRelayLogs([])}
                       className="inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200"
                     >
-                      <Trash2 className="h-3 w-3" /> Pulisci
+                      <Trash2 className="h-3 w-3" /> {t('copilot.clear')}
                     </button>
                   )}
                 </div>
                 {relayLogs.length === 0 ? (
                   <div className="rounded-lg border border-dashed border-white/10 p-4 text-center text-[11px] text-slate-500">
-                    In attesa di chiamate <code className="text-slate-300">live_studio_call</code> da Cursor / Claude / Antigravity...
+                    {t('copilot.waitingCalls1')} <code className="text-slate-300">live_studio_call</code> {t('copilot.waitingCalls2')}
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-60 overflow-y-auto pr-1">

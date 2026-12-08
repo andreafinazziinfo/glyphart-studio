@@ -17,3 +17,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-011](./ADR-011-export-con-sfondo-trasparente.md) | Export con sfondo trasparente (alpha) |
 | [ADR-012](./ADR-012-accessibilita-tastiera-screen-reader-e-lingua.md) | Accessibilita: tastiera, screen reader, preferenze di sistema e lingua da un'unica fonte |
 | [ADR-013](./ADR-013-galleria-locale-con-remix.md) | Galleria locale con remix (IndexedDB) |
+| [ADR-014](./ADR-014-interfaccia-multilingua-catalogo-tipizzato.md) | Interfaccia in inglese e italiano con un catalogo di messaggi tipizzato fatto in casa |

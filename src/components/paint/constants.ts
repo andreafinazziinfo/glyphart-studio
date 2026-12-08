@@ -21,24 +21,21 @@ export const DEFAULT_PALETTE: [string, string, string, string] = [
   '#f8fafc',
 ];
 
-export const CHAR_CATEGORIES: Record<CharCategory, { label: string; chars: string[] }> = {
+/** Glyph picker categories; their names come from the catalogue (`paint.charCat.<id>`). */
+export const CHAR_CATEGORIES: Record<CharCategory, { chars: string[] }> = {
   symbols: {
-    label: 'Simboli',
     chars: [
       '@', '#', '%', '&', '*', '+', '=', '-', ':', '.', '/', '\\', '|', '_',
       'O', 'X', '0', '1', '░', '▒', '▓', '█',
     ],
   },
   letters: {
-    label: 'Lettere',
     chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
   },
   digits: {
-    label: 'Numeri',
     chars: '0123456789'.split(''),
   },
   blocks: {
-    label: 'Box & FX',
     chars: [
       '░', '▒', '▓', '█', '▄', '▀', '■', '□', '◆', '◇', '●', '○', '▲', '▼',
       '★', '✦', '┌', '┐', '└', '┘', '─', '│', '┼', '╔', '╗', '╚', '╝', '═', '║', '╬',

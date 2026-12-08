@@ -2,6 +2,7 @@ import type { GridPoint } from './types';
 import type { PaintDocument } from './usePaintDocument';
 import type { PaintPointer } from './usePaintPointer';
 import type { BrushSettings, ViewSettings } from './usePaintSettings';
+import { useI18n } from '../../i18n/i18n';
 
 const Sep = () => <span className="text-glyph-muted">•</span>;
 
@@ -23,6 +24,7 @@ function OnionBadge({ doc, view }: { doc: PaintDocument; view: ViewSettings }) {
 
 /** Tool / mode chips of the HUD (box style, text mode, symmetry, onion skin). */
 function ModeChips({ doc, brush, view }: { doc: PaintDocument; brush: BrushSettings; view: ViewSettings }) {
+  const { t } = useI18n();
   const { tool, boxStyle, symmetryX, symmetryY } = brush;
   const { textCursor, prevFrame, nextFrame, playing } = doc;
   const { onionSkin, onionColorTint } = view;
@@ -32,7 +34,7 @@ function ModeChips({ doc, brush, view }: { doc: PaintDocument; brush: BrushSetti
         <>
           <Sep />
           <span className="text-amber-300">
-            BOX:{boxStyle === 'double' ? 'DOPPIA' : 'SINGOLA'}
+            BOX:{boxStyle === 'double' ? t('paint.doubleUpper') : t('paint.singleUpper')}
           </span>
         </>
       )}
@@ -40,7 +42,7 @@ function ModeChips({ doc, brush, view }: { doc: PaintDocument; brush: BrushSetti
         <>
           <Sep />
           <span className="text-sky-300">
-            {textCursor ? 'DIGITA TESTO (ESC ESCE)' : 'CLICCA PER SCRIVERE'}
+            {textCursor ? t('paint.typing') : t('paint.clickToType')}
           </span>
         </>
       )}
@@ -80,6 +82,7 @@ function PaintHud({
   filledCount: number;
   hoverCell: GridPoint | null;
 }) {
+  const { t } = useI18n();
   const { activeFrameIdx, frames, activeLayer, effectiveSoloId, gridCols, gridRows } = doc;
   const { zoom } = view;
   return (
@@ -103,7 +106,7 @@ function PaintHud({
       <Sep />
       <span className="text-sky-200/90">{zoom}%</span>
       <Sep />
-      <span>{filledCount} celle</span>
+      <span>{t('paint.cells', { count: filledCount })}</span>
       {hoverCell && (
         <>
           <Sep />
@@ -130,6 +133,7 @@ export interface PaintCanvasViewProps {
 
 /** Interactive canvas viewport with its HUD. */
 export function PaintCanvasView({ doc, brush, view, pointer, canvasRef, filledCount, displayW, displayH }: PaintCanvasViewProps) {
+  const { t } = useI18n();
   const { handlePointerDown, handlePointerMove, finishStroke, handlePointerLeave } = pointer;
   const { gridCols, gridRows } = doc;
   return (
@@ -139,7 +143,7 @@ export function PaintCanvasView({ doc, brush, view, pointer, canvasRef, filledCo
         {pointer.keyboardStatus}
       </div>
 
-      <div className="w-full h-full overflow-auto studio-scroll" tabIndex={0} role="region" aria-label="Area di disegno Paint (scorrevole)">
+      <div className="w-full h-full overflow-auto studio-scroll" tabIndex={0} role="region" aria-label={t('paint.scrollArea')}>
         <div className="min-w-full min-h-full flex items-center justify-center p-4 pt-10">
           <canvas
             ref={canvasRef}
@@ -150,7 +154,7 @@ export function PaintCanvasView({ doc, brush, view, pointer, canvasRef, filledCo
             onPointerLeave={handlePointerLeave}
             tabIndex={0}
             role="application"
-            aria-label={`Canvas Paint, griglia ${gridCols} per ${gridRows} celle. Frecce: sposta il cursore. Spazio o Invio: abbassa e solleva la penna. Maiusc più frecce: 5 celle.`}
+            aria-label={t('paint.canvasLabel', { cols: gridCols, rows: gridRows })}
             onKeyDown={pointer.handleCanvasKeyDown}
             onFocus={pointer.handleCanvasFocus}
             onBlur={pointer.handleCanvasBlur}

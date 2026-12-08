@@ -27,6 +27,8 @@ import {
 import { BuiltInSculptureId } from '../types/studio';
 import { Modal } from './ui/Modal';
 import { logger } from '../utils/logger';
+import { t as translateNow, useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
 
 const log = logger.scope('assets');
 
@@ -43,39 +45,40 @@ export interface AssetLibraryModalProps {
 
 type AssetTab = 'sculptures' | 'svg3d' | 'online_glb';
 
-const SCULPTURE_CATEGORIES: ('Tutte' | SculptureCategory)[] = [
-  'Tutte',
+/** `all` is the "no filter" entry; category names are data (`src/data/assetLibrary.ts`) shown via `dataText`. */
+const SCULPTURE_CATEGORIES: ('all' | SculptureCategory)[] = [
+  'all',
   'Animali',
   'Sci-Fi',
   'Natura',
-  'Arte & Simboli',
+  'Arte & Simboli', // i18n-ignore: data category id
 ];
 
-const SVG_CATEGORIES: ('Tutti' | SvgIconCategory)[] = [
-  'Tutti',
+const SVG_CATEGORIES: ('all' | SvgIconCategory)[] = [
+  'all',
   'Animali',
   'Sci-Fi & Cyber',
-  'Simboli',
-  'Oggetti & Musica',
+  'Simboli', // i18n-ignore: data category id
+  'Oggetti & Musica', // i18n-ignore: data category id
 ];
 
-const ONLINE_CATEGORIES: ('Tutti' | OnlineModelCategory)[] = [
-  'Tutti',
+const ONLINE_CATEGORIES: ('all' | OnlineModelCategory)[] = [
+  'all',
   'Animali',
   'Personaggi',
   'Sci-Fi',
-  'Oggetti',
+  'Oggetti', // i18n-ignore: data category id
 ];
 
 function deriveNameFromUrl(rawUrl: string): string {
   try {
     const u = new URL(rawUrl);
-    const seg = u.pathname.split('/').filter(Boolean).pop() ?? 'Modello Remoto';
-    return decodeURIComponent(seg).replace(/\.(glb|gltf|vrm|obj)$/i, '') || 'Modello Remoto';
+    const seg = u.pathname.split('/').filter(Boolean).pop() ?? translateNow('assets.remoteModel');
+    return decodeURIComponent(seg).replace(/\.(glb|gltf|vrm|obj)$/i, '') || translateNow('assets.remoteModel');
   } catch (err) {
     // Unparseable URL: a generic label is fine, the load itself reports the real error.
     log.debug('deriveNameFromUrl fell back to default name', err);
-    return 'Modello Remoto';
+    return translateNow('assets.remoteModel');
   }
 }
 
@@ -89,11 +92,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
   onUploadModelFile,
   onUploadSvgFile,
 }) => {
+  const { t, locale } = useI18n();
+  const catLabel = (cat: string) => (cat === 'all' ? t('assets.all') : dataText('assetCategory', cat, 'name', cat, locale));
   const [activeTab, setActiveTab] = useState<AssetTab>('sculptures');
   const [search, setSearch] = useState('');
-  const [sculptureCat, setSculptureCat] = useState<'Tutte' | SculptureCategory>('Tutte');
-  const [svgCat, setSvgCat] = useState<'Tutti' | SvgIconCategory>('Tutti');
-  const [onlineCat, setOnlineCat] = useState<'Tutti' | OnlineModelCategory>('Tutti');
+  const [sculptureCat, setSculptureCat] = useState<'all' | SculptureCategory>('all');
+  const [svgCat, setSvgCat] = useState<'all' | SvgIconCategory>('all');
+  const [onlineCat, setOnlineCat] = useState<'all' | OnlineModelCategory>('all');
 
   const [customUrl, setCustomUrl] = useState('');
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -117,44 +122,49 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
   const filteredSculptures = useMemo(() => {
     const q = search.trim().toLowerCase();
     return SCULPTURE_CATALOG.filter((item) => {
-      if (sculptureCat !== 'Tutte' && item.category !== sculptureCat) return false;
+      if (sculptureCat !== 'all' && item.category !== sculptureCat) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
+        dataText('sculpture', item.id, 'name', item.name, locale).toLowerCase().includes(q) ||
+        dataText('sculpture', item.id, 'description', item.description, locale).toLowerCase().includes(q) ||
         item.tag.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q)
       );
     });
-  }, [search, sculptureCat]);
+  }, [search, sculptureCat, locale]);
 
   const filteredSvgIcons = useMemo(() => {
     const q = search.trim().toLowerCase();
     return SVG_3D_ICONS.filter((item) => {
-      if (svgCat !== 'Tutti' && item.category !== svgCat) return false;
+      if (svgCat !== 'all' && item.category !== svgCat) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
+        dataText('svgIcon', item.id, 'name', item.name, locale).toLowerCase().includes(q) ||
+        dataText('svgIcon', item.id, 'description', item.description, locale).toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q)
       );
     });
-  }, [search, svgCat]);
+  }, [search, svgCat, locale]);
 
   const filteredOnlineModels = useMemo(() => {
     const q = search.trim().toLowerCase();
     return CC0_ONLINE_MODELS.filter((item) => {
-      if (onlineCat !== 'Tutti' && item.category !== onlineCat) return false;
+      if (onlineCat !== 'all' && item.category !== onlineCat) return false;
       if (!q) return true;
       return (
         item.name.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q) ||
+        dataText('onlineModel', item.id, 'description', item.description, locale).toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.license.toLowerCase().includes(q)
       );
     });
-  }, [search, onlineCat]);
+  }, [search, onlineCat, locale]);
 
   const titleId = useId();
 
@@ -168,11 +178,11 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
   const handleLoadRemote = async (url: string, name: string, id: string) => {
     const trimmed = url.trim();
     if (!trimmed) {
-      setLoadError('Inserisci un URL valido verso un file .glb o .gltf.');
+      setLoadError(t('assets.urlRequired'));
       return;
     }
     if (!/^https?:\/\//i.test(trimmed)) {
-      setLoadError('L’URL deve iniziare con https:// o http://.');
+      setLoadError(t('assets.urlScheme'));
       return;
     }
     setLoadError(null);
@@ -185,7 +195,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
       const msg =
         err instanceof Error
           ? err.message
-          : 'Impossibile caricare il modello remoto (controlla rete o CORS).';
+          : t('assets.remoteFailed');
       setLoadError(msg);
     } finally {
       setLoadingId(null);
@@ -242,14 +252,14 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 id={titleId} className="text-sm sm:text-base font-semibold text-white tracking-tight">
-                  Libreria Asset 3D &amp; SVG CC0
+                  {t('assets.title')}
                 </h2>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider bg-emerald-500/15 border border-emerald-400/30 text-emerald-300">
                   16 Offline · 16 SVG · 12 GLB
                 </span>
               </div>
               <p className="text-[11px] font-mono text-glyph-muted truncate mt-0.5">
-                Carica sculture 3D istantanee offline, estrudi loghi SVG in 3D o importa modelli .GLB CC0.
+                {t('assets.subtitle')}
               </p>
             </div>
           </div>
@@ -257,18 +267,18 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
           <div className="flex items-center gap-2.5 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-64">
               <Search className="w-3.5 h-3.5 text-glyph-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input aria-label="Cerca asset 3D"
+              <input aria-label={t('assets.search')}
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cerca lupo, drago, casco, svg..."
+                placeholder={t('assets.searchPlaceholder')}
                 className="w-full pl-8 pr-8 py-1.5 rounded-xl bg-[#0a0a0f] border border-white/10 focus:border-sky-400/50 focus:outline-none text-xs text-white placeholder:text-glyph-muted transition-colors"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  aria-label="Cancella ricerca"
+                  aria-label={t('palette.clear')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-glyph-muted hover:text-white transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -278,7 +288,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Chiudi libreria asset"
+              aria-label={t('assets.close')}
               className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/65 hover:text-white transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
@@ -301,7 +311,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               }`}
             >
               <Box className="w-3.5 h-3.5 text-sky-300" />
-              <span>Sculture 3D Offline ({SCULPTURE_CATALOG.length})</span>
+              <span>{t('assets.tabSculptures', { count: SCULPTURE_CATALOG.length })}</span>
             </button>
 
             <button
@@ -316,7 +326,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               }`}
             >
               <Shapes className="w-3.5 h-3.5 text-purple-300" />
-              <span>SVG → 3D Estruso ({SVG_3D_ICONS.length} + Upload)</span>
+              <span>{t('assets.tabSvg', { count: SVG_3D_ICONS.length })}</span>
             </button>
 
             <button
@@ -331,7 +341,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               }`}
             >
               <Globe className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Catalogo .GLB Online CC0 &amp; URL</span>
+              <span>{t('assets.tabOnline')}</span>
             </button>
           </div>
 
@@ -342,7 +352,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               className="px-2.5 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/80 hover:text-white transition-colors inline-flex items-center gap-1.5"
             >
               <FileUp className="w-3.5 h-3.5 text-sky-300" />
-              <span>Importa .GLB/.VRM/.OBJ</span>
+              <span>{t('assets.import')}</span>
             </button>
           </div>
         </div>
@@ -366,13 +376,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.07]'
                       }`}
                     >
-                      {cat}
+                      {catLabel(cat)}
                     </button>
                   );
                 })}
               </div>
               <span className="text-[11px] font-mono text-glyph-muted">
-                {filteredSculptures.length} di {SCULPTURE_CATALOG.length} sculture · Zero attesa di rete
+                {t('assets.sculptureCount', { count: filteredSculptures.length, total: SCULPTURE_CATALOG.length })}
               </span>
             </>
           )}
@@ -394,7 +404,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.07]'
                       }`}
                     >
-                      {cat}
+                      {catLabel(cat)}
                     </button>
                   );
                 })}
@@ -405,7 +415,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500/25 to-sky-500/25 hover:from-purple-500/35 hover:to-sky-500/35 border border-purple-400/45 text-xs font-medium text-white transition-all inline-flex items-center gap-1.5"
               >
                 <Upload className="w-3.5 h-3.5 text-purple-200" />
-                <span>Carica il tuo file .SVG</span>
+                <span>{t('assets.uploadSvg')}</span>
               </button>
             </>
           )}
@@ -427,13 +437,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           : 'bg-white/[0.03] border-white/10 text-white/55 hover:text-white hover:bg-white/[0.07]'
                       }`}
                     >
-                      {cat}
+                      {catLabel(cat)}
                     </button>
                   );
                 })}
               </div>
               <span className="text-[11px] font-mono text-glyph-muted">
-                {filteredOnlineModels.length} modelli ufficiali KhronosGroup glTF-Sample-Assets
+                {t('assets.onlineCount', { count: filteredOnlineModels.length })}
               </span>
             </>
           )}
@@ -448,16 +458,16 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
             <>
               {filteredSculptures.length === 0 ? (
                 <div className="py-16 text-center">
-                  <p className="text-sm text-white/75">Nessuna scultura corrisponde alla ricerca.</p>
+                  <p className="text-sm text-white/75">{t('assets.noSculpture')}</p>
                   <button
                     type="button"
                     onClick={() => {
                       setSearch('');
-                      setSculptureCat('Tutte');
+                      setSculptureCat('all');
                     }}
                     className="mt-3 px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-xs text-sky-200"
                   >
-                    Reimposta filtri
+                    {t('assets.resetFilters')}
                   </button>
                 </div>
               ) : (
@@ -486,13 +496,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           />
                           <div className="flex items-center justify-between gap-1.5 mb-2">
                             <span className="text-[10px] font-mono uppercase tracking-wider text-white/60">
-                              {item.category}
+                              {catLabel(item.category)}
                             </span>
                             <div className="flex items-center gap-1">
                               {isActive && (
                                 <span className="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400/50 text-[9px] font-mono font-semibold text-sky-200 inline-flex items-center gap-0.5">
                                   <Check className="w-2.5 h-2.5" />
-                                  ATTIVA
+                                  {t('assets.active')}
                                 </span>
                               )}
                               <span
@@ -525,10 +535,10 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         <div className="p-3.5 flex-1 flex flex-col justify-between gap-3">
                           <div>
                             <h3 className="text-[13px] font-semibold text-white group-hover:text-sky-200 transition-colors">
-                              {item.name}
+                              {dataText('sculpture', item.id, 'name', item.name, locale)}
                             </h3>
                             <p className="text-[11px] leading-relaxed text-white/55 mt-1 line-clamp-2">
-                              {item.description}
+                              {dataText('sculpture', item.id, 'description', item.description, locale)}
                             </p>
                           </div>
 
@@ -536,7 +546,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             type="button"
                             aria-pressed={isActive}
                             onClick={() => {
-                              onSelectSculpture(item.id, item.name);
+                              onSelectSculpture(item.id, dataText('sculpture', item.id, 'name', item.name, locale));
                               onClose();
                             }}
                             className={`w-full py-2 px-3 rounded-xl text-xs font-medium transition-all flex items-center justify-center gap-1.5 border ${
@@ -546,7 +556,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             }`}
                           >
                             <Sparkles className="w-3.5 h-3.5 text-sky-300" />
-                            <span>Carica nello Studio</span>
+                            <span>{t('assets.loadInStudio')}</span>
                           </button>
                         </div>
                       </article>
@@ -565,10 +575,10 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
               <div className="rounded-2xl bg-gradient-to-r from-purple-500/12 via-sky-500/10 to-transparent border border-purple-400/25 p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
                   <h3 className="text-xs sm:text-sm font-semibold text-white">
-                    Estrusione 3D Istantanea da qualsiasi Logo o Icona .SVG
+                    {t('assets.svgHeading')}
                   </h3>
                   <p className="text-[11px] text-white/55 mt-0.5">
-                    Ogni tracciato SVG viene estruso con bevel 3D nello Studio e filtrato live da ASCII, Halftone, Pixel, Atkinson e Braille.
+                    {t('assets.svgDesc')}
                   </p>
                 </div>
                 <button
@@ -577,13 +587,13 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   className="px-3.5 py-2 rounded-xl bg-purple-500/25 hover:bg-purple-500/35 border border-purple-400/50 text-xs font-medium text-white transition-all inline-flex items-center gap-1.5 shrink-0"
                 >
                   <Upload className="w-3.5 h-3.5 text-purple-200" />
-                  <span>Carica il tuo file .SVG</span>
+                  <span>{t('assets.uploadSvg')}</span>
                 </button>
               </div>
 
               {filteredSvgIcons.length === 0 ? (
                 <div className="py-12 text-center">
-                  <p className="text-sm text-white/75">Nessuna icona SVG trovata.</p>
+                  <p className="text-sm text-white/75">{t('assets.noSvg')}</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
@@ -602,11 +612,11 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             }}
                           />
                           <span className="self-end text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted mb-1">
-                            {icon.category}
+                            {catLabel(icon.category)}
                           </span>
                           <img
                             src={dataUri}
-                            alt={icon.name}
+                            alt={dataText('svgIcon', icon.id, 'name', icon.name, locale)}
                             className="relative w-16 h-16 object-contain drop-shadow-[0_0_14px_rgba(255,255,255,0.18)] transition-transform duration-300 group-hover:scale-110"
                           />
                         </div>
@@ -615,7 +625,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           <div>
                             <div className="flex items-center justify-between gap-2">
                               <h3 className="text-[13px] font-semibold text-white group-hover:text-purple-200 transition-colors">
-                                {icon.name}
+                                {dataText('svgIcon', icon.id, 'name', icon.name, locale)}
                               </h3>
                               <span
                                 className="w-2.5 h-2.5 rounded-full border border-white/25 shrink-0"
@@ -624,20 +634,20 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                               />
                             </div>
                             <p className="text-[11px] leading-relaxed text-glyph-muted mt-1 line-clamp-2">
-                              {icon.description}
+                              {dataText('svgIcon', icon.id, 'description', icon.description, locale)}
                             </p>
                           </div>
 
                           <button
                             type="button"
                             onClick={() => {
-                              onAddSvg3D(icon.name, icon.svgMarkup, icon.color);
+                              onAddSvg3D(dataText('svgIcon', icon.id, 'name', icon.name, locale), icon.svgMarkup, icon.color);
                               onClose();
                             }}
                             className="w-full py-2 px-3 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-purple-500/25 border border-white/10 hover:border-purple-400/50 text-white/90 hover:text-white transition-all flex items-center justify-center gap-1.5"
                           >
                             <Shapes className="w-3.5 h-3.5 text-purple-300" />
-                            <span>Estrudi in 3D</span>
+                            <span>{t('assets.extrude')}</span>
                           </button>
                         </div>
                       </article>
@@ -659,11 +669,11 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                   <div className="flex items-center gap-2">
                     <Link2 className="w-4 h-4 text-emerald-300" />
                     <h3 className="text-xs sm:text-sm font-semibold text-white">
-                      Carica qualsiasi URL remoto .GLB / .GLTF
+                      {t('assets.remoteUrl')}
                     </h3>
                   </div>
                   <span className="text-[10.5px] font-mono text-glyph-muted">
-                    Richiede header CORS pubblici (es. raw.githubusercontent.com)
+                    {t('assets.corsHint')}
                   </span>
                 </div>
                 <form
@@ -677,7 +687,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     );
                   }}
                 >
-                  <input aria-label="URL del modello GLB"
+                  <input aria-label={t('assets.urlLabel')}
                     type="url"
                     value={customUrl}
                     onChange={(e) => setCustomUrl(e.target.value)}
@@ -694,7 +704,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     ) : (
                       <CloudDownload className="w-3.5 h-3.5 text-emerald-200" />
                     )}
-                    <span>Carica da URL</span>
+                    <span>{t('assets.loadUrl')}</span>
                   </button>
                 </form>
 
@@ -728,12 +738,12 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                         />
                         <div className="flex items-center justify-between gap-2 mb-2">
                           <span className="text-[10px] font-mono uppercase tracking-wider text-white/60">
-                            {model.category}
+                            {catLabel(model.category)}
                           </span>
                           <div className="flex items-center gap-1">
                             {model.animated && (
                               <span className="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-[9px] font-mono font-semibold text-amber-200">
-                                ANIMATO
+                                {t('assets.animated')}
                               </span>
                             )}
                             <span className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[9px] font-mono text-white/80">
@@ -767,7 +777,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             </span>
                           </div>
                           <p className="text-[11px] leading-relaxed text-white/55 mt-1 line-clamp-2">
-                            {model.description}
+                            {dataText('onlineModel', model.id, 'description', model.description, locale)}
                           </p>
                         </div>
 
@@ -793,7 +803,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                             ) : (
                               <>
                                 <CloudDownload className="w-3.5 h-3.5 text-emerald-300" />
-                                <span>Carica .{model.format}</span>
+                                <span>{t('assets.loadFormat', { format: model.format })}</span>
                               </>
                             )}
                           </button>
@@ -809,10 +819,10 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div>
                     <h3 className="text-xs sm:text-sm font-semibold text-white">
-                      Archivi 3D CC0 / Gratuiti Consigliati
+                      {t('assets.archives')}
                     </h3>
                     <p className="text-[11px] text-glyph-muted">
-                      Scarica modelli .GLB / .GLTF / .OBJ gratuiti e trascinali nello Studio con il pulsante Importa.
+                      {t('assets.archivesDesc')}
                     </p>
                   </div>
                 </div>
@@ -837,7 +847,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                           <ExternalLink className="w-3.5 h-3.5 text-glyph-muted group-hover:text-white transition-colors shrink-0" />
                         </div>
                         <p className="text-[11px] leading-relaxed text-white/55 mt-1.5">
-                          {src.description}
+                          {dataText('assetSource', src.id, 'description', src.description, locale)}
                         </p>
                       </div>
                       <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-glyph-muted pt-1 border-t border-white/[0.06]">
@@ -854,8 +864,8 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
         {/* Footer */}
         <div className="px-5 py-2.5 bg-[#050507] border-t border-white/10 flex items-center justify-between text-[11px] font-mono text-glyph-muted">
-          <span>Tutti i modelli 3D e SVG sono renderizzati 100% client-side in WebGL + PBR.</span>
-          <span className="hidden sm:inline">Premi ESC per chiudere</span>
+          <span>{t('assets.footer')}</span>
+          <span className="hidden sm:inline">{t('assets.escHint')}</span>
         </div>
       </>
     </Modal>

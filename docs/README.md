@@ -1,6 +1,6 @@
 # GlyphArt Studio documentation
 
-Public-facing documentation is written in **English**. Owner and governance documents (handover, technical-debt ledger, ADRs, audits, runbooks, local actions) are written in **Italian**, as required by [AGENTS.md](../AGENTS.md). Code comments, commit messages and technical error messages are in English; the application UI itself is in Italian (see [Getting Started](./GETTING_STARTED.md#interface-language)).
+Public-facing documentation is written in **English**. Owner and governance documents (handover, technical-debt ledger, ADRs, audits, runbooks, local actions) are written in **Italian**, as required by [AGENTS.md](../AGENTS.md). Code comments, commit messages and technical error messages are in English; the application UI is available in English and Italian (see [Getting Started](./GETTING_STARTED.md#interface-language)).
 
 ## For users
 

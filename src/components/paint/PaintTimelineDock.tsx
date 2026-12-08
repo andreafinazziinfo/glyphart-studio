@@ -5,9 +5,11 @@ import type { PaintFrame } from './types';
 import type { FrameActions } from './usePaintActions';
 import type { PaintDocument } from './usePaintDocument';
 import type { ViewSettings } from './usePaintSettings';
+import { useI18n } from '../../i18n/i18n';
 
 /** Play / pause, fps presets and the onion-skin toggles. */
 function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSettings }) {
+  const { t } = useI18n();
   const { playing, setPlaying, frames, fps, setFps } = doc;
   const { onionSkin, setOnionSkin, onionColorTint, setOnionColorTint } = view;
   return (
@@ -23,8 +25,8 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
         }`}
         title={
           frames.length <= 1
-            ? 'Aggiungi almeno 2 frame per riprodurre'
-            : 'Riproduci animazione'
+            ? t('paint.needTwoFrames')
+            : t('paint.playAnimation')
         }
       >
         {playing ? (
@@ -32,7 +34,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
         ) : (
           <Play className="w-3 h-3 fill-current" />
         )}
-        <span>{playing ? 'Pausa' : 'Play'}</span>
+        <span>{playing ? t('paint.pause') : 'Play'}</span>
       </button>
 
       <div className="flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-lg border border-white/10">
@@ -65,7 +67,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
             ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
             : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white'
         }`}
-        title="Attiva/disattiva Onion-Skin tra frame adiacenti"
+        title={t('paint.onionHint')}
       >
         <Layers className="w-3 h-3" />
         <span>Onion-Skin</span>
@@ -83,7 +85,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
             ? 'bg-gradient-to-r from-sky-500/20 to-purple-500/20 border-purple-400/50 text-sky-100'
             : 'bg-white/[0.03] border-white/10 text-glyph-muted hover:text-white'
         }`}
-        title="Prev/Next Color: frame precedente in Ciano (35%) e successivo in Viola (28%)"
+        title={t('paint.prevNextHint')}
       >
         <span className="inline-flex items-center gap-0.5">
           <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
@@ -97,6 +99,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
 
 /** Copy / paste frame buttons with their short-lived feedback. */
 function FrameClipboardButtons({ frameActions }: { frameActions: FrameActions }) {
+  const { t } = useI18n();
   const { handleCopyFrame, handlePasteFrame, frameCopyFeedback, framePasteFeedback, copiedFrameLayers } = frameActions;
   return (
     <>
@@ -108,7 +111,7 @@ function FrameClipboardButtons({ frameActions }: { frameActions: FrameActions })
             ? 'bg-sky-500/25 border-sky-400/60 text-sky-100'
             : 'bg-white/[0.05] hover:bg-white/10 border-white/10 text-white/80'
         }`}
-        title="Copia tutti i livelli e le celle del frame attivo negli appunti interni"
+        title={t('paint.copyFrameHint')}
       >
         {frameCopyFeedback ? (
           <Check className="w-3 h-3 text-sky-300" />
@@ -129,8 +132,8 @@ function FrameClipboardButtons({ frameActions }: { frameActions: FrameActions })
         }`}
         title={
           copiedFrameLayers
-            ? 'Incolla il frame copiato sul frame attivo (supporta Undo)'
-            : 'Copia prima un frame con Copy Frame'
+            ? t('paint.pasteFrameHint')
+            : t('paint.copyFirst')
         }
       >
         {framePasteFeedback ? (
@@ -146,6 +149,7 @@ function FrameClipboardButtons({ frameActions }: { frameActions: FrameActions })
 
 /** Frame navigation, add / duplicate / copy / paste / clear layer / delete. */
 function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; frameActions: FrameActions }) {
+  const { t } = useI18n();
   const { stepFrame, handleAddFrame, handleDuplicateFrame, handleClearLayer, handleDeleteFrame } = frameActions;
   return (
     <div className="flex flex-wrap items-center gap-1.5">
@@ -154,8 +158,8 @@ function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; 
         onClick={() => stepFrame(-1)}
         disabled={frameCount <= 1}
         className="p-1 rounded-md bg-white/[0.04] border border-white/10 text-white/65 hover:text-white disabled:opacity-30"
-        title="Frame precedente"
-        aria-label="Frame precedente"
+        title={t('paint.prevFrame')}
+        aria-label={t('paint.prevFrame')}
       >
         <ChevronLeft className="w-3.5 h-3.5" />
       </button>
@@ -164,8 +168,8 @@ function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; 
         onClick={() => stepFrame(1)}
         disabled={frameCount <= 1}
         className="p-1 rounded-md bg-white/[0.04] border border-white/10 text-white/65 hover:text-white disabled:opacity-30"
-        title="Frame successivo"
-        aria-label="Frame successivo"
+        title={t('paint.nextFrame')}
+        aria-label={t('paint.nextFrame')}
       >
         <ChevronRight className="w-3.5 h-3.5" />
       </button>
@@ -183,7 +187,7 @@ function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; 
         type="button"
         onClick={handleDuplicateFrame}
         className="px-2 py-1 rounded-md bg-white/[0.05] hover:bg-white/10 border border-white/10 font-mono text-[10px] text-white/80 flex items-center gap-1 transition-colors"
-        title="Duplica frame corrente (inclusi tutti i livelli)"
+        title={t('paint.duplicateFrame')}
       >
         <Copy className="w-3 h-3 text-purple-300" />
         <span>Duplicate</span>
@@ -195,7 +199,7 @@ function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; 
         type="button"
         onClick={handleClearLayer}
         className="px-2 py-1 rounded-md bg-white/[0.04] hover:bg-white/10 border border-white/10 font-mono text-[10px] text-white/65 hover:text-white transition-colors"
-        title="Pulisci tutte le celle del livello attivo"
+        title={t('paint.clearLayer')}
       >
         Clear Layer
       </button>
@@ -204,7 +208,7 @@ function FrameActionButtons({ frameCount, frameActions }: { frameCount: number; 
         type="button"
         onClick={handleDeleteFrame}
         className="px-2 py-1 rounded-md bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 font-mono text-[10px] text-red-300 flex items-center gap-1 transition-colors"
-        title="Elimina frame corrente"
+        title={t('paint.deleteFrame')}
       >
         <Trash2 className="w-3 h-3" />
         <span className="hidden sm:inline">Delete</span>

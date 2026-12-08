@@ -44,7 +44,10 @@ vi.mock('../utils/broadcastExporter', async (importOriginal) => ({
 }));
 
 import App from '../App';
-import { ENCODER_LOAD_ERROR_IT } from '../utils/exportCodecs';
+import { t } from '../i18n/i18n';
+import { EncoderLoadError } from '../utils/exportCodecs';
+
+const ENCODER_LOAD_ERROR_IT = t('export.encoderLoadError');
 
 const toastText = () => document.querySelector('.top-14[aria-live]')?.textContent ?? null;
 
@@ -73,7 +76,7 @@ describe('TD-029: encoder load failure raises the global toast', () => {
     ['MP4', /^MP4 H\.264/, exporterMock.mp4],
     ['GIF', /^GIF/, exporterMock.gif],
   ])('%s: toast + inline error, engine restarted', async (_label, name, fn) => {
-    fn.mockRejectedValue(new Error(ENCODER_LOAD_ERROR_IT, { cause: new TypeError('Failed to fetch') }));
+    fn.mockRejectedValue(new EncoderLoadError({ cause: new TypeError('Failed to fetch') }));
     const user = await openExport();
     await user.click(await screen.findByRole('button', { name }, { timeout: 8000 }));
     await waitFor(() => expect(toastText()).toBe(ENCODER_LOAD_ERROR_IT));

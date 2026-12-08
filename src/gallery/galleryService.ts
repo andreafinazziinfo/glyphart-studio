@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { encodeConfigToHash, MAX_PRESET_HASH_CHARS } from '../data/presets';
 import type { TemplateItem } from '../types/studio';
 import {
@@ -8,7 +9,7 @@ import {
 } from '../types/project';
 import { mergeStudioConfig, parseGlyphProject, sanitizeDisplayName, serializeGlyphProject } from '../utils/projectCodec';
 import {
-  DEFAULT_WORK_NAME,
+  defaultWorkName,
   GALLERY_LIMITS,
   GalleryError,
   isSafeThumbnail,
@@ -17,18 +18,18 @@ import {
   type GalleryWorkMeta,
 } from './galleryStorage';
 
-export function cleanWorkName(name: string, fallback: string = DEFAULT_WORK_NAME): string {
+export function cleanWorkName(name: string, fallback: string = defaultWorkName()): string {
   return sanitizeDisplayName(name, GALLERY_LIMITS.MAX_NAME_CHARS, fallback);
 }
 
 /** Suggested name for a new save: remix attribution when present, otherwise "Senza titolo". */
 export function suggestWorkName(remixOf: RemixAttribution | null): string {
-  return remixOf ? cleanWorkName(`Remix di ${remixOf.name}`) : DEFAULT_WORK_NAME;
+  return remixOf ? cleanWorkName(t('gallery.remixOf', { name: remixOf.name })) : defaultWorkName();
 }
 
 function parseStored(json: string): GlyphProjectFile {
   const parsed = parseGlyphProject(json);
-  if (!parsed.ok) throw new GalleryError('corrupt', 'Il lavoro salvato non è più leggibile (dati danneggiati).');
+  if (!parsed.ok) throw new GalleryError('corrupt', t('gallery.errCorrupt'));
   return parsed.project;
 }
 
@@ -52,7 +53,7 @@ export interface GalleryService {
 export function createGalleryService(storage: GalleryStorage, now: () => number = Date.now): GalleryService {
   async function requireMeta(id: string): Promise<GalleryWorkMeta> {
     const meta = (await storage.list()).find((m) => m.id === id);
-    if (!meta) throw new GalleryError('not_found', 'Lavoro non trovato nella galleria.');
+    if (!meta) throw new GalleryError('not_found', t('gallery.errNotFound'));
     return meta;
   }
 
@@ -66,7 +67,7 @@ export function createGalleryService(storage: GalleryStorage, now: () => number 
     if (existing.length >= GALLERY_LIMITS.MAX_WORKS) {
       throw new GalleryError(
         'limit',
-        `La galleria contiene già ${GALLERY_LIMITS.MAX_WORKS} lavori: eliminane qualcuno per salvarne un altro.`
+        t('gallery.errFull', { max: GALLERY_LIMITS.MAX_WORKS })
       );
     }
     const cleanName = cleanWorkName(name);
@@ -77,7 +78,7 @@ export function createGalleryService(storage: GalleryStorage, now: () => number 
     if (json.length > GALLERY_LIMITS.MAX_PROJECT_CHARS) {
       throw new GalleryError(
         'too_large',
-        `Il progetto è troppo grande per la galleria (max ${Math.round(GALLERY_LIMITS.MAX_PROJECT_CHARS / 1024 / 1024)} MB).`
+        t('gallery.errTooLarge', { mb: Math.round(GALLERY_LIMITS.MAX_PROJECT_CHARS / 1024 / 1024) })
       );
     }
     const ts = now();
@@ -97,7 +98,7 @@ export function createGalleryService(storage: GalleryStorage, now: () => number 
 
   async function load(id: string): Promise<GlyphProjectFile> {
     const json = await storage.getProjectJson(id);
-    if (json === null) throw new GalleryError('not_found', 'Lavoro non trovato nella galleria.');
+    if (json === null) throw new GalleryError('not_found', t('gallery.errNotFound'));
     return parseStored(json);
   }
 
@@ -124,7 +125,7 @@ export function createGalleryService(storage: GalleryStorage, now: () => number 
     async duplicate(id) {
       const meta = await requireMeta(id);
       const project = await load(id);
-      return insert(project, cleanWorkName(`${meta.name} (copia)`), meta.thumbnail, meta.remixOf);
+      return insert(project, cleanWorkName(t('gallery.copyOf', { name: meta.name })), meta.thumbnail, meta.remixOf);
     },
     async remove(id) {
       await storage.remove(id);
@@ -142,7 +143,7 @@ export function makeRemixProject(
     id: original.id,
     name: cleanWorkName(original.name),
   };
-  return { ...project, name: cleanWorkName(`Remix di ${original.name}`), savedAt: Date.now(), remixOf };
+  return { ...project, name: cleanWorkName(t('gallery.remixOf', { name: original.name })), savedAt: Date.now(), remixOf };
 }
 
 /** A new project from a built-in template (config only, default timeline), attributed to it. */
@@ -174,11 +175,11 @@ export function buildShareLink(
   location: { origin: string; pathname: string } = window.location
 ): ShareLinkResult {
   const hash = encodeConfigToHash(config);
-  if (!hash) return { ok: false, error: 'Impossibile generare il link di condivisione.' };
+  if (!hash) return { ok: false, error: t('gallery.errLink') };
   if (hash.length > MAX_PRESET_HASH_CHARS) {
     return {
       ok: false,
-      error: 'Il progetto è troppo grande per un link di condivisione: esporta il file .glyph.',
+      error: t('gallery.errLinkTooLarge'),
     };
   }
   return { ok: true, url: `${location.origin}${location.pathname}#preset=${hash}` };

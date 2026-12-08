@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import { logger } from './logger';
 
 const log = logger.scope('export');
@@ -75,15 +76,27 @@ export function applyGifTransparency(
   return index;
 }
 
-/** Which export formats can carry transparency, and why not (Italian UI copy, TD-014). */
+/** Which export formats can carry transparency, and why not (UI copy in the active locale, ADR-014). */
 export const TRANSPARENCY_SUPPORT = {
   png: { supported: true },
   pngZip: { supported: true },
   svg: { supported: true },
-  gif: { supported: true, note: 'Trasparenza a 1 bit: ogni pixel è pieno o trasparente (soglia alpha 50%).' },
-  webm: { supported: true, note: 'VP9/VP8 con canale alpha (WebCodecs), se il browser codifica VP9 o VP8.' },
+  gif: {
+    supported: true,
+    get note() {
+      return t('export.alphaGif');
+    },
+  },
+  webm: {
+    supported: true,
+    get note() {
+      return t('export.alphaWebm');
+    },
+  },
   mp4: {
     supported: false,
-    note: 'MP4/H.264 non ha un canale alpha: per la trasparenza usa WebM con alpha, PNG Seq .ZIP o GIF.',
+    get note() {
+      return t('export.alphaMp4');
+    },
   },
 } as const;

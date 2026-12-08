@@ -1,3 +1,4 @@
+import { t } from '../i18n/i18n';
 import type { RemixAttribution } from '../types/project';
 import { normalizeRemixOf, sanitizeDisplayName } from '../utils/projectCodec';
 import { logger } from '../utils/logger';
@@ -14,7 +15,8 @@ export const GALLERY_LIMITS = {
   MAX_THUMBNAIL_CHARS: 200_000,
 } as const;
 
-export const DEFAULT_WORK_NAME = 'Senza titolo';
+/** Name of a work saved without one (in the UI language at save time). */
+export const defaultWorkName = (): string => t('gallery.untitled');
 
 /** Metadata of a saved work: all that the grid needs, without the (large) project payload. */
 export interface GalleryWorkMeta {
@@ -41,10 +43,10 @@ export class GalleryError extends Error {
   }
 }
 
-/** Italian, user-facing message for a gallery error. */
+/** User-facing message for a gallery error (UI language, ADR-014). */
 export function describeGalleryError(err: unknown): string {
   if (err instanceof GalleryError) return err.message;
-  return 'Operazione sulla galleria non riuscita.';
+  return t('gallery.errGeneric');
 }
 
 /** Persistence port of the gallery: IndexedDB in the browser, in-memory in tests. */
@@ -86,7 +88,7 @@ export function sanitizeMeta(raw: unknown): GalleryWorkMeta | null {
   const createdAt = num(r.createdAt, 0);
   return {
     id: r.id,
-    name: sanitizeDisplayName(typeof r.name === 'string' ? r.name : '', GALLERY_LIMITS.MAX_NAME_CHARS, DEFAULT_WORK_NAME),
+    name: sanitizeDisplayName(typeof r.name === 'string' ? r.name : '', GALLERY_LIMITS.MAX_NAME_CHARS, defaultWorkName()),
     createdAt,
     updatedAt: num(r.updatedAt, createdAt),
     thumbnail: isSafeThumbnail(r.thumbnail) ? r.thumbnail : null,
@@ -111,13 +113,13 @@ export function createMemoryStorage(options: { quotaChars?: number } = {}): Gall
     async put(meta, projectJson) {
       const previous = projects.get(meta.id)?.length ?? 0;
       if (options.quotaChars !== undefined && used() - previous + projectJson.length > options.quotaChars) {
-        throw new GalleryError('quota', 'Spazio di archiviazione esaurito: elimina qualche lavoro dalla galleria.');
+        throw new GalleryError('quota', t('gallery.errQuota'));
       }
       metas.set(meta.id, { ...meta });
       projects.set(meta.id, projectJson);
     },
     async putMeta(meta) {
-      if (!metas.has(meta.id)) throw new GalleryError('not_found', 'Lavoro non trovato nella galleria.');
+      if (!metas.has(meta.id)) throw new GalleryError('not_found', t('gallery.errNotFound'));
       metas.set(meta.id, { ...meta });
     },
     async remove(id) {
@@ -145,10 +147,10 @@ function isQuotaError(err: unknown): boolean {
 function toGalleryError(err: unknown): GalleryError {
   if (err instanceof GalleryError) return err;
   if (isQuotaError(err)) {
-    return new GalleryError('quota', 'Spazio di archiviazione esaurito: elimina qualche lavoro dalla galleria.');
+    return new GalleryError('quota', t('gallery.errQuota'));
   }
   log.warn('Gallery IndexedDB operation failed', err);
-  return new GalleryError('io', 'Impossibile accedere all’archivio locale della galleria.');
+  return new GalleryError('io', t('gallery.errIo'));
 }
 
 function getFactory(): IDBFactory | null {
@@ -186,7 +188,7 @@ async function withTx<T>(
   work: (stores: { works: IDBObjectStore; projects: IDBObjectStore }, setResult: (v: T) => void) => void
 ): Promise<T | undefined> {
   const factory = getFactory();
-  if (!factory) throw new GalleryError('unavailable', 'L’archivio locale (IndexedDB) non è disponibile in questo browser.');
+  if (!factory) throw new GalleryError('unavailable', t('gallery.errUnavailable'));
   let db: IDBDatabase | null = null;
   try {
     db = await openDb(factory);

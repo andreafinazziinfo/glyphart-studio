@@ -20,7 +20,7 @@ A browser with **WebGL2** is recommended; the engine falls back to WebGL1 automa
 
 ### Interface language
 
-The application UI is currently in **Italian** (labels such as `Esporta` for Export, `Scena`, `Stile`, `Colori`, `VFX` for the Inspector tabs). There is no language switch yet (tracked as debt item TD-014). This documentation names features in English and quotes the Italian label where it helps you find a control. The offline AI Copilot understands prompts in both Italian and English.
+The application UI is available in **English** and **Italian**. It follows your browser language on first launch (Italian browsers get Italian, every other browser English); switch it with the language selector in the top bar, the "More actions" menu on narrow screens or the command palette (search `language`). The choice is remembered in the browser. Some documentation still quotes the Italian label of a control (for example `Esporta` = Export, `Scena` / `Stile` / `Colori` = Scene / Style / Colors tabs). The offline AI Copilot understands prompts in both Italian and English.
 
 ## 2. Your first animation (two minutes)
 

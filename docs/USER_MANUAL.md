@@ -62,6 +62,14 @@ Puoi trascinare un file **ovunque** sopra la finestra dell'applicazione; GlyphAr
 ### Command Palette (`Cmd/Ctrl + K`)
 Premi **`Cmd + K`** (macOS) o **`Ctrl + K`** (Windows/Linux) in qualsiasi momento — anche da Paint Pro o GLSL Lab — per cercare con le frecce e attivare istantaneamente qualsiasi comando: cambio workspace, apertura Libreria Asset, Galleria 60 Template, Export Center, salvataggio `.glyph`, switch tra stili di rendering, scene, Zen Mode e azioni rapide.
 
+### Lingua dell'interfaccia (italiano / inglese)
+L'interfaccia è disponibile in **italiano** e **inglese**. Al primo avvio la lingua segue il browser (browser in italiano → italiano, tutti gli altri → inglese). Per cambiarla:
+- usa il selettore **Lingua** nella barra superiore (icona con le lettere, a destra accanto a Esporta);
+- su schermi stretti apri il menu **Altre azioni** (`…`) e scegli **Passa all'inglese (English)**;
+- oppure apri la **Command Palette** e cerca `lingua` / `language`.
+
+La scelta è salvata nel browser e viene ricordata ai caricamenti successivi; cambia anche la lingua del documento per gli screen reader e il formato di numeri e date. Progetti `.glyph`, export e API di automazione non dipendono dalla lingua. Il Copilot offline capisce comandi in italiano e in inglese in entrambe le lingue. I nomi già salvati (livelli di Paint, lavori della galleria) restano nella lingua in cui sono stati creati.
+
 ### Pannello Opzionale `AI Copilot` & Live MCP Relay
 Clicca il pulsante **`AI Copilot`** nella toolbar superiore per aprire il cassetto AI completamente opzionale (chiuso di default, zero telemetria):
 - **Motore Offline Zero-Key (IT/EN):** scrivi richieste in linguaggio naturale (es. *"lupo 3D stile braille con bloom alto e loop 6s"*) per configurare scene, sculture, palette e VFX istantaneamente senza alcuna API key.

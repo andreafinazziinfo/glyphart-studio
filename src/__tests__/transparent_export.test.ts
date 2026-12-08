@@ -14,7 +14,7 @@ import {
   probeWebmAlphaCodec,
 } from '../utils/transparentExport';
 import {
-  WEBM_ALPHA_UNAVAILABLE_ERROR_IT,
+  webmAlphaUnavailableMessage,
   exportAnimatedGif,
   exportOfflineWebmAlpha,
 } from '../utils/broadcastExporter';
@@ -277,7 +277,7 @@ describe('exportOfflineWebmAlpha', () => {
     mocks.load.mockResolvedValue(mod);
     const stepFrame = vi.fn();
     await expect(exportOfflineWebmAlpha({ canvas, stepFrame, durationSec: 1, fps: 1 })).rejects.toThrow(
-      WEBM_ALPHA_UNAVAILABLE_ERROR_IT
+      webmAlphaUnavailableMessage()
     );
     expect(stepFrame).not.toHaveBeenCalled();
   });
@@ -285,7 +285,7 @@ describe('exportOfflineWebmAlpha', () => {
   it('fails fast without WebCodecs (no chunk download)', async () => {
     vi.stubGlobal('VideoEncoder', undefined);
     await expect(exportOfflineWebmAlpha({ canvas, stepFrame: vi.fn(), durationSec: 1, fps: 1 })).rejects.toThrow(
-      WEBM_ALPHA_UNAVAILABLE_ERROR_IT
+      webmAlphaUnavailableMessage()
     );
     expect(mocks.load).not.toHaveBeenCalled();
   });

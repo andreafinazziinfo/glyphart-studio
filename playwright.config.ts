@@ -28,6 +28,9 @@ export default defineConfig({
       name: 'chromium-webgl',
       use: {
         ...devices['Desktop Chrome'],
+        // The existing specs query Italian UI text: the browser language makes the app pick Italian (ADR-014).
+        // English specs opt in with test.use({ locale: 'en-US' }).
+        locale: 'it-IT',
         launchOptions: {
           args: [
             '--use-gl=angle',

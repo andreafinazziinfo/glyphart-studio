@@ -18,6 +18,8 @@ import { downloadGlyphProject, mergeStudioConfig, serializeGlyphProject } from '
 import { logger } from '../../utils/logger';
 import { Modal } from '../ui/Modal';
 import { ConfirmDialog, NameDialog } from './GalleryDialogs';
+import { formatDate as formatLocaleDate, t as translateNow, useI18n } from '../../i18n/i18n';
+import { dataText } from '../../i18n/dataText';
 
 const log = logger.scope('gallery');
 
@@ -50,7 +52,7 @@ const PRIMARY_BTN =
 
 function formatDate(ts: number): string {
   try {
-    return new Date(ts).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+    return formatLocaleDate(ts, { day: '2-digit', month: 'short', year: 'numeric' });
   } catch {
     return '';
   }
@@ -58,7 +60,9 @@ function formatDate(ts: number): string {
 
 function attributionLabel(meta: GalleryWorkMeta): string | null {
   if (!meta.remixOf) return null;
-  return `Remix di ${meta.remixOf.name}${meta.remixOf.source === 'template' ? ' (template)' : ''}`;
+  return meta.remixOf.source === 'template'
+    ? translateNow('gallery.remixOfTemplate', { name: meta.remixOf.name })
+    : translateNow('gallery.remixOf', { name: meta.remixOf.name });
 }
 
 /** Arrow-key navigation between the primary action of each card (all buttons stay in the Tab order). */
@@ -87,17 +91,19 @@ function onGridKeyDown(e: KeyboardEvent<HTMLUListElement>) {
 }
 
 function Thumb({ src, alt }: { src: string | null; alt: string }) {
+  const { t } = useI18n();
   return src ? (
     <img src={src} alt={alt} width={320} height={180} loading="lazy" className="w-full aspect-video object-cover bg-black" />
   ) : (
-    <div className="w-full aspect-video bg-black/70 flex items-center justify-center text-[11px] text-glyph-muted" role="img" aria-label={`${alt} (nessuna anteprima)`}>
-      Nessuna anteprima
+    <div className="w-full aspect-video bg-black/70 flex items-center justify-center text-[11px] text-glyph-muted" role="img" aria-label={t('gallery.noPreviewLabel', { alt })}>
+      {t('gallery.noPreview')}
     </div>
   );
 }
 
 /** Featured thumbnail, painted only when its card scrolls into view and cached afterwards. */
 function FeaturedThumb({ template }: { template: TemplateItem }) {
+  const { t, locale } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
@@ -119,12 +125,13 @@ function FeaturedThumb({ template }: { template: TemplateItem }) {
   }, [template]);
   return (
     <div ref={ref}>
-      <Thumb src={src} alt={`Anteprima di ${template.name}`} />
+      <Thumb src={src} alt={t('gallery.previewOf', { name: dataText('template', template.id, 'name', template.name, locale) })} />
     </div>
   );
 }
 
 export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadProject, onApplyTemplate, onNotify, storage }: GalleryModalProps) {
+  const { t, locale } = useI18n();
   const { gallery } = useAppStores();
   const remixOf = useStore(gallery.store, (s) => s.remixOf);
   const headingId = useId();
@@ -222,10 +229,10 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
     try {
       await navigator.clipboard.writeText(result.url);
       setError(null);
-      announce(`Link di condivisione di "${label}" copiato negli appunti`);
+      announce(t('gallery.linkCopied', { name: label }));
     } catch (err) {
       log.warn('Copying gallery share link failed', err);
-      const message = 'Copia negli appunti non riuscita: consenti l’accesso agli appunti e riprova.';
+      const message = t('gallery.copyFailed');
       setError(message);
       onNotify(message);
     }
@@ -238,7 +245,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       setDialog(null);
       setTab('mine');
       await refresh();
-      announce(`"${saved.name}" salvato nella galleria`);
+      announce(t('gallery.saved', { name: saved.name }));
     });
 
   const handleRename = (work: GalleryWorkMeta, name: string) =>
@@ -246,7 +253,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       const next = await service.rename(work.id, name);
       setDialog(null);
       await refresh();
-      announce(`Lavoro rinominato in "${next.name}"`);
+      announce(t('gallery.renamed', { name: next.name }));
     });
 
   const handleDelete = (work: GalleryWorkMeta) =>
@@ -254,7 +261,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       await service.remove(work.id);
       setDialog(null);
       await refresh();
-      announce(`"${work.name}" eliminato dalla galleria`);
+      announce(t('gallery.deleted', { name: work.name }));
       // The card that opened the confirmation is gone: keep focus inside the gallery, not on <body>.
       requestAnimationFrame(() => {
         const panel = document.querySelector('[data-gallery-focus-fallback]')?.closest<HTMLElement>('[data-modal-panel]');
@@ -268,25 +275,25 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
     run(async () => {
       const copy = await service.duplicate(work.id);
       await refresh();
-      announce(`Creato "${copy.name}"`);
+      announce(t('gallery.created', { name: copy.name }));
     });
 
   const handleOpen = (work: GalleryWorkMeta) =>
-    run(async () => loadIntoStudio(await service.load(work.id), `Aperto "${work.name}"`));
+    run(async () => loadIntoStudio(await service.load(work.id), t('gallery.opened', { name: work.name })));
 
   const handleRemix = (work: GalleryWorkMeta) =>
     run(async () => {
       const project = await service.load(work.id);
       loadIntoStudio(
         makeRemixProject(project, { id: work.id, name: work.name, source: 'gallery' }),
-        `Remix di "${work.name}": nuovo progetto senza titolo`
+        t('gallery.remixStarted', { name: work.name })
       );
     });
 
   const handleExport = (work: GalleryWorkMeta) =>
     run(async () => {
       downloadGlyphProject(await service.load(work.id), work.name);
-      announce(`"${work.name}" esportato come .glyph`);
+      announce(t('gallery.exported', { name: work.name }));
     });
 
   const handleShare = (work: GalleryWorkMeta) =>
@@ -294,8 +301,12 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
 
   const featured = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return q ? TEMPLATES.filter((t) => `${t.name} ${t.category} ${t.badge}`.toLowerCase().includes(q)) : TEMPLATES;
-  }, [query]);
+    return q
+      ? TEMPLATES.filter((tpl) =>
+          `${tpl.name} ${dataText('template', tpl.id, 'name', tpl.name, locale)} ${tpl.category} ${tpl.badge}`.toLowerCase().includes(q)
+        )
+      : TEMPLATES;
+  }, [query, locale]);
 
   const tabButton = (id: Tab, label: string, count: number) => (
     <button
@@ -334,32 +345,32 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-white/10">
         <div className="min-w-0">
           <h2 id={headingId} className="text-sm font-semibold text-white">
-            Galleria
+            {t('gallery.title')}
           </h2>
           <p className="text-[11px] text-glyph-muted">
-            I tuoi lavori restano su questo dispositivo (IndexedDB). Remixa un lavoro per partire da una copia che ne cita l&apos;origine.
+            {t('gallery.intro')}
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button type="button" data-gallery-focus-fallback="" disabled={busy} onClick={() => openDialog({ kind: 'save' })} className={PRIMARY_BTN}>
             <Save className="w-3.5 h-3.5" aria-hidden="true" />
-            Salva nella galleria
+            {t('gallery.saveToGallery')}
           </button>
-          <button type="button" onClick={onClose} aria-label="Chiudi la galleria" className={ICON_BTN}>
+          <button type="button" onClick={onClose} aria-label={t('gallery.close')} className={ICON_BTN}>
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       <div className="px-5 pt-3 flex items-center gap-2 flex-wrap">
-        <div role="tablist" aria-label="Sezioni della galleria" className="flex gap-2">
-          {tabButton('mine', 'I miei lavori', works.length)}
-          {tabButton('featured', 'In evidenza', TEMPLATES.length)}
+        <div role="tablist" aria-label={t('gallery.sections')} className="flex gap-2">
+          {tabButton('mine', t('gallery.mine'), works.length)}
+          {tabButton('featured', t('gallery.featured'), TEMPLATES.length)}
         </div>
         {tab === 'featured' && (
           <div className="ml-auto flex items-center gap-2">
             <label htmlFor={searchId} className="text-[11px] text-white/80">
-              Cerca
+              {t('gallery.search')}
             </label>
             <input
               id={searchId}
@@ -387,18 +398,18 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
         {tab === 'mine' && (
           <div role="tabpanel" id={`${headingId}-panel-mine`} aria-labelledby={`${headingId}-tab-mine`}>
             {loading ? (
-              <p className="text-xs text-glyph-muted py-8 text-center">Caricamento...</p>
+              <p className="text-xs text-glyph-muted py-8 text-center">{t('gallery.loading')}</p>
             ) : works.length === 0 ? (
               <p className="text-xs text-glyph-muted py-8 text-center">
-                Nessun lavoro salvato. Usa &quot;Salva nella galleria&quot; per conservare il progetto corrente (max {GALLERY_LIMITS.MAX_WORKS}).
+                {t('gallery.empty', { max: GALLERY_LIMITS.MAX_WORKS })}
               </p>
             ) : (
-              <ul aria-label="I miei lavori" onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
+              <ul aria-label={t('gallery.mine')} onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
                 {works.map((work) => {
                   const attribution = attributionLabel(work);
                   return (
                     <li key={work.id} className="rounded-xl bg-[#0a0a0f] border border-white/10 overflow-hidden flex flex-col">
-                      <Thumb src={work.thumbnail} alt={`Anteprima di ${work.name}`} />
+                      <Thumb src={work.thumbnail} alt={t('gallery.previewOf', { name: work.name })} />
                       <div className="p-3 flex-1 flex flex-col gap-2">
                         <div>
                           <h3 className="text-[13px] font-semibold text-white truncate" title={work.name}>
@@ -409,34 +420,34 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
                           </p>
                           {attribution && <p className="text-[11px] text-fuchsia-200 truncate" title={attribution}>{attribution}</p>}
                         </div>
-                        <div role="group" aria-label={`Azioni per ${work.name}`} className="flex flex-wrap gap-1.5 mt-auto">
-                          <button type="button" data-card-primary="" disabled={busy} onClick={() => void handleOpen(work)} aria-label={`Apri ${work.name}`} className={PRIMARY_BTN}>
+                        <div role="group" aria-label={t('gallery.actionsFor', { name: work.name })} className="flex flex-wrap gap-1.5 mt-auto">
+                          <button type="button" data-card-primary="" disabled={busy} onClick={() => void handleOpen(work)} aria-label={t('gallery.openNamed', { name: work.name })} className={PRIMARY_BTN}>
                             <FolderOpen className="w-3 h-3" aria-hidden="true" />
-                            Apri
+                            {t('gallery.open')}
                           </button>
                           <button type="button" disabled={busy} onClick={() => void handleRemix(work)} aria-label={`Remix ${work.name}`} className={ICON_BTN}>
                             <GitFork className="w-3 h-3" aria-hidden="true" />
                             Remix
                           </button>
-                          <button type="button" disabled={busy} onClick={() => void handleDuplicate(work)} aria-label={`Duplica ${work.name}`} className={ICON_BTN}>
+                          <button type="button" disabled={busy} onClick={() => void handleDuplicate(work)} aria-label={t('gallery.duplicateNamed', { name: work.name })} className={ICON_BTN}>
                             <Copy className="w-3 h-3" aria-hidden="true" />
-                            Duplica
+                            {t('gallery.duplicate')}
                           </button>
-                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'rename', work })} aria-label={`Rinomina ${work.name}`} className={ICON_BTN}>
+                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'rename', work })} aria-label={t('gallery.renameNamed', { name: work.name })} className={ICON_BTN}>
                             <Pencil className="w-3 h-3" aria-hidden="true" />
-                            Rinomina
+                            {t('gallery.rename')}
                           </button>
-                          <button type="button" disabled={busy} onClick={() => void handleExport(work)} aria-label={`Esporta ${work.name} come .glyph`} className={ICON_BTN}>
+                          <button type="button" disabled={busy} onClick={() => void handleExport(work)} aria-label={t('gallery.exportNamed', { name: work.name })} className={ICON_BTN}>
                             <Download className="w-3 h-3" aria-hidden="true" />
                             .glyph
                           </button>
-                          <button type="button" disabled={busy} onClick={() => void handleShare(work)} aria-label={`Copia il link di condivisione di ${work.name}`} className={ICON_BTN}>
+                          <button type="button" disabled={busy} onClick={() => void handleShare(work)} aria-label={t('gallery.shareNamed', { name: work.name })} className={ICON_BTN}>
                             <Link2 className="w-3 h-3" aria-hidden="true" />
                             Link
                           </button>
-                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'delete', work })} aria-label={`Elimina ${work.name}`} className={`${ICON_BTN} hover:!border-red-400/60 hover:!text-red-200`}>
+                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'delete', work })} aria-label={t('gallery.deleteNamed', { name: work.name })} className={`${ICON_BTN} hover:!border-red-400/60 hover:!text-red-200`}>
                             <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            Elimina
+                            {t('gallery.delete')}
                           </button>
                         </div>
                       </div>
@@ -451,20 +462,20 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
         {tab === 'featured' && (
           <div role="tabpanel" id={`${headingId}-panel-featured`} aria-labelledby={`${headingId}-tab-featured`}>
             {featured.length === 0 ? (
-              <p className="text-xs text-glyph-muted py-8 text-center">Nessun lavoro in evidenza corrisponde alla ricerca.</p>
+              <p className="text-xs text-glyph-muted py-8 text-center">{t('gallery.noFeatured')}</p>
             ) : (
-              <ul aria-label="Lavori in evidenza" onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
+              <ul aria-label={t('gallery.featuredList')} onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
                 {featured.map((tpl) => (
                   <li key={tpl.id} className="rounded-xl bg-[#0a0a0f] border border-white/10 overflow-hidden flex flex-col">
                     <FeaturedThumb template={tpl} />
                     <div className="p-3 flex-1 flex flex-col gap-2">
                       <div>
-                        <h3 className="text-[13px] font-semibold text-white truncate" title={tpl.name}>
-                          {tpl.name}
+                        <h3 className="text-[13px] font-semibold text-white truncate" title={dataText('template', tpl.id, 'name', tpl.name, locale)}>
+                          {dataText('template', tpl.id, 'name', tpl.name, locale)}
                         </h3>
-                        <p className="text-[11px] text-glyph-muted truncate">{tpl.category}</p>
+                        <p className="text-[11px] text-glyph-muted truncate">{dataText('templateCategory', tpl.category, 'name', tpl.category, locale)}</p>
                       </div>
-                      <div role="group" aria-label={`Azioni per ${tpl.name}`} className="flex flex-wrap gap-1.5 mt-auto">
+                      <div role="group" aria-label={t('gallery.actionsFor', { name: tpl.name })} className="flex flex-wrap gap-1.5 mt-auto">
                         <button
                           type="button"
                           data-card-primary=""
@@ -472,15 +483,15 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
                             onApplyTemplate(tpl);
                             onClose();
                           }}
-                          aria-label={`Apri ${tpl.name}`}
+                          aria-label={t('gallery.openNamed', { name: tpl.name })}
                           className={PRIMARY_BTN}
                         >
                           <FolderOpen className="w-3 h-3" aria-hidden="true" />
-                          Apri
+                          {t('gallery.open')}
                         </button>
                         <button
                           type="button"
-                          onClick={() => loadIntoStudio(makeTemplateRemixProject(tpl), `Remix di "${tpl.name}": nuovo progetto senza titolo`)}
+                          onClick={() => loadIntoStudio(makeTemplateRemixProject(tpl), t('gallery.remixStarted', { name: tpl.name }))}
                           aria-label={`Remix ${tpl.name}`}
                           className={ICON_BTN}
                         >
@@ -490,7 +501,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
                         <button
                           type="button"
                           onClick={() => void copyLink(mergeStudioConfig(tpl.config), tpl.name)}
-                          aria-label={`Copia il link di condivisione di ${tpl.name}`}
+                          aria-label={t('gallery.shareNamed', { name: tpl.name })}
                           className={ICON_BTN}
                         >
                           <Link2 className="w-3 h-3" aria-hidden="true" />
@@ -509,10 +520,10 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       {dialog?.kind === 'save' && (
         <NameDialog
           open
-          title="Salva nella galleria"
-          description="Salva il progetto corrente (scena, timeline, 3D, Paint e nodi) con una miniatura. Viene sempre creato un nuovo lavoro."
+          title={t('gallery.saveToGallery')}
+          description={t('gallery.saveDesc')}
           initialName={suggestWorkName(remixOf)}
-          submitLabel="Salva"
+          submitLabel={t('gallery.save')}
           maxLength={GALLERY_LIMITS.MAX_NAME_CHARS}
           busy={busy}
           error={error}
@@ -523,9 +534,9 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       {dialog?.kind === 'rename' && (
         <NameDialog
           open
-          title="Rinomina lavoro"
+          title={t('gallery.renameTitle')}
           initialName={dialog.work.name}
-          submitLabel="Rinomina"
+          submitLabel={t('gallery.rename')}
           maxLength={GALLERY_LIMITS.MAX_NAME_CHARS}
           busy={busy}
           error={error}
@@ -536,9 +547,9 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       {dialog?.kind === 'delete' && (
         <ConfirmDialog
           open
-          title={`Eliminare "${dialog.work.name}"?`}
-          message="Il lavoro verrà rimosso da questo dispositivo e non potrà essere recuperato. Se l’hai già esportato come .glyph, il file resta intatto."
-          confirmLabel="Elimina"
+          title={t('gallery.deleteConfirm', { name: dialog.work.name })}
+          message={t('gallery.deleteMessage')}
+          confirmLabel={t('gallery.delete')}
           busy={busy}
           error={error}
           onConfirm={() => void handleDelete(dialog.work)}

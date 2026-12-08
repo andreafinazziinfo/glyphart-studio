@@ -21,6 +21,9 @@ import { DEFAULT_GLSL_SHADER } from '../data/presets';
 import { GLSL_STARTER_PRESETS, GlslStarterPreset } from '../data/templates';
 import { logger } from '../utils/logger';
 import { runAsync } from '../utils/asyncHandler';
+import { useI18n } from '../i18n/i18n';
+import { dataText } from '../i18n/dataText';
+import type { PlainMessageKey } from '../i18n/types';
 
 const log = logger.scope('glsl');
 
@@ -38,7 +41,9 @@ export interface GlslLabEditorProps {
 interface GlslSnippet {
   id: string;
   label: string;
-  hint: string;
+  /** Overrides `label` with a translated text (`label` stays the code-like default). */
+  labelKey?: PlainMessageKey;
+  hint: PlainMessageKey;
   insert: string;
   kind: 'uniform' | 'helper';
 }
@@ -57,42 +62,42 @@ const UNIFORM_AND_SNIPPET_CHIPS: GlslSnippet[] = [
   {
     id: 'u_time',
     label: 'iTime',
-    hint: 'Tempo continuo in secondi (float)',
+    hint: 'glsl.chip.u_time',
     insert: 'iTime',
     kind: 'uniform',
   },
   {
     id: 'u_res',
     label: 'iResolution',
-    hint: 'Risoluzione viewport (vec2)',
+    hint: 'glsl.chip.u_res',
     insert: 'iResolution.xy',
     kind: 'uniform',
   },
   {
     id: 'u_mouse',
     label: 'iMouse',
-    hint: 'Coordinate cursore (vec4)',
+    hint: 'glsl.chip.u_mouse',
     insert: 'iMouse.xy',
     kind: 'uniform',
   },
   {
     id: 'u_audio',
     label: 'u_audio',
-    hint: 'Bande audio reattive: bass, mid, treble (vec3)',
+    hint: 'glsl.chip.u_audio',
     insert: 'u_audio',
     kind: 'uniform',
   },
   {
     id: 'u_frame',
     label: 'iFrame',
-    hint: 'Contatore frame corrente (float)',
+    hint: 'glsl.chip.u_frame',
     insert: 'iFrame',
     kind: 'uniform',
   },
   {
     id: 'u_main',
     label: 'mainImage',
-    hint: 'Entrypoint Shadertoy',
+    hint: 'glsl.chip.u_main',
     insert:
       'void mainImage(out vec4 fragColor, in vec2 fragCoord) {\n  vec2 uv = (fragCoord - 0.5 * iResolution.xy) / min(iResolution.x, iResolution.y);\n  fragColor = vec4(vec3(0.5 + 0.5 * sin(iTime + length(uv) * 8.0)), 1.0);\n}\n',
     kind: 'uniform',
@@ -100,14 +105,15 @@ const UNIFORM_AND_SNIPPET_CHIPS: GlslSnippet[] = [
   {
     id: 'h_uv',
     label: '+ UV Centrate',
-    hint: 'Coordinate centrate aspect-corrected',
+    labelKey: 'glsl.chip.uvLabel',
+    hint: 'glsl.chip.h_uv',
     insert: 'vec2 uv = (fragCoord - 0.5 * iResolution.xy) / min(iResolution.x, iResolution.y);\n',
     kind: 'helper',
   },
   {
     id: 'h_rot',
     label: '+ Rot 2D',
-    hint: 'Rotazione 2D WebGL1-safe',
+    hint: 'glsl.chip.h_rot',
     insert:
       'float a = iTime * 0.6;\nfloat ca = cos(a), sa = sin(a);\nuv = vec2(uv.x * ca - uv.y * sa, uv.x * sa + uv.y * ca);\n',
     kind: 'helper',
@@ -115,21 +121,21 @@ const UNIFORM_AND_SNIPPET_CHIPS: GlslSnippet[] = [
   {
     id: 'h_circle',
     label: '+ Glow Ring',
-    hint: 'Anello luminoso radiale',
+    hint: 'glsl.chip.h_circle',
     insert: 'float ring = exp(-abs(length(uv) - 0.32) * 24.0);\n',
     kind: 'helper',
   },
   {
     id: 'h_mouse',
     label: '+ Mouse Offset',
-    hint: 'Offset normalizzato dal cursore',
+    hint: 'glsl.chip.h_mouse',
     insert: 'vec2 m = (iMouse.xy / max(iResolution.xy, vec2(1.0)) - 0.5) * 1.2;\n',
     kind: 'helper',
   },
   {
     id: 'h_palette',
     label: '+ Neon Mix',
-    hint: 'Gradiente ciano-viola WebGL1-safe',
+    hint: 'glsl.chip.h_palette',
     insert:
       'vec3 col = mix(vec3(0.12, 0.72, 1.0), vec3(0.68, 0.34, 0.98), 0.5 + 0.5 * sin(iTime + uv.x * 4.0));\n',
     kind: 'helper',
@@ -397,6 +403,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
   onBackToStudio,
   onUniformChange,
 }) => {
+  const { t, locale } = useI18n();
   const [copied, setCopied] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [actionToast, setActionToast] = useState<string | null>(null);
@@ -563,7 +570,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         onToggleEnabled(true);
       }
       triggerImmediateCompile(code);
-      showToast('Compilato!');
+      showToast(t('glsl.compiled'));
       return;
     }
 
@@ -617,7 +624,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
       onToggleEnabled(true);
     }
     triggerImmediateCompile(preset.code);
-    showToast(`Preset: ${preset.name}`);
+    showToast(t('glsl.presetToast', { name: preset.name }));
   };
 
   const handleInsertSnippet = (snippet: GlslSnippet) => {
@@ -660,7 +667,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
       onUniformChange(extractSliderUniformMap(nextCode));
     }
     scheduleAutoCompile(nextCode);
-    showToast(`Aggiunto @slider ${macroName}`);
+    showToast(t('glsl.sliderAdded', { name: macroName }));
     window.requestAnimationFrame(() => {
       if (!textareaRef.current) return;
       textareaRef.current.focus();
@@ -720,7 +727,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
     }
 
     if (!changed) {
-      showToast('Valori già nel codice');
+      showToast(t('glsl.valuesInCode'));
       return;
     }
 
@@ -730,7 +737,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
     onChangeCode(nextCode);
     onUniformChange?.(bakedMap);
     triggerImmediateCompile(nextCode);
-    showToast('Uniforms baked nel codice!');
+    showToast(t('glsl.baked'));
   };
 
   const handleFormatCode = () => {
@@ -739,10 +746,10 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
     if (formatted !== code) {
       onChangeCode(formatted);
       triggerImmediateCompile(formatted);
-      showToast('Codice formattato');
+      showToast(t('glsl.formatted'));
       return;
     }
-    showToast('Già formattato');
+    showToast(t('glsl.alreadyFormatted'));
   };
 
   const handleResetClick = () => {
@@ -767,7 +774,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
       onUniformChange(extractSliderUniformMap(resetCode));
     }
     triggerImmediateCompile(resetCode);
-    showToast('Shader ripristinato');
+    showToast(t('glsl.restored'));
   };
 
   const handleSaveGlslFile = () => {
@@ -780,7 +787,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    showToast('Salvato glyphart_shader.glsl');
+    showToast(t('glsl.saved'));
   };
 
   const handleLoadGlslFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -798,7 +805,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         onToggleEnabled(true);
       }
       triggerImmediateCompile(content);
-      showToast(`Caricato ${file.name}`);
+      showToast(t('glsl.loaded', { name: file.name }));
       window.requestAnimationFrame(() => {
         if (!textareaRef.current) return;
         textareaRef.current.scrollTop = 0;
@@ -809,7 +816,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
       });
     } catch (err) {
       log.warn('Reading .glsl file failed', err);
-      showToast('Errore lettura file .glsl');
+      showToast(t('glsl.readError'));
     }
   };
 
@@ -872,7 +879,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             type="button"
             onClick={onBackToStudio}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Torna allo Studio"
+            title={t('glsl.backToStudio')}
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Studio</span>
@@ -914,7 +921,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             }`}
           >
             <Power className={`w-3.5 h-3.5 ${enabled ? 'text-sky-300' : 'text-glyph-muted'}`} />
-            <span>Attiva Shader Custom (Live)</span>
+            <span>{t('glsl.enableCustom')}</span>
             <span
               className={`w-1.5 h-1.5 rounded-full ${
                 enabled ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-white/25'
@@ -927,23 +934,23 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             onClick={() => {
               if (!enabled) onToggleEnabled(true);
               triggerImmediateCompile(code);
-              showToast('Compilato!');
+              showToast(t('glsl.compiled'));
             }}
             className="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-sky-500/25 to-purple-500/25 hover:from-sky-500/35 hover:to-purple-500/35 border border-sky-400/40 text-[11px] font-medium text-white flex items-center gap-1.5 transition-all"
-            title="Compila subito (Ctrl+Enter)"
+            title={t('glsl.compileNow')}
           >
             <Play className="w-3 h-3 text-sky-300 fill-sky-300/60" />
-            <span>Compila (Ctrl+Enter)</span>
+            <span>{t('glsl.compile')}</span>
           </button>
 
           <button
             type="button"
             onClick={handleFormatCode}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Pulisce spazi superflui e fine riga senza mai cancellare il codice"
+            title={t('glsl.formatHint')}
           >
             <AlignLeft className="w-3.5 h-3.5 text-white/60" />
-            <span>Formatta</span>
+            <span>{t('glsl.format')}</span>
           </button>
 
           <button
@@ -956,34 +963,34 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             }`}
             title={
               confirmReset
-                ? 'Clicca di nuovo per ripristinare il preset selezionato'
-                : 'Ripristina lo shader al preset selezionato'
+                ? t('glsl.resetConfirm')
+                : t('glsl.resetHint')
             }
           >
             <RotateCcw
               className={`w-3.5 h-3.5 ${confirmReset ? 'text-rose-300' : 'text-white/60'}`}
             />
-            <span>{confirmReset ? 'Sicuro?' : 'Reset'}</span>
+            <span>{confirmReset ? t('glsl.sure') : 'Reset'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleSaveGlslFile}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Scarica lo shader corrente come glyphart_shader.glsl"
+            title={t('glsl.saveHint')}
           >
             <Download className="w-3.5 h-3.5 text-white/60" />
-            <span>Salva .glsl</span>
+            <span>{t('glsl.saveGlsl')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             className="px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-white/75 hover:text-white flex items-center gap-1.5 transition-colors"
-            title="Apri un file .glsl o .frag locale e compilalo subito"
+            title={t('glsl.openHint')}
           >
             <FolderOpen className="w-3.5 h-3.5 text-white/60" />
-            <span>Apri .glsl</span>
+            <span>{t('glsl.openGlsl')}</span>
           </button>
 
           <button
@@ -996,7 +1003,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             ) : (
               <Copy className="w-3.5 h-3.5 text-white/60" />
             )}
-            <span>{copied ? 'Copiato!' : 'Copia GLSL'}</span>
+            <span>{copied ? t('glsl.copied') : t('glsl.copy')}</span>
           </button>
         </div>
       </div>
@@ -1015,7 +1022,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
                 key={preset.id}
                 type="button"
                 onClick={() => handleSelectPreset(preset)}
-                title={preset.description}
+                title={dataText('glsl', preset.id, 'description', preset.description, locale)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap transition-all border flex items-center gap-1.5 ${
                   isCurrent
                     ? 'bg-purple-500/20 border-purple-400/50 text-white shadow-[0_0_14px_rgba(168,85,247,0.2)]'
@@ -1041,27 +1048,27 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         <div className="flex items-center gap-1.5 flex-wrap">
           <span className="text-[10px] font-mono uppercase tracking-wider text-glyph-muted flex items-center gap-1 mr-0.5">
             <Terminal className="w-3 h-3 text-sky-400" />
-            Inserisci:
+            {t('glsl.insert')}
           </span>
           {UNIFORM_AND_SNIPPET_CHIPS.map((chip) => (
             <button
               key={chip.id}
               type="button"
               onClick={() => handleInsertSnippet(chip)}
-              title={chip.hint}
+              title={t(chip.hint)}
               className={`px-2 py-0.5 rounded-md text-[10.5px] font-mono transition-colors border ${
                 chip.kind === 'uniform'
                   ? 'bg-sky-500/12 hover:bg-sky-500/25 border-sky-400/30 text-sky-200'
                   : 'bg-white/[0.03] hover:bg-purple-500/20 border-white/10 hover:border-purple-400/35 text-white/65 hover:text-purple-100'
               }`}
             >
-              {chip.label}
+              {chip.labelKey ? t(chip.labelKey) : chip.label}
             </button>
           ))}
           <button
             type="button"
             onClick={handleInsertSliderDirective}
-            title="Inserisce in cima #define SPEED 1.0 // @slider 0.1 4.0 per generare uno slider live"
+            title={t('glsl.sliderHint')}
             className="px-2 py-0.5 rounded-md text-[10.5px] font-mono transition-colors border bg-amber-500/15 hover:bg-amber-500/25 border-amber-400/40 text-amber-200 flex items-center gap-1"
           >
             <SlidersHorizontal className="w-2.5 h-2.5 text-amber-300" />
@@ -1076,10 +1083,10 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             </span>
           )}
           <span>
-            Ln {cursorPos.line}, Col {cursorPos.col}
+            {t('glsl.cursor', { line: cursorPos.line, col: cursorPos.col })}
           </span>
           <span className="text-glyph-muted">·</span>
-          <span>{lines.length} righe</span>
+          <span>{t('glsl.lines', { count: lines.length })}</span>
         </div>
       </div>
 
@@ -1101,7 +1108,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
               {onUniformChange && (
                 <span
                   className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[9px] font-mono text-emerald-200"
-                  title="Aggiornamento uniform live a 60 FPS senza ricompilare lo shader"
+                  title={t('glsl.liveUniformHint')}
                 >
                   <Zap className="w-2.5 h-2.5 text-emerald-300" />
                   <span>Live Uniform (0ms)</span>
@@ -1113,7 +1120,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
               <button
                 type="button"
                 onClick={handleBakeUniformsToCode}
-                title="Scrive i valori uniform correnti nelle direttive #define del codice GLSL"
+                title={t('glsl.bakeHint')}
                 className={`px-2 py-0.5 rounded-md text-[10px] font-mono border flex items-center gap-1 transition-all ${
                   hasUnbakedUniforms
                     ? 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-400/55 text-amber-100 shadow-[0_0_10px_rgba(251,191,36,0.2)]'
@@ -1278,7 +1285,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
             autoComplete="off"
             autoCorrect="off"
             wrap="off"
-            aria-label="Editor codice GLSL"
+            aria-label={t('glsl.editor')}
             style={{
               lineHeight: `${LINE_HEIGHT_PX}px`,
               paddingTop: `${EDITOR_PAD_TOP_PX}px`,
@@ -1297,23 +1304,23 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
           <div className="flex items-center justify-between gap-2 mb-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rose-200">
               <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
-              <span>Errore di compilazione GLSL</span>
+              <span>{t('glsl.compileError')}</span>
               {errorLineNumber !== null && (
                 <button
                   type="button"
                   onClick={handleJumpToErrorLine}
                   className="ml-1 px-2 py-0.5 rounded bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-[10px] font-mono text-rose-100 transition-colors"
-                  title="Vai alla riga dell'errore"
+                  title={t('glsl.gotoError')}
                 >
-                  Riga {errorLineNumber}
+                  {t('glsl.line', { line: errorLineNumber })}
                 </button>
               )}
             </div>
             <span className="text-[10px] font-mono text-rose-300/75">
-              Tab = 2 spazi · Ctrl+Enter compila
+              {t('glsl.tabHint')}
             </span>
           </div>
-          <pre tabIndex={0} aria-label="Messaggio di errore del compilatore" className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
+          <pre tabIndex={0} aria-label={t('glsl.errorMessage')} className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
             {compileError.error}
           </pre>
         </div>
@@ -1321,15 +1328,15 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
         <div role="status" className="px-3.5 py-2 bg-[#050507] border-t border-emerald-500/25 flex items-center justify-between gap-2 flex-wrap shrink-0">
           <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span>✓ Shader compilato — filtrato dal motore ASCII/VFX</span>
+            <span>{t('glsl.compiledOk')}</span>
             {!enabled && (
               <span className="px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] text-white/55">
-                In pausa
+                {t('glsl.paused')}
               </span>
             )}
           </div>
           <span className="text-[10px] font-mono text-glyph-muted">
-            Auto-compile attivo · Tab = 2 spazi · Ctrl+Enter
+            {t('glsl.autoCompile')}
           </span>
         </div>
       )}

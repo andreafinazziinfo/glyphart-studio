@@ -24,6 +24,7 @@ import type {
   TimelineTrackId,
 } from '../types/studio';
 import { logger } from './logger';
+import { t } from '../i18n/i18n';
 
 const log = logger.scope('project');
 
@@ -371,14 +372,14 @@ export function parseGlyphProject(
   if (typeof raw !== 'string' || raw.trim().length === 0) {
     return {
       ok: false,
-      error: 'Il file di progetto è vuoto.',
+      error: t('codec.empty'),
     };
   }
 
   if (raw.length > LIMITS.MAX_GLYPH_BYTES) {
     return {
       ok: false,
-      error: `File troppo grande (max ${Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024)} MB).`,
+      error: t('app.fileTooLarge', { mb: Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024) }),
     };
   }
 
@@ -390,22 +391,22 @@ export function parseGlyphProject(
     log.debug('Project JSON.parse failed', err);
     return {
       ok: false,
-      error: 'JSON non valido: impossibile leggere il file di progetto.',
+      error: t('codec.invalidJson'),
     };
   }
 
   if (!isRecord(parsed)) {
     return {
       ok: false,
-      error: 'Payload non valido: il file deve contenere un oggetto JSON.',
+      error: t('codec.invalidPayload'),
     };
   }
 
   if (parsed.format === GLYPH_FORMAT || parsed.format === LEGACY_GLYPH_FORMAT) {
     const name =
       typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? cleanText(parsed.name.trim(), 120) || 'Progetto GlyphArt'
-        : 'Progetto GlyphArt';
+        ? cleanText(parsed.name.trim(), 120) || t('codec.defaultName')
+        : t('codec.defaultName');
     const savedAt =
       typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt)
         ? parsed.savedAt
@@ -441,8 +442,8 @@ export function parseGlyphProject(
   if (isLegacyStudioConfig) {
     const legacyName =
       typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? cleanText(parsed.name.trim(), 120) || 'Progetto Importato (Legacy)'
-        : 'Progetto Importato (Legacy)';
+        ? cleanText(parsed.name.trim(), 120) || t('codec.legacyName')
+        : t('codec.legacyName');
 
     const project: GlyphProjectFile = {
       format: GLYPH_FORMAT,
@@ -469,7 +470,7 @@ export function parseGlyphProject(
   return {
     ok: false,
     error:
-      'Formato non riconosciuto: carica un file .glyph v5.0 oppure un preset StudioConfig JSON.',
+      t('codec.unknownFormat'),
   };
 }
 

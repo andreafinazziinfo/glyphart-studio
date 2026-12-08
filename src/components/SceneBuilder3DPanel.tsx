@@ -29,6 +29,7 @@ import {
   PrimitiveKind,
   SceneObject3D,
 } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
 
 export interface SceneBuilder3DPanelProps {
   modelLabel: string;
@@ -72,7 +73,8 @@ const PRIMITIVE_OPTIONS: {
     icon: <Hexagon className="w-3 h-3" />,
   },
   { kind: 'ring', label: 'Ring', defaultColor: '#38bdf8', icon: <Sparkles className="w-3 h-3" /> },
-  { kind: 'text3d', label: 'Testo 3D', defaultColor: '#38bdf8', icon: <Type className="w-3 h-3" /> },
+  // text3d: label from the catalogue (`builder.text3d`), see primitiveLabel()
+  { kind: 'text3d', label: 'Text 3D', defaultColor: '#38bdf8', icon: <Type className="w-3 h-3" /> },
 ];
 
 const QUICK_SWATCHES = ['#38bdf8', '#a855f7', '#ffffff', '#60a5fa', '#c084fc', '#22d3ee'];
@@ -210,6 +212,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
   onTogglePbr,
   onToggleLipSync,
 }) => {
+  const { t } = useI18n();
+  const primitiveLabel = (p: { kind: PrimitiveKind; label: string }) => (p.kind === 'text3d' ? t('builder.text3d') : p.label);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const idCounterRef = useRef(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -233,7 +237,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
     const newObj: SceneObject3D = {
       id: nextUniqueId(kind),
-      name: `${meta.label} ${count + 1}`,
+      name: `${primitiveLabel(meta)} ${count + 1}`,
       kind,
       position:
         kind === 'text3d'
@@ -526,11 +530,11 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
               <button
                 type="button"
                 onClick={handleClearScene}
-                title="Svuota tutta la scena 3D"
+                title={t('builder.clearTitle')}
                 className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-rose-500/10 hover:bg-rose-500/20 border border-rose-400/25 text-[9.5px] font-mono text-rose-300 transition-colors"
               >
                 <Trash2 className="w-2.5 h-2.5" />
-                <span>Svuota Scena</span>
+                <span>{t('builder.clear')}</span>
               </button>
             )}
             <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/[0.05] text-white/65 border border-white/10">
@@ -556,7 +560,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
               >
                 <Plus className="w-2.5 h-2.5 text-sky-400 shrink-0" />
                 {isText3D && <span className="text-purple-300 shrink-0">{prim.icon}</span>}
-                <span className="truncate">{prim.label}</span>
+                <span className="truncate">{primitiveLabel(prim)}</span>
               </button>
             );
           })}
@@ -572,7 +576,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                 <div
                   key={obj.id}
                   role="group"
-                  aria-label={`Oggetto ${obj.name}`}
+                  aria-label={t('builder.object', { name: obj.name })}
                   className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border transition-colors ${
                     isSelected
                       ? 'bg-sky-500/15 border-sky-400/50 text-white'
@@ -605,8 +609,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         e.stopPropagation();
                         handleToggleVisible(obj);
                       }}
-                      title={isVisible ? `Nascondi ${obj.name}` : `Mostra ${obj.name}`}
-                      aria-label={isVisible ? `Nascondi ${obj.name}` : `Mostra ${obj.name}`}
+                      title={isVisible ? t('builder.hide', { name: obj.name }) : t('builder.show', { name: obj.name })}
+                      aria-label={isVisible ? t('builder.hide', { name: obj.name }) : t('builder.show', { name: obj.name })}
                       className={`p-1 rounded transition-colors ${
                         isVisible
                           ? 'text-glyph-muted hover:text-sky-300 hover:bg-sky-500/10'
@@ -621,8 +625,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         e.stopPropagation();
                         handleDuplicateObject(obj);
                       }}
-                      title={`Duplica ${obj.name}`}
-                      aria-label={`Duplica ${obj.name}`}
+                      title={t('builder.duplicateNamed', { name: obj.name })}
+                      aria-label={t('builder.duplicateNamed', { name: obj.name })}
                       className="p-1 rounded text-glyph-muted hover:text-purple-300 hover:bg-purple-500/10 transition-colors"
                     >
                       <Copy className="w-3 h-3" />
@@ -633,8 +637,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                         e.stopPropagation();
                         handleDeleteObject(obj.id);
                       }}
-                      title={`Elimina ${obj.name}`}
-                      aria-label={`Elimina ${obj.name}`}
+                      title={t('builder.deleteNamed', { name: obj.name })}
+                      aria-label={t('builder.deleteNamed', { name: obj.name })}
                       className="p-1 rounded text-glyph-muted hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -663,16 +667,16 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                     value={selectedObject.name}
                     maxLength={32}
                     onChange={(e) => handleUpdateSelected({ name: e.target.value })}
-                    aria-label="Nome oggetto"
-                    placeholder="Nome oggetto"
+                    aria-label={t('builder.objectName')}
+                    placeholder={t('builder.objectName')}
                     className="w-full px-2 py-1 rounded-md bg-black/80 border border-white/15 focus:border-sky-400 font-mono text-[11px] font-semibold text-white focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => handleDuplicateObject(selectedObject)}
-                  title="Duplica oggetto"
-                  aria-label="Duplica oggetto"
+                  title={t('builder.duplicate')}
+                  aria-label={t('builder.duplicate')}
                   className="p-1.5 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-purple-300 transition-colors shrink-0"
                 >
                   <Copy className="w-3 h-3" />
@@ -680,8 +684,8 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDeleteObject(selectedObject.id)}
-                  title="Elimina oggetto"
-                  aria-label="Elimina oggetto"
+                  title={t('builder.delete')}
+                  aria-label={t('builder.delete')}
                   className="p-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 transition-colors shrink-0"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -692,7 +696,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                 <div className="space-y-1 pt-0.5">
                   <label htmlFor="sb-text3d" className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300">
                     <Type className="w-3 h-3" aria-hidden="true" />
-                    <span>Testo 3D</span>
+                    <span>{t('builder.text3d')}</span>
                   </label>
                   <input
                     id="sb-text3d"
@@ -710,7 +714,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             {/* Position X / Y / Z */}
             <div className="space-y-2 pt-1 border-t border-white/10">
               <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                Posizione
+                {t('builder.position')}
               </div>
               <CompactSlider
                 label="Pos X"
@@ -753,7 +757,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             {/* Rotation X / Y / Z (degrees -180..180 -> radians) */}
             <div className="space-y-2 pt-1 border-t border-white/10">
               <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                Rotazione
+                {t('builder.rotation')}
               </div>
               <CompactSlider
                 label="Rot X"
@@ -815,7 +819,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             <div className="space-y-2 pt-1 border-t border-white/10">
               <div className="flex items-center justify-between">
                 <span className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                  Scala
+                  {t('builder.scale')}
                 </span>
                 <button
                   type="button"
@@ -827,13 +831,13 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                   }`}
                 >
                   {uniformScale ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
-                  <span>{uniformScale ? 'Uniforme' : 'X / Y / Z'}</span>
+                  <span>{uniformScale ? t('builder.uniform') : 'X / Y / Z'}</span>
                 </button>
               </div>
 
               {uniformScale ? (
                 <CompactSlider
-                  label="Scala"
+                  label={t('builder.scale')}
                   value={selectedObject.scale[0]}
                   min={0.15}
                   max={3.0}
@@ -845,7 +849,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
               ) : (
                 <>
                   <CompactSlider
-                    label="Scala X"
+                    label={t('builder.scaleX')}
                     value={selectedObject.scale[0]}
                     min={0.15}
                     max={3.0}
@@ -858,7 +862,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                     }
                   />
                   <CompactSlider
-                    label="Scala Y"
+                    label={t('builder.scaleY')}
                     value={selectedObject.scale[1]}
                     min={0.15}
                     max={3.0}
@@ -871,7 +875,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                     }
                   />
                   <CompactSlider
-                    label="Scala Z"
+                    label={t('builder.scaleZ')}
                     value={selectedObject.scale[2]}
                     min={0.15}
                     max={3.0}
@@ -890,11 +894,11 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
             {/* PBR Material & Auto-Spin Controls */}
             <div className="pt-1 border-t border-white/10 space-y-2">
               <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                Materiale PBR
+                {t('builder.material')}
               </div>
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-white/70">Colore</span>
+                <span className="text-[11px] text-white/70">{t('builder.color')}</span>
                 <div className="flex items-center gap-1.5">
                   {QUICK_SWATCHES.map((swatch) => (
                     <button
@@ -903,7 +907,7 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                       aria-pressed={selectedObject.color.toLowerCase() === swatch}
                       onClick={() => handleUpdateSelected({ color: swatch })}
                       title={swatch}
-                      aria-label={`Colore ${swatch}`}
+                      aria-label={t('builder.colorSwatch', { color: swatch })}
                       className={`w-4 h-4 rounded-full border transition-transform ${
                         selectedObject.color.toLowerCase() === swatch
                           ? 'border-white scale-110'
@@ -912,12 +916,12 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
                       style={{ backgroundColor: swatch }}
                     />
                   ))}
-                  <input aria-label="Colore oggetto selezionato"
+                  <input aria-label={t('builder.selectedColor')}
                     type="color"
                     value={selectedObject.color}
                     onChange={(e) => handleUpdateSelected({ color: e.target.value })}
                     className="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer p-0"
-                    title="Colore personalizzato"
+                    title={t('builder.customColor')}
                   />
                 </div>
               </div>

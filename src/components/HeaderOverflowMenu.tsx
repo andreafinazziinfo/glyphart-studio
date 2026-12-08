@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { MoreHorizontal } from 'lucide-react';
+import { useI18n } from '../i18n/i18n';
 
 export interface HeaderMenuItem {
   id: string;
@@ -25,7 +26,9 @@ interface HeaderOverflowMenuProps {
  * Overflow ("more actions") menu for the narrow header. Keyboard: Enter/Space/ArrowDown open,
  * arrows/Home/End move, Escape closes and returns focus to the trigger, Tab closes.
  */
-export function HeaderOverflowMenu({ items, label = 'Altre azioni', className = '', triggerId }: HeaderOverflowMenuProps) {
+export function HeaderOverflowMenu({ items, label: labelProp, className = '', triggerId }: HeaderOverflowMenuProps) {
+  const { t } = useI18n();
+  const label = labelProp ?? t('lang.moreActions');
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);

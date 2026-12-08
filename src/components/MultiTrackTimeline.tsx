@@ -21,6 +21,7 @@ import {
   TimelineKeyframe,
   TimelineTrackId,
 } from '../types/studio';
+import { useI18n } from '../i18n/i18n';
 
 export interface MultiTrackTimelineProps {
   config: StudioConfig;
@@ -236,6 +237,7 @@ const EasingCurvePreview: React.FC<{
   active?: boolean;
   onClick?: () => void;
 }> = ({ easing, cubicBezier, active = false, onClick }) => {
+  const { t } = useI18n();
   const { strokePath, areaPath } = useMemo(() => {
     const samples = 28;
     const padX = 4;
@@ -272,15 +274,15 @@ const EasingCurvePreview: React.FC<{
           ? 'border-sky-400 ring-1 ring-sky-400/50 shadow-[0_0_10px_rgba(56,189,248,0.3)]'
           : 'border-purple-400/30 hover:border-purple-300/60'
       }`}
-      title={`Curva easing: ${easing} · Clicca per aprire editor Cubic Bézier`}
-      aria-label={`Curva easing: ${easing} · Clicca per aprire editor Cubic Bézier`}
+      title={t('timeline.easingCurveTitle', { easing })}
+      aria-label={t('timeline.easingCurveTitle', { easing })}
     >
       <svg
         width="56"
         height="24"
         viewBox="0 0 56 24"
         className="block overflow-visible"
-        aria-label={`Curva easing ${easing}`}
+        aria-label={t('timeline.easingCurve', { easing })}
       >
         <defs>
           <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="0%">
@@ -341,6 +343,7 @@ const BEZIER_Y_TOP = 22;
 const BEZIER_PLOT_H = BEZIER_Y_BOTTOM - BEZIER_Y_TOP;
 
 const CubicBezierEditor: React.FC<CubicBezierEditorProps> = ({ value, onChange, onClose }) => {
+  const { t } = useI18n();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggingHandle, setDraggingHandle] = useState<'p1' | 'p2' | null>(null);
 
@@ -422,8 +425,8 @@ const CubicBezierEditor: React.FC<CubicBezierEditorProps> = ({ value, onChange, 
           type="button"
           onClick={onClose}
           className="p-0.5 rounded bg-white/5 hover:bg-white/15 text-white/60 hover:text-white transition-colors"
-          title="Chiudi editor Bézier"
-          aria-label="Close Bézier editor"
+          title={t('timeline.closeBezier')}
+          aria-label={t('timeline.closeBezier')}
         >
           <X className="w-3 h-3" />
         </button>
@@ -612,6 +615,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
   onLoadPreset,
   onDeletePreset,
 }) => {
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState<boolean>(false);
   const [selectedKfId, setSelectedKfId] = useState<string | null>(null);
   const [draggingKfId, setDraggingKfId] = useState<string | null>(null);
@@ -933,7 +937,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           'bg-white border-sky-300 ring-2 ring-white/95 shadow-[0_0_12px_rgba(255,255,255,0.9),0_0_10px_rgba(56,189,248,0.95)]',
         addBtnClass: 'hover:bg-sky-500/25 hover:border-sky-400/50 hover:text-sky-200',
         tooltipFor: (kf: TimelineKeyframe) =>
-          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Speed ${kf.values.speed.toFixed(2)}, Scale ${kf.values.scale.toFixed(2)}, Yaw ${kf.values.orbitYaw.toFixed(2)} · Trascina per spostare`,
+          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Speed ${kf.values.speed.toFixed(2)}, Scale ${kf.values.scale.toFixed(2)}, Yaw ${kf.values.orbitYaw.toFixed(2)} · ${t('timeline.dragToMove')}`,
       },
       {
         id: 'motion',
@@ -947,7 +951,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           'bg-white border-blue-300 ring-2 ring-white/95 shadow-[0_0_12px_rgba(255,255,255,0.9),0_0_10px_rgba(96,165,250,0.95)]',
         addBtnClass: 'hover:bg-blue-500/25 hover:border-blue-400/50 hover:text-blue-200',
         tooltipFor: (kf: TimelineKeyframe) =>
-          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Cell ${kf.values.cellSize}px, Warp ${kf.values.waveWarp.toFixed(2)}, Kaleid ${kf.values.kaleidoscope} · Trascina per spostare`,
+          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Cell ${kf.values.cellSize}px, Warp ${kf.values.waveWarp.toFixed(2)}, Kaleid ${kf.values.kaleidoscope} · ${t('timeline.dragToMove')}`,
       },
       {
         id: 'vfx',
@@ -961,7 +965,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           'bg-white border-purple-300 ring-2 ring-white/95 shadow-[0_0_12px_rgba(255,255,255,0.9),0_0_10px_rgba(192,132,252,0.95)]',
         addBtnClass: 'hover:bg-purple-500/25 hover:border-purple-400/50 hover:text-purple-200',
         tooltipFor: (kf: TimelineKeyframe) =>
-          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Bloom ${kf.values.bloom.toFixed(2)}, Trails ${kf.values.trails.toFixed(2)}, Glitch ${kf.values.glitch.toFixed(2)} · Trascina per spostare`,
+          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Bloom ${kf.values.bloom.toFixed(2)}, Trails ${kf.values.trails.toFixed(2)}, Glitch ${kf.values.glitch.toFixed(2)} · ${t('timeline.dragToMove')}`,
       },
       {
         id: 'palette',
@@ -975,14 +979,14 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           'border-white ring-2 ring-white/95 shadow-[0_0_12px_rgba(255,255,255,0.95),0_0_10px_rgba(56,189,248,0.85)]',
         addBtnClass: 'hover:bg-cyan-500/25 hover:border-cyan-400/50 hover:text-cyan-200',
         tooltipFor: (kf: TimelineKeyframe) =>
-          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Colors ${kf.values.colors.join(', ')} · Trascina per spostare`,
+          `${kf.label} (${formatTime(kf.time)}, ${kf.easing}) — Colors ${kf.values.colors.join(', ')} · ${t('timeline.dragToMove')}`,
       },
     ],
-    [config.bloom, config.cellSize, config.glitch, config.speed, config.waveWarp, orbit.yaw]
+    [config.bloom, config.cellSize, config.glitch, config.speed, config.waveWarp, orbit.yaw, t]
   );
 
   return (
-    <footer aria-label="Timeline e preset"
+    <footer aria-label={t('timeline.region')}
       className={`relative shrink-0 border-t border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col transition-[height] duration-200 select-none ${
         expanded ? 'h-[145px]' : 'h-12'
       }`}
@@ -1028,7 +1032,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                 ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
                 : 'bg-white/[0.05] border-white/10 text-white/75 hover:text-white hover:border-white/20'
             }`}
-            title={expanded ? 'Riduci timeline (48px)' : 'Espandi Multi-Track Timeline (145px)'}
+            title={expanded ? t('timeline.collapse') : t('timeline.expand')}
             aria-expanded={expanded}
           >
             {expanded ? (
@@ -1050,8 +1054,8 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                 ? 'bg-gradient-to-r from-sky-500/30 to-purple-500/30 border-sky-400/60 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]'
                 : 'bg-white/[0.05] border-white/10 text-white/80 hover:text-white'
             }`}
-            title={playingTimeline ? 'Pausa timeline' : 'Riproduci timeline'}
-            aria-label={`${playingTimeline ? 'Pausa timeline' : 'Riproduci timeline'} ${formatTime(currentTime)}`}
+            title={playingTimeline ? t('timeline.pause') : t('timeline.play')}
+            aria-label={`${playingTimeline ? t('timeline.pause') : t('timeline.play')} ${formatTime(currentTime)}`}
           >
             {playingTimeline ? (
               <Pause className="w-2.5 h-2.5 fill-current" />
@@ -1065,8 +1069,8 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
             value={duration}
             onChange={(e) => onDurationChange(Number(e.target.value))}
             className="bg-black border border-white/10 rounded-md px-1.5 py-1 font-mono text-[10px] text-white/70 focus:border-sky-400 focus:outline-none"
-            title="Durata timeline"
-            aria-label="Durata timeline"
+            title={t('timeline.duration')}
+            aria-label={t('timeline.duration')}
           >
             {DURATION_OPTIONS.map((sec) => (
               <option key={sec} value={sec}>
@@ -1079,9 +1083,9 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
             type="button"
             onClick={() => onAddKeyframe?.()}
             data-add-keyframe=""
-            aria-label="KF: aggiungi keyframe al tempo corrente"
+            aria-label={t('timeline.addKfLabel')}
             className="px-2 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/45 font-mono text-[10px] text-sky-100 flex items-center gap-1 transition-colors"
-            title="Aggiungi Keyframe (tutte le tracce) al tempo corrente"
+            title={t('timeline.addKfTitle')}
           >
             <Plus className="w-3 h-3" />
             <span>KF</span>
@@ -1092,7 +1096,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
             <div className="flex items-center gap-1.5 pl-1.5 ml-0.5 border-l border-white/10">
               <span
                 className="w-2 h-2 rotate-45 bg-white border border-sky-300 ring-1 ring-white/80 shadow-[0_0_8px_rgba(56,189,248,0.9)] shrink-0"
-                title={`Keyframe selezionato: ${selectedKf.label} (${formatTime(selectedKf.time)})`}
+                title={t('timeline.selectedKf', { label: selectedKf.label, time: formatTime(selectedKf.time) })}
               />
               <span className="font-mono text-[9.5px] text-sky-200 tabular-nums hidden xl:inline">
                 {formatTime(selectedKf.time)}
@@ -1112,7 +1116,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                   }
                 }}
                 className="bg-black border border-purple-400/35 rounded-md px-1.5 py-0.5 font-mono text-[10px] text-purple-200 focus:border-purple-400 focus:outline-none"
-                title="Curva di easing del keyframe selezionato"
+                title={t('timeline.easingCurveSelected')}
               >
                 {EASING_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -1132,7 +1136,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
               <div
                 className="flex items-center gap-0.5 px-1 py-0.5 rounded-md bg-white/[0.03] border border-white/10 shrink-0"
                 role="group"
-                aria-label="Track scope del keyframe selezionato"
+                aria-label={t('timeline.trackScope')}
               >
                 {TRACK_PILL_META.map((pill) => {
                   const isActive = activeSelectedTracks.includes(pill.id);
@@ -1147,7 +1151,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                           ? pill.activeClass
                           : 'bg-transparent border-transparent text-glyph-muted hover:text-white/70 hover:bg-white/[0.05]'
                       }`}
-                      title={`Traccia ${pill.label}: ${isActive ? 'attiva' : 'disattiva'} per questo keyframe`}
+                      title={isActive ? t('timeline.trackOn', { track: pill.label }) : t('timeline.trackOff', { track: pill.label })}
                     >
                       {pill.label}
                     </button>
@@ -1159,18 +1163,18 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                 type="button"
                 onClick={() => onDuplicateKeyframe?.(selectedKf.id)}
                 className="px-1.5 py-0.5 rounded-md bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/35 font-mono text-[9.5px] text-sky-200 flex items-center gap-1 transition-colors shrink-0"
-                title="Duplica keyframe selezionato"
+                title={t('timeline.duplicate')}
               >
                 <Copy className="w-2.5 h-2.5" />
-                <span>Copia KF</span>
+                <span>{t('timeline.copyKf')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onDeleteKeyframe(selectedKf.id)}
                 className="p-1 rounded-md bg-red-500/10 hover:bg-red-500/25 border border-red-400/25 text-red-300 transition-colors"
-                title="Elimina keyframe selezionato"
-                aria-label="Elimina keyframe selezionato"
+                title={t('timeline.deleteKf')}
+                aria-label={t('timeline.deleteKf')}
               >
                 <Trash2 className="w-2.5 h-2.5" />
               </button>
@@ -1188,7 +1192,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
               onPointerUp={handleTrackPointerUp}
               onPointerCancel={handleTrackPointerUp}
               className="relative h-7 flex items-center cursor-ew-resize group"
-              title="Trascina per fare scrub sulla timeline · Trascina un diamante KF per spostarlo"
+              title={t('timeline.scrubHint')}
             >
               {/* Subtle 16-Bar Live Audio Spectrum Mini-Track */}
               {spectrumBars && (
@@ -1243,8 +1247,8 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                         ? 'bg-white border-sky-300 ring-2 ring-white/95 scale-125 z-20 shadow-[0_0_12px_rgba(255,255,255,0.95),0_0_10px_rgba(56,189,248,0.9)]'
                         : 'bg-purple-400 border-purple-200 hover:scale-125 z-10'
                     }`}
-                    title={`${kf.label} (${formatTime(kf.time)} • ${kf.easing})${scopeLabel} · Trascina o usa le frecce per spostare, Canc per eliminare`}
-                    aria-label={`Keyframe ${kf.label} a ${formatTime(kf.time)}`}
+                    title={`${kf.label} (${formatTime(kf.time)} • ${kf.easing})${scopeLabel} · ${t('timeline.kfHint')}`}
+                    aria-label={t('timeline.kfAt', { label: kf.label, time: formatTime(kf.time) })}
                   />
                 );
               })}
@@ -1272,7 +1276,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                   type="button"
                   onClick={() => onLoadPreset(p)}
                   className="px-2 py-0.5 text-[10px] font-mono text-sky-200 hover:bg-sky-500/20 flex items-center gap-1.5 transition-colors"
-                  title={`Carica preset "${p.name}"`}
+                  title={t('timeline.loadPreset', { name: p.name })}
                 >
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
@@ -1286,8 +1290,8 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                   type="button"
                   onClick={() => onDeletePreset(p.id)}
                   className="px-1 py-0.5 text-glyph-muted hover:text-red-300 hover:bg-red-500/15 transition-colors"
-                  title="Elimina preset"
-                  aria-label="Elimina preset"
+                  title={t('timeline.deletePreset')}
+                  aria-label={t('timeline.deletePreset')}
                 >
                   <Trash2 className="w-2.5 h-2.5" />
                 </button>
@@ -1296,20 +1300,20 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
           </div>
 
           <form onSubmit={handleSavePreset} className="flex items-center gap-1">
-            <input aria-label="Nome del preset"
+            <input aria-label={t('timeline.presetName')}
               type="text"
               maxLength={18}
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
-              placeholder="Salva preset..."
+              placeholder={t('timeline.savePresetPlaceholder')}
               className="w-24 px-2 py-0.5 rounded-md bg-black border border-white/15 focus:border-sky-400 font-mono text-[10px] text-white placeholder:text-glyph-muted focus:outline-none"
             />
             <button
               type="submit"
               disabled={!nameInput.trim()}
               className="p-1 rounded-md bg-white/10 hover:bg-sky-500/30 disabled:opacity-30 text-sky-200 transition-colors"
-              title="Salva configurazione corrente come preset locale"
-              aria-label="Salva configurazione corrente come preset locale"
+              title={t('timeline.savePreset')}
+              aria-label={t('timeline.savePreset')}
             >
               <BookmarkPlus className="w-3.5 h-3.5" />
             </button>
@@ -1365,7 +1369,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                       type="button"
                       onClick={() => onAddKeyframe?.(track.id)}
                       className={`w-4 h-4 rounded flex items-center justify-center bg-white/[0.04] border border-white/10 text-white/55 transition-colors cursor-pointer shrink-0 ${track.addBtnClass}`}
-                      title={`Aggiungi keyframe indipendente su traccia ${track.shortLabel}`}
+                      title={t('timeline.addTrackKf', { track: track.shortLabel })}
                       aria-label={`Add ${track.shortLabel} keyframe`}
                     >
                       <Plus className="w-2.5 h-2.5" />
@@ -1467,7 +1471,7 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
                         <button
                           key={`${track.id}-${kf.id}`}
                           type="button"
-                          aria-label={`Keyframe ${kf.label} · traccia ${track.id} · ${formatTime(kf.time)}`}
+                          aria-label={t('timeline.kfOnTrack', { label: kf.label, track: track.id, time: formatTime(kf.time) })}
                           aria-pressed={isSelected}
                           aria-keyshortcuts="ArrowLeft ArrowRight Delete"
                           onKeyDown={(e) => handleKeyframeKeyDown(e, kf)}
