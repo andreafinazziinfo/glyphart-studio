@@ -1071,7 +1071,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
 
         <div className="flex items-center gap-2 text-[10px] font-mono text-glyph-muted">
           {actionToast && (
-            <span className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200">
+            <span role="status" className="px-2 py-0.5 rounded bg-sky-500/15 border border-sky-400/30 text-sky-200">
               {actionToast}
             </span>
           )}
@@ -1152,6 +1152,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
                     value={currentValue}
                     onChange={(e) => handleSliderChange(param, Number.parseFloat(e.target.value))}
                     aria-label={`${param.name} shader parameter`}
+                    aria-valuetext={formatGlslSliderValue(currentValue, param.isInteger)}
                     className="studio-slider flex-1 min-w-[60px]"
                   />
                   <span className="text-[10.5px] font-mono text-sky-200 tabular-nums w-11 text-right shrink-0">
@@ -1292,7 +1293,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
 
       {/* Status Footer */}
       {compileError ? (
-        <div className="px-3.5 py-2.5 bg-rose-950/55 border-t border-rose-500/40 text-rose-100 shrink-0">
+        <div role="alert" className="px-3.5 py-2.5 bg-rose-950/55 border-t border-rose-500/40 text-rose-100 shrink-0">
           <div className="flex items-center justify-between gap-2 mb-1">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-rose-200">
               <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
@@ -1312,12 +1313,12 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
               Tab = 2 spazi · Ctrl+Enter compila
             </span>
           </div>
-          <pre className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
+          <pre tabIndex={0} aria-label="Messaggio di errore del compilatore" className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
             {compileError.error}
           </pre>
         </div>
       ) : (
-        <div className="px-3.5 py-2 bg-[#050507] border-t border-emerald-500/25 flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div role="status" className="px-3.5 py-2 bg-[#050507] border-t border-emerald-500/25 flex items-center justify-between gap-2 flex-wrap shrink-0">
           <div className="flex items-center gap-2 text-[11px] font-mono text-emerald-300">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>✓ Shader compilato — filtrato dal motore ASCII/VFX</span>

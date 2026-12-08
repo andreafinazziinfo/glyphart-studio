@@ -715,6 +715,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                   <button
                     key={cat}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedCategory(cat)}
                     className={`px-2.5 py-1.5 rounded-full text-[11px] font-medium transition-all flex items-center gap-1.5 border ${
                       isSelected
@@ -748,6 +749,7 @@ export const TemplateGalleryModal: React.FC<TemplateGalleryModalProps> = ({
                   <button
                     key={sf.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={() => setSelectedStyle(sf.id)}
                     className={`px-2.5 py-1 rounded-lg text-[10.5px] font-mono transition-all border ${
                       isSelected

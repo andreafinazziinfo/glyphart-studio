@@ -174,7 +174,7 @@ describe('ExportModal', () => {
 
   it('ANSI tab: frame download passes cols/rows/bg; animation export passes duration/fps', async () => {
     const { props, user } = setup({ config: makeConfig({ ansiBg: true }) });
-    await user.click(screen.getByRole('button', { name: /ANSI 24-Bit/ }));
+    await user.click(screen.getByRole('tab', { name: /ANSI 24-Bit/ }));
     await user.click(screen.getByRole('button', { name: /Scarica Frame \.ANS/ }));
     expect(props.onDownloadAnsiFrame).toHaveBeenCalledWith(100, 40, true);
 
@@ -187,7 +187,7 @@ describe('ExportModal', () => {
   it('JSON tab: apply imports pasted text, closes on success, keeps the modal and shows the error on failure', async () => {
     const onImportJson = vi.fn<Props['onImportJson']>().mockReturnValueOnce('JSON non valido').mockReturnValueOnce(null);
     const { props, user } = setup({ onImportJson });
-    await user.click(screen.getByRole('button', { name: /Progetto \.glyph \/ JSON/ }));
+    await user.click(screen.getByRole('tab', { name: /Progetto \.glyph \/ JSON/ }));
     const apply = screen.getByRole('button', { name: /Applica Progetto/ });
     expect(apply).toBeDisabled();
     const ta = screen.getByPlaceholderText(/Incolla qui/);
@@ -211,7 +211,7 @@ describe('ExportModal', () => {
   it('code tabs generate non-empty React / HTML / embed code for the current scene', async () => {
     const { user } = setup({ config: makeConfig({ scene: 'ribbons' }) });
     for (const tab of [/React \(\.jsx\)/, /^HTML$/, /<glyph-embed>/]) {
-      await user.click(screen.getByRole('button', { name: tab }));
+      await user.click(screen.getByRole('tab', { name: tab }));
       const code = document.querySelector('pre, textarea')?.textContent ?? '';
       expect(code.length).toBeGreaterThan(200);
     }

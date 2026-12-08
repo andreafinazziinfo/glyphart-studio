@@ -1,15 +1,19 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+// Elements with tabindex="-1" (roving-tabindex tabs, listbox options) are not tab stops: leaving them in
+// the list would make "last focusable" wrong and let focus escape the dialog.
 const FOCUSABLE_SELECTOR = [
   'a[href]',
   'button:not([disabled])',
   'input:not([disabled]):not([type="hidden"])',
   'select:not([disabled])',
   'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  '[tabindex]',
   '[contenteditable="true"]',
-].join(',');
+]
+  .map((sel) => `${sel}:not([tabindex="-1"])`)
+  .join(',');
 
 function getFocusable(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(

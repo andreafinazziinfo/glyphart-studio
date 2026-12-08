@@ -40,6 +40,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
           <button
             key={opt}
             type="button"
+            aria-pressed={fps === opt}
             onClick={() => setFps(opt)}
             className={`px-1.5 py-0.5 rounded font-mono text-[9.5px] transition-colors ${
               fps === opt
@@ -57,6 +58,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
 
       <button
         type="button"
+        aria-pressed={onionSkin}
         onClick={() => setOnionSkin((o) => !o)}
         className={`px-2 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1.5 transition-all ${
           onionSkin
@@ -71,6 +73,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
 
       <button
         type="button"
+        aria-pressed={onionSkin && onionColorTint}
         onClick={() => {
           if (!onionSkin) setOnionSkin(true);
           setOnionColorTint((c) => !c);
@@ -231,6 +234,7 @@ function FrameChip({ frame, idx, activeFrameIdx, onionSkin, onionColorTint, grid
   return (
     <button
       type="button"
+      aria-pressed={isActive}
       onClick={() => onSelect(idx)}
       className={`shrink-0 w-24 px-2 py-1 rounded-lg border text-left transition-all ${
         isActive

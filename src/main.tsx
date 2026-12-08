@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { applyDocumentLocale } from './i18n/locale';
 import { registerServiceWorker } from './pwa/register';
 import { logger } from './utils/logger';
 
@@ -50,6 +51,8 @@ class RootErrorBoundary extends React.Component<
     return this.props.children;
   }
 }
+
+applyDocumentLocale();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

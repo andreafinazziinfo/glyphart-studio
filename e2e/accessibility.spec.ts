@@ -147,7 +147,7 @@ test.describe('Accessibility — dialogs and keyboard', () => {
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog', { name: 'Command Palette' });
     await expect(dialog).toBeVisible();
-    await expect(page.getByRole('textbox', { name: 'Cerca comando' })).toBeFocused();
+    await expect(page.getByRole('combobox', { name: 'Cerca comando' })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
   });

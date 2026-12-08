@@ -17,6 +17,7 @@ GlyphArt Studio is a **100% client-side**, GPU-accelerated studio (**WebGL2 HDR*
 7. [Timeline, Bézier curves, presets](#7-timeline-bézier-curves-presets)
 8. [Export Center and the `.glyph` project format](#8-export-center-and-the-glyph-project-format)
 9. [Keyboard shortcuts & quick troubleshooting](#9-keyboard-shortcuts--quick-troubleshooting)
+10. [Accessibility (keyboard, screen reader, reduced motion, high contrast)](#10-accessibility-keyboard-screen-reader-reduced-motion-high-contrast)
 
 ---
 
@@ -327,3 +328,40 @@ Single-letter shortcuts are suspended while you type in a field, while a dialog 
 | Low FPS with 5 layers + bloom + 4K | Many framebuffer passes on an integrated or battery-throttled GPU | Raise `Cell Size` (10-12 px), disable unused layers, use **Solo (`S`)** while working |
 | Canvas frozen or black after a GPU reset (`contextlost`) | System sleep or a driver restart. Both the main engine and the 3D (three.js) renderer restore their context on their own. While the 3D context is lost the 3D layer is paused (the live preview keeps the last good frame) and exports, timeline bakes and captures fail with `3D context lost: cannot render the 3D scene.` instead of producing black frames: retry the export after the restore (the engine waits up to 3 s). If the 3D layer does not come back (state `failed`), it stays off until the page is reloaded | Reload the page and restore the autosave banner, or save first with `Cmd/Ctrl + S` |
 | The page looks stale after an update | Cached offline copy | Accept the "Nuova versione disponibile" toast, or open the app once with `?sw=off` |
+
+---
+
+## 10. Accessibility (keyboard, screen reader, reduced motion, high contrast)
+
+GlyphArt Studio can be used **with the keyboard alone** and with a screen reader. Automated checks in CI: axe-core on 21 views and states (empty baseline), keyboard-only E2E tests of the main workflows, ARIA snapshots and OS preference emulation. Tests with real NVDA and TalkBack are still to be done (item G of `LOCAL_ACTIONS.md`).
+
+### Keyboard
+
+| Where | How |
+| :--- | :--- |
+| Everywhere | `Tab` / `Shift + Tab` move between controls; the first `Tab` shows "Vai al contenuto principale" (skip link). Focus rings are always visible. |
+| Dialogs (Templates, Assets, Copilot, Command Palette, Export) | Focus stays inside the dialog, `Esc` closes it and focus returns to the button that opened it. |
+| Tabs (Inspector, Export Center, Copilot) | One tab stop; `Left` / `Right` change tab, `Home` / `End` jump to the first / last. |
+| Command Palette | Type, `Up` / `Down` move through the results (the reader announces the active one), `Enter` runs it. |
+| Sliders | `Left` / `Right` (or `Up` / `Down`) change the value; the reader also says the unit (e.g. "8px"). |
+| Timeline | `Tab` to a keyframe marker: `Enter` selects it, `Left` / `Right` move it by 0.1 s (`Shift`: 1 s), `Delete` removes it. The "Aggiungi keyframe" button adds one at the current time. |
+| 3D builder | Select the object from the list with `Enter`; Pos / Rot / Scale are keyboard-operable sliders. |
+| Paint Pro | The "Strumenti di disegno" toolbar is a single tab stop (`Left` / `Right` change tool, or the letters `B X L R C G I T E`). Reach the canvas with `Tab`: **arrow keys** move the cursor (`Shift`: 5 cells), **`Space` or `Enter`** lower the pen (start a stroke, or anchor a shape) and lift it (commit), `Esc` lifts the pen. Fill, Picker and Text act immediately on `Space` / `Enter`; with the text cursor active you type directly. `Ctrl + Z` undoes a whole stroke. |
+
+### Screen reader
+
+- Two-state buttons (panels, styles, symmetry, grid, zoom, mute...) expose "pressed / not pressed"; tabs expose "selected".
+- **3D canvas**: it has an always up-to-date description (scene, style, palette, effects, animation state). The **"Descrivi la scena"** button (revealed by keyboard focus, right after the viewport) opens a region with the description and the **current frame as ASCII text** (the same capture as the `.TXT` export).
+- **Announcements**: informational messages are polite (`status`); errors (webcam, 3D model, SVG, font, encoder, GLSL compile, export) are immediate (`alert`). Export announces start, 25 / 50 / 75 %, completion or cancellation and keeps focus inside the dialog.
+- Document language: `lang="it"`, defined in a single place (`src/i18n/locale.ts`).
+
+### Reduced motion and high contrast
+
+- With "Reduce motion" enabled in the operating system, UI animations are removed and **the canvas starts paused**; it stays under your control (`Space` or the Play button start it).
+- In Windows **High Contrast** (forced colours) controls, borders, the focus ring, pressed / selected states, sliders and dialogs use system colours; colour swatches keep their colours.
+
+### Known limits
+
+- Orbiting the 3D camera (dragging on the canvas) has no keyboard equivalent yet: poses and objects can still be adjusted with the sliders.
+- The ASCII text of the frame is a raw description: for a screen reader the prose summary is more useful than the frame.
+- No tests with real screen readers have been run yet.

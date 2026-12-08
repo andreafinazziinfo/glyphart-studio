@@ -142,7 +142,7 @@ describe('App shell (engine mocked)', () => {
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const { user } = await mountApp();
     await user.click(within(screen.getByRole('banner')).getByRole('button', { name: /Esporta/ }));
-    await user.click(await screen.findByRole('button', { name: /ANSI 24-Bit/ }));
+    await user.click(await screen.findByRole('tab', { name: /ANSI 24-Bit/ }));
     await user.click(screen.getByRole('button', { name: /Scarica Frame \.ANS/ }));
     await waitFor(() => expect(engineMock.ctor.instances[0].captureAsciiGrid).toHaveBeenCalledWith(100, 40));
   });

@@ -99,6 +99,8 @@ function LayerRow({ layer, index, isSelected, effectiveSoloId, layerActions, set
         {/* Solo (S) Toggle */}
         <button
           type="button"
+          aria-pressed={isSoloed}
+          aria-label={`Solo ${layer.name}`}
           onClick={(e) => {
             e.stopPropagation();
             handleToggleSoloLayer(layer.id);
@@ -151,6 +153,7 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
         <input
           type="range"
           aria-label="Opacità livello attivo"
+          aria-valuetext={`${Math.round(activeLayer.opacity * 100)}%`}
           min={10}
           max={100}
           step={5}

@@ -23,7 +23,7 @@ test.describe('Studio controls change pixels', () => {
   });
 
   test('a slider in the Scena tab (intensity) and a palette in the Colori tab change the picture', async ({ page }) => {
-    await page.getByRole('button', { name: 'Colori' }).click();
+    await page.getByRole('tab', { name: 'Colori' }).click();
     const before = await snap(page);
     const palettes = page.locator('aside').last().locator('button:has(span.rounded-full)');
     await palettes.nth(3).click();
@@ -31,7 +31,7 @@ test.describe('Studio controls change pixels', () => {
     const afterPalette = await snap(page);
     expect(await pngMeanDiff(page, before, afterPalette)).toBeGreaterThan(1);
 
-    await page.getByRole('button', { name: 'VFX' }).click();
+    await page.getByRole('tab', { name: 'VFX' }).click();
     const bloomLabel = page.getByText(/Bloom/i).first();
     await expect(bloomLabel).toBeVisible();
     const slider = bloomLabel.locator('xpath=ancestor::div[contains(@class,"group")][1]').locator('input[type="range"]').first();

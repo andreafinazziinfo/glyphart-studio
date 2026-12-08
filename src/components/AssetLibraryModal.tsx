@@ -358,6 +358,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <button
                       key={cat}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setSculptureCat(cat)}
                       className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${
                         selected
@@ -385,6 +386,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <button
                       key={cat}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setSvgCat(cat)}
                       className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${
                         selected
@@ -417,6 +419,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
                     <button
                       key={cat}
                       type="button"
+                      aria-pressed={selected}
                       onClick={() => setOnlineCat(cat)}
                       className={`px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${
                         selected
@@ -531,6 +534,7 @@ export const AssetLibraryModal: React.FC<AssetLibraryModalProps> = ({
 
                           <button
                             type="button"
+                            aria-pressed={isActive}
                             onClick={() => {
                               onSelectSculpture(item.id, item.name);
                               onClose();
