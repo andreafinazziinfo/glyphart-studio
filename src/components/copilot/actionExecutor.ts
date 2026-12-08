@@ -1,0 +1,95 @@
+import {
+  ALLOWED_RPC_METHODS,
+  type GlyphArtPublicApi,
+  type GlyphArtRpcMethod,
+} from '../../utils/aiAutomationApi';
+import { logger } from '../../utils/logger';
+import { parseExportFrameOptions } from '../../utils/transparentExport';
+import type {
+  BuiltInSculptureId,
+  CompositorLayer,
+  SceneObject3D,
+  StudioConfig,
+  TimelineKeyframe,
+  WorkspaceMode,
+} from '../../types/studio';
+
+const log = logger.scope('copilot');
+
+const ALLOWED_METHOD_SET: ReadonlySet<string> = new Set<string>(ALLOWED_RPC_METHODS);
+
+export interface ActionResult {
+  ok: boolean;
+  result?: unknown;
+  error?: string;
+}
+
+type ActionHandler = (api: GlyphArtPublicApi, args: unknown[]) => unknown;
+
+/** Runs a void API call and reports `true`, like the original per-method `{ ok: true, result: true }`. */
+const voidCall =
+  (fn: ActionHandler): ActionHandler =>
+  (api, args) => {
+    fn(api, args);
+    return true;
+  };
+
+const optionalString = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+const optionalNumber = (v: unknown): number | undefined => (typeof v === 'number' ? v : undefined);
+const optionalBoolean = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
+
+/** One handler per allowlisted method: coerces the untrusted args before touching the API. */
+const ACTION_HANDLERS: Record<GlyphArtRpcMethod, ActionHandler> = {
+  listCapabilities: (api) => api.listCapabilities(),
+  getState: (api) => api.getState(),
+  setConfig: voidCall((api, args) => api.setConfig((args[0] ?? {}) as Partial<StudioConfig>)),
+  setWorkspace: voidCall((api, args) => api.setWorkspace(args[0] as WorkspaceMode)),
+  applyTemplate: (api, args) => api.applyTemplate(String(args[0] ?? '')),
+  selectSculpture: (api, args) => api.selectSculpture(String(args[0] ?? '') as BuiltInSculptureId),
+  add3DObject: (api, args) => api.add3DObject((args[0] ?? {}) as Partial<SceneObject3D>),
+  clear3DObjects: voidCall((api) => api.clear3DObjects()),
+  extrudeSvg: (api, args) =>
+    api.extrudeSvg(String(args[0] ?? 'SVG'), String(args[1] ?? ''), optionalString(args[2])),
+  setGlslShader: (api, args) => api.setGlslShader(String(args[0] ?? ''), optionalBoolean(args[1])),
+  setLayers: voidCall((api, args) =>
+    api.setLayers((Array.isArray(args[0]) ? args[0] : []) as CompositorLayer[])
+  ),
+  setKeyframes: voidCall((api, args) =>
+    api.setKeyframes((Array.isArray(args[0]) ? args[0] : []) as TimelineKeyframe[], optionalNumber(args[1]))
+  ),
+  loadGlyphProject: (api, args) => api.loadGlyphProject(String(args[0] ?? '')),
+  exportGlyphProject: (api) => api.exportGlyphProject(),
+  capturePng: (api, args) =>
+    args[0] === undefined ? api.capturePng() : api.capturePng(parseExportFrameOptions(args[0])),
+  captureSvg: (api, args) =>
+    args[0] === undefined ? api.captureSvg() : api.captureSvg(parseExportFrameOptions(args[0])),
+  captureTxt: (api) => api.captureTxt(),
+  captureAnsi: (api, args) =>
+    api.captureAnsi(optionalNumber(args[0]), optionalNumber(args[1]), optionalBoolean(args[2])),
+};
+
+/**
+ * Safely dispatches an allowlisted RPC call against `window.__GLYPHART__`.
+ */
+export function executeAllowlistedAction(
+  api: GlyphArtPublicApi,
+  method: string,
+  args: unknown[]
+): ActionResult {
+  if (!ALLOWED_METHOD_SET.has(method)) {
+    return { ok: false, error: `Method "${method}" is not allowed.` };
+  }
+  if (!Array.isArray(args)) {
+    return { ok: false, error: 'Action args must be an array.' };
+  }
+
+  try {
+    return { ok: true, result: ACTION_HANDLERS[method as GlyphArtRpcMethod](api, args) };
+  } catch (err) {
+    log.warn('Copilot/relay API call failed', method, err);
+    return {
+      ok: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
