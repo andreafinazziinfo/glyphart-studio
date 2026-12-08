@@ -269,6 +269,23 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
+## H. Prova della lingua inglese / italiana (TD-014 chiuso, residui TD-039)
+
+- [ ] Cambio lingua provato sul PC (Chrome o Edge) e sul telefono Samsung
+- [ ] Testi inglesi riletti
+
+**Perche**: i test automatici verificano che ogni testo abbia la traduzione e che il cambio lingua funzioni, non che l'inglese suoni naturale ne che i testi lunghi stiano nei pulsanti su un telefono vero.
+
+**Come**:
+1. Apri lo Studio (locale o GitHub Pages). Con il browser in italiano l'interfaccia e in italiano. Nella barra superiore, a destra accanto a "Esporta", scegli **English** nel selettore lingua: testata, pannelli e finestre passano in inglese senza ricaricare; ricarica la pagina: resta in inglese.
+2. Sul telefono: menu **...** (Altre azioni), voce "Switch to Italian (Italiano)" / "Passa all'inglese (English)". Controlla che nessun pulsante della testata o di Paint sia tagliato o vada a capo male.
+3. Con NVDA (voce G) in inglese: la voce deve passare all'inglese (segno che `<html lang="en">` e applicato).
+4. Rileggi l'inglese delle finestre principali (Export Center, Galleria, Libreria asset, Template, AI Copilot, Paint). Le correzioni si fanno solo in `src/i18n/messages/en.ts` (e `data.en.ts` per le descrizioni di template e asset).
+
+**Verifica**: annota OK / non OK per i punti 1-4; per una traduzione sbagliata apri una issue "i18n: <chiave o testo>".
+
+---
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"

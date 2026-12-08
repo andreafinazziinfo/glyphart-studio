@@ -17,7 +17,7 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
       <label htmlFor={id} className="sr-only">
         {t('lang.label')}
       </label>
-      <Languages className="w-3.5 h-3.5 text-white/60" aria-hidden="true" />
+      <Languages className="w-3.5 h-3.5 text-white/60 hidden 2xl:block" aria-hidden="true" />
       <select
         id={id}
         data-testid="language-switcher"
@@ -28,10 +28,11 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
           if (!isUiLocale(next)) return;
           setLocale(next).catch((err: unknown) => logger.scope('i18n').error('Locale switch failed', err));
         }}
-        className="bg-white/[0.04] border border-white/10 rounded-lg text-[11px] font-mono text-white/80 px-1.5 py-1 hover:text-white"
+        className="bg-white/[0.04] border border-white/10 rounded-lg text-[11px] font-mono text-white/80 px-1 py-1 hover:text-white"
       >
         {SUPPORTED_LOCALES.map((l) => (
-          <option key={l} value={l} lang={l} className="bg-[#05060a]">
+          // Compact code in the header; the native name is the option's accessible label and tooltip.
+          <option key={l} value={l} lang={l} label={l.toUpperCase()} title={LOCALE_NATIVE_NAMES[l]} aria-label={LOCALE_NATIVE_NAMES[l]} className="bg-[#05060a]">
             {LOCALE_NATIVE_NAMES[l]}
           </option>
         ))}

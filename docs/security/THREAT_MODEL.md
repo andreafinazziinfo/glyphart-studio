@@ -82,6 +82,19 @@ New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata
 
 Residual: IndexedDB is not encrypted and is readable by anything running in the Studio origin; the browser may evict it under storage pressure (no `navigator.storage.persist()` request yet, see TD-038).
 
+#### 3.4.2 UI language (i18n, ADR-014)
+
+New inputs: the `glyphart_locale` key in `localStorage`, `navigator.languages`, and the interpolation parameters of translated messages (file names, project and work names, template names, error details).
+
+| Threat | Mitigation |
+|---|---|
+| Tampered `glyphart_locale` value selects an unexpected module or path | The stored value is accepted only if it is one of the supported locales (`isUiLocale`); catalogues are loaded from a fixed `{ it, en }` map of static `import()`s bundled at build time, never from a computed URL. An invalid value is ignored (browser detection applies) |
+| Markup injection through interpolated parameters (`{name}` = file or project name) | `t()` returns plain strings that React renders as text nodes; no message is inserted with `dangerouslySetInnerHTML` or `innerHTML` (the PWA update toast uses `textContent`). Placeholders are replaced only by `\{(\w+)\}` lookups in a parameter object, not evaluated |
+| A missing translation hides an error or a warning | Keys are type-checked (a key missing in either catalogue fails `tsc`); at runtime a missing catalogue falls back to the other loaded one, then to the key, so a message is never empty |
+| Catalogue download fails (offline, blocked chunk) | `initI18n` tries the other language, then renders anyway; the PWA precaches both chunks. CSP is unchanged (`script-src 'self'`) |
+
+Residual: none specific; `localStorage` is readable by anything in the Studio origin (it holds only the language code).
+
 ### 3.5 Exporters
 
 | Threat | Mitigation |

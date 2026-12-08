@@ -1,6 +1,6 @@
 # User Manual — GlyphArt Studio v6.0
 
-> English edition. The Italian original is [USER_MANUAL.md](./USER_MANUAL.md). New here? Start with [Getting Started](./GETTING_STARTED.md). The application UI is in Italian; control names are given in English with the Italian label in quotes where it helps.
+> English edition. The Italian original is [USER_MANUAL.md](./USER_MANUAL.md). New here? Start with [Getting Started](./GETTING_STARTED.md). The application UI is available in English and Italian (see [Interface language](#interface-language-english--italian)); some control names are still quoted with their Italian label.
 
 GlyphArt Studio is a **100% client-side**, GPU-accelerated studio (**WebGL2 HDR**, automatic WebGL1 fallback) for **ASCII HD 64, Halftone, Pixel, Atkinson and Braille** animations: 3D sculptures and models, a visual node graph, frame-by-frame ASCII painting, live GLSL shaders, an independent-track timeline with Bézier curves, crash-proof autosave, an optional **AI Copilot & Live MCP relay**, and broadcast exports with **offline-baked audio FFT**.
 
@@ -52,6 +52,16 @@ Drop a file anywhere on the window and the Studio picks the right action:
 ### Command Palette (`Cmd/Ctrl + K`)
 
 Works everywhere, including Paint Pro and GLSL Lab. Fuzzy-search and run any action: workspace switch, Asset Library, Templates, Export Center, save, render styles, scenes, Zen mode.
+
+### Interface language (English / Italian)
+
+The interface is available in **English** and **Italian**. On first launch the language follows the browser (Italian browsers get Italian, every other browser English). To change it:
+
+- use the **Language** selector in the top bar (letters icon, right side next to Export);
+- on narrow screens open the **More actions** menu (`…`) and choose **Switch to Italian (Italiano)**;
+- or open the **Command Palette** and search for `language` / `lingua`.
+
+The choice is saved in the browser and remembered on the next visits; it also sets the document language for screen readers and the number and date format. `.glyph` projects, exports and the automation API do not depend on the language. The offline Copilot understands Italian and English commands in either language. Names already saved (Paint layers, gallery works) keep the language they were created in.
 
 ### AI Copilot and Live MCP relay
 

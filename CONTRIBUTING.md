@@ -71,6 +71,20 @@ npx gitnexus detect-changes            # before opening the PR
 
 Attach both outputs to the PR. GitNexus is licensed PolyForm Noncommercial: use it for personal and open-source work only.
 
+## UI text and translations
+
+The UI ships in English and Italian ([ADR-014](./docs/adr/ADR-014-interfaccia-multilingua-catalogo-tipizzato.md)). Never write user-visible text directly in JSX, toasts, `aria-label`/`title`/`placeholder` or user-facing error messages:
+
+1. Add the key to `src/i18n/messages/it.ts` (the reference catalogue; keys are flat with an area prefix, e.g. `export.title`) and the same key to `src/i18n/messages/en.ts`. A key missing in either file fails `npm run typecheck`.
+2. Use it: in components `const { t } = useI18n();` then `t('export.title')`; outside React (handlers building toasts, utility modules) `import { t } from '../i18n/i18n'`, which reads the active language at call time.
+3. Placeholders are `{name}` and are type-checked (`t('app.templateApplied', { name })`). Numbers passed as parameters are formatted with `Intl` (pass a string for ids, ports or years). Plurals are objects `{ one, other }` (optional `zero`) selected by the `count` parameter.
+4. Display texts of the data files (`src/data/`: scene, template, asset descriptions) stay in Italian in the data file; add the English text to `src/i18n/messages/data.en.ts` (`kind.id.field`) and render it with `dataText(...)`.
+5. Technical log messages (`logger`, `console`) stay in English and are not translated. Do not translate automation API / MCP identifiers, file formats or exported file names.
+
+`npm run check:i18n` (also part of `npm test`) flags Italian text left outside the catalogues; mark an intentional exception with an `i18n-ignore` comment on the same line or the line above. Unit tests run in Italian (`src/__tests__/setup/global.ts`); switch with `setLoadedLocale('en')`. Playwright specs run with `locale: 'it-IT'`; English specs use `test.use({ locale: 'en-US' })`.
+
+Adding a language: extend `UiLocale` / `SUPPORTED_LOCALES` in `src/i18n/locale.ts`, add `messages/<code>.ts` typed `Catalogue` (and a `data.<code>.ts` if needed), register its loader in `src/i18n/i18n.ts`, add its native name to `LOCALE_NATIVE_NAMES` in `LanguageSwitcher.tsx`. Right-to-left languages already get `dir="rtl"` from `locale.ts`.
+
 ## Shader guidelines
 
 - Keep all fragment shaders **WebGL1 (`GLSL ES 1.00`) compatible**.

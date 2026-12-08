@@ -157,7 +157,7 @@ export function StudioHeader({
               }`}
             >
               {m.icon}
-              <span className="sr-only min-[700px]:not-sr-only min-[900px]:sr-only min-[1280px]:not-sr-only">{m.label}</span>
+              <span className="sr-only min-[700px]:not-sr-only min-[900px]:sr-only min-[1440px]:not-sr-only">{m.label}</span>
             </button>
           ))}
         </nav>
@@ -171,7 +171,7 @@ export function StudioHeader({
           title={t('header.templatesTitle')}
         >
           <LayoutGrid className="w-3.5 h-3.5 text-purple-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">{t('header.templatesShort')}</span>
+          <span className="sr-only min-[1920px]:not-sr-only">{t('header.templatesShort')}</span>
         </button>
 
         {/* Local gallery of saved works with remix */}
@@ -184,7 +184,7 @@ export function StudioHeader({
           title={t('header.galleryTitle')}
         >
           <Images className="w-3.5 h-3.5 text-fuchsia-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">{t('header.gallery')}</span>
+          <span className="sr-only min-[1920px]:not-sr-only">{t('header.gallery')}</span>
         </button>
 
         {/* 3D Sculptures, SVG->3D & CC0 Asset Library Button */}
@@ -196,7 +196,7 @@ export function StudioHeader({
           title={t('header.assetsTitle')}
         >
           <Boxes className="w-3.5 h-3.5 text-sky-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">{t('header.assetsShort')}</span>
+          <span className="sr-only min-[1920px]:not-sr-only">{t('header.assetsShort')}</span>
         </button>
 
         {/* Optional AI Copilot & Live MCP Relay Drawer Button */}
@@ -214,7 +214,7 @@ export function StudioHeader({
           title={t('header.copilotTitle')}
         >
           <Sparkles className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
-          <span className="sr-only 2xl:not-sr-only">AI Copilot</span>
+          <span className="sr-only min-[1920px]:not-sr-only">AI Copilot</span>
         </button>
 
         {/* Command Palette Button (Cmd+K) */}
@@ -266,7 +266,7 @@ export function StudioHeader({
           {playing ? <Pause className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" /> : <Play className="w-3.5 h-3.5 text-sky-400" aria-hidden="true" />}
         </button>
 
-        <div role="group" aria-label={t('header.aspect')} className="hidden 2xl:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
+        <div role="group" aria-label={t('header.aspect')} className="hidden min-[1600px]:flex items-center p-0.5 rounded-lg bg-white/[0.04] border border-white/10 font-mono text-[10px]">
           {(['full', '16:9', '1:1', '9:16'] as AspectRatioId[]).map((ratio) => (
             <button
               key={ratio}
@@ -364,7 +364,7 @@ export function StudioHeader({
           <span className="sr-only min-[700px]:not-sr-only">{t('header.export')}</span>
         </button>
 
-        <LanguageSwitcher className="hidden min-[900px]:flex" />
+        <LanguageSwitcher className="hidden min-[1100px]:flex" />
 
         <HeaderOverflowMenu
           triggerId="hdr-menu"

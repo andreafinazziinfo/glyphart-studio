@@ -384,7 +384,7 @@ Everything public-facing is in English; owner/governance documents (handover, te
 | Resource | Audience | Description |
 | :--- | :--- | :--- |
 | **[Getting Started](./docs/GETTING_STARTED.md)** | New users | Open the studio, make a first animation, export it, install it as an offline app |
-| **[User Manual (English)](./docs/USER_MANUAL.en.md)** · [(Italiano)](./docs/USER_MANUAL.md) | Humans & Creators | Complete guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts. The app UI itself is in Italian (see [Getting Started](./docs/GETTING_STARTED.md#interface-language)) |
+| **[User Manual (English)](./docs/USER_MANUAL.en.md)** · [(Italiano)](./docs/USER_MANUAL.md) | Humans & Creators | Complete guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts. The app UI is in English and Italian (see [Getting Started](./docs/GETTING_STARTED.md#interface-language)) |
 | **[Architecture Overview](./docs/ARCHITECTURE.md)** | Contributors | Render pipeline, state slices, lazy chunks, project format, security model |
 | **[Automation API Reference](./docs/AUTOMATION_API.md)** | Integrators | `window.__GLYPHART__`, `postMessage` RPC, MCP tools, live relay, CLI renderer |
 | **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
@@ -459,6 +459,10 @@ npm run test:e2e
 | `Ctrl/Cmd + Enter` | GLSL Lab: compile now |
 
 Single-letter shortcuts are suspended while typing in a text field, inside dialogs/menus, and (except `Cmd/Ctrl + K/S/E`) in Paint Pro and GLSL Lab. The full list is in the [User Manual](./docs/USER_MANUAL.en.md#9-keyboard-shortcuts--quick-troubleshooting).
+
+### Languages
+
+The interface is available in **English** and **Italian**. The language is picked from the browser (`it*` browsers get Italian, every other browser English) and can be changed from the language selector in the header, the "More actions" menu on narrow screens, or the command palette ("Language"). The choice is saved in the browser (`localStorage`) and sets `<html lang>`. Numbers and dates follow the selected language. Projects, exports and the automation API are language-independent. Adding a language: see [CONTRIBUTING.md](./CONTRIBUTING.md#ui-text-and-translations) and [ADR-014](./docs/adr/ADR-014-interfaccia-multilingua-catalogo-tipizzato.md).
 
 ---
 

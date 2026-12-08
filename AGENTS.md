@@ -53,7 +53,7 @@ Allega l'output di `impact` e `detect-changes` alla PR. `.gitnexus/` e in `.giti
 
 ## Regole del repo
 
-- Lingua: documentazione per l'owner in **italiano**; commenti nel codice, nomi di commit e messaggi di errore tecnici in **inglese**. La UI e in italiano (vedi ledger TD-014).
+- Lingua: documentazione per l'owner in **italiano**; commenti nel codice, nomi di commit e messaggi di errore tecnici in **inglese**. La UI e in inglese e italiano (ADR-014): ogni testo visibile va in `src/i18n/messages/{it,en}.ts` e si usa con `t()` / `useI18n()`, mai scritto nel JSX (`npm run check:i18n`).
 - Shader: GLSL ES 1.00 (WebGL1-safe), niente `pow` con base non positiva, atlanti POT. Dettagli in [CONTRIBUTING.md](./CONTRIBUTING.md).
 - Nuove dipendenze: verifica licenza (il progetto e MIT; mediabunny e MPL-2.0, vedi ADR-003) e CVE, poi ADR se pesa sul bundle. Budget: chunk principale < 750 kB (CI).
 - GitHub Actions: sempre pinnate a SHA completo con commento `# vX.Y.Z`.
