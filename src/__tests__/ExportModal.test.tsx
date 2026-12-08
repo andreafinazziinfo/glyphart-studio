@@ -72,6 +72,57 @@ describe('ExportModal', () => {
     expect(props.onExportGif).toHaveBeenLastCalledWith(8, 24, expect.any(Function), expect.any(AbortSignal));
   });
 
+  it('Sfondo trasparente: PNG/SVG/GIF/ZIP get { transparent: true }, MP4 is disabled with an explanation', async () => {
+    vi.stubGlobal('VideoEncoder', undefined);
+    const { props, user } = setup();
+    const toggle = screen.getByRole('checkbox', { name: 'Sfondo trasparente' });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+
+    const mp4 = screen.getByRole('button', { name: /^MP4 H\.264/ });
+    expect(mp4).toBeDisabled();
+    expect(mp4.getAttribute('title')).toMatch(/non ha un canale alpha/);
+
+    await user.click(screen.getByRole('button', { name: 'Scarica PNG' }));
+    expect(props.onDownloadPng).toHaveBeenCalledWith({ transparent: true });
+    await user.click(screen.getByRole('button', { name: 'Scarica SVG' }));
+    expect(props.onDownloadSvg).toHaveBeenCalledWith({ transparent: true });
+    await user.click(screen.getByRole('button', { name: /^GIF .*alpha 1 bit/ }));
+    expect(props.onExportGif).toHaveBeenCalledWith(4, 24, expect.any(Function), expect.any(AbortSignal), { transparent: true });
+    await user.click(screen.getByRole('button', { name: /PNG Seq/ }));
+    expect(props.onExportPngZip).toHaveBeenCalledWith(4, 30, expect.any(Function), expect.any(AbortSignal), { transparent: true });
+    expect(props.onExportMp4).not.toHaveBeenCalled();
+
+    // Off again: back to the exact opaque calls.
+    await user.click(toggle);
+    expect(screen.getByRole('button', { name: /^MP4 H\.264/ })).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Scarica PNG' }));
+    expect(props.onDownloadPng).toHaveBeenLastCalledWith();
+    vi.unstubAllGlobals();
+  });
+
+  it('WebM con alpha: shown only with transparency, enabled when the browser can encode VP9/VP8 alpha', async () => {
+    vi.stubGlobal('VideoEncoder', { isConfigSupported: vi.fn(async () => ({ supported: true })) });
+    const onExportWebmAlpha = vi.fn(async () => {});
+    const { user } = setup({ onExportWebmAlpha });
+    expect(screen.queryByRole('button', { name: /WebM con alpha/ })).toBeNull();
+    await user.click(screen.getByRole('checkbox', { name: 'Sfondo trasparente' }));
+    const btn = await screen.findByRole('button', { name: /^WebM con alpha \(4s/ });
+    expect(btn).toBeEnabled();
+    await user.click(btn);
+    expect(onExportWebmAlpha).toHaveBeenCalledWith(4, 30, expect.any(Function), expect.any(AbortSignal));
+    vi.unstubAllGlobals();
+  });
+
+  it('WebM con alpha is disabled with a visible reason when unsupported', async () => {
+    vi.stubGlobal('VideoEncoder', undefined);
+    const { user } = setup({ onExportWebmAlpha: vi.fn(async () => {}) });
+    await user.click(screen.getByRole('checkbox', { name: 'Sfondo trasparente' }));
+    await waitFor(() => expect(screen.getByText(/WebM con alpha non disponibile/)).toBeInTheDocument());
+    expect(screen.getByRole('button', { name: /^WebM con alpha/ })).toBeDisabled();
+    vi.unstubAllGlobals();
+  });
+
   it('busy state: shows progress, hides export buttons, blocks close, Annulla aborts', async () => {
     let resolveExport!: () => void;
     let captured: { signal: AbortSignal; onProgress: (n: number) => void } | null = null;

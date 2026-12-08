@@ -27,6 +27,16 @@ export interface AsciiCaptureInput {
   /** Normalised palette colours c0..c3. */
   palette: readonly [Rgb, Rgb, Rgb, Rgb];
   config: StudioConfig;
+  /**
+   * Transparent export (ADR-011): no page background on the <svg>. Per-cell ANSI background
+   * rects stay (they are part of the artwork when `ansiBg` is on). Default false: unchanged output.
+   */
+  transparent?: boolean;
+}
+
+/** `style="background:..."` attribute of the root <svg>, omitted for transparent exports. */
+function svgBackgroundAttr(input: AsciiCaptureInput, background: string): string {
+  return input.transparent ? '' : ` style="background:${background}"`;
 }
 
 const BAYER4 = [
@@ -175,9 +185,16 @@ function buildSvgGlow(config: StudioConfig): SvgGlow {
 }
 
 /** Black-background SVG with an optional crisp background-rect group and a glowing dot group. */
-function wrapDotSvg(svgW: number, svgH: number, glow: SvgGlow, bgRects: string[], dots: string[]): string {
+function wrapDotSvg(
+  input: AsciiCaptureInput,
+  svgW: number,
+  svgH: number,
+  glow: SvgGlow,
+  bgRects: string[],
+  dots: string[]
+): string {
   const parts = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}"${svgBackgroundAttr(input, '#000')}>`,
   ];
   if (glow.defs) parts.push(glow.defs);
   if (bgRects.length > 0) parts.push(`<g shape-rendering="crispEdges">${bgRects.join('')}</g>`);
@@ -224,7 +241,7 @@ function buildHalftoneSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
     }
   }
 
-  return wrapDotSvg(sqCols * cellDim, sqRows * cellDim, glow, bgRects, dots);
+  return wrapDotSvg(input, sqCols * cellDim, sqRows * cellDim, glow, bgRects, dots);
 }
 
 // ---------------------------------------------------------------------------
@@ -299,7 +316,7 @@ function buildTileSvg(input: AsciiCaptureInput, glow: SvgGlow, isAtkinson: boole
     }
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:${bgStyle}">${glow.defs}<g shape-rendering="crispEdges"${glow.attr}>${rects.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}"${svgBackgroundAttr(input, bgStyle)}>${glow.defs}<g shape-rendering="crispEdges"${glow.attr}>${rects.join('')}</g></svg>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -384,7 +401,7 @@ function buildBrailleSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
     }
   }
 
-  return wrapDotSvg(cols * BRAILLE_CHAR_W, rows * BRAILLE_CHAR_H, glow, bgRects, dots);
+  return wrapDotSvg(input, cols * BRAILLE_CHAR_W, rows * BRAILLE_CHAR_H, glow, bgRects, dots);
 }
 
 // ---------------------------------------------------------------------------
@@ -603,7 +620,7 @@ function buildAsciiSvg(input: AsciiCaptureInput, glow: SvgGlow): string {
   }
 
   const parts: string[] = [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}" style="background:#000">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${svgW} ${svgH}" width="${svgW}" height="${svgH}"${svgBackgroundAttr(input, '#000')}>`,
     `<style>text{font-family:${svgFontFamily};font-size:13px;font-weight:700;}</style>`,
   ];
   if (glow.defs) {

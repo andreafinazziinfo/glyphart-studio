@@ -75,8 +75,9 @@ import {
   exportPngSequenceZip,
   frameToAnsi24Bit,
 } from './utils/ansiAndZipExporter';
-import { exportAnimatedGif, exportOfflineMp4 } from './utils/broadcastExporter';
+import { exportAnimatedGif, exportOfflineMp4, exportOfflineWebmAlpha } from './utils/broadcastExporter';
 import { ENCODER_LOAD_ERROR_IT } from './utils/exportCodecs';
+import type { ExportFrameOptions } from './utils/transparentExport';
 import { logger } from './utils/logger';
 import { runAsync } from './utils/asyncHandler';
 import { sanitizeStudioConfigPatch, stripShaderActivation, LIMITS } from './utils/configValidation';
@@ -982,7 +983,11 @@ export default function App() {
 
   // Helper: deterministic stepFrame that bakes Multi-Track Timeline AND Offline Audio FFT bands into offline exports!
   const createTimelineBakedStep = useCallback(
-    (engine: AsciiWebGLEngine, offlineAudioFrames?: OfflineAudioBandFrame[] | null) => {
+    (
+      engine: AsciiWebGLEngine,
+      offlineAudioFrames?: OfflineAudioBandFrame[] | null,
+      frameOptions?: ExportFrameOptions
+    ) => {
       const baseCfg = latestConfig();
       const baseOrbit = engine.getOrbit();
       const baseSimTime = engine.getSimTime();
@@ -1009,7 +1014,7 @@ export default function App() {
             offlineAudioFrames[Math.min(frameIdx, offlineAudioFrames.length - 1)];
           engine.setOfflineAudioOverride(bandFrame);
         }
-        engine.renderDeterministicFrame(dt);
+        engine.renderDeterministicFrame(dt, frameOptions);
         elapsed += dt;
         frameIdx += 1;
       };
@@ -1086,25 +1091,34 @@ export default function App() {
   );
 
   const handleExportGif = useCallback(
-    async (durationSec: number, fpsVal: number, onProgress: (p: number) => void, signal: AbortSignal) => {
+    async (
+      durationSec: number,
+      fpsVal: number,
+      onProgress: (p: number) => void,
+      signal: AbortSignal,
+      options?: ExportFrameOptions
+    ) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
       await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
+      const transparent = options?.transparent === true;
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
-      const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
+      const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio, options);
       try {
         const blob = await exportAnimatedGif({
-          canvas,
+          // Transparent (ADR-011): frames come from the engine's straight-alpha export canvas.
+          canvas: transparent ? engine.prepareTransparentExport() : canvas,
           stepFrame,
           durationSec,
           fps: fpsVal,
           width: 640,
+          transparent,
           onProgress,
           signal,
         });
-        downloadBlob(blob, `glyphart_${config.scene}.gif`);
+        downloadBlob(blob, `glyphart_${config.scene}${transparent ? '_alpha' : ''}.gif`);
       } catch (err) {
         toastEncoderLoadError(err);
         throw err;
@@ -1122,31 +1136,63 @@ export default function App() {
       durationSec: number,
       fpsVal: number,
       onProgress: (p: number) => void,
-      signal: AbortSignal
+      signal: AbortSignal,
+      options?: ExportFrameOptions
     ) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
       if (!canvas || !engine) return;
       await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
       engine.stop();
+      const transparent = options?.transparent === true;
       const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
-      const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio);
+      const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio, options);
       try {
         const blob = await exportPngSequenceZip({
-          canvas,
+          canvas: transparent ? engine.prepareTransparentExport() : canvas,
           stepFrame,
           durationSec,
           fps: fpsVal,
           onProgress,
           signal,
         });
-        downloadBlob(blob, `glyphart_${config.scene}_${fpsVal}fps_frames.zip`);
+        downloadBlob(blob, `glyphart_${config.scene}_${fpsVal}fps_${transparent ? 'alpha_' : ''}frames.zip`);
       } finally {
         restore();
         engine.start();
       }
     },
     [config.scene, createTimelineBakedStep, extractOfflineAudioForExport]
+  );
+
+  // WebM VP9/VP8 with alpha (ADR-011): always transparent, video only.
+  const handleExportWebmAlpha = useCallback(
+    async (durationSec: number, fpsVal: number, onProgress: (p: number) => void, signal: AbortSignal) => {
+      const engine = engineRef.current;
+      if (!engine) return;
+      await engine.whenAssetsReady();
+      engine.stop();
+      const offlineAudio = await extractOfflineAudioForExport(durationSec, fpsVal);
+      const { stepFrame, restore } = createTimelineBakedStep(engine, offlineAudio, { transparent: true });
+      try {
+        const blob = await exportOfflineWebmAlpha({
+          canvas: engine.prepareTransparentExport(),
+          stepFrame,
+          durationSec,
+          fps: fpsVal,
+          onProgress,
+          signal,
+        });
+        downloadBlob(blob, `glyphart_${config.scene}_${fpsVal}fps_alpha.webm`);
+      } catch (err) {
+        toastEncoderLoadError(err);
+        throw err;
+      } finally {
+        restore();
+        engine.start();
+      }
+    },
+    [config.scene, createTimelineBakedStep, extractOfflineAudioForExport, toastEncoderLoadError]
   );
 
   // ANSI 24-Bit TrueColor (.ans) & Non-Blocking Async Executable Terminal Animation (.sh)
@@ -1739,13 +1785,13 @@ export default function App() {
       },
       exportGlyphProject: () => buildCurrentGlyphProject(),
       // Captures wait for the on-demand 3D chunk (ADR-007), so they return a Promise.
-      capturePng: async () => {
+      capturePng: async (options) => {
         await engineRef.current?.whenAssetsReady();
-        return engineRef.current?.capturePNG() ?? null;
+        return engineRef.current?.capturePNG(options) ?? null;
       },
-      captureSvg: async () => {
+      captureSvg: async (options) => {
         await engineRef.current?.whenAssetsReady();
-        return engineRef.current?.captureAsciiFrame('svg') ?? null;
+        return engineRef.current?.captureAsciiFrame('svg', options) ?? null;
       },
       captureTxt: async () => {
         await engineRef.current?.whenAssetsReady();
@@ -2197,22 +2243,22 @@ export default function App() {
         onImportJson={handleLoadGlyphRaw}
         onSaveGlyphProject={handleSaveGlyphProject}
         onLoadGlyphFile={handleLoadGlyphFile}
-        onDownloadPng={() =>
+        onDownloadPng={(options) =>
           runFrameExport(async () => {
             await engineRef.current?.whenAssetsReady();
-            const dataUrl = engineRef.current?.capturePNG();
+            const dataUrl = engineRef.current?.capturePNG(options);
             if (!dataUrl) return;
             const a = document.createElement('a');
             a.href = dataUrl;
-            a.download = `glyphart_${config.scene}.png`;
+            a.download = `glyphart_${config.scene}${options?.transparent ? '_alpha' : ''}.png`;
             a.click();
           })
         }
-        onDownloadSvg={() =>
+        onDownloadSvg={(options) =>
           runFrameExport(async () => {
             await engineRef.current?.whenAssetsReady();
-            const svg = engineRef.current?.captureAsciiFrame('svg');
-            if (svg) downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `glyphart_${config.scene}.svg`);
+            const svg = engineRef.current?.captureAsciiFrame('svg', options);
+            if (svg) downloadBlob(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `glyphart_${config.scene}${options?.transparent ? '_alpha' : ''}.svg`);
           })
         }
         onDownloadTxt={() =>
@@ -2225,6 +2271,7 @@ export default function App() {
         onExportMp4={handleExportMp4}
         onExportGif={handleExportGif}
         onExportPngZip={handleExportPngZip}
+        onExportWebmAlpha={handleExportWebmAlpha}
         onDownloadAnsiFrame={handleDownloadAnsiFrame}
         onDownloadAnsiScript={handleDownloadAnsiScript}
         recording={recording}

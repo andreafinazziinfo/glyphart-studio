@@ -20,6 +20,7 @@ import {
   normalizeRamp64,
 } from './glyphAtlas';
 import {
+  ASCII_POST_ALPHA_FRAG,
   ASCII_POST_FRAG,
   BLOOM_BLUR_FRAG,
   buildCustomGlslFragmentShader,
@@ -37,6 +38,8 @@ import {
   buildAsciiFrameSvg,
   buildAsciiFrameText,
 } from './asciiFrameCapture';
+import { premultipliedBottomUpToStraight } from './alphaReadback';
+import type { ExportFrameOptions } from '../utils/transparentExport';
 
 const log = logger.scope('engine');
 
@@ -137,6 +140,12 @@ export class AsciiWebGLEngine {
   private bloomProg: WebGLProgram | null = null;
   private asciiProg: WebGLProgram | null = null;
   private customShaderProg: WebGLProgram | null = null;
+  // Transparent-background export pass (ADR-011): created lazily on the first transparent export,
+  // never touched by the live loop or by opaque exports.
+  private asciiAlphaProg: WebGLProgram | null = null;
+  private alphaFBO: FBO | null = null;
+  private alphaCanvas: HTMLCanvasElement | null = null;
+  private alphaPassActive = false;
   private compiledCustomCode = '';
   private compiledCustomSource = '';
   private customUniformDefaults: Record<string, number> = {};
@@ -268,6 +277,8 @@ export class AsciiWebGLEngine {
     this.bloomProg = null;
     this.asciiProg = null;
     this.customShaderProg = null;
+    this.asciiAlphaProg = null;
+    this.alphaFBO = null;
     this.compiledCustomCode = '';
     this.compiledCustomSource = '';
     this.sceneFBO = null;
@@ -1134,10 +1145,111 @@ export class AsciiWebGLEngine {
 
   /**
    * Deterministic offline frame render for frame-accurate MP4/GIF Broadcast Export.
+   * With `{ transparent: true }` the frame goes to the transparent export canvas
+   * (`prepareTransparentExport`) instead of the visible canvas (ADR-011).
    */
-  public renderDeterministicFrame(dt: number) {
+  public renderDeterministicFrame(dt: number, options?: ExportFrameOptions) {
+    if (options?.transparent) {
+      this.renderTransparentFrame(dt);
+      this.markDirty();
+      return;
+    }
     this.renderStep(dt, performance.now(), false);
     this.markDirty();
+  }
+
+  /**
+   * Readies the transparent export pass (ADR-011) and returns the 2D canvas every transparent
+   * frame is copied to, sized like the WebGL canvas. Exporters read frames from it.
+   * Throws when the GPU cannot provide the RGBA8 target or the shader does not compile.
+   */
+  public prepareTransparentExport(): HTMLCanvasElement {
+    const gl = this.gl;
+    if (this.contextLost || !gl) {
+      throw new Error('Transparent export unavailable: no WebGL context.');
+    }
+    if (!this.asciiAlphaProg) {
+      this.asciiAlphaProg = this.createProgram(VERT_SHADER, ASCII_POST_ALPHA_FRAG);
+      if (!this.asciiAlphaProg) {
+        throw new Error('Transparent export unavailable: master shader failed to compile.');
+      }
+    }
+    const width = this.canvas.width;
+    const height = this.canvas.height;
+    if (!this.alphaFBO || this.alphaFBO.width !== width || this.alphaFBO.height !== height) {
+      this.destroyFBO(this.alphaFBO);
+      this.alphaFBO = this.createByteFBO(width, height);
+      if (!this.alphaFBO) {
+        throw new Error('Transparent export unavailable: RGBA8 render target not supported.');
+      }
+    }
+    if (!this.alphaCanvas) {
+      this.alphaCanvas = document.createElement('canvas');
+    }
+    if (this.alphaCanvas.width !== width) this.alphaCanvas.width = width;
+    if (this.alphaCanvas.height !== height) this.alphaCanvas.height = height;
+    return this.alphaCanvas;
+  }
+
+  /**
+   * One frame through the normal pipeline with the master pass redirected to the RGBA8 alpha
+   * target, then read back (premultiplied, bottom-up) into the straight-alpha 2D canvas.
+   */
+  private renderTransparentFrame(dt: number): HTMLCanvasElement {
+    const target = this.prepareTransparentExport();
+    const frameBefore = this.frameIndex;
+    this.alphaPassActive = true;
+    try {
+      this.renderStep(dt, performance.now(), false);
+    } finally {
+      this.alphaPassActive = false;
+    }
+    if (this.frameIndex !== frameBefore) {
+      this.copyAlphaTargetTo(target);
+    }
+    return target;
+  }
+
+  private copyAlphaTargetTo(target: HTMLCanvasElement): void {
+    const gl = this.gl!;
+    const fbo = this.alphaFBO!;
+    const { width, height } = fbo;
+    const pixels = new Uint8Array(width * height * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.framebuffer);
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const ctx = target.getContext('2d');
+    if (!ctx) {
+      throw new Error('Transparent export unavailable: no 2D canvas context.');
+    }
+    const image = ctx.createImageData(width, height);
+    premultipliedBottomUpToStraight(pixels, width, height, image.data);
+    ctx.putImageData(image, 0, 0);
+  }
+
+  /** Plain RGBA8 render target (never float): the transparent pass reads it back as bytes. */
+  private createByteFBO(width: number, height: number): FBO | null {
+    const gl = this.gl;
+    if (!gl) return null;
+    const tex = this.createTexture();
+    const fb = gl.createFramebuffer();
+    if (!tex || !fb) {
+      if (tex) gl.deleteTexture(tex);
+      if (fb) gl.deleteFramebuffer(fb);
+      return null;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const complete = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!complete) {
+      gl.deleteFramebuffer(fb);
+      gl.deleteTexture(tex);
+      return null;
+    }
+    return { framebuffer: fb, texture: tex, width, height, isFloat: false };
   }
 
   public dispose() {
@@ -1175,6 +1287,9 @@ export class AsciiWebGLEngine {
     if (this.bloomProg) this.gl.deleteProgram(this.bloomProg);
     if (this.asciiProg) this.gl.deleteProgram(this.asciiProg);
     if (this.customShaderProg) this.gl.deleteProgram(this.customShaderProg);
+    if (this.asciiAlphaProg) this.gl.deleteProgram(this.asciiAlphaProg);
+    this.destroyFBO(this.alphaFBO);
+    this.alphaFBO = null;
     if (this.quadBuf) this.gl.deleteBuffer(this.quadBuf);
     this.threeTex = null;
   }
@@ -1746,9 +1861,11 @@ export class AsciiWebGLEngine {
    */
   private renderMasterPass(sceneTex: WebGLTexture, bloomTex: WebGLTexture, effectiveTime: number): void {
     const gl = this.gl!;
-    const prog = this.asciiProg!;
+    // Transparent export (ADR-011): same uniforms, alpha program, RGBA8 target. Live/opaque: unchanged.
+    const alphaTarget = this.alphaPassActive ? this.alphaFBO : null;
+    const prog = alphaTarget ? this.asciiAlphaProg! : this.asciiProg!;
     const fx = this.frameFx;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, alphaTarget ? alphaTarget.framebuffer : null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.useProgram(prog);
     this.bindQuad(prog);
@@ -1855,7 +1972,10 @@ export class AsciiWebGLEngine {
     }
   }
 
-  public capturePNG(): string {
+  public capturePNG(options?: ExportFrameOptions): string {
+    if (options?.transparent) {
+      return this.renderTransparentFrame(0).toDataURL('image/png');
+    }
     this.renderStep(0);
     return this.canvas.toDataURL('image/png');
   }
@@ -1981,7 +2101,7 @@ export class AsciiWebGLEngine {
     return { pixels, width, height };
   }
 
-  public captureAsciiFrame(format: 'txt' | 'svg'): string {
+  public captureAsciiFrame(format: 'txt' | 'svg', options?: ExportFrameOptions): string {
     const readback = this.readCompositedScenePixels();
     if (!readback) return '';
     const { pixels, width, height } = readback;
@@ -2009,6 +2129,7 @@ export class AsciiWebGLEngine {
       ramp,
       palette: [c0, c1, c2, c3],
       config: this.config,
+      ...(options?.transparent ? { transparent: true } : {}),
     };
     return format === 'txt' ? buildAsciiFrameText(input) : buildAsciiFrameSvg(input);
   }

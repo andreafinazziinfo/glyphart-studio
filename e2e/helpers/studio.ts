@@ -23,7 +23,8 @@ export interface StudioApi {
   selectSculpture(id: string): boolean;
   loadGlyphProject(raw: string): { ok: boolean; error?: string };
   exportGlyphProject(): Record<string, unknown>;
-  capturePng(): Promise<string | null> | string | null;
+  capturePng(options?: { transparent?: boolean }): Promise<string | null> | string | null;
+  captureSvg(options?: { transparent?: boolean }): Promise<string | null> | string | null;
   captureTxt(): Promise<string | null> | string | null;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): Promise<string | null> | string | null;
 }

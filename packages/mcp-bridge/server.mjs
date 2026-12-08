@@ -1755,7 +1755,7 @@ function handleGetAiAutomationGuide(args = {}) {
 
   const browserApi = {
     globalObject: 'window.__GLYPHART__',
-    version: '5.5.0',
+    version: '5.6.0',
     methods: [
       { name: 'listCapabilities()', returns: 'Scenes (9), renderStyles (5), blendModes (5), sculptures (16), svgIcons (16), onlineModels (12), templates (60), methods' },
       { name: 'getState()', returns: '{ workspace, config, sceneObjects, keyframes, timelineDuration, gpuTelemetry }' },
@@ -1771,8 +1771,8 @@ function handleGetAiAutomationGuide(args = {}) {
       { name: 'setKeyframes(keyframes, duration?)', description: 'Sets multi-track timeline keyframes and duration' },
       { name: 'loadGlyphProject(rawJson)', returns: '{ ok, error? } — imports a .glyph v5.0 or legacy JSON project' },
       { name: 'exportGlyphProject()', returns: 'GlyphProjectFile — exports current full project state' },
-      { name: 'capturePng()', returns: 'string | null — PNG data URL snapshot of current viewport' },
-      { name: 'captureSvg()', returns: 'string | null — crisp vector SVG export of current ASCII frame' },
+      { name: 'capturePng(options?)', returns: 'string | null — PNG data URL snapshot of current viewport; { transparent: true } gives an alpha background (API 5.6.0)' },
+      { name: 'captureSvg(options?)', returns: 'string | null — crisp vector SVG export of current ASCII frame; { transparent: true } omits the page background (API 5.6.0)' },
       { name: 'captureTxt()', returns: 'string | null — plain ASCII text frame' },
       { name: 'captureAnsi(cols?, rows?, includeBg?)', returns: 'string | null — 24-bit TrueColor ANSI terminal string' },
     ],
