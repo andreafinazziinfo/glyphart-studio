@@ -1313,7 +1313,7 @@ export const GlslLabEditor: React.FC<GlslLabEditorProps> = ({
               Tab = 2 spazi · Ctrl+Enter compila
             </span>
           </div>
-          <pre className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
+          <pre tabIndex={0} aria-label="Messaggio di errore del compilatore" className="font-mono text-[11px] leading-snug text-rose-200/95 whitespace-pre-wrap break-words max-h-24 overflow-y-auto studio-scroll">
             {compileError.error}
           </pre>
         </div>

@@ -38,9 +38,9 @@ describe('RightInspector', () => {
   it('renders four tabs and switches between them', async () => {
     const { user } = setup();
     for (const name of ['Scena', 'Stile', 'Colori', 'VFX']) {
-      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name })).toBeInTheDocument();
     }
-    await user.click(screen.getByRole('button', { name: 'Colori' }));
+    await user.click(screen.getByRole('tab', { name: 'Colori' }));
     expect(screen.getByText('Palette Curate')).toBeInTheDocument();
   });
 
@@ -54,7 +54,7 @@ describe('RightInspector', () => {
 
   it('colors tab: picking a palette sets paletteId, colors and palette mode atomically', async () => {
     const { props, user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Colori' }));
+    await user.click(screen.getByRole('tab', { name: 'Colori' }));
     const p = PALETTE_PRESETS[1];
     await user.click(screen.getByText(p.name));
     expect(props.onChange).toHaveBeenCalledWith({
@@ -66,7 +66,7 @@ describe('RightInspector', () => {
 
   it('scene tab: slider change emits only the touched field; double click on label resets it', async () => {
     const { props, user } = setup({ config: makeConfig({ speed: 1.5 }) });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     const speedLabel = screen.getByText('Velocità Animazione');
     const slider = speedLabel.closest('.group')!.querySelector('input[type="range"]') as HTMLInputElement;
     fireEvent.change(slider, { target: { value: '2' } });
@@ -78,7 +78,7 @@ describe('RightInspector', () => {
 
   it('scene tab: seamless loop toggle reveals loop duration', async () => {
     const { props, user, rerender } = setup();
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     expect(screen.queryByText('Durata Ciclo Loop')).toBeNull();
     await user.click(screen.getByText('Seamless Loop Armonico'));
     expect(props.onChange).toHaveBeenCalledWith({ seamlessLoop: !DEFAULT_CONFIG.seamlessLoop });
@@ -88,7 +88,7 @@ describe('RightInspector', () => {
 
   it('compositor: adding a layer commits a new layer and syncs the legacy overlay', async () => {
     const { props, user } = setup({ config: makeConfig({ layers: [] }) });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     await user.click(screen.getByRole('button', { name: /Aggiungi Layer/ }));
     const patch = (props.onChange as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0];
     expect(patch.layers).toHaveLength(1);
@@ -99,14 +99,14 @@ describe('RightInspector', () => {
   it('compositor: limit of 5 layers disables the add button', async () => {
     const layers = ['a', 'b', 'c', 'd', 'e'].map((id) => layer(id));
     const { user } = setup({ config: makeConfig({ layers }) });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     expect(screen.getByRole('button', { name: /Limite raggiunto/ })).toBeDisabled();
   });
 
   it('compositor: delete / move / solo operate on the right layer and keep the overlay in sync', async () => {
     const layers = [layer('a', { scene: 'ribbons' }), layer('b', { scene: 'topo_waves' })];
     const { props, user } = setup({ config: makeConfig({ layers }) });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     const last = () => (props.onChange as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0];
 
     await user.click(screen.getAllByTitle('Elimina layer')[0]);
@@ -125,7 +125,7 @@ describe('RightInspector', () => {
 
   it('compositor: disabling every layer disables the legacy overlay', async () => {
     const { props, user } = setup({ config: makeConfig({ layers: [layer('a')] }) });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     await user.click(screen.getByTitle('Nascondi layer'));
     const patch = (props.onChange as ReturnType<typeof vi.fn>).mock.calls.at(-1)![0];
     expect(patch.layers[0].enabled).toBe(false);
@@ -135,7 +135,7 @@ describe('RightInspector', () => {
   it('opens the GLSL lab when a handler is provided', async () => {
     const onOpenGlslLab = vi.fn();
     const { user } = setup({ onOpenGlslLab });
-    await user.click(screen.getByRole('button', { name: 'Scena' }));
+    await user.click(screen.getByRole('tab', { name: 'Scena' }));
     await user.click(screen.getByRole('button', { name: /GLSL/ }));
     expect(onOpenGlslLab).toHaveBeenCalled();
   });

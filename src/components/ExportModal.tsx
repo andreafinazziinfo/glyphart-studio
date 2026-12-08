@@ -798,7 +798,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 </div>
               </div>
 
-              <pre className="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">
+              <pre
+                tabIndex={0}
+                aria-label="Codice generato"
+                className="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll"
+              >
                 {activeCode}
               </pre>
 
