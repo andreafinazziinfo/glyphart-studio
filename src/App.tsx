@@ -47,6 +47,7 @@ import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
+import type { PresetState } from './state/presetStore';
 import type { TelemetryState } from './state/telemetryStore';
 import { describeAudioFailure } from './utils/audioFeedback';
 import {
@@ -55,17 +56,11 @@ import {
 } from './hooks/useTimeline';
 import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/project';
 import {
-  LEGACY_PRESETS_STORAGE_KEY,
-  PRESETS_STORAGE_KEY,
-  readWithLegacyFallback,
-} from './utils/storageMigration';
-import {
   AspectRatioId,
   AudioTelemetry,
   BuiltInSculptureId,
   MidiMapping,
   MidiTargetParam,
-  SavedPreset,
   SceneObject3D,
   StudioConfig,
   TemplateItem,
@@ -132,19 +127,6 @@ function downloadBlob(blob: Blob, filename: string) {
 
 const log = logger.scope('app');
 
-function loadStoredPresets(): SavedPreset[] {
-  try {
-    const raw = readWithLegacyFallback(localStorage, PRESETS_STORAGE_KEY, LEGACY_PRESETS_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (err) {
-    // Corrupt or unreadable stored presets: start with an empty list (safe, user presets are re-creatable).
-    log.warn('Could not read stored presets', err);
-    return [];
-  }
-}
-
 /**
  * Config coming from a #preset= link is untrusted: it is schema-validated by mergeStudioConfig and
  * any custom GLSL it carries is NEVER compiled or enabled automatically (GPU hang / abuse). The
@@ -170,6 +152,7 @@ const selectHistoryPastCount = (s: ConfigState) => s.historyPast.length;
 const selectHistoryFutureCount = (s: ConfigState) => s.historyFuture.length;
 const selectTelemetry = (s: TelemetryState) => s.telemetry;
 const selectNothing = () => null;
+const selectSavedPresets = (s: PresetState) => s.savedPresets;
 
 export default function App() {
   // External per-instance stores (TD-001, ADR-008): UI, toast, export, config + history, telemetry.
@@ -279,8 +262,8 @@ export default function App() {
   // Live WebM Recording (export slice; the header reads it directly, ExportModal via props)
   const { recording, recordSeconds } = useStore(stores.exports.store);
 
-  // Multi-Track Timeline & Saved Presets
-  const [savedPresets, setSavedPresets] = useState<SavedPreset[]>(loadStoredPresets);
+  // Multi-Track Timeline & Saved Presets (presets slice, persisted to localStorage by the slice)
+  const savedPresets = useStore(stores.presets.store, selectSavedPresets);
   const [keyframes, setKeyframes] = useState<TimelineKeyframe[]>([]);
   const [timelineDuration, setTimelineDuration] = useState<number>(8);
   const [timelineTime, setTimelineTime] = useState<number>(0);
@@ -347,16 +330,6 @@ export default function App() {
       workspaceMode === 'paint' || templatesOpen || assetLibraryOpen || exportOpen;
     engineRef.current?.setPausedOffscreen(hiddenOrCovered);
   }, [workspaceMode, templatesOpen, assetLibraryOpen, exportOpen]);
-
-  // Persist presets
-  useEffect(() => {
-    try {
-      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify(savedPresets));
-    } catch (err) {
-      // Storage full or unavailable (private mode): presets stay in memory for this session only.
-      log.debug('Could not persist presets', err);
-    }
-  }, [savedPresets]);
 
   // Video scrub polling
   useEffect(() => {
@@ -2230,17 +2203,12 @@ export default function App() {
               )
             }
             presets={savedPresets}
-            onSavePreset={(name) =>
-              setSavedPresets((prev) => [
-                { id: `${Date.now()}`, name, createdAt: Date.now(), config: { ...config } },
-                ...prev.slice(0, 9),
-              ])
-            }
+            onSavePreset={(name) => stores.presets.actions.save(name, config)}
             onLoadPreset={(p) => {
               setPlayingTimeline(false);
               updateConfig({ ...p.config });
             }}
-            onDeletePreset={(id) => setSavedPresets((prev) => prev.filter((p) => p.id !== id))}
+            onDeletePreset={stores.presets.actions.remove}
           />
         </PanelErrorBoundary>
       )}
