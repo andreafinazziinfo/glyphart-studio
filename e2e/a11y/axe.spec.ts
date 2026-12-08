@@ -19,8 +19,11 @@ type Baseline = Record<string, string[]>;
 const baseline: Baseline = existsSync(BASELINE_FILE) ? JSON.parse(readFileSync(BASELINE_FILE, 'utf8')) : {};
 const observed: Baseline = {};
 
-async function scan(page: Page, scenario: string) {
-  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+async function scan(page: Page, scenario: string, options: { disableRules?: string[] } = {}) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
+    .disableRules(options.disableRules ?? [])
+    .analyze();
   const blocking = results.violations.filter((v) => v.impact && BLOCKING.has(v.impact));
   const keys = new Set<string>();
   const counts = { critical: 0, serious: 0, moderate: 0, minor: 0 };
@@ -121,10 +124,8 @@ test.describe('axe-core ratchet', () => {
   });
 
   test('main view: timeline expanded with keyframes', async ({ page }) => {
-    await callApi(page, 'setKeyframes', [
-      { id: 'k1', time: 0, label: 'Start', easing: 'linear' },
-      { id: 'k2', time: 3, label: 'End', easing: 'easeInOut' },
-    ]);
+    await page.getByRole('button', { name: /^KF: aggiungi keyframe/ }).click();
+    await expectState(page, (st) => st.keyframes.length, 1);
     await page.getByRole('button', { name: /Tracks/ }).click();
     await expect(page.getByRole('button', { name: /^Keyframe .* traccia camera/ }).first()).toBeVisible();
     await scan(page, 'timeline-expanded');
@@ -181,7 +182,8 @@ test.describe('axe-core ratchet', () => {
 
   test('forced colors: main view', async ({ page }) => {
     await page.emulateMedia({ forcedColors: 'active' });
-    await scan(page, 'forced-colors-main');
+    // axe compares the author colours, which the browser replaces with system colours in this mode.
+    await scan(page, 'forced-colors-main', { disableRules: ['color-contrast'] });
   });
 });
 
