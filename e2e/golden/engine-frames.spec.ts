@@ -14,7 +14,8 @@ import { callApi, expectState, pngMeanDiff, waitForApi } from '../helpers/studio
  * Baselines were generated on Chromium + SwiftShader (the CI configuration). Tolerances:
  *  - ASCII grid (80x32, no background colours): >= 98% of cells must match exactly.
  *  - Thumbnail (PNG downsampled to 64x64): mean absolute RGB difference <= 6 / 255.
- * Regenerate intentionally with:  npm run test:e2e:golden:update   (then review the diff!)
+ * Scenes are independent tests (not serial). GOLDEN_LOCAL_TOLERANT=1 (local only, ignored when CI is set)
+ * turns baseline diffs into annotations. Regenerate intentionally with:  npm run test:e2e:golden:update   (then review the diff!)
  */
 const UPDATE = process.env.UPDATE_GOLDEN === '1';
 const BASELINE_DIR = path.join(import.meta.dirname, 'baselines');
@@ -45,7 +46,10 @@ async function captureFrame(page: Page) {
   );
 }
 
-test.describe.configure({ mode: 'serial' });
+// Every scene is an independent test (own page, own clock, own seeded RNG): a failing scene never hides the
+// others. Local-only escape hatch: GOLDEN_LOCAL_TOLERANT=1 records diffs as annotations instead of failing
+// (ignored on CI, where the committed baselines are the authority; see TD-022 and CONTRIBUTING.md).
+const LOCAL_TOLERANT = process.env.GOLDEN_LOCAL_TOLERANT === '1' && !process.env.CI;
 test.setTimeout(240_000);
 
 let sceneIds: string[] = [];
@@ -168,7 +172,11 @@ for (const scene of [
       test.info().annotations.push({ type: 'golden-updated', description: baselineFile });
       return;
     }
-    expect(failures, failures.join('\n')).toEqual([]);
+    if (LOCAL_TOLERANT && failures.length > 0) {
+      test.info().annotations.push({ type: 'golden-diff-tolerated', description: failures.join('; ') });
+    } else {
+      expect(failures, failures.join('\n')).toEqual([]);
+    }
 
     // Sanity: every non-media scene must actually draw something in every style.
     if (scene !== 'media_upload') {
