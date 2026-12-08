@@ -4,7 +4,7 @@
 
 Benvenuto nel manuale completo di **GlyphArt Studio v6.0**, lo studio creativo **100% client-side** con accelerazione GPU (**WebGL2 HDR** con fallback automatico WebGL1) per creare animazioni **ASCII HD 64, Halftone, Pixel, Atkinson e Braille**, sculture 3D con Draco locale, ombre morbide e Gizmo XYZ per asse, grafi visuali modulari con meter live, animazioni ASCII frame-by-frame con onion-skin bicolore, shader GLSL con `@slider` uniform live a 0 ms, Timeline a tracce indipendenti con curve Cubic Bézier trascinabili, autosave anti-crash IndexedDB, pannello opzionale **AI Copilot & Live MCP Relay**, ed export broadcast con **FFT Audio Offline sincronizzato**.
 
-> **Nota sulla privacy e sulle prestazioni:** Tutto il rendering 3D, l'analisi audio FFT 2048, la computer vision della webcam, l'autosave IndexedDB e la codifica MP4/GIF/ZIP avvengono **interamente in locale sul tuo dispositivo**. Nessun tuo file viene caricato su server esterni e non c'è telemetria. Le uniche chiamate di rete avvengono solo su tua azione: il download di un modello dal catalogo `.glb` CC0 remoto (o da un URL che inserisci) e l'AI Copilot BYOK opzionale (endpoint OpenAI-compatibile o Ollama locale), che invia il prompt solo quando premi invio. Il motore Copilot offline non richiede API key né rete.
+> **Nota sulla privacy e sulle prestazioni:** Tutto il rendering 3D, l'analisi audio FFT 2048, la computer vision della webcam, l'autosave IndexedDB e la codifica MP4/GIF/ZIP avvengono **interamente in locale sul tuo dispositivo**. Nessun tuo file viene caricato su server esterni e non c'è telemetria. Le uniche chiamate di rete avvengono solo su tua azione: il download di un modello dal catalogo `.glb` remoto (o da un URL che inserisci) e l'AI Copilot BYOK opzionale (endpoint OpenAI-compatibile o Ollama locale), che invia il prompt solo quando premi invio. Il motore Copilot offline non richiede API key né rete.
 
 ---
 
@@ -186,12 +186,13 @@ Trasforma qualsiasi grafica vettoriale piatta in una mesh 3D rotante con bisella
 - **Carica il tuo Logo `.svg`:** Clicca **Carica file `.svg`**, trascina un `.svg` sul viewport oppure incolla direttamente il codice `<svg>...</svg>` nel pannello.
 - Una volta aggiunto alla scena, regola **Profondità di estrusione**, **Roughness**, **Metalness**, **Wireframe**, **Colore Emissivo** e **Auto-Spin** nel 3D Scene Builder.
 
-### Scheda 3 — 12 Modelli `.glb`/`.gltf` CC0 Online + URL & Fonti Esterne
+### Scheda 3 — 12 Modelli `.glb`/`.gltf` Online + URL & Fonti Esterne
 - **12 Modelli Khronos pronti in 1 clic** (inclusi modelli riggati con animazioni scheletriche):
   - *Animali:* `Fox (Animated)`, `Duck`, `Barramundi Fish`, `Suzanne`
   - *Personaggi:* `BrainStem (Animated)`, `CesiumMan (Animated)`
   - *Sci-Fi:* `Damaged Helmet`, `FlightHelmet`
   - *Oggetti:* `Avocado`, `Lantern`, `WaterBottle`, `BoomBox`
+- **Licenze:** ogni voce del catalogo mostra la propria licenza. La maggior parte è CC0, ma non tutte (ad esempio Damaged Helmet è CC BY-NC e Duck è sotto licenza SCEA): verificala prima di un uso commerciale.
 - **Caricamento da URL Remoto:** Incolla qualsiasi link diretto HTTPS verso un file `.glb`, `.gltf`, `.vrm` o `.obj` (con supporto CORS).
 - **Siti CC0 consigliati (link diretti nella modale):** **Quaternius (CC0)**, **Kenney Assets (CC0)**, **Poly Haven (CC0)** e **Three D Scans** — scarica un `.glb` e trascinalo direttamente su **GlyphArt Studio**!
 
@@ -350,4 +351,4 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 | **Errore di compilazione in GLSL Lab** | Sintassi GLSL ES 3.00 (es. `texture()`, `uint`, `while`, `round()`) invece di WebGL1 GLSL ES 1.00. | Usa `texture2D()`, cicli `for` con limiti costanti, `max(x, 0.0)` dentro `pow()`, e assicurati di avere `void mainImage(out vec4 fragColor, in vec2 fragCoord)`. |
 | **Silhouette Webcam imprecisa** | Lo sfondo si è spostato o la luce ambientale è cambiata. | Premi **Ricalibra Sfondo** nella sidebar sinistra allontanandoti per un istante dall'inquadratura e regola lo slider **Sensibilità**. |
 | **FPS bassi con 5 Layer + Bloom + 4K** | Alto numero di passaggi FBO su GPU integrata o batteria. | Aumenta leggermente `Cell Size` (es. `10–12px`), disattiva i layer inutilizzati o usa il pulsante **Solo (`S`)** durante il lavoro. |
-| **Contesto WebGL perso (`contextlost`)** | Sleep del sistema o driver GPU riavviato. | GlyphArt Studio gestisce il ripristino automatico del contesto (e salva continuamente la sessione su IndexedDB); se il canvas resta fermo, ricarica la pagina e ripristina lo snapshot o salva prima con `Cmd/Ctrl + S`. |
+| **Contesto WebGL perso (`contextlost`)** | Sleep del sistema o driver GPU riavviato. | Il motore principale e il renderer 3D (three.js) ripristinano il contesto da soli. Durante la perdita il 3D resta in pausa (l'anteprima mostra l'ultimo frame valido) e gli export, il bake della timeline e le catture falliscono con l'errore `3D context lost: cannot render the 3D scene.` invece di produrre frame neri: dopo il ripristino (il motore attende fino a 3 s) riprova l'export. Se il 3D non torna (stato `failed`), ricarica la pagina e ripristina il banner di autosave, oppure salva prima con `Cmd/Ctrl + S`. |

@@ -241,7 +241,7 @@ Click the **AI Copilot** sparkles button in the top bar (100% opt-in, zero backg
 
 ## GPU Pipeline & Architecture
 
-GlyphArt Studio runs an entire **multi-pass HDR WebGL2 compositor** (with seamless WebGL1 fallback) directly inside a single browser tab — zero backend and zero telemetry. Your projects, media, microphone and webcam are processed locally and are never uploaded. The only network calls are user-initiated: loading a model from the remote CC0 `.glb` catalog or a URL you enter, and the optional bring-your-own-key AI Copilot (OpenAI-compatible endpoint or local Ollama), which sends your prompt only when you press send.
+GlyphArt Studio runs an entire **multi-pass HDR WebGL2 compositor** (with seamless WebGL1 fallback) directly inside a single browser tab — zero backend and zero telemetry. Your projects, media, microphone and webcam are processed locally and are never uploaded. The only network calls are user-initiated: loading a model from the remote `.glb` catalog or a URL you enter, and the optional bring-your-own-key AI Copilot (OpenAI-compatible endpoint or local Ollama), which sends your prompt only when you press send.
 
 ```mermaid
 flowchart LR
