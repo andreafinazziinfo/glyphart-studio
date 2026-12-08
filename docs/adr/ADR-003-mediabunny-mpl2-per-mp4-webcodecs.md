@@ -26,6 +26,13 @@
 
 Rivedere se: mediabunny cambia licenza o viene abbandonato, **oppure** WebCodecs non e disponibile su un browser target rilevante, **oppure** un test di export (MP4 di riferimento) fallisce due release di fila.
 
+## Reversibilita
+
+- **Come si annulla**: mediabunny e usato solo dietro `src/utils/exportCodecs.ts` / `src/utils/mediabunnyEntry.ts` e in `exportOfflineMp4` / `exportOfflineWebmAlpha` (`broadcastExporter.ts`). Per sostituirlo (mp4-muxer, webm-muxer) basta rimpiazzare quei due punti; per toglierlo senza sostituto spariscono MP4 con audio e WebM alpha (GIF e PNG ZIP restano).
+- **Costo**: **medio** (due exporter, test `export_codecs`, golden degli export, ADR-009 e ADR-011 da aggiornare). L'obbligo MPL-2.0 vale solo per modifiche ai file di mediabunny: non forkarlo in-tree mantiene l'uscita facile.
+- **Dati e formati**: nessun dato persistente. Cambia l'output dei video esportati (byte), non i progetti.
+- **Prova**: `golden/exports` (7 test) in CI e un MP4 di riferimento aperto a mano.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)

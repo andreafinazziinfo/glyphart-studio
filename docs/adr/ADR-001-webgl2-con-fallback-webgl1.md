@@ -26,6 +26,13 @@ Motore `AsciiWebGLEngine` su **WebGL2** con pipeline multi-pass e texture HDR. G
 
 Rivedere se: (a) WebGPU copre > 95% dei browser target **e** esiste un runner CI con WebGPU; (b) il fallback WebGL1 serve a < 1% delle sessioni (se mai misurato); (c) un effetto richiede feature non esprimibili in GLSL ES 1.00 in modo accettabile.
 
+## Reversibilita
+
+- **Come si annulla**: due strade distinte. (a) *Togliere il fallback WebGL1*: eliminare il ramo `getContext('webgl')` in `AsciiWebGLEngine` e la regola "GLSL ES 1.00" resterebbe valida (gli shader gia scritti continuano a girare su WebGL2). (b) *Passare a WebGPU*: riscrivere i pass in WGSL e il motore, mantenendo `renderStep` come contratto degli export.
+- **Costo**: (a) basso (un ramo, un test di compatibilita); (b) **alto** (tutti gli shader di `src/engine/shaders.ts`, FBO HDR, atlanti, golden e snapshot di caratterizzazione da rigenerare).
+- **Dati e formati**: nessuno. `.glyph` e `#preset` descrivono la configurazione, non l'API grafica; i file esportati non cambiano.
+- **Prova che l'annullamento e riuscito**: snapshot `AsciiWebGLEngine.characterization*` e golden frame in CI invariati.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)

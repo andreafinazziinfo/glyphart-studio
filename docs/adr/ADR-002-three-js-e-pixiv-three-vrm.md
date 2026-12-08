@@ -26,6 +26,13 @@
 
 Rivedere se: il chunk 3D supera il budget concordato anche dopo lazy-loading e dedup Draco, **oppure** un bump minore di three.js rompe l'output per due volte consecutive, **oppure** @pixiv/three-vrm resta senza manutenzione per 12 mesi.
 
+## Reversibilita
+
+- **Come si annulla**: confinato in `ThreeModelRenderer` (~2.000 righe, chunk `vendor-3d`) e nel loader `threeModelLoader.ts`. Togliere solo il VRM: rimuovere `@pixiv/three-vrm` e il ramo VRM del renderer (il GLB resta). Sostituire three.js: scrivere un altro renderer dietro la stessa interfaccia che il motore ASCII legge (immagine/texture offscreen).
+- **Costo**: togliere il VRM **medio** (avatar umanoidi persi, test e template che li usano); sostituire three.js **alto** (glTF, skinning, morph, Draco, ombre, gizmo, 16 sculture procedurali).
+- **Dati e formati**: il `.glyph` salva oggetti di scena e id di sculture (`sceneObjects`, `builtInSculpture`), non il codice del renderer: un renderer nuovo deve continuare a leggerli. I modelli caricati dall'utente restano file suoi.
+- **Prova**: E2E `lazy-3d` e `context-loss`, snapshot dei 5 ingressi di import.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) · [AGENTS.md](../../AGENTS.md)

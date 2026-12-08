@@ -30,6 +30,13 @@
 
 Rivedere se: una nuova funzione di Paint richiede di alzare il ratchet di complessita, **oppure** un hook supera ~300 righe o deve leggere lo stato di un altro hook tramite ref per funzionare, **oppure** un altro workspace deve osservare lo stato di Paint dal vivo (allora valutare uno store per slice come in ADR-008).
 
+## Reversibilita
+
+- **Come si annulla**: `git revert` della PR del refactor (`refactor/paint-studio-split`) riporta il file unico da 4.025 righe; comportamento e DOM sono identici perche fissati da 46 test di caratterizzazione. Piu realistico: unire di nuovo un singolo hook o pannello se la divisione si rivela scomoda.
+- **Costo**: **medio-alto** per il ritorno completo (e inutile: il file monolitico violava `complexity` 74), **basso** per un singolo hook. Il ratchet ESLint `complexity: 21` andrebbe tolto o alzato.
+- **Dati e formati**: nessuno. Il contratto con il resto (`AsciiPaintSnapshot` nel `.glyph`, props del componente) e invariato dal refactor.
+- **Prova**: `AsciiPaintStudio.characterization.test.tsx` senza `-u`, E2E `sections/paint`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-002, TD-003, TD-035)

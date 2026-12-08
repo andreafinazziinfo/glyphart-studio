@@ -70,6 +70,13 @@
 
 Rivedere se: serve persistenza o devtools dello stato (valutare Zustand con ADR), **oppure** il passo 2 richiede piu di ~100 righe aggiuntive di infrastruttura nella primitiva, **oppure** compare un bug di stato incoerente (tearing) attribuibile alla convivenza store esterni / `useState`.
 
+## Reversibilita
+
+- **Come si annulla**: per slice. Ogni slice e nata in un commit separato e `updateConfig` e rimasto la facciata con la stessa firma: una slice si riporta in `useState` rimettendo lo stato in `App` e sostituendo `useStore(...)` con la variabile locale. Il passo 3 ha ridotto `App.tsx` da 30 a 7 `useState`; il ritorno completo vuol dire rifare il percorso al contrario.
+- **Costo**: una slice **medio** (hook, `StudioLeftSidebar`/`StudioTimelineDock` che leggono dallo store, test come `app_render_rate`); tutte **alto** e senza vantaggio. Il subscribe diretto del motore e stato provato e **annullato** (31 test rossi): quello e il precedente di una marcia indietro riuscita.
+- **Dati e formati**: nessun formato cambia. Gli store sono in memoria e per istanza; l'unica persistenza passa dalla slice dei preset in `localStorage` (`glyphart_presets_v1`) e da autosave/galleria, indipendenti dal meccanismo di stato. La slice `locale` e a livello di modulo (ADR-014).
+- **Prova**: snapshot `config_import_paths` e motore invariati, `app_render_rate.test.tsx`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-001, TD-003) · [Audit v7](../audits/06-audit-confirm-v7.md)
