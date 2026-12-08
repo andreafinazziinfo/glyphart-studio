@@ -40,6 +40,13 @@
 
 Rivedere se: serve una terza lingua con regole di plurale o genere che `{ zero, one, other }` non copre (valutare ICU MessageFormat/FormatJS con ADR), **oppure** i cataloghi superano ~150 kB ciascuno (dividere per area con chunk pigri per workspace), **oppure** compaiono traduzioni mancanti a runtime nonostante il controllo dei tipi (indice di un uso di chiavi dinamiche non tipizzate da restringere).
 
+## Reversibilita
+
+- **Come si annulla**: due livelli. (a) *Tornare a una sola lingua* mantenendo il catalogo: togliere `en.ts`, `data.en.ts` e il selettore (`LanguageSwitcher`), lasciare `t()`; costo **basso-medio**. (b) *Tornare alle stringhe nel JSX*: **alto**, 795 messaggi in ~40 componenti e i controlli (`check:i18n`) da togliere; non e previsto. Passare a una libreria (i18next, FormatJS): **medio**, le chiavi piatte con segnaposto `{nome}` si mappano 1:1.
+- **Costo**: vedi sopra; il catalogo tipizzato impedisce regressioni parziali (`tsc` fallisce se manca una chiave).
+- **Dati e formati**: nessuno nel `.glyph` ne nell'API. Resta nel browser la chiave `localStorage` `glyphart_locale` (innocua se ignorata). I nomi generati e salvati ("Livello 1", "Remix di ...") restano nella lingua in cui sono stati creati.
+- **Prova**: `i18n_core.test.tsx`, `e2e/i18n.spec.ts`, `npm run check:i18n`.
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) · [ADR-012](./ADR-012-accessibilita-tastiera-screen-reader-e-lingua.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md) (TD-014) · [CONTRIBUTING.md](../../CONTRIBUTING.md) (aggiungere stringhe e lingue)

@@ -133,8 +133,13 @@ When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` insta
 ```ts
 type MaybePromise<T> = T | Promise<T>;
 
+/** API 5.6.0 (ADR-011). Anything other than the boolean `true` is ignored: the frame stays opaque. */
+export interface ExportFrameOptions {
+  transparent?: boolean;
+}
+
 export interface GlyphArtPublicApi {
-  readonly version: '5.5.0';
+  readonly version: '5.6.0';
 
   // Discovery & State
   listCapabilities(): GlyphArtCapabilities;
@@ -167,8 +172,8 @@ export interface GlyphArtPublicApi {
   // Frame & Text Capture
   // All capture* methods return MaybePromise<string | null> (string | null | Promise<string | null>):
   // ALWAYS `await` them. They wait for the on-demand 3D engine and reject if the 3D WebGL context is lost.
-  capturePng(): MaybePromise<string | null>; // Data URL "data:image/png;base64,..."
-  captureSvg(): MaybePromise<string | null>; // Multi-style vector SVG string
+  capturePng(options?: ExportFrameOptions): MaybePromise<string | null>; // Data URL "data:image/png;base64,..."; { transparent: true } = alpha-0 background (API 5.6.0)
+  captureSvg(options?: ExportFrameOptions): MaybePromise<string | null>; // Multi-style vector SVG string; { transparent: true } = no page background (API 5.6.0)
   captureTxt(): MaybePromise<string | null>; // Plain-text ASCII frame
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>; // 24-bit ANSI string
 
@@ -195,10 +200,12 @@ export interface GlyphArtPublicApi {
 | `setKeyframes(kfs, duration?)` | `TimelineKeyframe[], number?` | Replaces timeline keyframes and optionally updates timeline duration (`> 0`). |
 | `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` v5.0 JSON (or legacy `StudioConfig` JSON). |
 | `exportGlyphProject()` | — | Returns the full live `GlyphProjectFile` object. |
-| `capturePng()` | — | **Async: `await` it.** Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). |
-| `captureSvg()` | — | **Async: `await` it.** Captures the current frame as a multi-style vector `<svg>` document string. |
+| `capturePng(options?)` | `{ transparent?: boolean }` | **Async: `await` it.** Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). With `{ transparent: true }` (API 5.6.0) the background has alpha 0; glyph pixels keep their anti-aliased coverage and bloom/glow a partial alpha. |
+| `captureSvg(options?)` | `{ transparent?: boolean }` | **Async: `await` it.** Captures the current frame as a multi-style vector `<svg>` document string. With `{ transparent: true }` (API 5.6.0) the root `<svg>` has no page background (per-cell ANSI background rectangles are kept). |
 | `captureTxt()` | — | **Async: `await` it.** Captures the current frame as plain-text ASCII art. |
 | `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | **Async: `await` it.** Captures a 24-bit TrueColor ANSI frame (`\x1b[38;2;R;G;Bm...`). |
+
+**Transparent captures (API 5.6.0, ADR-011).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`; omitted, or any value other than the boolean `true`, returns exactly the previous opaque output. Over `postMessage` and the relay (`live_studio_call`) pass it as the first argument: `args: [{ "transparent": true }]`. `captureTxt` / `captureAnsi` have no background to remove. Transparent video and sequence exports (WebM with alpha, PNG sequence ZIP, GIF with 1-bit transparency) exist only in the Export Center UI, not in the API. Full details: [AUTOMATION_API.md](./AUTOMATION_API.md).
 
 ---
 
@@ -357,6 +364,7 @@ try {
     const gf = window.__GLYPHART__;
     return {
       png: await gf.capturePng(), // capture* may return a Promise: always await
+      pngAlpha: await gf.capturePng({ transparent: true }), // API 5.6.0: alpha-0 background
       svg: await gf.captureSvg(),
       ansi: await gf.captureAnsi(90, 34, true),
       project: gf.exportGlyphProject(),
@@ -366,6 +374,9 @@ try {
   if (outputs.png?.startsWith('data:image/png;base64,')) {
     const pngBuf = Buffer.from(outputs.png.split(',')[1], 'base64');
     await fs.writeFile('wolf-ascii.png', pngBuf);
+  }
+  if (outputs.pngAlpha?.startsWith('data:image/png;base64,')) {
+    await fs.writeFile('wolf-ascii-alpha.png', Buffer.from(outputs.pngAlpha.split(',')[1], 'base64'));
   }
   if (outputs.svg) await fs.writeFile('wolf-ascii.svg', outputs.svg, 'utf8');
   if (outputs.ansi) await fs.writeFile('wolf-ascii.ans', outputs.ansi, 'utf8');

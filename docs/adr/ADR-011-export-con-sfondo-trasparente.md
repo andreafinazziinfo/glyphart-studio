@@ -44,6 +44,13 @@
 
 Rivedere se gli utenti trovano l'alone di bloom troppo opaco o troppo debole sugli sfondi chiari (cambiare la funzione di luce, es. luminanza invece del massimo), se serve la trasparenza anche nel registratore live, o se un browser comune non supporta VP8/VP9 con alpha (valutare APNG o WebM con alpha in software).
 
+## Reversibilita
+
+- **Come si annulla**: la funzione e opt-in e separata dal percorso opaco, quindi si toglie senza toccare l'output di sempre: `ASCII_POST_ALPHA_FRAG` (`shaders.ts`), programma e FBO RGBA8 e `prepareTransparentExport()` nel motore, `alphaReadback.ts`, `exportOfflineWebmAlpha`, le opzioni di GIF/SVG/PNG e il toggle "Sfondo trasparente" in `ExportModal`.
+- **Costo**: **medio** (un modulo per formato e i test `AsciiWebGLEngine.alpha`, `transparent-export`). Il punto delicato e l'API 5.6.0: `capturePng/captureSvg({ transparent })` e un'aggiunta pubblica. Rimuoverla e un cambio incompatibile: prima si dichiara deprecata e si ignora l'argomento (che e gia il comportamento per valori diversi da `true`).
+- **Dati e formati**: nessuno. `transparent` non e nel `.glyph` ne in `StudioConfig`: e un'opzione di esportazione. I file gia esportati restano validi.
+- **Prova**: snapshot di caratterizzazione del motore e golden degli export invariati (l'ADR garantisce byte identici con l'opzione spenta).
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-001](./ADR-001-webgl2-con-fallback-webgl1.md) · [ADR-003](./ADR-003-mediabunny-mpl2-per-mp4-webcodecs.md) · [ADR-009](./ADR-009-encoder-export-caricati-su-richiesta.md) · [Automation API](../AUTOMATION_API.md) · [TECHNICAL_DEBT_LEDGER.md](../../TECHNICAL_DEBT_LEDGER.md)
