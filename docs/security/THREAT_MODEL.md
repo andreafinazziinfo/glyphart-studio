@@ -10,7 +10,7 @@ audit "Fase 0" hardening.
 | Asset | Why it matters |
 |---|---|
 | The open Studio tab (`window.__GLYPHART__`, 18 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
-| User's project data (`.glyph`, autosave, captures) | Read via `exportGlyphProject` / `capturePng` |
+| User's project data (`.glyph`, autosave, captures, local gallery) | Read via `exportGlyphProject` / `capturePng`; gallery works persist in IndexedDB `glyphart_gallery_v1` |
 | User's machine (CPU/GPU, terminal) | GPU hangs from hostile shaders; terminal escape injection via CLI output |
 | Exported artifacts (HTML / JSX / `<glyph-embed>`) | Published on third-party sites: an XSS in an export is an XSS on the user's site |
 | Relay token | Gatekeeper of the relay |
@@ -65,6 +65,22 @@ audit "Fase 0" hardening.
 | Oversize payloads | `#preset` capped at 64 KB, `.glyph` at 16 MB (checked before reading the file), arrays capped (layers 8, keyframes 2000, scene objects 500, paint frames 1000, graph nodes 1000 / edges 2000) |
 | Structurally valid but incomplete nested data (keyframes without `values.colors`, scene objects without `rotation`) crashes a React panel or the Three renderer -> whole app unmounted (TD-031) | `normalizeTimeline` / `normalizeSceneObjects` in `src/utils/projectCodec.ts` rebuild every keyframe / object from known fields only (defaults filled, numbers clamped, hex colors, enums checked, ids unique, input keys never copied so `__proto__` / `constructor` are inert) and drop what cannot be repaired; the same normalizer guards the `setKeyframes` automation hook (relay, postMessage, Copilot). Paint (1000 frames, 120 fps) and Node Graph (1000 nodes, 2000 edges) snapshots are size-capped before the components sanitize them (Paint: `sanitizePaintSnapshot` in `src/components/paint/snapshot.ts`, which rebuilds frames, layers and cells from known fields only and clamps grid size, opacity, fps and the active frame; unit-tested in `paint_pure_modules.test.ts`). `MultiTrackTimeline` repairs incomplete keyframes locally and `PanelErrorBoundary` contains any remaining render error to one panel (logged, recoverable) |
 | Link auto-enables custom GLSL (GPU hang) | `#preset` shaders are never compiled or enabled; a banner asks for an explicit click. (Files the user opens explicitly keep the existing behaviour.) |
+
+#### 3.4.1 Local gallery storage (IndexedDB `glyphart_gallery_v1`, `src/gallery/`)
+
+New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata) persist on the device, same origin as the Studio. No network is involved; the surface is whatever can write to the origin's IndexedDB (devtools, an XSS in the Studio origin, a browser extension) and the user's own imports saved into it.
+
+| Threat | Mitigation |
+|---|---|
+| A stored/edited project reaches the studio without validation | The payload is never used raw: `load` runs `parseGlyphProject` (so `mergeStudioConfig`, `normalizeTimeline`, `normalizeSceneObjects`, Paint/Node size caps) and the loader then re-parses through `handleLoadGlyphRaw` like any imported file. Corrupt data surfaces as a "dati danneggiati" error |
+| HTML/markup injection through names (`name`, `remixOf.name`) | Names are plain text: `sanitizeDisplayName` strips control chars and `<`/`>`, collapses whitespace and caps length (80); React renders them as text nodes, never as HTML. Records read back from IndexedDB are re-sanitized (`sanitizeMeta`), ids must match `[A-Za-z0-9_-]{1,64}` |
+| Thumbnail used as an attack vector (`javascript:`, SVG, remote URL) | Only `data:image/(png\|jpeg\|webp);base64,...` up to 200,000 chars is accepted for `<img src>` (`isSafeThumbnail`), checked on save and on read; anything else is dropped (card shows "Nessuna anteprima"). Thumbnails are produced locally by downscaling the app's own canvas capture |
+| Storage exhaustion / DoS | Max 60 works, 8 MB per serialized project, 200 kB per thumbnail; list reads only metadata (the payload lives in a separate object store); `QuotaExceededError` is mapped to a clear Italian error shown in the dialog and as a toast; IndexedDB unavailable (private mode, blocked) is reported, never silently ignored |
+| `remixOf` attribution forged in a hostile `.glyph` | Optional field validated by `normalizeRemixOf` (source enum `template\|gallery\|file`, id restricted to `[A-Za-z0-9._:-]` and 64 chars, name sanitized). It is informational only: never used to fetch, navigate or select code |
+| Share link leaks more than intended | The link is the existing `#preset=` mechanism: configuration only (no timeline/3D/Paint/nodes, no thumbnail, no name), capped at 64 KB like every `#preset`; oversize is refused with a message. The clipboard write needs the user's click |
+| Other tabs / origins reading the gallery | Same-origin policy; no `postMessage`/relay/automation API exposes the gallery (no `listGallery`/`saveToGallery` methods were added) |
+
+Residual: IndexedDB is not encrypted and is readable by anything running in the Studio origin; the browser may evict it under storage pressure (no `navigator.storage.persist()` request yet, see TD-038).
 
 ### 3.5 Exporters
 

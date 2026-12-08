@@ -104,6 +104,9 @@ const GlslLabEditor = lazy(() =>
 const TemplateGalleryModal = lazy(() =>
   import('./components/TemplateGalleryModal').then((m) => ({ default: m.TemplateGalleryModal }))
 );
+const GalleryModal = lazy(() =>
+  import('./components/gallery/GalleryModal').then((m) => ({ default: m.GalleryModal }))
+);
 const AssetLibraryModal = lazy(() =>
   import('./components/AssetLibraryModal').then((m) => ({ default: m.AssetLibraryModal }))
 );
@@ -194,6 +197,8 @@ export default function App() {
     copilotOpen,
     exportOpen,
   } = useStore(stores.ui.store);
+  const galleryOpen = useStore(stores.gallery.store, (s) => s.open);
+  const { setOpen: setGalleryOpen, setRemixOf } = stores.gallery.actions;
   const {
     switchWorkspace,
     setWorkspaceMode,
@@ -385,6 +390,10 @@ export default function App() {
         sceneObjects: objects,
         paint: paintSnapshotGetterRef.current ? paintSnapshotGetterRef.current() : null,
         nodeGraph: nodeSnapshotGetterRef.current ? nodeSnapshotGetterRef.current() : null,
+        // Remix attribution of the loaded project (gallery): omitted when the project is not a remix.
+        ...(stores.gallery.store.getState().remixOf
+          ? { remixOf: stores.gallery.store.getState().remixOf as NonNullable<GlyphProjectFile['remixOf']> }
+          : {}),
       };
     },
     [latestConfig, stores]
@@ -428,6 +437,7 @@ export default function App() {
       const proj = result.project;
       timeline.setPlaying(false);
       updateConfig(proj.config);
+      setRemixOf(result.isLegacyConfig ? null : (proj.remixOf ?? null));
       if (!result.isLegacyConfig) {
         timeline.setDuration(proj.timeline.duration);
         timeline.setKeyframes(proj.timeline.keyframes);
@@ -458,8 +468,13 @@ export default function App() {
       );
       return null;
     },
-    [updateConfig, showToast, setNodesMounted, setPaintMounted, timeline, scene]
+    [updateConfig, showToast, setNodesMounted, setPaintMounted, setRemixOf, timeline, scene]
   );
+
+  const captureGalleryFrame = useCallback(async (): Promise<string | null> => {
+    await engineRef.current?.whenAssetsReady();
+    return engineRef.current?.capturePNG() ?? null;
+  }, []);
 
   const handleRestoreAutosave = useCallback(() => {
     const proj = consumeRecovery();
@@ -559,6 +574,7 @@ export default function App() {
 
       if (keyLower === 'h') setZenMode((z) => !z);
       else if (keyLower === 't') setTemplatesOpen((v) => !v);
+      else if (keyLower === 'g') setGalleryOpen((v) => !v);
       else if (keyLower === 'a') setAssetLibraryOpen((v) => !v);
       else if (e.key === '1') switchWorkspace('studio');
       else if (e.key === '2') switchWorkspace('nodes');
@@ -571,7 +587,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [latestConfig, handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode, setAssetLibraryOpen, setCommandPaletteOpen, setExportOpen, setTemplatesOpen, setZenMode]);
+  }, [latestConfig, handleUndo, handleRedo, handleSaveGlyphProject, switchWorkspace, updateConfig, workspaceMode, setAssetLibraryOpen, setCommandPaletteOpen, setExportOpen, setGalleryOpen, setTemplatesOpen, setZenMode]);
 
   const stopMediaStreams = useCallback(() => {
     if (streamRef.current) {
@@ -1431,6 +1447,15 @@ export default function App() {
         onSelect: () => setTemplatesOpen(true),
       },
       {
+        id: 'proj_gallery',
+        label: 'Apri Galleria (lavori salvati e remix)',
+        subtitle: 'Salva nella galleria locale, remixa, duplica, esporta e condividi',
+        category: 'Progetto',
+        shortcut: 'G',
+        keywords: 'gallery galleria remix works lavori salva',
+        onSelect: () => setGalleryOpen(true),
+      },
+      {
         id: 'proj_save',
         label: 'Salva Progetto Completo (.glyph)',
         subtitle: 'Esporta Scene + Timeline + 3D + Paint + Nodi',
@@ -1574,6 +1599,7 @@ export default function App() {
     handleApplyTemplate,
     setAssetLibraryOpen,
     setExportOpen,
+    setGalleryOpen,
     setShowTelemetry,
     setTemplatesOpen,
     setZenMode,
@@ -2218,6 +2244,21 @@ export default function App() {
             onClose={() => setTemplatesOpen(false)}
             onApplyTemplate={handleApplyTemplate}
             activeTemplateId={activeTemplateId}
+          />
+        </Suspense>
+      )}
+
+      {/* LOCAL GALLERY WITH REMIX (lazy chunk, IndexedDB) */}
+      {galleryOpen && (
+        <Suspense fallback={null}>
+          <GalleryModal
+            open={galleryOpen}
+            onClose={() => setGalleryOpen(false)}
+            getProject={buildCurrentGlyphProject}
+            captureFrame={captureGalleryFrame}
+            onLoadProject={handleLoadGlyphRaw}
+            onApplyTemplate={handleApplyTemplate}
+            onNotify={showToast}
           />
         </Suspense>
       )}

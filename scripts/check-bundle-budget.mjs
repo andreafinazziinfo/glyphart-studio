@@ -17,7 +17,7 @@ export const BUDGETS = {
   entryKb: 750,
   initialJsKb: 790,
   initialJsGzipKb: 222,
-  cssKb: 160,
+  cssKb: 165,
   dracoWasmMax: 1,
   dracoWrapperMax: 1,
 };

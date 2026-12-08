@@ -167,6 +167,10 @@ Press **`T`** (or click the **Templates** grid icon) to browse **60 curated, liv
 - **Instant Filtering & Search:** Filter by category, GPU style (`ASCII`, `Halftone`, `Pixel`, `Atkinson`, `Braille`), or full-text search across names, tags, and descriptions (including multi-layer `2-Layer` / `3-Layer`, `3D`, `Loop`, and `GLSL` badges).
 - **100% Remixable:** Clicking **"Remixa nello Studio"** loads the entire configuration (scene, layers, sculpture, shaders, palette, and VFX) directly into the live studio so every parameter stays editable.
 
+### 6b. Local Gallery with Remix (`G`)
+
+Press **`G`** (or **Galleria** in the header) to open a **local-first gallery**: save the current project with a thumbnail into the browser's IndexedDB ("Salva nella galleria"), then open, **remix** (loads a copy as a new untitled project that records `remixOf` attribution in the `.glyph`), duplicate, rename, delete, export `.glyph` or copy a `#preset=` share link. The 60 templates appear as *featured* works with lazily generated thumbnails. Nothing leaves your device; all stored data is re-validated on load.
+
 ---
 
 ### 7. Broadcast & Pro Export Center (`Cmd/Ctrl + E`)
@@ -447,6 +451,7 @@ npm run test:e2e
 | `Cmd/Ctrl + E` | Open Broadcast & Pro Export Center |
 | `1` / `2` / `3` / `4` | Switch workspace: **3D Studio** · **Node Graph** · **Paint Pro** · **GLSL Lab** |
 | `T` / `A` | Toggle **60 Templates Gallery** / **3D Asset Library** |
+| `G` | Toggle the **local Gallery** (save, remix, share) |
 | `Space` / `H` | Play/Pause animation (3D Studio workspace only) / Toggle **Zen Mode** (fullscreen clean viewport) |
 | `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` (or `Ctrl + Y`) | Undo / Redo (isolated per workspace so Paint Pro never collides with Studio) |
 | `Double-Click Canvas` | Reset 3D Orbit Camera |
