@@ -4,6 +4,9 @@ Scope: the Live MCP relay (`packages/mcp-bridge/live-relay.mjs`), the MCP stdio 
 (`server.mjs`), the in-page automation API (`src/utils/aiAutomationApi.ts`: `window.__GLYPHART__` +
 `postMessage` RPC), project/preset import, and the HTML/JSX/Web Component exporters. Last review:
 audit "Fase 0" hardening.
+Reviewed for Piano v9 M2 (2026-12-08): the automation hooks and import handlers moved from `App.tsx`
+to `src/app/useStudioAutomation.ts` and `src/app/useProjectIO.ts` unchanged (same sanitizers, same
+allowlist, same `getState()`-at-call-time reads); no new entry point or trust boundary.
 
 ## 1. Assets
 
@@ -72,7 +75,7 @@ New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata
 
 | Threat | Mitigation |
 |---|---|
-| A stored/edited project reaches the studio without validation | The payload is never used raw: `load` runs `parseGlyphProject` (so `mergeStudioConfig`, `normalizeTimeline`, `normalizeSceneObjects`, Paint/Node size caps) and the loader then re-parses through `handleLoadGlyphRaw` like any imported file. Corrupt data surfaces as a "dati danneggiati" error |
+| A stored/edited project reaches the studio without validation | The payload is never used raw: `load` runs `parseGlyphProject` (so `mergeStudioConfig`, `normalizeTimeline`, `normalizeSceneObjects`, Paint/Node size caps) and the loader then re-parses through `loadGlyphRaw` (`src/app/useProjectIO.ts`) like any imported file. Corrupt data surfaces as a "dati danneggiati" error |
 | HTML/markup injection through names (`name`, `remixOf.name`) | Names are plain text: `sanitizeDisplayName` strips control chars and `<`/`>`, collapses whitespace and caps length (80); React renders them as text nodes, never as HTML. Records read back from IndexedDB are re-sanitized (`sanitizeMeta`), ids must match `[A-Za-z0-9_-]{1,64}` |
 | Thumbnail used as an attack vector (`javascript:`, SVG, remote URL) | Only `data:image/(png\|jpeg\|webp);base64,...` up to 200,000 chars is accepted for `<img src>` (`isSafeThumbnail`), checked on save and on read; anything else is dropped (card shows "Nessuna anteprima"). Thumbnails are produced locally by downscaling the app's own canvas capture |
 | Storage exhaustion / DoS | Max 60 works, 8 MB per serialized project, 200 kB per thumbnail; list reads only metadata (the payload lives in a separate object store); `QuotaExceededError` is mapped to a clear Italian error shown in the dialog and as a toast; IndexedDB unavailable (private mode, blocked) is reported, never silently ignored |

@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Refactor — `App` phase 4: domain hooks and store-fed containers (Piano v9 M2, TD-001, ADR-008)
+- `App.tsx` 2,353 -> 124 lines, `App` complexity 46 -> 1, GitNexus fan-out 35 -> 14 files, no `useState` left in the file. Handlers moved to one hook per domain in `src/app/` (project IO, shader, media/audio, scene assets + drop router, MIDI, exports, timeline, keyboard shortcuts, command palette, automation bridge); the engine lifecycle to `EngineHost`; the JSX to containers that subscribe to what they show (`StudioShell`, `StudioWorkspace`, `StudioViewport`, `StudioModals`, `AppBanners`).
+- `App` no longer reads the config: a config edit re-renders the engine host and the panels that show it, not `App` (30 edits: 30 -> 0 `App` renders). Engine calls keep their order and count: characterization snapshots (engine, config import paths, Paint) unchanged. A direct store subscription of the engine was tried again and is still deferred (14 snapshots change: one engine update per store write instead of per commit).
+- The command palette is now a lazy chunk like the other overlays, so the initial JS stays in budget after the split (786.3 kB / 220.2 kB gzip vs 785.1 / 219.4 on `main`).
+- Tests: unit tests for every new hook and container (`app_useExportActions`, `app_useMediaActions`, `app_domain_hooks`, `app_containers`, helper `helpers/studioRuntime.ts`); `App.tsx` coverage 49.1% -> 82.4% lines. ESLint complexity ratchet 20 on `App.tsx`, `src/app/` and the containers.
+
 ### Docs — governance, reversibility, SLO/DR (Piano v9 M3, M7 docs, M10)
 - PR template aligned with the framework DoD per tier: test strategy before code, coverage on touched modules (>= 80% or reasoned), pre-mortem, rollback, and an explicit "Review registrata" item for CRITICO (owner GitHub review or a second agent's review with a checklist). `docs/GOVERNANCE.md` explains how PRs are reviewed and merged with agents; `.github/rulesets/main.json` is a ready-to-import ruleset (required checks, no force push, no deletion). LOCAL_ACTIONS 7/F updated (TD-041).
 - `runbooks/post-mortem-2026-12-07-pr-impilate.md`: post-mortem of the stacked-PR incident (#6-#9, recovered by #10/#11), built from `gh api` data.

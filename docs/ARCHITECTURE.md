@@ -4,8 +4,13 @@ GlyphArt Studio is a static single-page app: **React 19 + TypeScript (strict) + 
 
 ```text
 src/
-  App.tsx            root component: workspaces, shortcuts, import/export wiring (hot spot)
-  components/        UI: StudioHeader, LeftSidebar, RightInspector, MultiTrackTimeline,
+  App.tsx            composition root (~150 lines): calls the domain hooks, renders the containers
+  app/               App's domain hooks (Piano v9 M2): useStudioRuntime (stores + refs), EngineHost
+                     (engine lifecycle), useProjectIO, useShaderActions, useMediaActions,
+                     useSceneAssetActions, useMidiActions, useExportActions, useTimelineActions,
+                     useKeyboardShortcuts, useCommandPaletteActions, useStudioAutomation
+  components/        UI: StudioShell, StudioWorkspace, StudioViewport, StudioModals (store-fed
+                     containers of App), StudioHeader, LeftSidebar, RightInspector, MultiTrackTimeline,
                      NodeGraphEditor, AsciiPaintStudio, GlslLabEditor, ExportModal, AiCopilotDrawer...
     paint/           ASCII Paint internals (ADR-010): pure modules (shapes, flood fill, box drawing,
                      compositing, snapshot codec, exporters), hooks and presentational panels
@@ -64,11 +69,12 @@ Stores are created **per `App` mount** (`createAppStores`, exposed through `AppS
 
 Rules that keep `App` from re-rendering on high-frequency updates:
 
-- Fields that change continuously (playhead, audio level and telemetry, video position, engine telemetry) are subscribed **only by the components that show them**: `StudioTimelineDock` (timeline, presets, spectrum), `StudioLeftSidebar` (scene, audio, media, MIDI), the audio level bar and the Node Graph (which follows the level through a ref, no render), the header/HUD for telemetry. `App` subscribes with selectors to slow fields only (keyframes, duration, playback flag, scene objects, audio mode, webcam flags). During audio-reactive playback `App` re-renders 0 times per second (`app_render_rate.test.tsx`).
+- Fields that change continuously (playhead, audio level and telemetry, video position, engine telemetry) are subscribed **only by the components that show them**: `StudioTimelineDock` (timeline, presets, spectrum), `StudioLeftSidebar` (scene, audio, media, MIDI), the audio level bar and the Node Graph (which follows the level through a ref, no render), the header/HUD for telemetry. During audio-reactive playback `App` re-renders 0 times per second (`app_render_rate.test.tsx`).
+- **`App` reads no config** (Piano v9 M2). The containers subscribe to what they show: `StudioShell` (header fields by selector, banners, autosave change key), `StudioWorkspace` / `StudioViewport` (panels and canvas), `StudioModals` (palette, export, asset library). Through its domain hooks `App` subscribes only to slow fields that start or stop effects (keyframes, duration and playback flag for the timeline loop, webcam flags for the vision loop, audio mode for the telemetry poll). A config edit re-renders 0 times `App` (`app_render_rate.test.tsx`).
 - Handlers and the automation hooks (`window.__GLYPHART__`, postMessage RPC, relay, Copilot) read the stores with `getState()` **at call time**, never render state, so several calls in one tick see each other (TD-032, TD-034).
-- The engine still receives the config through an `App` effect after commit (`engine.updateConfig(config)`); a direct store subscription would change the order and count of engine calls (see ADR-008).
+- The engine receives the config through an effect after commit in `EngineHost` (`src/app/EngineHost.tsx`, a leaf component rendered as `App`'s first child, so its effects keep the former order). A direct store subscription is still not used: it would change the order and count of engine calls (one per store write instead of one per commit; 14 characterization snapshots differ, see ADR-008).
 
-`App` still owns a few local states (template highlight, GLSL compile error, Paint/Node Graph restore snapshots and autosave revisions) and the engine/media refs; the remaining debt is in ADR-008 and the ledger (Italian).
+Handlers live in one hook per domain in `src/app/`, sharing a `StudioRuntime` object (stores, engine/media refs, `latestConfig`, `updateConfig`, `showToast`). The few remaining local states (template highlight, GLSL compile error, Paint/Node Graph restore snapshots and autosave revisions) live in `useProjectIO` / `useShaderActions`, next to the handlers that set them. ESLint caps the complexity of `App.tsx`, `src/app/` and the containers at 20.
 
 ## 4. Lazy chunks (ADR-007, ADR-009)
 
@@ -80,7 +86,7 @@ The first page load ships only what the default scene needs (about 750 kB of JS 
 | Draco decoder (one wasm + wrapper, served locally) | a Draco-compressed GLB is loaded | local, no CDN (CSP) |
 | `vendor-media` (mediabunny, MP4 muxing with WebCodecs) | first MP4 export | about 65 kB |
 | `vendor-gif` (gifenc) | first GIF export or Paint Pro GIF | about 4-9 kB |
-| Node Graph, Paint Pro, GLSL Lab, Templates gallery, Asset Library, AI Copilot | first opened | split chunks |
+| Node Graph, Paint Pro, GLSL Lab, Templates gallery, Asset Library, AI Copilot, command palette (since M2) | first opened | split chunks |
 
 Consequences you will notice: a "loading 3D engine" badge on first 3D use, the encoder-loading text in the Export Center, and the fact that `capturePng` / `captureSvg` / `captureTxt` / `captureAnsi` can return a Promise (they wait for `AsciiWebGLEngine.whenAssetsReady()`). A load failure is not cached, so the next attempt retries. `scripts/check-bundle-budget.mjs` (part of `npm run check`) fails the build if the 3D or encoder chunks leak into the initial load, if the Draco decoder is duplicated, or if budgets are exceeded.
 
