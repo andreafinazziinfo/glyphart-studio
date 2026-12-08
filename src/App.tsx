@@ -45,6 +45,7 @@ import { useAiBridge } from './hooks/useAiBridge';
 import { useAutosave } from './hooks/useAutosave';
 import { buildAutosaveChangeKey, bumpRevision } from './utils/autosaveScope';
 import { AppStoresContext, createAppStores } from './state/appStores';
+import type { AudioState } from './state/audioStore';
 import { useStore } from './state/createStore';
 import type { ConfigState } from './state/configStore';
 import { activeSceneObject, type SceneState } from './state/sceneStore';
@@ -58,7 +59,6 @@ import {
 import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, GlyphProjectFile } from './types/project';
 import {
   AspectRatioId,
-  AudioTelemetry,
   BuiltInSculptureId,
   MidiMapping,
   MidiTargetParam,
@@ -155,6 +155,7 @@ const selectTelemetry = (s: TelemetryState) => s.telemetry;
 const selectNothing = () => null;
 const selectKeyframes = (s: TimelineState) => s.keyframes;
 const selectSceneObjects = (s: SceneState) => s.sceneObjects;
+const selectAudioMode = (s: AudioState) => s.mode;
 const selectTimelineDuration = (s: TimelineState) => s.duration;
 const selectTimelinePlaying = (s: TimelineState) => s.playing;
 
@@ -248,10 +249,10 @@ export default function App() {
   const [mediaLabel, setMediaLabel] = useState<string | null>(null);
   const [videoInfo, setVideoInfo] = useState<{ duration: number; currentTime: number; paused: boolean } | null>(null);
 
-  const [audioMode, setAudioMode] = useState<'off' | 'mic' | 'file'>('off');
-  const [audioLabel, setAudioLabel] = useState<string | null>(null);
-  const [audioLevel, setAudioLevel] = useState<number>(0);
-  const [audioTelemetry, setAudioTelemetry] = useState<AudioTelemetry | null>(null);
+  // Audio slice: App reads only the mode (starts/stops the telemetry poll). Level and telemetry
+  // change continuously while audio is on: only the meters subscribe to them.
+  const audioMode = useStore(stores.audio.store, selectAudioMode);
+  const audio = stores.audio.actions;
 
   // WebMIDI Live VJ State
   const [midiConnected, setMidiConnected] = useState<boolean>(false);
@@ -293,7 +294,7 @@ export default function App() {
       canvas,
       config,
       stores.telemetry.actions.setFps,
-      setAudioLevel,
+      stores.audio.actions.setLevel,
       stores.telemetry.actions.setTelemetry
     );
     engineRef.current = engine;
@@ -694,23 +695,21 @@ export default function App() {
   const handleToggleAudioMic = useCallback(async () => {
     const ae = engineRef.current?.audioEngine;
     if (!ae) return;
-    if (audioMode === 'mic') {
+    if (stores.audio.store.getState().mode === 'mic') {
       ae.stop();
-      setAudioMode('off');
-      setAudioLabel(null);
+      audio.micStopped();
       updateConfig({ audioReactive: false }, false);
       return;
     }
     const ok = await ae.startMic();
     if (ok) {
-      setAudioMode('mic');
-      setAudioLabel(ae.label);
+      audio.started('mic', ae.label);
       updateConfig({ audioReactive: true }, false);
     } else {
-      setAudioLabel('Microfono non disponibile');
+      audio.setLabel('Microfono non disponibile');
       showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'mic'), 6000);
     }
-  }, [audioMode, updateConfig, showToast]);
+  }, [stores, audio, updateConfig, showToast]);
 
   const handleAudioFile = useCallback(
     async (file: File) => {
@@ -719,25 +718,21 @@ export default function App() {
       const ok = await ae.startAudioFile(file);
       if (ok) {
         audioFileRef.current = file;
-        setAudioMode('file');
-        setAudioLabel(ae.label);
+        audio.started('file', ae.label);
         updateConfig({ audioReactive: true }, false);
       } else {
         showToast(describeAudioFailure(ae.getLastErrorKind() ?? 'other', 'file', file.name), 6000);
       }
     },
-    [updateConfig, showToast]
+    [audio, updateConfig, showToast]
   );
 
   const handleStopAudio = useCallback(() => {
     engineRef.current?.audioEngine.stop();
     audioFileRef.current = null;
-    setAudioMode('off');
-    setAudioLabel(null);
-    setAudioLevel(0);
-    setAudioTelemetry(null);
+    audio.reset();
     updateConfig({ audioReactive: false }, false);
-  }, [updateConfig]);
+  }, [audio, updateConfig]);
 
   // v5.5 Asset Library Handlers (16 Offline 3D Sculptures, SVG -> 3D Extrusion, Online CC0 .glb URLs)
   const handleSelectSculpture = useCallback(
@@ -833,10 +828,10 @@ export default function App() {
     if (audioMode === 'off') return;
     const timer = window.setInterval(() => {
       const tel = engineRef.current?.getAudioTelemetry();
-      if (tel) setAudioTelemetry(tel);
+      if (tel) audio.setTelemetry(tel);
     }, 85);
     return () => clearInterval(timer);
-  }, [audioMode]);
+  }, [audioMode, audio]);
 
   // Webcam Vision Engine Loop (Human Silhouette Segmentation + 3D Humanoid Pose MoCap)
   useEffect(() => {
@@ -1940,10 +1935,6 @@ export default function App() {
                 scene.setActiveClipIndex(idx);
                 engineRef.current?.selectAnimationClip(idx);
               }}
-              audioMode={audioMode}
-              audioLabel={audioLabel}
-              audioLevel={audioLevel}
-              audioTelemetry={audioTelemetry}
               onToggleAudioMic={() => runAsync(handleToggleAudioMic(), 'handleToggleAudioMic')}
               onAudioFile={(file) => runAsync(handleAudioFile(file), 'handleAudioFile')}
               onStopAudio={handleStopAudio}
@@ -1984,7 +1975,7 @@ export default function App() {
                   config={config}
                   onChange={updateConfig}
                   isActive={workspaceMode === 'nodes' && !zenMode}
-                  audioLevel={audioLevel}
+                  audioLevelStore={stores.audio.store}
                   snapshotGetterRef={nodeSnapshotGetterRef}
                   onContentChange={handleNodeGraphContentChange}
                   restoredSnapshot={nodeRestored}
@@ -2145,7 +2136,6 @@ export default function App() {
           onSeek={handleTimelineSeek}
           onAddKeyframe={handleAddKeyframe}
           onLoadPreset={handleLoadPreset}
-          audioSpectrum={audioTelemetry?.spectrum}
         />
       )}
 

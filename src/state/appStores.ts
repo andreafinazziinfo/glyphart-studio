@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { createAudioSlice, type AudioSlice } from './audioStore';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
@@ -22,6 +23,7 @@ export interface AppStores {
   presets: PresetSlice;
   timeline: TimelineSlice;
   scene: SceneSlice;
+  audio: AudioSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -35,6 +37,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     presets: createPresetSlice(),
     timeline: createTimelineSlice(),
     scene: createSceneSlice(),
+    audio: createAudioSlice(),
   };
 }
 

@@ -29,6 +29,8 @@ import {
   StudioConfig,
   WebcamVisionMode,
 } from '../types/studio';
+import { useStore } from '../state/createStore';
+import { selectAudioLevel, type AudioLevelStore } from '../state/audioStore';
 import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
 
 export interface LeftSidebarProps {
@@ -57,7 +59,10 @@ export interface LeftSidebarProps {
   onSceneObjectsChange: (objs: SceneObject3D[]) => void;
   audioMode: 'off' | 'mic' | 'file';
   audioLabel: string | null;
-  audioLevel: number;
+  /** Static level (tests, standalone use). Ignored when `audioLevelStore` is given. */
+  audioLevel?: number;
+  /** Live level: only the meter subscribes, so level updates never re-render the panel. */
+  audioLevelStore?: AudioLevelStore;
   audioTelemetry?: AudioTelemetry | null;
   onToggleAudioMic: () => void;
   onAudioFile: (file: File) => void;
@@ -91,6 +96,22 @@ const MIDI_TARGETS: { id: MidiTargetParam; label: string }[] = [
   { id: 'overlayOpacity', label: 'Opacità Layer 2' },
 ];
 
+function AudioLevelBar({ level }: { level: number }) {
+  return (
+    <div className="h-1.5 w-full rounded-full bg-black overflow-hidden border border-white/10">
+      <div
+        data-testid="audio-level-bar"
+        className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-75"
+        style={{ width: `${Math.round(level * 100)}%` }}
+      />
+    </div>
+  );
+}
+
+function LiveAudioLevelBar({ store }: { store: AudioLevelStore }) {
+  return <AudioLevelBar level={useStore(store, selectAudioLevel)} />;
+}
+
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   config,
   onChange,
@@ -117,7 +138,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onSceneObjectsChange,
   audioMode,
   audioLabel,
-  audioLevel,
+  audioLevel = 0,
+  audioLevelStore,
   audioTelemetry,
   onToggleAudioMic,
   onAudioFile,
@@ -481,12 +503,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
                   ))}
                 </div>
               ) : (
-                <div className="h-1.5 w-full rounded-full bg-black overflow-hidden border border-white/10">
-                  <div
-                    className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-75"
-                    style={{ width: `${Math.round(audioLevel * 100)}%` }}
-                  />
-                </div>
+                audioLevelStore ? <LiveAudioLevelBar store={audioLevelStore} /> : <AudioLevelBar level={audioLevel} />
               )}
 
               {/* File transport controls */}

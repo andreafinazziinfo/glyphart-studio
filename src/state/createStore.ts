@@ -18,6 +18,9 @@ export interface Store<T extends object> {
   subscribe(listener: Listener): () => void;
 }
 
+/** Read side of a store: enough to subscribe a component (`useStore`) without being able to write. */
+export type ReadableStore<T extends object> = Pick<Store<T>, 'getState' | 'subscribe'>;
+
 /** Same shape as React's `Dispatch<SetStateAction<V>>`, so `useState` setters can be swapped 1:1. */
 export type FieldSetter<V> = (value: V | ((prev: V) => V)) => void;
 
@@ -68,9 +71,9 @@ const identity = <T,>(value: T) => value;
  * A selector must return a primitive or a reference already held by the state: returning a fresh
  * object on every call would re-render forever (`useSyncExternalStore` compares with `Object.is`).
  */
-export function useStore<T extends object>(store: Store<T>): T;
-export function useStore<T extends object, S>(store: Store<T>, selector: (state: T) => S): S;
-export function useStore<T extends object, S>(store: Store<T>, selector: (state: T) => S = identity as (state: T) => S): S {
+export function useStore<T extends object>(store: ReadableStore<T>): T;
+export function useStore<T extends object, S>(store: ReadableStore<T>, selector: (state: T) => S): S;
+export function useStore<T extends object, S>(store: ReadableStore<T>, selector: (state: T) => S = identity as (state: T) => S): S {
   const getSnapshot = useCallback(() => selector(store.getState()), [store, selector]);
   return useSyncExternalStore(store.subscribe, getSnapshot, getSnapshot);
 }
