@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "build"]
+  "include": ["src", "build", "packages/player/index.ts", "packages/player/react.tsx", "packages/player/test", "packages/player/framer"]
 }
