@@ -3,7 +3,9 @@
 Scope: the Live MCP relay (`packages/mcp-bridge/live-relay.mjs`), the MCP stdio server
 (`server.mjs`), the in-page automation API (`src/utils/aiAutomationApi.ts`: `window.__GLYPHART__` +
 `postMessage` RPC), project/preset import, and the HTML/JSX/Web Component exporters. Last review:
-audit "Fase 0" hardening.
+audit "Fase 0" hardening; updated for Piano v9 M8 (CSP origins, Trusted Types report-only, relay
+idempotency). An independent human review of the relay is still pending: checklist in
+[RELAY_REVIEW.md](./RELAY_REVIEW.md).
 
 ## 1. Assets
 
@@ -38,7 +40,9 @@ audit "Fase 0" hardening.
 | Information disclosure | `/status` and `/rpc` answered with `Access-Control-Allow-Origin: *` | No wildcard CORS; header echoed only for allowlisted origins; token required on every endpoint |
 | Information disclosure | DNS rebinding (attacker hostname -> 127.0.0.1) | `Host` must be a loopback name (403) |
 | Information disclosure | Token leaks via process list / logs | Token not passed on the command line; printed once to the relay's own terminal; file `0600` in a `0700` dir; sent in a header / WS subprotocol, not logged |
-| Denial of service | Unlimited sockets, 32 MB frames, message floods, dead peers | Max 4 tabs (503), 64 KB frame cap before hello / 16 MB after, 60 msg/s per connection, 1 MB HTTP body, ping/pong heartbeat with eviction, `server.maxConnections` |
+| Denial of service | Unlimited sockets, 32 MB frames, message floods, dead peers | HTTP responses close their socket (`Connection: close`), so pooled idle keep-alive sockets never occupy the 64-socket cap (`server.maxConnections`) and a burst cannot lock out a reconnecting tab (found via a Node 24 CI failure on PR #38); max 4 tabs (503), 64 KB frame cap before hello / 16 MB after, 60 msg/s per connection, 1 MB HTTP body, ping/pong heartbeat with eviction, `server.maxConnections` |
+| Tampering / Repudiation | A retried mutating call (MCP client or script retrying after a network error or a timeout) applies twice, e.g. two `add3DObject` objects | Per-method semantics declared (`LIVE_METHOD_SEMANTICS`, exposed on `/status`): 7 read, 9 idempotent, 2 non-idempotent. Optional `requestId` / `Idempotency-Key` on `POST /rpc`: at-most-once dispatch per id in a 10-minute window counted from completion (256 completed ids, 256 KB per stored answer, in-flight ids never evicted or expired), canonical argument fingerprint, `409` on reuse with other arguments; a non-idempotent call that failed after dispatch (timeout 504, tab disconnect 502, socket error 500) stays remembered as `outcomeUnknown`; the cache is checked before the "no tab" `503`, so a retry during a tab reload gets the stored answer (fixes from the independent review of PR #38) |
+| Denial of service | Idempotency cache used to exhaust memory | Bounded: 256 completed ids (oldest evicted; in-flight ids are not evicted, so the map can briefly hold more while many calls are pending), answers above 256 KB stored as `resultOmitted`, read methods never cached, ids validated (`[A-Za-z0-9._:-]{8,128}`) before use, cache cleared on `close()`; only token holders can fill it |
 | Elevation | Token + Origin bypass via reflected headers | `Origin` parsed with `URL` and compared by scheme+host(+port); `null`/lookalike hosts rejected |
 
 ### 3.2 MCP stdio server
@@ -110,7 +114,9 @@ Residual: none specific; `localStorage` is readable by anything in the Studio or
 |---|---|
 | ESC/C0/C1 sequences in the project name reach the terminal (title rewrite, screen clear) | `stripControlChars` on name, kinetic text, layer fields; enum-like fields restricted |
 | `cdnUrl` breaking out of the inline module script | Backslash, quote, `<` and control chars escaped |
-| Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`; `connect-src` limited to self, data/blob, https and loopback http/ws. The single-file build adds the sha256 of its inline bundle. |
+| Injected inline script / eval in the app | CSP `<meta>` in `index.html`: `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (no `unsafe-inline`/`unsafe-eval`); `object-src 'none'`; `base-uri 'self'`; `frame-src 'none'`. The single-file build adds the sha256 of its inline bundle (build-time hash, `glyphart-csp-singlefile` in `vite.config.ts`). |
+| Exfiltration / remote content from arbitrary hosts (an XSS or a hostile `.glyph` making the app talk to an attacker host) | Since M8 no directive contains a generic `https:`: `connect-src` = self, data/blob, `https://raw.githubusercontent.com` (online model catalogue and pasted GLB URLs), the AI providers allowed by the owner (OpenAI, OpenRouter, Anthropic, Google Gemini, Groq, Mistral, Together, DeepSeek: see SECURITY.md for the OpenAI-compatible endpoints), loopback http/ws (relay, Ollama); `img-src` = self, data/blob, `https://raw.githubusercontent.com` (glTF textures); `media-src` and `font-src` local only. The list lives in `src/security/cspPolicy.ts` and `csp_policy.test.ts` fails if `index.html` drifts. Origins found by grep and by running the whole E2E suite with the report-only probe (`GLYPHART_CSP_REPORT_FILE`, `vite.config.ts`): zero origin violations. The Asset Library refuses a non-listed model host with an explanation before fetching |
+| DOM XSS sinks (`innerHTML`, `new Worker(string)`, script URLs) | Trusted Types in **report-only**: E2E `csp-trusted-types.spec.ts` serves `require-trusted-types-for 'script'` as a report-only header and asserts **zero** violations on the main flows (3D + Draco, GLSL, Copilot, captures, GIF/MP4 export, service worker). Sinks found by the probe and fixed: `serviceWorker.register` (policy `glyphart-sw`, same-origin `sw.js` only) and `new Worker(blob:)` in three's DRACOLoader and mediabunny (`default` policy: script URLs only, `blob:` of the page's own origin or same-origin http(s); no HTML/script conversion). Not enforced yet (TD-044) |
 
 ### 3.7 Supply chain (dependencies, CI, release)
 
@@ -132,7 +138,9 @@ Limits: `npm audit` only knows published advisories; the full-tree audit and the
 - **Token typed in the Studio** lives in page memory; an XSS in the Studio origin could read it. Mitigated by CSP, not eliminated.
 - **User-opened `.glyph` files can still enable custom GLSL** (explicit user action). A malicious shader can hang the GPU until the tab is closed.
 - **Free text is preserved** (`kineticText`, names): safe in all exporters, but third-party consumers of `.glyph` must escape it themselves.
-- **CSP via `<meta>`** cannot set `frame-ancestors`; clickjacking protection needs an HTTP header from the host (GitHub Pages cannot send one). `style-src 'unsafe-inline'` is required by the React/Tailwind runtime styles; `connect-src https:` is open because users choose GLB/LLM endpoints.
+- **CSP via `<meta>`** (GitHub Pages cannot send headers): no `frame-ancestors` (clickjacking protection needs a header), no `report-uri`/`report-to` and no report-only mode in production, no `sandbox`; the policy only applies after the parser reaches the `<meta>`. Trusted Types are therefore only verified in E2E (report-only header injected by the test), not enforced for users (TD-044).
+- **`style-src 'unsafe-inline'`**: the probe with `style-src 'self'` shows a single blocker, the inline `<style>` element rendered by `NodeGraphEditor.tsx`; React `style` props go through CSSOM and are not affected. Moving that CSS to a stylesheet would allow dropping it (TD-045, after the M5 split of that file).
+- **Fixed host list**: a user cannot load a GLB from another host by URL (download it and use the file import) nor use an LLM endpoint outside the listed providers and loopback (a LAN Ollama host included). Both the Asset Library and the Copilot refuse a non-listed host before fetching, with an explanation (TD-046). Adding a host means editing `index.html` + `cspPolicy.ts` (test enforced).
 - **Allowed origins include `http://localhost:*`**: any local web app on any port can attempt a connection, but still needs the token.
 - **No TLS on loopback**; traffic is visible to local root/admin only.
 - **`<glyph-player>`** (`packages/player`) and the in-app Draco/GLB/SVG loaders parse untrusted remote assets; they were not part of this hardening pass.

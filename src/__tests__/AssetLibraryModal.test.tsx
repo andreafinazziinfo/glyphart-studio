@@ -92,15 +92,23 @@ describe('AssetLibraryModal', () => {
       expect(props.onLoadGlbUrl).not.toHaveBeenCalled();
     });
 
+    it('refuses a host the CSP would block, with an explanation and no loader call (M8)', async () => {
+      const { props, user } = await openOnline();
+      await user.type(screen.getByPlaceholderText(/raw\.githubusercontent/), 'https://example.com/a.glb');
+      await user.click(screen.getByRole('button', { name: 'Carica da URL' }));
+      expect(screen.getByText(/Host non consentito dalla Content Security Policy.*raw\.githubusercontent\.com/)).toBeInTheDocument();
+      expect(props.onLoadGlbUrl).not.toHaveBeenCalled();
+    });
+
     it('loads a valid URL with a name derived from the file and closes on success', async () => {
       const { props, user } = await openOnline();
       await user.type(
         screen.getByPlaceholderText(/raw\.githubusercontent/),
-        'https://example.com/models/My%20Robot.glb'
+        'https://raw.githubusercontent.com/models/My%20Robot.glb'
       );
       await user.click(screen.getByRole('button', { name: 'Carica da URL' }));
       await waitFor(() =>
-        expect(props.onLoadGlbUrl).toHaveBeenCalledWith('https://example.com/models/My%20Robot.glb', 'My Robot')
+        expect(props.onLoadGlbUrl).toHaveBeenCalledWith('https://raw.githubusercontent.com/models/My%20Robot.glb', 'My Robot')
       );
       await waitFor(() => expect(props.onClose).toHaveBeenCalled());
     });
@@ -110,7 +118,7 @@ describe('AssetLibraryModal', () => {
         throw new Error('CORS blocked');
       });
       const { props, user } = await openOnline({ onLoadGlbUrl });
-      await user.type(screen.getByPlaceholderText(/raw\.githubusercontent/), 'https://example.com/a.glb');
+      await user.type(screen.getByPlaceholderText(/raw\.githubusercontent/), 'https://raw.githubusercontent.com/a.glb');
       await user.click(screen.getByRole('button', { name: 'Carica da URL' }));
       expect(await screen.findByText('CORS blocked')).toBeInTheDocument();
       expect(props.onClose).not.toHaveBeenCalled();

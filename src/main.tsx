@@ -4,6 +4,7 @@ import App from './App';
 import './index.css';
 import { initI18n, t } from './i18n/i18n';
 import { registerServiceWorker } from './pwa/register';
+import { installTrustedTypesDefaultPolicy } from './security/cspPolicy';
 import { logger } from './utils/logger';
 
 interface ErrorBoundaryState {
@@ -61,6 +62,9 @@ function render(): void {
     </React.StrictMode>
   );
 }
+
+// Before any third-party code can create a worker (Draco, mediabunny): see src/security/cspPolicy.ts.
+installTrustedTypesDefaultPolicy();
 
 // The active catalogue (one small chunk) is loaded before the first render: no flash of untranslated keys.
 initI18n()

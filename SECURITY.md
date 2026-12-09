@@ -50,6 +50,40 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull request
 - SBOM: CycloneDX 1.6 for the app and both packages (`scripts/generate-sbom.mjs`, `@cyclonedx/cyclonedx-npm` pinned and run through `npx`, not a project dependency), uploaded as the `sbom-cyclonedx` artifact on `main` and, at release, as `sbom-<tag>` in `release-npm.yml`.
 - Actions are pinned to full SHA; Dependabot covers `/`, `packages/player`, `packages/mcp-bridge` and GitHub Actions.
 
+## Browser hardening (CSP and Trusted Types)
+
+The Studio is served by GitHub Pages, which cannot send HTTP headers, so the Content Security Policy is a `<meta>` in `index.html`:
+
+- `script-src 'self' 'wasm-unsafe-eval'`: no inline scripts, no `eval`; the single-file build allows its one inline bundle by sha256 hash computed at build time.
+- No generic `https:` source anywhere (since Piano v9 M8). Remote origins are listed one by one: `https://raw.githubusercontent.com` (online 3D models, `connect-src` + `img-src`), the AI providers below (`connect-src`), plus loopback `http`/`ws` for the Live MCP relay and Ollama. The list is kept in `src/security/cspPolicy.ts`; a unit test fails if `index.html` and the list disagree.
+- AI providers allowed in `connect-src` (owner decision, 2026-12-08). The Copilot sends an OpenAI-style chat completions request (`POST <endpoint>`, `{ model, messages }`, `Authorization: Bearer <key>`, answer read from `choices[0].message.content`), so the endpoint must be the provider's **OpenAI-compatible** URL:
+
+  | Provider | Allowed origin | Endpoint to paste in the Copilot |
+  |----------|----------------|----------------------------------|
+  | OpenAI (preset) | `https://api.openai.com` | `https://api.openai.com/v1/chat/completions` |
+  | OpenRouter (preset) | `https://openrouter.ai` | `https://openrouter.ai/api/v1/chat/completions` |
+  | Anthropic | `https://api.anthropic.com` | `https://api.anthropic.com/v1/chat/completions` (OpenAI SDK compatibility layer) |
+  | Google Gemini | `https://generativelanguage.googleapis.com` | `https://generativelanguage.googleapis.com/v1beta/openai/chat/completions` |
+  | Groq | `https://api.groq.com` | `https://api.groq.com/openai/v1/chat/completions` |
+  | Mistral | `https://api.mistral.ai` | `https://api.mistral.ai/v1/chat/completions` |
+  | Together | `https://api.together.xyz` | `https://api.together.xyz/v1/chat/completions` |
+  | DeepSeek | `https://api.deepseek.com` | `https://api.deepseek.com/chat/completions` |
+  | Ollama / LM Studio / other local servers | loopback `http://localhost:*`, `http://127.0.0.1:*` | e.g. `http://localhost:11434/v1/chat/completions` |
+
+  The CSP allows these origins; whether a provider accepts direct calls from a browser (CORS) is up to the provider. The non-preset providers were not tested live (no API keys in the session that made the change). Any other endpoint (a LAN Ollama host included) is refused by the Copilot before the request, with a message naming the allowed providers (`isLlmEndpointAllowedByCsp`); adding a host needs `index.html` + `src/security/cspPolicy.ts` (TD-046).
+- `style-src 'unsafe-inline'` stays for now: its only consumer is an inline `<style>` in the Node Graph editor (see THREAT_MODEL section 4, TD-045).
+- Trusted Types: the app is ready for `require-trusted-types-for 'script'` (named policy `glyphart-sw` for the service worker, `default` policy that only accepts same-origin and own `blob:` worker URLs). It is verified in **report-only** mode by the E2E suite (`e2e/csp-trusted-types.spec.ts`, zero violations required) and not enforced for users yet.
+
+Limits of a `<meta>` CSP: no `frame-ancestors` (clickjacking), no violation reporting, no report-only mode. Moving to a host that sends headers would lift them. Details and residual risks: [docs/security/THREAT_MODEL.md](./docs/security/THREAT_MODEL.md).
+
+## Reviews
+
+| Component | Review | Status |
+|-----------|--------|--------|
+| Live MCP relay (`packages/mcp-bridge/live-relay.mjs`) | Independent human review with [docs/security/RELAY_REVIEW.md](./docs/security/RELAY_REVIEW.md) | **Pending** (requested 2026-12-08, Piano v9 M8). Automated coverage: `security_relay.test.ts`, `relay_idempotency.test.ts`, E2E `security.spec.ts` |
+
+The relay declares the retry semantics of each RPC method and de-duplicates mutating calls by `requestId`: see the idempotency section of [docs/AUTOMATION_API.md](./docs/AUTOMATION_API.md).
+
 ## Safe harbour
 
 Good-faith research that respects the scope above and avoids privacy violations and service disruption will not be pursued legally.

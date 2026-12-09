@@ -164,10 +164,10 @@ Every request needs the token (`Authorization: Bearer <token>`; for WebSocket th
 | Endpoint | Purpose |
 | :--- | :--- |
 | `GET /status` | Relay metadata and number of connected tabs |
-| `POST /rpc` | Body `{ "method": "...", "args": [...], "timeoutMs"?: number, "clientId"?: string }` (`Content-Type: application/json` only). Returns `{ ok, method, result }` or `{ ok: false, error }` |
+| `POST /rpc` | Body `{ "method": "...", "args": [...], "timeoutMs"?: number, "clientId"?: string, "requestId"?: string }` (`Content-Type: application/json` only; `requestId` may also come as the `Idempotency-Key` header). Returns `{ ok, method, semantics, result }` or `{ ok: false, error, semantics, retrySafe }` |
 | `WS /` | The Studio tab. It sends `{ type: 'glyphart:hello', clientInfo }`, receives `{ type: 'glyphart:welcome', clientId }`, then answers `{ type: 'glyphart:call', id, method, args }` frames with `{ type: 'glyphart:result', id, ok, result \| error }` |
 
-Status codes: `401` missing/wrong token, `403` origin or host not allowed, `400` bad method or `args`, `415` wrong content type, `503` no tab connected (or too many tabs), and a call that gets no answer in time fails with a "Timed out" error. Limits: 4 tabs, 64 KB per frame until the tab says hello then 16 MB, 60 messages/s per connection, 1 MB HTTP bodies, ping/pong heartbeat. A result is accepted only from the tab the call was sent to.
+Status codes: `401` missing/wrong token, `403` origin or host not allowed, `400` bad method, `args` or `requestId`, `409` `requestId` reused with different arguments, `415` wrong content type, `503` no tab connected (or too many tabs), and a call that gets no answer in time fails with a "Timed out" error. Limits: 4 tabs, 64 KB per frame until the tab says hello then 16 MB, 60 messages/s per connection, 1 MB HTTP bodies, ping/pong heartbeat. A result is accepted only from the tab the call was sent to.
 
 ```bash
 TOKEN=$(cat ~/.glyphart/relay-4179.token)
@@ -175,6 +175,27 @@ curl -s -X POST http://127.0.0.1:4179/rpc \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"method":"getState"}'
 ```
+
+#### Idempotency (relay 6.0.0, Piano v9 M8)
+
+Every method has declared retry semantics, also listed in `GET /status` (`methodSemantics`):
+
+| Semantics | Methods | Retry |
+| :--- | :--- | :--- |
+| `read` | `listCapabilities`, `getState`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi` | Always safe; never cached |
+| `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
+| `non-idempotent` | `add3DObject`, `extrudeSvg` | Each call appends an object: send a `requestId` |
+
+With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatched **at most once** per id:
+
+- A repeat gets the stored answer with `"replayed": true` and the header `Idempotent-Replayed: true`, even while no tab is connected (the stored answer is checked before the "no tab" `503`). A concurrent repeat waits for the first call.
+- The same id with a different method, arguments or `clientId` is a `409`. Arguments are compared canonically: object key order does not matter.
+- An answer from the Studio is stored as is, including `ok: false` (for example a failed GLSL compile): to try again after such an error, use a new id.
+- `503` (no tab, never dispatched) is not remembered: a retry is really sent.
+- Any other failure (timeout `504`, tab disconnected mid-call `502`, socket error `500`): for `idempotent` methods nothing is remembered and a retry is sent again (repeating is safe); for `non-idempotent` methods the tab may already have applied the call, so the id stays remembered with `"outcomeUnknown": true` and is never re-sent. Check `getState` before sending it again under a new id. Every error answer carries `retrySafe`.
+- The window (default 10 minutes, `idempotencyWindowMs` option, 30 s to 1 h) starts when the call completes; an id whose call is still in flight is never expired or evicted. At most 256 completed ids are kept (oldest evicted first); `GET /status` shows `idempotency.entries`. The cache is in memory: restarting the relay clears it.
+
+Without `requestId` nothing changes (every call is dispatched).
 
 If you suspect the token or the relay was exposed, follow [runbooks/relay-mcp-compromesso.md](../runbooks/relay-mcp-compromesso.md) (Italian).
 
