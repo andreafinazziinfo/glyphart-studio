@@ -186,7 +186,16 @@ Every method has declared retry semantics, also listed in `GET /status` (`method
 | `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
 | `non-idempotent` | `add3DObject`, `extrudeSvg` | Each call appends an object: send a `requestId` |
 
-With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatched **at most once** per id within the window (default 10 minutes, `idempotencyWindowMs` option, max 256 ids): a repeat returns the stored answer with `"replayed": true` and the header `Idempotent-Replayed: true`; a concurrent repeat waits for the first call; the same id with a different method, arguments or `clientId` is a `409`. Relay-side failures (`503` no tab, socket errors, and timeouts of idempotent methods) are not remembered, so a retry is really sent. A timed-out `non-idempotent` call stays remembered with `"outcomeUnknown": true`: check `getState` before sending it again under a new id. Without `requestId` nothing changes (every call is dispatched).
+With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatched **at most once** per id:
+
+- A repeat gets the stored answer with `"replayed": true` and the header `Idempotent-Replayed: true`, even while no tab is connected (the stored answer is checked before the "no tab" `503`). A concurrent repeat waits for the first call.
+- The same id with a different method, arguments or `clientId` is a `409`. Arguments are compared canonically: object key order does not matter.
+- An answer from the Studio is stored as is, including `ok: false` (for example a failed GLSL compile): to try again after such an error, use a new id.
+- `503` (no tab, never dispatched) is not remembered: a retry is really sent.
+- Any other failure (timeout `504`, tab disconnected mid-call `502`, socket error `500`): for `idempotent` methods nothing is remembered and a retry is sent again (repeating is safe); for `non-idempotent` methods the tab may already have applied the call, so the id stays remembered with `"outcomeUnknown": true` and is never re-sent. Check `getState` before sending it again under a new id. Every error answer carries `retrySafe`.
+- The window (default 10 minutes, `idempotencyWindowMs` option, 30 s to 1 h) starts when the call completes; an id whose call is still in flight is never expired or evicted. At most 256 completed ids are kept (oldest evicted first); `GET /status` shows `idempotency.entries`. The cache is in memory: restarting the relay clears it.
+
+Without `requestId` nothing changes (every call is dispatched).
 
 If you suspect the token or the relay was exposed, follow [runbooks/relay-mcp-compromesso.md](../runbooks/relay-mcp-compromesso.md) (Italian).
 
