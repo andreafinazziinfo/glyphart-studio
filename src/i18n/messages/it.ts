@@ -160,6 +160,7 @@ export const it = {
   "copilot.quick.resetPrompt": "reset",
   "copilot.apiMissingSession": "window.__GLYPHART__ non è disponibile in questa sessione.",
   "copilot.apiMissing": "window.__GLYPHART__ non disponibile.",
+  "copilot.endpointBlocked": "Host {host} non consentito dalla Content Security Policy dello Studio: usa uno di questi provider ({hosts}) con il loro URL compatibile OpenAI, oppure un server locale su http://localhost.",
   "copilot.badEndpoint": "Endpoint non valido: usa un URL http:// o https:// compatibile OpenAI.",
   "copilot.noActions": "La risposta LLM non contiene un oggetto JSON con array \"actions\".",
   "copilot.llmError": "LLM Copilot errore: {error}",

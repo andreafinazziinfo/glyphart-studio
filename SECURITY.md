@@ -70,7 +70,7 @@ The Studio is served by GitHub Pages, which cannot send HTTP headers, so the Con
   | DeepSeek | `https://api.deepseek.com` | `https://api.deepseek.com/chat/completions` |
   | Ollama / LM Studio / other local servers | loopback `http://localhost:*`, `http://127.0.0.1:*` | e.g. `http://localhost:11434/v1/chat/completions` |
 
-  The CSP allows these origins; whether a provider accepts direct calls from a browser (CORS) is up to the provider. The non-preset providers were not tested live (no API keys in the session that made the change). A blocked endpoint currently shows the browser's generic network error in the Copilot (TD-046).
+  The CSP allows these origins; whether a provider accepts direct calls from a browser (CORS) is up to the provider. The non-preset providers were not tested live (no API keys in the session that made the change). Any other endpoint (a LAN Ollama host included) is refused by the Copilot before the request, with a message naming the allowed providers (`isLlmEndpointAllowedByCsp`); adding a host needs `index.html` + `src/security/cspPolicy.ts` (TD-046).
 - `style-src 'unsafe-inline'` stays for now: its only consumer is an inline `<style>` in the Node Graph editor (see THREAT_MODEL section 4, TD-045).
 - Trusted Types: the app is ready for `require-trusted-types-for 'script'` (named policy `glyphart-sw` for the service worker, `default` policy that only accepts same-origin and own `blob:` worker URLs). It is verified in **report-only** mode by the E2E suite (`e2e/csp-trusted-types.spec.ts`, zero violations required) and not enforced for users yet.
 

@@ -45,6 +45,23 @@ export function isModelUrlAllowedByCsp(rawUrl: string, pageOrigin = window.locat
   return url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname);
 }
 
+/**
+ * True when the CSP lets the Copilot call `rawUrl`: a listed LLM provider over https, loopback over
+ * http (Ollama, LM Studio, any port) or the page's own origin. A LAN host (another PC running
+ * Ollama) is blocked. Checked before fetching so the user sees why instead of "Failed to fetch".
+ */
+export function isLlmEndpointAllowedByCsp(rawUrl: string, pageOrigin = window.location.origin): boolean {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return false;
+  }
+  if (url.origin === pageOrigin) return true;
+  if (url.protocol === 'https:') return LLM_ORIGINS.includes(url.origin);
+  return url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname);
+}
+
 /** Minimal Trusted Types typing (not in TypeScript's lib.dom yet). */
 interface TrustedTypePolicyLike {
   createScriptURL(input: string): unknown;

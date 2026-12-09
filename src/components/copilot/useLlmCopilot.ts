@@ -1,5 +1,6 @@
 import { useCallback, useState, type MutableRefObject } from 'react';
 import { t as translateNow } from '../../i18n/i18n';
+import { isLlmEndpointAllowedByCsp, LLM_ORIGINS } from '../../security/cspPolicy';
 import { extractJsonObjectFromLlm } from './llmJson';
 import { buildLlmSystemPrompt, executeLlmActions, requestLlmContent } from './llmClient';
 import {
@@ -49,6 +50,22 @@ export function useLlmCopilot(onNotifyRef: MutableRefObject<((msg: string) => vo
     const endpoint = llmEndpoint.trim();
     if (!/^https?:\/\//i.test(endpoint)) {
       setLlmError(translateNow('copilot.badEndpoint'));
+      return;
+    }
+    if (!isLlmEndpointAllowedByCsp(endpoint)) {
+      // The browser would block it (CSP connect-src) with an opaque network error: explain instead.
+      setLlmError(
+        translateNow('copilot.endpointBlocked', {
+          host: (() => {
+            try {
+              return new URL(endpoint).host;
+            } catch {
+              return endpoint;
+            }
+          })(),
+          hosts: LLM_ORIGINS.map((o) => new URL(o).host).join(', '),
+        })
+      );
       return;
     }
 

@@ -157,6 +157,7 @@ export const en: Catalogue = {
   "copilot.quick.resetPrompt": "reset",
   "copilot.apiMissingSession": "window.__GLYPHART__ is not available in this session.",
   "copilot.apiMissing": "window.__GLYPHART__ unavailable.",
+  "copilot.endpointBlocked": "Host {host} is not allowed by the Studio Content Security Policy: use one of these providers ({hosts}) with their OpenAI-compatible URL, or a local server on http://localhost.",
   "copilot.badEndpoint": "Invalid endpoint: use an OpenAI-compatible http:// or https:// URL.",
   "copilot.noActions": "The LLM response does not contain a JSON object with an \"actions\" array.",
   "copilot.llmError": "LLM Copilot error: {error}",
