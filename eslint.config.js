@@ -41,6 +41,34 @@ export default tseslint.config(
     },
   },
   {
+    // Global complexity ratchet (TD-042, Piano v9 M5): no function in src/ above 25. The splits of the ExportModal,
+    // Copilot, LeftSidebar, NodeGraph, RightInspector, TemplateGallery, exporters and config sanitizer brought
+    // everything else to <= 24. Lower it, never raise it.
+    files: ['src/**/*.{ts,tsx}'],
+    rules: {
+      complexity: ['error', 25],
+    },
+  },
+  {
+    // Temporary exemptions at the CURRENT max (TD-048): the four engines below got their characterization tests in M4
+    // (PR #37) and are split in a follow-up (TD-048). Lower each to <= 25 and then delete the entry; never raise.
+    // (The App.tsx exemption at 46 was removed by Piano v9 M2: App is now 1, under the App ratchet of 20 below.)
+    files: ['src/engine/WebcamVisionEngine.ts'],
+    rules: { complexity: ['error', 50] },
+  },
+  {
+    files: ['src/engine/ThreeModelRenderer.ts'],
+    rules: { complexity: ['error', 43] },
+  },
+  {
+    files: ['src/engine/AudioReactiveEngine.ts'],
+    rules: { complexity: ['error', 36] },
+  },
+  {
+    files: ['src/engine/ProceduralSculptures.ts'],
+    rules: { complexity: ['error', 34] },
+  },
+  {
     // Complexity ratchet for the render/export engine (TD-003): renderStep was 86 and
     // captureAsciiFrame 85 before the pass extraction. Set at the current max; lower it, never raise it.
     files: ['src/engine/AsciiWebGLEngine.ts', 'src/engine/asciiFrameCapture.ts'],

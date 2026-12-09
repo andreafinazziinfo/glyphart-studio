@@ -17,12 +17,10 @@ const selectAudioMode = (s: AudioState) => s.mode;
 
 type WebcamVisionMode = MediaState['webcamVisionMode'];
 
-export interface MediaActions {
-  stopMediaStreams: () => void;
+/** Left-panel callbacks (prop names of `LeftSidebar`), spread as they are by `App`. */
+export interface MediaSidebarHandlers {
   /** Image / video upload: becomes the `media_upload` source. */
   onMediaFile: (file: File) => void;
-  /** ASCII Paint "Send to GPU": the paint canvas becomes the media source. */
-  sendPaintToGpu: (paintCanvas: HTMLCanvasElement) => void;
   onToggleWebcam: () => Promise<void>;
   onChangeWebcamVisionMode: (mode: WebcamVisionMode) => void;
   onRecalibrateWebcamBg: () => void;
@@ -36,6 +34,12 @@ export interface MediaActions {
   onAudioSeek: (sec: number) => void;
   onAudioVolume: (vol: number) => void;
   onAudioTapTempo: () => void;
+}
+
+export interface MediaActions {
+  /** ASCII Paint "Send to GPU": the paint canvas becomes the media source. */
+  sendPaintToGpu: (paintCanvas: HTMLCanvasElement) => void;
+  sidebar: MediaSidebarHandlers;
 }
 
 /**
@@ -309,13 +313,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
   );
 
   return {
-    stopMediaStreams,
-    onMediaFile,
     sendPaintToGpu,
-    onToggleWebcam,
-    onToggleAudioMic,
-    onAudioFile,
-    onStopAudio,
-    ...panel,
+    sidebar: { onMediaFile, onToggleWebcam, onToggleAudioMic, onAudioFile, onStopAudio, ...panel },
   };
 }

@@ -229,6 +229,22 @@ describe('useExportActions: single frames and recording', () => {
     );
   });
 
+  it('single frames are named after the scene at click time, not after the asset wait (ADR-008)', async () => {
+    let release: () => void = () => undefined;
+    const assetsReady = new Promise<void>((resolve) => (release = resolve));
+    const engine = createFakeEngine({ whenAssetsReady: vi.fn(() => assetsReady) });
+    const { runtime, actions } = setup(engine);
+    runtime.updateConfig({ scene: 'curl_aurora' });
+    actions().onDownloadPng();
+    actions().onDownloadTxt();
+    actions().onDownloadSvg();
+    actions().onDownloadAnsiFrame(8, 4, false);
+    runtime.updateConfig({ scene: 'sdf_torus' }); // changed while the 3D chunk is still loading
+    release();
+    await vi.waitFor(() => expect(downloads).toHaveLength(4));
+    expect(downloads.every((name) => name.startsWith('glyphart_curl_aurora'))).toBe(true);
+  });
+
   it('a failing frame capture is logged and toasted; empty captures download nothing', async () => {
     const engine = createFakeEngine({
       whenAssetsReady: vi.fn(async () => {

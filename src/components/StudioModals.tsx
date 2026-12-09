@@ -1,4 +1,4 @@
-import { Suspense, lazy, type ComponentProps } from 'react';
+import { Suspense, lazy, useEffect, type ComponentProps } from 'react';
 import { useCommandPaletteActions, type CommandPaletteHandlers } from '../app/useCommandPaletteActions';
 import { useAppStores } from '../state/appStores';
 import type { ConfigState } from '../state/configStore';
@@ -10,9 +10,29 @@ import { ExportModal } from './ExportModal';
 
 // Lazy like the other overlays (Piano v9 M2): the palette renders nothing until opened, and the
 // chunk keeps the initial JS within its budget after the App split.
+let paletteChunk: Promise<typeof import('./CommandPaletteModal')> | null = null;
+/** Loads the palette chunk once; called on idle after the first render and on first open. */
+export function preloadCommandPalette() {
+  // A failed download is not cached: the next attempt (e.g. the first Cmd+K) retries.
+  paletteChunk ??= import('./CommandPaletteModal').catch((err: unknown) => {
+    paletteChunk = null;
+    throw err;
+  });
+  return paletteChunk;
+}
 const CommandPaletteModal = lazy(() =>
-  import('./CommandPaletteModal').then((m) => ({ default: m.CommandPaletteModal }))
+  preloadCommandPalette().then((m) => ({ default: m.CommandPaletteModal }))
 );
+
+/** Runs `job` when the browser is idle (fallback: a short timeout); returns a canceller. */
+export function whenIdle(job: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(job, { timeout: 3000 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(job, 1500);
+  return () => window.clearTimeout(id);
+}
 const TemplateGalleryModal = lazy(() =>
   import('./TemplateGalleryModal').then((m) => ({ default: m.TemplateGalleryModal }))
 );
@@ -77,6 +97,8 @@ export function StudioModals({ palette, project, assets, exports }: StudioModals
   const { recording, recordSeconds } = useStore(stores.exports.store);
   const paletteActions = useCommandPaletteActions(stores, palette);
   const showToast = stores.toast.show;
+  // Fetch the palette chunk while idle, so the first Cmd+K opens it without a visible wait.
+  useEffect(() => whenIdle(() => void preloadCommandPalette().catch(() => undefined)), []);
 
   return (
     <>

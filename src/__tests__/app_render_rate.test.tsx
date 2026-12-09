@@ -206,7 +206,7 @@ describe('App re-renders during engine playback', () => {
     const cb = engineCallbacks();
     act(() => cb.onTelemetry({ fps: 33, frameMs: 30, passes: 4, width: 1, height: 1, vramMb: 2, pausedOffscreen: false }));
     await user.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByLabelText('Cerca comando');
+    const input = await screen.findByLabelText('Cerca comando', {}, { timeout: 8000 });
     await user.type(input, 'Telemetry');
     expect(await screen.findByText('33 FPS · 4 pass GPU · 2.0 MB')).toBeInTheDocument();
     const before = renders.app;

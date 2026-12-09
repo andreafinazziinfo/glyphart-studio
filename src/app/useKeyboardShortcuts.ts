@@ -34,6 +34,9 @@ export function resolveShortcut(
   if (mod && keyLower === 'e') return () => ui.setExportOpen(true);
 
   if (isTypingTarget(e.target as HTMLElement | null)) return null;
+  // While the palette is open (including the moment its lazy chunk is still loading and its input
+  // has no focus yet) keys belong to it: no page shortcut may fire.
+  if (stores.ui.store.getState().commandPaletteOpen) return null;
 
   // Never steal Undo/Redo or single-letter shortcuts from Paint Pro or GLSL Lab!
   const workspaceMode = stores.ui.store.getState().workspaceMode;

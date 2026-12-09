@@ -132,15 +132,18 @@ export interface ExportActions {
 export function useExportActions(runtime: StudioRuntime): ExportActions {
   const { stores, canvasRef, engineRef, audioFileRef, latestConfig, showToast } = runtime;
 
-  /** Runs a single-frame export after the on-demand assets are ready; failures are logged and toasted. */
+  /**
+   * Runs a single-frame export after the on-demand assets are ready; failures are logged and toasted.
+   * The scene for the file name is read at click time, before any await (ADR-008 step 4).
+   */
   const runFrameExport = useCallback(
-    (job: () => Promise<void>) => {
-      void job().catch((err: unknown) => {
+    (job: (scene: string) => Promise<void>) => {
+      void job(latestConfig().scene).catch((err: unknown) => {
         log.error('Frame export failed', err);
         showToast(t('app.exportNo3d'), 6000, 'error');
       });
     },
-    [showToast]
+    [latestConfig, showToast]
   );
 
   const onToggleRecord = useCallback(() => {
@@ -338,7 +341,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   const frames = useMemo(
     () => ({
       onDownloadAnsiFrame: (cols: number, rows: number, includeBg: boolean) =>
-        runFrameExport(async () => {
+        runFrameExport(async (scene) => {
           const engine = engineRef.current;
           if (!engine) return;
           await engine.whenAssetsReady();
@@ -346,40 +349,40 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           const ans = frameToAnsi24Bit(grid, includeBg);
           downloadBlob(
             new Blob([ans], { type: 'text/plain;charset=utf-8' }),
-            `glyphart_${latestConfig().scene}.ans`
+            `glyphart_${scene}.ans`
           );
         }),
       onDownloadPng: (options?: ExportFrameOptions) =>
-        runFrameExport(async () => {
+        runFrameExport(async (scene) => {
           await engineRef.current?.whenAssetsReady();
           const dataUrl = engineRef.current?.capturePNG(options);
           if (!dataUrl) return;
           const a = document.createElement('a');
           a.href = dataUrl;
-          a.download = `glyphart_${latestConfig().scene}${options?.transparent ? '_alpha' : ''}.png`;
+          a.download = `glyphart_${scene}${options?.transparent ? '_alpha' : ''}.png`;
           a.click();
         }),
       onDownloadSvg: (options?: ExportFrameOptions) =>
-        runFrameExport(async () => {
+        runFrameExport(async (scene) => {
           await engineRef.current?.whenAssetsReady();
           const svg = engineRef.current?.captureAsciiFrame('svg', options);
           if (svg) {
             downloadBlob(
               new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }),
-              `glyphart_${latestConfig().scene}${options?.transparent ? '_alpha' : ''}.svg`
+              `glyphart_${scene}${options?.transparent ? '_alpha' : ''}.svg`
             );
           }
         }),
       onDownloadTxt: () =>
-        runFrameExport(async () => {
+        runFrameExport(async (scene) => {
           await engineRef.current?.whenAssetsReady();
           const txt = engineRef.current?.captureAsciiFrame('txt');
           if (txt) {
-            downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `glyphart_${latestConfig().scene}.txt`);
+            downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `glyphart_${scene}.txt`);
           }
         }),
     }),
-    [engineRef, latestConfig, runFrameExport]
+    [engineRef, runFrameExport]
   );
 
   return {

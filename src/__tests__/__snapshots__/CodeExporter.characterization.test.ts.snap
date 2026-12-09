@@ -1,0 +1,356 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`code exporters (characterization) > produces byte-identical output for every config 1`] = `
+{
+  "customRamp": {
+    "html": {
+      "len": 55489,
+      "sha256": "eda1fbd0f8ad80c812be8bf30ff088ac46a68ed79093161ec76f6da8fdb9ba69",
+    },
+    "react": {
+      "len": 57901,
+      "sha256": "10e91fc28e5989434b2e18ff12b22f3350b615e3f93f4c507a671615b0dc778d",
+    },
+    "webComponent": {
+      "len": 60016,
+      "sha256": "1764bafa048b94dac4630dadf6f13c0e5bb1d9c790d600f7a4b3ef6bb57ba004",
+    },
+  },
+  "customRampEmpty": {
+    "html": {
+      "len": 55509,
+      "sha256": "237e1c7a8aa766b3160e0d7e7cc65e78d63709a9b31cb26674173bf1a3893c2c",
+    },
+    "react": {
+      "len": 57901,
+      "sha256": "f6c492e3c292bb1d02c8cc015d5b1ab1b7e96b174dd1e20d445d8b0dda52a6f0",
+    },
+    "webComponent": {
+      "len": 60036,
+      "sha256": "81671f51be2d823da6e2cdaaf1cc490e1a49fea7edd5c05f9617f932394b7ef8",
+    },
+  },
+  "customShader": {
+    "html": {
+      "len": 55894,
+      "sha256": "c31f41c868edad863ab03ef9adcde9041e9f431db651d899efae17c847637983",
+    },
+    "react": {
+      "len": 58296,
+      "sha256": "405cbb63abc311e9f9f90b6e6f9f5c7d59b47edc0cb2e9a482c75f175bf7e94e",
+    },
+    "webComponent": {
+      "len": 60407,
+      "sha256": "b84f09138b343e09bb28c85e7aa82ee9962ebc77ec5a73875c2d1662b8118760",
+    },
+  },
+  "customShaderBlank": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "customShaderDisabled": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "default": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "embedFlags": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "emptyKinetic": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "kinetic": {
+    "html": {
+      "len": 55530,
+      "sha256": "d9ae765dc9ebdd07ed54a9a497a6c137b286ec881ddb2ad8cc213c03200380df",
+    },
+    "react": {
+      "len": 57912,
+      "sha256": "9487c3c63fb5eb8c6a4c81e1a77493ac4caa48afa2e830c00d45ac57c9bdfdc0",
+    },
+    "webComponent": {
+      "len": 60057,
+      "sha256": "47d0856b0eca7d96a5446b86dfb21179febbec1594df0ebf6ddea037a2814815",
+    },
+  },
+  "layersBadNumbers": {
+    "html": {
+      "len": 57345,
+      "sha256": "b5b0935f534c25f7007a98fa70fadd576adf8854799e21bcb5bd93966e73c503",
+    },
+    "react": {
+      "len": 60039,
+      "sha256": "182954f1314a7b8098272b097237a74ec050fa13ceb4d146a43cf2a0d53d7220",
+    },
+    "webComponent": {
+      "len": 62143,
+      "sha256": "0895f5de9b30f8015d0f342d9e40afaa80d58b40e7b2e0a3c0a7a75887d2271d",
+    },
+  },
+  "layersBare": {
+    "html": {
+      "len": 57172,
+      "sha256": "5970e484c53c004af95d3b15580244b970a731095f6f7d7418e558ce7dc02026",
+    },
+    "react": {
+      "len": 59768,
+      "sha256": "f47c693df2a29ca33fc7ecd79c57278e459fe01e59cf218d4131c543ba44a4ad",
+    },
+    "webComponent": {
+      "len": 61872,
+      "sha256": "d41307e0ae3761bde5427ddb2ea79afd8a6c7b0539fded8f0dd793e548521799",
+    },
+  },
+  "layersMany": {
+    "html": {
+      "len": 58129,
+      "sha256": "0a40a3d45f6d1c83583229d7f3d7f95c7162c73719602eb1216ed7be1a1f6a94",
+    },
+    "react": {
+      "len": 61313,
+      "sha256": "4057432291f3d98a735a4a6928efd31b0df07dc6c8fd6931ef14313fb12fd83b",
+    },
+    "webComponent": {
+      "len": 63417,
+      "sha256": "7dd6fc6a5c3d28a60a4195fd45410ae175e5022f913171e6bafa51ac950867de",
+    },
+  },
+  "layersNotArray": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "layersSolo": {
+    "html": {
+      "len": 57326,
+      "sha256": "ed0e70a8747f5dce01951c87bacb08a3584cac0e56aed43c7d398cae11cda440",
+    },
+    "react": {
+      "len": 60020,
+      "sha256": "57058343c29d3b4e75a501a28f312cb1ad7c6f194acf45a57df70a870eb54d86",
+    },
+    "webComponent": {
+      "len": 62124,
+      "sha256": "34e5bfe3c10fda61cce9215366fc0fa091c47a19fc31a1f3a851a5b8459cb47a",
+    },
+  },
+  "layersWithOverlay": {
+    "html": {
+      "len": 55658,
+      "sha256": "91bc590b8f7ce27c582ab5b42ebd97cc2a030967a9bdc901b7d107a4ff4cb3ef",
+    },
+    "react": {
+      "len": 58161,
+      "sha256": "050502e5df9273fc167241e38cd4045440defc9ec7a7e50e5852f5a0c0dc0071",
+    },
+    "webComponent": {
+      "len": 60286,
+      "sha256": "77225786f8a7e592e41b621c124389a78721a063b61f77bc5a4c32fd578139d2",
+    },
+  },
+  "loopLong": {
+    "html": {
+      "len": 55522,
+      "sha256": "e240851729e6b3075e755ac4f81b90500040030d1eb6be26302154ebd5219c78",
+    },
+    "react": {
+      "len": 57924,
+      "sha256": "d61df10dbd620e4cd245800a897d46e3441eae1070443063079468260d40e67d",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "1a05bd463d58c11c3c77a8f0b8833333b733901490cc5acdcb1244cded8f5639",
+    },
+  },
+  "loopShort": {
+    "html": {
+      "len": 55520,
+      "sha256": "3c9bea4427a8390693e31e3a0bf2a55a12d2671e6bf5e0be2520672c4be9bf5b",
+    },
+    "react": {
+      "len": 57922,
+      "sha256": "505e6a1b017b1091d7f2de7f8ee821cf64f04c342169089b31cd2ff29be54f4b",
+    },
+    "webComponent": {
+      "len": 60026,
+      "sha256": "e6a77e120424a166b44a2d096a3e5672f64e84523880bafdba109143ef412a86",
+    },
+  },
+  "loopZero": {
+    "html": {
+      "len": 55520,
+      "sha256": "3209860fe5e5b3dc53e992cde8870f59e1d8ceb34cb11e41c567e2d26ddc588c",
+    },
+    "react": {
+      "len": 57922,
+      "sha256": "c9c23590f7e138aeed630c168c501c00837ba1776fd641a5a80c8ed527226659",
+    },
+    "webComponent": {
+      "len": 60026,
+      "sha256": "52f546177c6cc25b573198914658483b1e484fc79e695250482656c855c75fb8",
+    },
+  },
+  "mirrors": {
+    "html": {
+      "len": 55500,
+      "sha256": "6d6e807ec0ef2a17d2d9949be7e7c9a1a24f26c8210912ad9208d1f6a5f4a4f5",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "8cc86fdfa58d8281088425c3103ccde34e81ed34da065ff0666891180280fb6b",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "a7a2aac5ca7c5fcb92eac0c5c781c173ae779413ede107c8e4a86ccba90e05ea",
+    },
+  },
+  "noRenderStyle": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+  "overlayBare": {
+    "html": {
+      "len": 56850,
+      "sha256": "485533f8e180ad0d1da8fbf7e9497d8bf10db52f7151501b0233d6fdf350b5ce",
+    },
+    "react": {
+      "len": 59247,
+      "sha256": "fcfc49d30f34db034e7db983db620f6c1c3b30cbb648aef70408becf6b54cca2",
+    },
+    "webComponent": {
+      "len": 61351,
+      "sha256": "ca851e0a6eed2fbfbaa63670edd955dc8f5f93473b5851ec8e97ef9e4ef666b7",
+    },
+  },
+  "overlayDisabled": {
+    "html": {
+      "len": 55499,
+      "sha256": "501f9cb3f88a2189d7b8e17da3c72ea7c94d7d24162375f2c0f10ace36b0adf3",
+    },
+    "react": {
+      "len": 57901,
+      "sha256": "169511a2769feb7bcc8ac6f5d2af2bbb62796f296f3d68c3de459826f8a00005",
+    },
+    "webComponent": {
+      "len": 60026,
+      "sha256": "2c1f586e77f01a4d2b435a950b818cacce000363832cfeee04651ebe10c5665a",
+    },
+  },
+  "overlayFull": {
+    "html": {
+      "len": 56850,
+      "sha256": "906357f630e8fdeb79a0efa3893b9516504bca72d52296ef4729a0ad9278e408",
+    },
+    "react": {
+      "len": 59247,
+      "sha256": "6db095763b22ffb6957e4a47a17daba7c01f5e348aef0478784a9f906608fd48",
+    },
+    "webComponent": {
+      "len": 61351,
+      "sha256": "0ccac0464349a4f63b6f49901e39d84d540c9ae6248730ed5d3066f9d770e274",
+    },
+  },
+  "sourceColor": {
+    "html": {
+      "len": 55500,
+      "sha256": "eeb845740f415fbb5c0b8707ad1bf191b2444a82364f36c7655b7f62c67f6097",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "cf7ff9b8c90cec897729f26bcb744e371798b2672baada096afc4f8254e009d5",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "5b57fadbe15452f3f187d5d962b609ea223d89fdedfa8190089994d30c654c18",
+    },
+  },
+  "unknownFont": {
+    "html": {
+      "len": 55500,
+      "sha256": "59159c748f44cbb077cb78986441f5a52dd08a4ce5433ea2fe059c1f2ac35627",
+    },
+    "react": {
+      "len": 57902,
+      "sha256": "78e35493d92383b41d75d44278de8df47520400f8dfa584ed72f572967387ffe",
+    },
+    "webComponent": {
+      "len": 60027,
+      "sha256": "d4e0273c1553173e15ee6652972a886de55f6a5da869871ecd36bae6863eeb22",
+    },
+  },
+}
+`;

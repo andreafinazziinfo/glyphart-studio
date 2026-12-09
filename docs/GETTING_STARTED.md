@@ -57,7 +57,7 @@ The production site is a Progressive Web App. Use **Install** / **Installa come 
 
 ## 6. What goes over the network
 
-Only things you start yourself: loading a model from the online `.glb` catalog or a URL you type, and the optional AI Copilot BYOK mode (an OpenAI-compatible endpoint or a local Ollama server), which sends your prompt when you press send. The API key stays in `sessionStorage`.
+Only things you start yourself: loading a model from the online `.glb` catalog or a URL you type, and the optional AI Copilot BYOK mode (an OpenAI-compatible endpoint or a local Ollama server), which sends your prompt when you press send. The API key stays in memory only (it is not saved; re-enter it after a reload).
 
 ## 7. Next steps
 

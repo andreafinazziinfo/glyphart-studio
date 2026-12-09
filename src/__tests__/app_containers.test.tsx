@@ -9,6 +9,7 @@ import type { ReactNode } from 'react';
 import { createFakeEngine, createTestRuntime } from './helpers/studioRuntime';
 import { StudioViewport } from '../components/StudioViewport';
 import { StudioShell } from '../components/StudioShell';
+import { preloadCommandPalette, whenIdle } from '../components/StudioModals';
 import { StudioWorkspace, type StudioWorkspaceProps } from '../components/StudioWorkspace';
 import { useCommandPaletteActions } from '../app/useCommandPaletteActions';
 import { AppStoresContext } from '../state/appStores';
@@ -275,5 +276,35 @@ describe('useCommandPaletteActions', () => {
     act(() => runtime.stores.telemetry.actions.setTelemetry({ ...tel, fps: 48 }));
     expect(subtitle()).not.toBe(closed);
     expect(subtitle()).toContain('48');
+  });
+});
+
+describe('command palette preload (lazy chunk)', () => {
+  it('whenIdle uses requestIdleCallback when present, a timeout otherwise, and both can be cancelled', () => {
+    const ric = vi.fn(() => 7);
+    const cic = vi.fn();
+    const w = window as unknown as Record<string, unknown>;
+    const saved = [w.requestIdleCallback, w.cancelIdleCallback];
+    w.requestIdleCallback = ric;
+    w.cancelIdleCallback = cic;
+    const job = vi.fn();
+    whenIdle(job)();
+    expect(ric).toHaveBeenCalledWith(job, { timeout: 3000 });
+    expect(cic).toHaveBeenCalledWith(7);
+    w.requestIdleCallback = undefined;
+    vi.useFakeTimers();
+    const cancel = whenIdle(job);
+    vi.advanceTimersByTime(1500);
+    expect(job).toHaveBeenCalledTimes(1);
+    cancel();
+    vi.useRealTimers();
+    [w.requestIdleCallback, w.cancelIdleCallback] = saved;
+  });
+
+  it('the chunk is fetched once and shared with the lazy component', async () => {
+    const first = preloadCommandPalette();
+    expect(preloadCommandPalette()).toBe(first);
+    const mod = await first;
+    expect(typeof mod.CommandPaletteModal).toBe('function');
   });
 });

@@ -263,6 +263,7 @@ describe('keyboard shortcuts', () => {
     const run = (e: KeyboardEvent) => resolveShortcut(e, stores, handlers)?.();
     run(key({ key: 'k', ctrlKey: true }));
     expect(stores.ui.store.getState().commandPaletteOpen).toBe(true);
+    run(key({ key: 'k', ctrlKey: true })); // close it: an open palette owns the keys
     run(key({ key: 's', metaKey: true }));
     expect(handlers.save).toHaveBeenCalled();
     run(key({ key: 'e', ctrlKey: true }));
@@ -288,6 +289,22 @@ describe('keyboard shortcuts', () => {
     // Paint and GLSL keep their own undo and letters; Cmd+K still works.
     expect(resolveShortcut(key({ key: 'z', ctrlKey: true }), stores, handlers)).toBeNull();
     expect(resolveShortcut(key({ key: 'k', ctrlKey: true }), stores, handlers)).not.toBeNull();
+  });
+
+  it('while the palette is open (even before its lazy chunk has focus) page shortcuts do not fire', () => {
+    const runtime = createTestRuntime();
+    const { stores } = runtime;
+    const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };
+    stores.ui.actions.setCommandPaletteOpen(true);
+    for (const k of ['t', 'g', 'a', 'h', '1', '2', '3', '4']) {
+      expect(resolveShortcut(key({ key: k }), stores, handlers)).toBeNull();
+    }
+    expect(resolveShortcut(key({ key: ' ', code: 'Space' }), stores, handlers)).toBeNull();
+    expect(resolveShortcut(key({ key: 'z', ctrlKey: true }), stores, handlers)).toBeNull();
+    // Cmd+K still toggles it closed.
+    resolveShortcut(key({ key: 'k', ctrlKey: true }), stores, handlers)?.();
+    expect(stores.ui.store.getState().commandPaletteOpen).toBe(false);
+    expect(resolveShortcut(key({ key: 'h' }), stores, handlers)).not.toBeNull();
   });
 
   it('ignores typing targets and dialogs; prevents the browser default only for handled keys', () => {

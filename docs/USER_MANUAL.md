@@ -73,7 +73,7 @@ La scelta è salvata nel browser e viene ricordata ai caricamenti successivi; ca
 ### Pannello Opzionale `AI Copilot` & Live MCP Relay
 Clicca il pulsante **`AI Copilot`** nella toolbar superiore per aprire il cassetto AI completamente opzionale (chiuso di default, zero telemetria):
 - **Motore Offline Zero-Key (IT/EN):** scrivi richieste in linguaggio naturale (es. *"lupo 3D stile braille con bloom alto e loop 6s"*) per configurare scene, sculture, palette e VFX istantaneamente senza alcuna API key.
-- **Modalità BYOK / Ollama Locale:** collega facoltativamente un endpoint OpenAI-compatibile (locale come Ollama/LM Studio oppure la tua API key salvata solo nel browser) per regia creativa assistita.
+- **Modalità BYOK / Ollama Locale:** collega facoltativamente un endpoint OpenAI-compatibile (locale come Ollama/LM Studio oppure la tua API key, tenuta solo in memoria e mai salvata: va reinserita dopo ogni ricaricamento) per regia creativa assistita.
 - **Connessione 1-Click al Live MCP Relay (`ws://127.0.0.1:4179`):** avvia `npm run mcp:relay` dal terminale e attiva il toggle nel drawer per permettere ad agenti esterni (**Claude Desktop, Cursor, Windsurf, Antigravity**) di guidare dal vivo questa scheda browser tramite `@glyphart/mcp-bridge`.
 
 ### Autosave Anti-Crash IndexedDB

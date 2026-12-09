@@ -27,7 +27,12 @@ const GlslLabEditor = lazy(() =>
 );
 
 const selectConfig = (s: ConfigState) => s.config;
-const selectLayout = (s: UiState) => s;
+const selectWorkspaceMode = (s: UiState) => s.workspaceMode;
+const selectNodesMounted = (s: UiState) => s.nodesMounted;
+const selectPaintMounted = (s: UiState) => s.paintMounted;
+const selectZenMode = (s: UiState) => s.zenMode;
+const selectLeftOpen = (s: UiState) => s.leftOpen;
+const selectRightOpen = (s: UiState) => s.rightOpen;
 
 /** GLSL Lab callbacks and compile error (the code and the enabled flag come from the config). */
 export type GlslPanelProps = Pick<
@@ -174,10 +179,13 @@ function PaintPanel({ config, active, paint }: { config: StudioConfig; active: b
 export function StudioWorkspace(props: StudioWorkspaceProps) {
   const stores = useAppStores();
   const config = useStore(stores.config.store, selectConfig);
-  const { workspaceMode, nodesMounted, paintMounted, zenMode, leftOpen, rightOpen } = useStore(
-    stores.ui.store,
-    selectLayout
-  );
+  // Layout fields only: modals, gizmo or drag state changes do not re-render the workspace.
+  const workspaceMode = useStore(stores.ui.store, selectWorkspaceMode);
+  const nodesMounted = useStore(stores.ui.store, selectNodesMounted);
+  const paintMounted = useStore(stores.ui.store, selectPaintMounted);
+  const zenMode = useStore(stores.ui.store, selectZenMode);
+  const leftOpen = useStore(stores.ui.store, selectLeftOpen);
+  const rightOpen = useStore(stores.ui.store, selectRightOpen);
   const update = stores.config.actions.update;
   const studio = !zenMode && workspaceMode === 'studio';
 

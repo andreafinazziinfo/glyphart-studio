@@ -31,8 +31,8 @@ export default function App() {
   const midi = useMidiActions(runtime);
   const assets = useSceneAssetActions(runtime, {
     loadGlyphFile: project.loadGlyphFile,
-    audioFile: media.onAudioFile,
-    mediaFile: media.onMediaFile,
+    audioFile: media.sidebar.onAudioFile,
+    mediaFile: media.sidebar.onMediaFile,
   });
   const exports = useExportActions(runtime);
   const timeline = useTimelineActions(runtime);
@@ -66,7 +66,7 @@ export default function App() {
           canvasRef={runtime.canvasRef}
           engineRef={runtime.engineRef}
           leftSidebar={{
-            ...media,
+            ...media.sidebar,
             ...midi,
             onModelFile: assets.onModelFile,
             onResetModel: assets.onResetModel,

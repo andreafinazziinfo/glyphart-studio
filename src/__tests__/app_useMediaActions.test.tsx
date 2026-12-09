@@ -79,7 +79,7 @@ describe('useMediaActions: uploads', () => {
       }
     } as typeof Image;
     const { engine, runtime, actions } = setup();
-    actions().onMediaFile(new File(['x'], 'photo.png', { type: 'image/png' }));
+    actions().sidebar.onMediaFile(new File(['x'], 'photo.png', { type: 'image/png' }));
     act(() => {
       loaded!.onload!(new Event('load'));
     });
@@ -100,7 +100,7 @@ describe('useMediaActions: uploads', () => {
       return el;
     }) as typeof document.createElement);
     const { engine, runtime, actions } = setup();
-    actions().onMediaFile(new File(['x'], 'clip.mp4', { type: 'video/mp4' }));
+    actions().sidebar.onMediaFile(new File(['x'], 'clip.mp4', { type: 'video/mp4' }));
     Object.defineProperty(video!, 'duration', { value: 12, configurable: true });
     act(() => {
       video!.onloadedmetadata!(new Event('loadedmetadata'));
@@ -115,13 +115,13 @@ describe('useMediaActions: uploads', () => {
     });
     expect(runtime.stores.media.store.getState().videoInfo?.duration).toBe(12);
 
-    act(() => actions().onVideoSeek(4));
+    act(() => actions().sidebar.onVideoSeek(4));
     expect(video!.currentTime).toBe(4);
     Object.defineProperty(video!, 'paused', { value: true, configurable: true });
-    act(() => actions().onVideoTogglePlay());
+    act(() => actions().sidebar.onVideoTogglePlay());
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
     Object.defineProperty(video!, 'paused', { value: false, configurable: true });
-    act(() => actions().onVideoTogglePlay());
+    act(() => actions().sidebar.onVideoTogglePlay());
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
   });
 
@@ -134,21 +134,21 @@ describe('useMediaActions: uploads', () => {
       return el;
     }) as typeof document.createElement);
     const { runtime, actions } = setup();
-    actions().onMediaFile(new File(['x'], 'clip.webm', { type: 'video/webm' }));
+    actions().sidebar.onMediaFile(new File(['x'], 'clip.webm', { type: 'video/webm' }));
     act(() => {
       video!.onloadedmetadata!(new Event('loadedmetadata'));
     });
     vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new Error('blocked'));
     Object.defineProperty(video!, 'paused', { value: true, configurable: true });
-    act(() => actions().onVideoTogglePlay());
+    act(() => actions().sidebar.onVideoTogglePlay());
     await vi.waitFor(() => expect(runtime.toast).toHaveBeenCalledWith(expect.any(String), undefined, 'error'));
   });
 
   it('video controls are no-ops without a video', () => {
     const { actions } = setup();
     expect(() => {
-      actions().onVideoTogglePlay();
-      actions().onVideoSeek(1);
+      actions().sidebar.onVideoTogglePlay();
+      actions().sidebar.onVideoSeek(1);
     }).not.toThrow();
   });
 
@@ -168,20 +168,20 @@ describe('useMediaActions: webcam and vision', () => {
   it('starts and stops the webcam; clear media resets the vision mode', async () => {
     const { track } = fakeWebcam();
     const { engine, runtime, actions } = setup();
-    await act(() => actions().onToggleWebcam());
+    await act(() => actions().sidebar.onToggleWebcam());
     expect(runtime.stores.media.store.getState()).toMatchObject({ webcamActive: true, mediaLabel: 'Webcam Live' });
     expect(engine.setMediaElement).toHaveBeenCalledWith(expect.any(HTMLVideoElement), 1280, 720);
     // Then the vision effect (mode off) re-binds the raw video at its fallback size, as before M2.
     expect(engine.setMediaElement).toHaveBeenLastCalledWith(expect.any(HTMLVideoElement), 640, 480);
     expect(runtime.latestConfig().scene).toBe('media_upload');
 
-    await act(() => actions().onToggleWebcam());
+    await act(() => actions().sidebar.onToggleWebcam());
     expect(track.stop).toHaveBeenCalled();
     expect(engine.setMediaElement).toHaveBeenLastCalledWith(null);
     expect(runtime.stores.media.store.getState()).toMatchObject({ webcamActive: false, mediaLabel: null });
 
     act(() => runtime.stores.media.actions.setWebcamVisionMode('mocap'));
-    act(() => actions().onClearMedia());
+    act(() => actions().sidebar.onClearMedia());
     expect(runtime.stores.media.store.getState().webcamVisionMode).toBe('off');
   });
 
@@ -191,7 +191,7 @@ describe('useMediaActions: webcam and vision', () => {
       value: { getUserMedia: vi.fn(async () => Promise.reject(new Error('denied'))) },
     });
     const { runtime, actions } = setup();
-    await act(() => actions().onToggleWebcam());
+    await act(() => actions().sidebar.onToggleWebcam());
     expect(runtime.toast).toHaveBeenCalledWith(expect.any(String), 6000, 'error');
     expect(runtime.stores.media.store.getState().webcamActive).toBe(false);
     expect(runtime.stores.media.store.getState().mediaLabel).toBeTruthy();
@@ -200,17 +200,17 @@ describe('useMediaActions: webcam and vision', () => {
   it('silhouette feeds the vision canvas; mocap writes the pose without history', async () => {
     fakeWebcam();
     const { engine, runtime, actions, hook } = setup();
-    await act(() => actions().onToggleWebcam());
+    await act(() => actions().sidebar.onToggleWebcam());
     const video = runtime.videoElRef.current!;
     Object.defineProperty(video, 'readyState', { value: 4, configurable: true });
 
-    act(() => actions().onChangeWebcamVisionMode('silhouette'));
+    act(() => actions().sidebar.onChangeWebcamVisionMode('silhouette'));
     expect(runtime.toast).toHaveBeenCalled();
     expect(vision.instances).toHaveLength(1);
     expect(engine.setMediaElement).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), 64, 48);
 
     // mocap from media_upload switches to the humanoid scene
-    act(() => actions().onChangeWebcamVisionMode('mocap'));
+    act(() => actions().sidebar.onChangeWebcamVisionMode('mocap'));
     expect(runtime.latestConfig().scene).toBe('humanoid_3d');
     const historyBefore = runtime.stores.config.store.getState().historyPast.length;
     act(() => rafCallbacks.at(-1)!(performance.now() + 16));
@@ -222,7 +222,7 @@ describe('useMediaActions: webcam and vision', () => {
     act(() => rafCallbacks.at(-1)!(performance.now() + 32));
     expect(runtime.latestConfig().pose.headYaw).toBe(0.3);
 
-    act(() => actions().onRecalibrateWebcamBg());
+    act(() => actions().sidebar.onRecalibrateWebcamBg());
     expect(vision.instances[0].recalibrateBackground).toHaveBeenCalled();
 
     // vision off with the webcam still on: the raw video is the source again
@@ -236,7 +236,7 @@ describe('useMediaActions: webcam and vision', () => {
   it('mocap outside media_upload keeps the scene; silhouette without a webcam only toasts', () => {
     const { runtime, actions } = setup();
     act(() => runtime.updateConfig({ scene: 'sdf_torus' }));
-    act(() => actions().onChangeWebcamVisionMode('mocap'));
+    act(() => actions().sidebar.onChangeWebcamVisionMode('mocap'));
     expect(runtime.latestConfig().scene).toBe('sdf_torus');
     expect(runtime.toast).not.toHaveBeenCalled();
     expect(vision.instances).toHaveLength(0);
@@ -247,7 +247,7 @@ describe('useMediaActions: audio', () => {
   it('mic on/off toggles audio reactivity without history and polls telemetry while on', async () => {
     vi.useFakeTimers();
     const { engine, runtime, actions } = setup();
-    await act(() => actions().onToggleAudioMic());
+    await act(() => actions().sidebar.onToggleAudioMic());
     expect(runtime.stores.audio.store.getState().mode).toBe('mic');
     expect(runtime.latestConfig().audioReactive).toBe(true);
     expect(runtime.stores.config.store.getState().historyPast).toHaveLength(0);
@@ -257,7 +257,7 @@ describe('useMediaActions: audio', () => {
     expect(engine.getAudioTelemetry).toHaveBeenCalled();
     expect(runtime.stores.audio.store.getState().telemetry).toMatchObject({ bpm: 120 });
 
-    await act(() => actions().onToggleAudioMic());
+    await act(() => actions().sidebar.onToggleAudioMic());
     expect(engine.audioEngine.stop).toHaveBeenCalled();
     expect(runtime.stores.audio.store.getState().mode).toBe('off');
     expect(runtime.latestConfig().audioReactive).toBe(false);
@@ -267,7 +267,7 @@ describe('useMediaActions: audio', () => {
     const { engine, runtime, actions } = setup();
     engine.audioEngine.startMic.mockResolvedValueOnce(false);
     engine.audioEngine.getLastErrorKind.mockReturnValueOnce('denied');
-    await act(() => actions().onToggleAudioMic());
+    await act(() => actions().sidebar.onToggleAudioMic());
     expect(runtime.toast).toHaveBeenCalledWith(expect.any(String), 6000);
     expect(runtime.stores.audio.store.getState().mode).toBe('off');
   });
@@ -275,22 +275,22 @@ describe('useMediaActions: audio', () => {
   it('audio file: kept for offline exports; stop clears it; failures toast', async () => {
     const { engine, runtime, actions } = setup();
     const file = new File(['a'], 'beat.mp3', { type: 'audio/mpeg' });
-    await act(() => actions().onAudioFile(file));
+    await act(() => actions().sidebar.onAudioFile(file));
     expect(runtime.audioFileRef.current).toBe(file);
     expect(runtime.stores.audio.store.getState().mode).toBe('file');
 
-    act(() => actions().onStopAudio());
+    act(() => actions().sidebar.onStopAudio());
     expect(runtime.audioFileRef.current).toBeNull();
     expect(runtime.latestConfig().audioReactive).toBe(false);
 
     engine.audioEngine.startAudioFile.mockResolvedValueOnce(false);
-    await act(() => actions().onAudioFile(file));
+    await act(() => actions().sidebar.onAudioFile(file));
     expect(runtime.toast).toHaveBeenCalledWith(expect.any(String), 6000);
 
-    actions().onAudioTogglePlay();
-    actions().onAudioSeek(2);
-    actions().onAudioVolume(0.5);
-    actions().onAudioTapTempo();
+    actions().sidebar.onAudioTogglePlay();
+    actions().sidebar.onAudioSeek(2);
+    actions().sidebar.onAudioVolume(0.5);
+    actions().sidebar.onAudioTapTempo();
     expect(engine.audioEngine.togglePlay).toHaveBeenCalled();
     expect(engine.audioEngine.seek).toHaveBeenCalledWith(2);
     expect(engine.audioEngine.setVolume).toHaveBeenCalledWith(0.5);
@@ -300,8 +300,8 @@ describe('useMediaActions: audio', () => {
   it('audio actions are no-ops without an engine', async () => {
     const runtime = createTestRuntime(null);
     const { result } = renderHook(() => useMediaActions(runtime));
-    await result.current.onToggleAudioMic();
-    await result.current.onAudioFile(new File(['a'], 'a.mp3'));
+    await result.current.sidebar.onToggleAudioMic();
+    await result.current.sidebar.onAudioFile(new File(['a'], 'a.mp3'));
     expect(runtime.stores.audio.store.getState().mode).toBe('off');
   });
 });
