@@ -9,8 +9,22 @@
 /** Hosts of the online model catalogue (`src/data/assetLibrary.ts`) and of user-pasted GLB URLs. */
 export const REMOTE_MODEL_ORIGINS = Object.freeze(['https://raw.githubusercontent.com']);
 
-/** Remote LLM endpoints offered as presets in the AI Copilot (Ollama runs on loopback). */
-export const LLM_ORIGINS = Object.freeze(['https://api.openai.com', 'https://openrouter.ai']);
+/**
+ * Remote LLM providers the AI Copilot may call (Ollama runs on loopback). The Copilot sends an
+ * OpenAI-style `POST <endpoint>` with `{ model, messages }` and `Authorization: Bearer <key>`, so a
+ * provider works when the endpoint is its OpenAI-compatible chat completions URL (see
+ * docs/AUTOMATION_API.md and SECURITY.md for the exact URLs). OpenAI and OpenRouter are presets.
+ */
+export const LLM_ORIGINS = Object.freeze([
+  'https://api.openai.com',
+  'https://openrouter.ai',
+  'https://api.anthropic.com',
+  'https://generativelanguage.googleapis.com',
+  'https://api.groq.com',
+  'https://api.mistral.ai',
+  'https://api.together.xyz',
+  'https://api.deepseek.com',
+]);
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1']);
 
@@ -46,17 +60,34 @@ const trustedTypesFactory = (): TrustedTypesFactoryLike | undefined =>
   (window as unknown as { trustedTypes?: TrustedTypesFactoryLike }).trustedTypes;
 
 /**
- * Script URL check of the Trusted Types `default` policy: blob URLs minted by this page
- * (`blob:<own origin>/...`, the Draco decoder and mediabunny workers) and same-origin http(s) URLs.
- * Anything else returns null, which the browser reports (and blocks once TT is enforced).
+ * Directory the app is served from (`import.meta.env.BASE_URL`, `./` on GitHub Pages, resolved
+ * against the document). Every project site of a GitHub account shares the `<user>.github.io`
+ * origin, so "same origin" is not "this app": script URLs must also live under this path.
  */
-export function allowWorkerScriptUrl(input: string, pageOrigin = window.location.origin): string | null {
+export function appBasePath(baseURI = document.baseURI): string {
+  return new URL(import.meta.env.BASE_URL || './', baseURI).pathname;
+}
+
+/**
+ * Script URL check of the Trusted Types `default` policy: blob URLs minted by this page
+ * (`blob:<own origin>/...`, the Draco decoder and mediabunny workers) and http(s) URLs of the
+ * page's origin under the app's own base path. Anything else returns null, which the browser
+ * reports (and blocks once TT is enforced). Note: the single-file build opened from `file://` has
+ * origin `null` and mints `blob:null/...` URLs, which this check rejects; that matters only once
+ * Trusted Types are enforced (TD-044).
+ */
+export function allowWorkerScriptUrl(
+  input: string,
+  pageOrigin = window.location.origin,
+  basePath = appBasePath()
+): string | null {
   try {
     if (input.startsWith('blob:')) {
       return new URL(input.slice('blob:'.length)).origin === pageOrigin ? input : null;
     }
     const url = new URL(input, document.baseURI);
-    return url.origin === pageOrigin && (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : null;
+    const httpish = url.protocol === 'https:' || url.protocol === 'http:';
+    return httpish && url.origin === pageOrigin && url.pathname.startsWith(basePath) ? url.href : null;
   } catch {
     return null;
   }

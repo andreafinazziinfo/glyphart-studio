@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
 import {
   allowWorkerScriptUrl,
+  appBasePath,
   installTrustedTypesDefaultPolicy,
   isModelUrlAllowedByCsp,
   LLM_ORIGINS,
@@ -119,6 +120,17 @@ describe('Trusted Types default policy', () => {
 
   it('same-origin script URLs pass, resolved against the document', () => {
     expect(allowWorkerScriptUrl('/assets/w.js', window.location.origin)).toBe(`${window.location.origin}/assets/w.js`);
+  });
+
+  it('same-origin URLs outside the app base path are refused (shared github.io origin)', () => {
+    const o = window.location.origin;
+    expect(allowWorkerScriptUrl(`${o}/glyphart-studio/assets/w.js`, o, '/glyphart-studio/')).toBe(`${o}/glyphart-studio/assets/w.js`);
+    expect(allowWorkerScriptUrl(`${o}/other-project/evil.js`, o, '/glyphart-studio/')).toBeNull();
+    expect(allowWorkerScriptUrl(`${o}/glyphart-studio-evil/w.js`, o, '/glyphart-studio/')).toBeNull();
+  });
+
+  it('appBasePath resolves the build base against the document', () => {
+    expect(appBasePath('https://andreafinazziinfo.github.io/glyphart-studio/')).toBe('/');
   });
 
   it('installs one script-URL-only "default" policy, once', () => {
