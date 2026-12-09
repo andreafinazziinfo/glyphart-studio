@@ -9,6 +9,7 @@ const dynamicImport = async <T>(specifier: string): Promise<T> =>
 
 interface Relay {
   port: number;
+  server: { getConnections: (cb: (err: Error | null, count: number) => void) => void };
   token: string;
   close: () => Promise<void>;
   getStatus: () => {
@@ -330,6 +331,7 @@ describe('live relay: idempotency cache bounds', () => {
     const slow = { method: 'add3DObject', args: [{}], requestId: 'inflight-0001', clientId: 'studio_1', timeoutMs: 6000 };
     const first = rpc(relay, slow);
     await sleep(50);
+    // bounded concurrency (32 requests in flight + 2 tabs + the stuck call, under the 64-socket cap)
     for (let batch = 0; batch < 8; batch++) {
       await Promise.all(
         Array.from({ length: 32 }, (_, i) =>
@@ -348,5 +350,25 @@ describe('live relay: idempotency cache bounds', () => {
     expect((await first).status).toBe(504);
     expect(retry.json.replayed).toBe(true);
     expect(stuck.calls).toHaveLength(1);
+  });
+});
+
+describe('live relay: connection slots under a burst', () => {
+  const openConnections = (relay: Relay) =>
+    new Promise<number>((resolve, reject) => relay.server.getConnections((err, n) => (err ? reject(err) : resolve(n))));
+
+  it('closes HTTP sockets after each answer, so pooled keep-alive sockets never fill the 64-connection cap', async () => {
+    // Root cause of a Node 24 CI failure: server.maxConnections counts idle keep-alive sockets, and
+    // undici's pool kept opening new ones across bursts until the relay reset new connections.
+    const { relay, tab } = await setup({ rateLimitPerSec: 100000 });
+    for (let batch = 0; batch < 8; batch++) {
+      const res = await Promise.all(
+        Array.from({ length: 40 }, () => rpc(relay, { method: 'getState' }))
+      );
+      expect(res.every((r) => r.status === 200)).toBe(true);
+    }
+    expect(tab.calls).toHaveLength(320);
+    // only the Studio WebSocket stays open (closing sockets may take a tick)
+    await expect.poll(() => openConnections(relay), { timeout: 2000 }).toBeLessThanOrEqual(1);
   });
 });

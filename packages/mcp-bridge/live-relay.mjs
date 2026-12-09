@@ -170,6 +170,7 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 const DEFAULT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_IDEMPOTENCY_ENTRIES = 256;
 const MAX_CACHED_RESPONSE_BYTES = 256 * 1024; // mutating methods answer with small confirmations
+const MAX_OPEN_CONNECTIONS = 64;
 const MAX_CALL_TIMEOUT_MS = 30000; // callLiveStudio clamps timeoutMs to this
 
 /** JSON with object keys sorted at every level: `{a,b}` and `{b,a}` give the same fingerprint. */
@@ -722,6 +723,11 @@ export async function startLiveRelay(options = {}) {
     const urlPath = (req.url || '/').split('?')[0];
     const cors = corsHeadersFor(req);
     res.corsHeaders = cors;
+    // No HTTP keep-alive: `server.maxConnections` counts idle keep-alive sockets too, so a client
+    // that pools connections (undici `fetch`) would fill the 64 slots with idle sockets during a
+    // burst and the relay would reset new connections, a reconnecting Studio tab included. On
+    // loopback a new connection per request costs nothing; open sockets = requests in flight.
+    res.setHeader('Connection', 'close');
 
     const hostOrOriginDenied = checkRequestAccess(req, { requireToken: false });
     if (hostOrOriginDenied) {
@@ -822,7 +828,10 @@ export async function startLiveRelay(options = {}) {
     }, cors);
   });
 
-  server.maxConnections = 64;
+  // Hard cap on open sockets (HTTP requests in flight + Studio WebSockets); beyond it Node resets
+  // new connections. HTTP sockets are closed after each response (see above), so idle keep-alive
+  // sockets never hold a slot.
+  server.maxConnections = MAX_OPEN_CONNECTIONS;
 
   function rejectUpgrade(socket, status, reason) {
     const text = { 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 503: 'Service Unavailable' }[status] || 'Error';

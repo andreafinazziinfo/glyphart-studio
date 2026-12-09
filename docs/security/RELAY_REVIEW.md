@@ -25,7 +25,7 @@ the commit SHA you reviewed. Estimated effort: half a day.
 
 - [ ] Default bind is `127.0.0.1`. Check what happens with `--host 0.0.0.0` or a LAN address: is the risk documented, is the `Host` check still meaningful (`isHostHeaderAllowed`, `extraHostnames`)?
 - [ ] `Host` header: only loopback names (DNS rebinding). Try `Host: attacker.example:4179`, `Host: 127.0.0.1.nip.io`, IPv6 forms, an empty Host, a Host with userinfo.
-- [ ] `server.maxConnections = 64` and `maxClients = 4`: open 70 raw TCP sockets without completing the handshake. Does the relay stay responsive?
+- [ ] `server.maxConnections = 64` (sockets, WebSockets included) and `maxClients = 4`: open 70 raw TCP sockets without completing the handshake. Does the relay stay responsive? HTTP answers close their socket (`Connection: close`, no keep-alive): check that a burst of pooled `fetch` calls cannot fill the cap with idle sockets.
 
 ## 2. Authentication (token)
 
