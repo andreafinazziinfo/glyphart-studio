@@ -5,16 +5,16 @@ import { buildLlmSystemPrompt, executeLlmActions, requestLlmContent } from './ll
 import {
   DEFAULT_OLLAMA_ENDPOINT,
   DEFAULT_OLLAMA_MODEL,
-  SESSION_KEY_APIKEY,
   SESSION_KEY_ENDPOINT,
   SESSION_KEY_MODEL,
   log,
+  purgeLegacyApiKey,
   readSessionValue,
   writeSessionValue,
   type LogEntry,
 } from './shared';
 
-/** Tab 2: BYOK / Ollama LLM (endpoint, model and key live in sessionStorage only). */
+/** Tab 2: BYOK / Ollama LLM (endpoint and model live in sessionStorage; the API key is memory-only and never persisted). */
 export function useLlmCopilot(onNotifyRef: MutableRefObject<((msg: string) => void) | undefined>) {
   const [llmEndpoint, setLlmEndpoint] = useState<string>(() =>
     readSessionValue(SESSION_KEY_ENDPOINT, DEFAULT_OLLAMA_ENDPOINT)
@@ -22,7 +22,10 @@ export function useLlmCopilot(onNotifyRef: MutableRefObject<((msg: string) => vo
   const [llmModel, setLlmModel] = useState<string>(() =>
     readSessionValue(SESSION_KEY_MODEL, DEFAULT_OLLAMA_MODEL)
   );
-  const [llmApiKey, setLlmApiKey] = useState<string>(() => readSessionValue(SESSION_KEY_APIKEY, ''));
+  const [llmApiKey, setLlmApiKey] = useState<string>(() => {
+    purgeLegacyApiKey();
+    return '';
+  });
   const [llmPrompt, setLlmPrompt] = useState('');
   const [llmBusy, setLlmBusy] = useState(false);
   const [llmSummary, setLlmSummary] = useState<string | null>(null);
@@ -51,7 +54,6 @@ export function useLlmCopilot(onNotifyRef: MutableRefObject<((msg: string) => vo
 
     writeSessionValue(SESSION_KEY_ENDPOINT, endpoint);
     writeSessionValue(SESSION_KEY_MODEL, llmModel.trim());
-    writeSessionValue(SESSION_KEY_APIKEY, llmApiKey);
 
     setLlmBusy(true);
     setLlmError(null);

@@ -50,8 +50,8 @@ export default tseslint.config(
     },
   },
   {
-    // Temporary exemptions at the CURRENT max (TD-XXX): App.tsx is owned by M2 (App refactor); the four engines below
-    // got their characterization tests in M4 (PR #37) and are split in a follow-up (TD-XXX). Lower each to <= 25 and then delete
+    // Temporary exemptions at the CURRENT max (TD-048): App.tsx is owned by M2 (App refactor); the four engines below
+    // got their characterization tests in M4 (PR #37) and are split in a follow-up (TD-048). Lower each to <= 25 and then delete
     // the entry; never raise.
     files: ['src/App.tsx'],
     rules: { complexity: ['error', 46] },

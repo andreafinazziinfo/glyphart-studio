@@ -150,7 +150,7 @@ exports[`AiCopilotDrawer characterization: LLM tab > provider presets, persisted
 </label>
 </div>
 </div>
-<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<p class="text-[10px] text-slate-500">La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
 <form class="space-y-2">
 <textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">
 </textarea>
@@ -172,7 +172,7 @@ exports[`AiCopilotDrawer characterization: LLM tab > provider presets, persisted
 
 exports[`AiCopilotDrawer characterization: LLM tab > provider presets, persisted session values and password field > session 1`] = `
 {
-  "glyphart_copilot_apikey": "secret-key",
+  "glyphart_copilot_apikey": null,
   "glyphart_copilot_endpoint": null,
   "glyphart_copilot_model": "m2",
 }
@@ -315,7 +315,7 @@ exports[`AiCopilotDrawer characterization: LLM tab > refuses without api, with a
 </label>
 </div>
 </div>
-<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<p class="text-[10px] text-slate-500">La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
 <form class="space-y-2">
 <textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">ciao</textarea>
 <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
@@ -472,7 +472,7 @@ exports[`AiCopilotDrawer characterization: LLM tab > refuses without api, with a
 </label>
 </div>
 </div>
-<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<p class="text-[10px] text-slate-500">La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
 <form class="space-y-2">
 <textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">ciao</textarea>
 <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
@@ -629,7 +629,7 @@ exports[`AiCopilotDrawer characterization: LLM tab > success: posts the exact re
 </label>
 </div>
 </div>
-<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<p class="text-[10px] text-slate-500">La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
 <form class="space-y-2">
 <textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">fai qualcosa</textarea>
 <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-purple-500 to-fuchsia-500 px-3 py-2 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-40 transition">
@@ -2994,7 +2994,7 @@ exports[`AiCopilotDrawer characterization: static DOM > each tab, closed state a
 </label>
 </div>
 </div>
-<p class="text-[10px] text-slate-500">La API key resta solo in <code class="text-slate-300">sessionStorage</code>. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
+<p class="text-[10px] text-slate-500">La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento. Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di <code class="text-slate-300">window.__GLYPHART__</code>.</p>
 <form class="space-y-2">
 <textarea aria-label="Descrizione della scena da generare" rows="3" placeholder="Descrivi la scena da generare via LLM (es. Crea una hero cyberpunk con teschio 3D, 2 layer e bloom intenso)..." class="w-full resize-none rounded-lg border border-white/12 bg-black/50 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-purple-400/50 focus:outline-none">
 </textarea>

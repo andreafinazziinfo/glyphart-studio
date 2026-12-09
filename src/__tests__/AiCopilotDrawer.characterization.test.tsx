@@ -134,6 +134,28 @@ describe('AiCopilotDrawer characterization: LLM tab', () => {
     expect(Object.fromEntries(['glyphart_copilot_endpoint', 'glyphart_copilot_model', 'glyphart_copilot_apikey'].map((k) => [k, window.sessionStorage.getItem(k)]))).toMatchSnapshot('session');
   });
 
+  it('keeps the API key in memory only: never written to storage, legacy key purged on load', async () => {
+    mountApi();
+    window.sessionStorage.setItem('glyphart_copilot_apikey', 'old-persisted-key');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    const { user } = setup();
+    await openLlm(user);
+    // Migration cleanup: the old persisted key is removed and not read back into the field.
+    expect(window.sessionStorage.getItem('glyphart_copilot_apikey')).toBeNull();
+    const field = screen.getByPlaceholderText(/Opzionale per Ollama/) as HTMLInputElement;
+    expect(field.value).toBe('');
+    fireEvent.change(field, { target: { value: 'sk-memory-only-1234' } });
+    fireEvent.change(screen.getByDisplayValue('llama3.2'), { target: { value: 'm3' } });
+    expect(field.value).toBe('sk-memory-only-1234');
+    for (const [, value] of setItem.mock.calls) expect(String(value)).not.toContain('sk-memory-only-1234');
+    for (let i = 0; i < window.sessionStorage.length; i++) {
+      const k = window.sessionStorage.key(i)!;
+      expect(window.sessionStorage.getItem(k)).not.toContain('sk-memory-only-1234');
+      expect(window.localStorage.getItem(k) ?? '').not.toContain('sk-memory-only-1234');
+    }
+    setItem.mockRestore();
+  });
+
   it('refuses without api, with a non-http endpoint, and with an empty prompt', async () => {
     const { user } = setup();
     await openLlm(user);

@@ -4,7 +4,6 @@ import { useI18n } from '../../i18n/i18n';
 import {
   DEFAULT_OLLAMA_ENDPOINT,
   DEFAULT_OLLAMA_MODEL,
-  SESSION_KEY_APIKEY,
   SESSION_KEY_ENDPOINT,
   SESSION_KEY_MODEL,
   writeSessionValue,
@@ -108,7 +107,6 @@ export const LlmTab: React.FC<LlmTabProps> = ({
                 value={llmApiKey}
                 onChange={(e) => {
                   setLlmApiKey(e.target.value);
-                  writeSessionValue(SESSION_KEY_APIKEY, e.target.value);
                 }}
                 placeholder={t('copilot.apiKeyPlaceholder')}
                 className="mt-1 w-full rounded-lg border border-white/12 bg-black/50 px-2.5 py-1.5 font-mono text-[11px] text-white placeholder-slate-600 focus:border-purple-400/50 focus:outline-none"
@@ -118,7 +116,7 @@ export const LlmTab: React.FC<LlmTabProps> = ({
         </div>
 
         <p className="text-[10px] text-slate-500">
-          {t('copilot.keyNote1')} <code className="text-slate-300">sessionStorage</code>. {t('copilot.keyNote2')}{' '}
+          {t('copilot.keyNote1')} {t('copilot.keyNote2')}{' '}
           <code className="text-slate-300">window.__GLYPHART__</code>.
         </p>
 

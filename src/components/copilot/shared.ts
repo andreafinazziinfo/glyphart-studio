@@ -19,7 +19,8 @@ export type RelayConnectionState = 'disconnected' | 'connecting' | 'connected' |
 
 export const SESSION_KEY_ENDPOINT = 'glyphart_copilot_endpoint';
 export const SESSION_KEY_MODEL = 'glyphart_copilot_model';
-export const SESSION_KEY_APIKEY = 'glyphart_copilot_apikey';
+/** Old sessionStorage key of the LLM API key. The key is memory-only now; this name is only used to purge it. */
+export const LEGACY_SESSION_KEY_APIKEY = 'glyphart_copilot_apikey';
 
 export const DEFAULT_OLLAMA_ENDPOINT = 'http://localhost:11434/v1/chat/completions';
 export const DEFAULT_OLLAMA_MODEL = 'llama3.2';
@@ -77,5 +78,16 @@ export function writeSessionValue(key: string, value: string): void {
   } catch (err) {
     // sessionStorage blocked or full: the value simply is not remembered for this session.
     log.debug('sessionStorage write unavailable', err);
+  }
+}
+
+/** Migration cleanup: removes the API key that older versions stored in sessionStorage. */
+export function purgeLegacyApiKey(): void {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      window.sessionStorage.removeItem(LEGACY_SESSION_KEY_APIKEY);
+    }
+  } catch (err) {
+    log.debug('sessionStorage cleanup unavailable', err);
   }
 }
