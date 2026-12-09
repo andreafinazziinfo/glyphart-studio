@@ -17,4 +17,4 @@ Modulo: `mergeStudioConfig`, `sanitizeStudioConfigPatch`, `normalizeTimeline` (`
 
 ## Azioni residue
 
-Scarti silenziosi (I2) e backup della galleria (I4, TD-038): sono registrati nel ledger come TD-XXX (numero da assegnare, [TECHNICAL_DEBT_LEDGER](../../TECHNICAL_DEBT_LEDGER.md)); nessun codice in questa PR.
+Scarti silenziosi (I2) e backup della galleria (I4, TD-038): sono registrati nel ledger come TD-049 (numero da assegnare, [TECHNICAL_DEBT_LEDGER](../../TECHNICAL_DEBT_LEDGER.md)); nessun codice in questa PR.

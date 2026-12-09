@@ -13,7 +13,7 @@ Modulo: `packages/mcp-bridge/live-relay.mjs` (CRITICO per sicurezza), `server.mj
 ## Effetti di secondo ordine in sintesi
 
 - Piu restrizioni sull'`Origin` (R1) rompono i client legittimi su domini nuovi (dominio personalizzato, LOCAL_ACTIONS 8): ogni nuovo host va aggiunto all'allowlist con un test.
-- Il rate limit (R3) puo tagliare un'automazione legittima molto veloce: il client riceve un errore di connessione, non un messaggio che spieghi il limite (**residuo**, TD-XXX).
+- Il rate limit (R3) puo tagliare un'automazione legittima molto veloce: il client riceve un errore di connessione, non un messaggio che spieghi il limite (**residuo**, TD-049).
 
 ## Azioni residue (solo owner)
 

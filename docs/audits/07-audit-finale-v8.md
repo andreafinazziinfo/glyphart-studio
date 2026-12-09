@@ -153,7 +153,7 @@ Il livello assegnato sopra (3) e la fotografia del 2026-12-08; questa tabella ti
 | Post-mortem sull'ultimo P1/P2 | [post-mortem PR impilate](../../runbooks/post-mortem-2026-12-07-pr-impilate.md) | Nessuna azione |
 | Pre-mortem >= 3 scenari per modulo (pilastro 1) | 15 scenari in [docs/premortem/](../premortem/README.md): motore/export (5), import (5), relay (5) | Revisione trimestrale |
 
-Pilastro 7: da **Aperto** a **Ok con riserva** (logging e redazione documentati, report a consenso solo progettato, nessun monitor continuo). Livello 4 assegnabile **dopo** l'esito di LOCAL_ACTIONS I: il grezzo sale a 9/10 (SLO + dashboard e post-mortem passano a 1; DR + drill resta a 0 perche il drill non e stato eseguito) e, per la regola usata sopra (i tre criteri sintetici del livello 4 tutti a 1), il livello resta 3 fino al drill. Residui di rilevazione: TD-XXX.
+Pilastro 7: da **Aperto** a **Ok con riserva** (logging e redazione documentati, report a consenso solo progettato, nessun monitor continuo). Livello 4 assegnabile **dopo** l'esito di LOCAL_ACTIONS I: il grezzo sale a 9/10 (SLO + dashboard e post-mortem passano a 1; DR + drill resta a 0 perche il drill non e stato eseguito) e, per la regola usata sopra (i tre criteri sintetici del livello 4 tutti a 1), il livello resta 3 fino al drill. Residui di rilevazione: TD-049.
 
 **Brownfield Area A (confini)**
 

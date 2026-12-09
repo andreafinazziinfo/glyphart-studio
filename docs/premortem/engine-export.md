@@ -17,4 +17,4 @@ Modulo: `src/engine/AsciiWebGLEngine.ts` (`renderStep` e punto caldo CRITICO, [A
 
 ## Azioni residue
 
-E3 (auto-reload su chunk obsoleto) e E5 (avviso di export pesante) non hanno test ne debito dedicato: valutarli al prossimo giro sul motore; sono registrati nel ledger come TD-XXX (numero da assegnare, [TECHNICAL_DEBT_LEDGER](../../TECHNICAL_DEBT_LEDGER.md)).
+E3 (auto-reload su chunk obsoleto) e E5 (avviso di export pesante) non hanno test ne debito dedicato: valutarli al prossimo giro sul motore; sono registrati nel ledger come TD-049 (numero da assegnare, [TECHNICAL_DEBT_LEDGER](../../TECHNICAL_DEBT_LEDGER.md)).

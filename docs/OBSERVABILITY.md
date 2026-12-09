@@ -34,7 +34,7 @@ Il punto 3 e l'unica misura di raggiungibilita possibile dal cloud: una sonda a 
 
 ## 2. Proposta: report errori lato client, a consenso (solo progetto)
 
-Stato: **bozza, non implementata**. Se approvata diventa ADR (numero da assegnare: **ADR-XXX**, "Report errori lato client a consenso esplicito") e una PR di codice di tier STANDARD (CRITICO se tocca la CSP o l'unica uscita di rete).
+Stato: **bozza, non implementata**. Se approvata diventa ADR (numero da assegnare: **ADR da numerare quando accettato**, "Report errori lato client a consenso esplicito") e una PR di codice di tier STANDARD (CRITICO se tocca la CSP o l'unica uscita di rete).
 
 ### Problema
 
@@ -84,9 +84,9 @@ Two-way door per le opzioni A e B (si rimuove un pulsante e una funzione, nessun
 - E2E: l'anteprima mostra esattamente il testo che verra copiato/aperto; nessuna richiesta di rete in uscita con l'opzione A.
 - `check:i18n`: tutte le stringhe in `it` e `en`.
 
-### Bozza ADR-XXX (segnaposto)
+### Bozza ADR da numerare quando accettato (segnaposto)
 
-> **ADR-XXX: Report errori lato client a consenso esplicito.** Stato: Proposto. Contesto: osservabilita assente per l'app statica (questo documento, sezione 1). Scelta: report locale a consenso, consegna A+B. Alternative scartate: telemetria automatica (viola la privacy e la CSP), SDK di terzi (dati fuori controllo), endpoint proprio (backend). Reversibilita: two-way door (A, B). Falsificazione: vedi sopra. Numero e file in `docs/adr/` da assegnare al momento dell'accettazione.
+> **ADR da numerare quando accettato: Report errori lato client a consenso esplicito.** Stato: Proposto. Contesto: osservabilita assente per l'app statica (questo documento, sezione 1). Scelta: report locale a consenso, consegna A+B. Alternative scartate: telemetria automatica (viola la privacy e la CSP), SDK di terzi (dati fuori controllo), endpoint proprio (backend). Reversibilita: two-way door (A, B). Falsificazione: vedi sopra. Numero e file in `docs/adr/` da assegnare al momento dell'accettazione.
 
 ## 3. Stato del pilastro 7
 
