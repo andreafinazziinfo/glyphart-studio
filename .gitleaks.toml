@@ -9,3 +9,8 @@ useDefault = true
 description = "Fixed RFC 6455 handshake key used as a literal in the relay security test (not a credential)"
 paths = ['''src/__tests__/security_relay\.test\.ts''']
 regexes = ['''Sec-WebSocket-Key''']
+
+[[allowlists]]
+description = "Fake relay token literal in the Copilot characterization test, as first committed in 7dc127e (replaced by a runtime-built value afterwards; history is not rewritten)"
+commits = ["7dc127ee9c2d3e83d7ed4118a2a8cfef708bef73"]
+paths = ['''src/__tests__/AiCopilotDrawer\.characterization\.test\.tsx''']

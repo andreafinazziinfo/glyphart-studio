@@ -233,13 +233,26 @@ function pickNumbers(
   return out;
 }
 
-/**
- * Validates an untrusted partial StudioConfig. Never throws; returns only safe, known fields.
- */
-export function sanitizeStudioConfigPatch(raw: unknown): Partial<StudioConfig> {
-  if (!isRecord(raw)) return {};
-  const out: Record<string, unknown> = {};
+type PatchOut = Record<string, unknown>;
 
+const POSE_NUMBER_RANGES: Record<string, [number, number]> = {
+  headYaw: [-2, 2],
+  armsRaise: [-2, 2],
+  torsoTwist: [-2, 2],
+  haloSpeed: [0, 10],
+  cameraFov: [10, 120],
+  lightAngle: [-7, 14],
+  depthFog: [0, 1],
+};
+
+const OVERLAY_NUMBER_RANGES: Record<string, [number, number]> = {
+  opacity: [0, 1],
+  scale: [0.1, 5],
+  speed: [0, 10],
+};
+
+/** Scalars: numbers (clamped), booleans and enums, in that order (key order is part of the contract). */
+function applyScalarFields(raw: Record<string, unknown>, out: PatchOut): void {
   for (const [key, [min, max]] of Object.entries(NUMBER_RANGES)) {
     const v = num(raw[key], min, max);
     if (v !== undefined) out[key] = v;
@@ -251,7 +264,9 @@ export function sanitizeStudioConfigPatch(raw: unknown): Partial<StudioConfig> {
     const v = oneOf(raw[key], list);
     if (v !== undefined) out[key] = v;
   }
+}
 
+function applyTextFields(raw: Record<string, unknown>, out: PatchOut): void {
   if (typeof raw.kineticText === 'string') {
     out.kineticText = cleanText(raw.kineticText, LIMITS.MAX_KINETIC_TEXT);
   }
@@ -274,66 +289,77 @@ export function sanitizeStudioConfigPatch(raw: unknown): Partial<StudioConfig> {
   }
   const colors = sanitizeColors(raw.colors);
   if (colors) out.colors = colors;
+}
 
-  if (isRecord(raw.audioRouting)) {
-    const routing: Record<string, AudioTarget> = {};
-    for (const k of ['bass', 'mid', 'treble']) {
-      const v = oneOf(raw.audioRouting[k], AUDIO_TARGETS);
-      if (v) routing[k] = v;
+function sanitizeAudioRouting(raw: Record<string, unknown>): Record<string, AudioTarget> {
+  const routing: Record<string, AudioTarget> = {};
+  for (const k of ['bass', 'mid', 'treble']) {
+    const v = oneOf(raw[k], AUDIO_TARGETS);
+    if (v) routing[k] = v;
+  }
+  return routing;
+}
+
+function sanitizePose(raw: Record<string, unknown>): Record<string, unknown> {
+  const pose: Record<string, unknown> = pickNumbers(raw, POSE_NUMBER_RANGES);
+  const preset = oneOf(raw.preset, POSE_IDS);
+  if (preset) pose.preset = preset;
+  return pose;
+}
+
+function sanitizeOverlay(raw: Record<string, unknown>): Record<string, unknown> {
+  const overlay: Record<string, unknown> = pickNumbers(raw, OVERLAY_NUMBER_RANGES);
+  if (typeof raw.enabled === 'boolean') overlay.enabled = raw.enabled;
+  const scene = oneOf(raw.scene, SCENE_IDS);
+  if (scene) overlay.scene = scene;
+  const blend = oneOf(raw.blendMode, BLEND_MODE_IDS);
+  if (blend) overlay.blendMode = blend;
+  return overlay;
+}
+
+function sanitizeUniforms(raw: Record<string, unknown>): Record<string, number> {
+  const uniforms: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw).slice(0, LIMITS.MAX_UNIFORMS)) {
+    if (UNIFORM_NAME.test(k) && typeof v === 'number' && Number.isFinite(v)) {
+      uniforms[k] = Math.min(1e6, Math.max(-1e6, v));
     }
-    out.audioRouting = routing;
   }
-  if (isRecord(raw.pose)) {
-    const pose: Record<string, unknown> = pickNumbers(raw.pose, {
-      headYaw: [-2, 2],
-      armsRaise: [-2, 2],
-      torsoTwist: [-2, 2],
-      haloSpeed: [0, 10],
-      cameraFov: [10, 120],
-      lightAngle: [-7, 14],
-      depthFog: [0, 1],
-    });
-    const preset = oneOf(raw.pose.preset, POSE_IDS);
-    if (preset) pose.preset = preset;
-    out.pose = pose;
+  return uniforms;
+}
+
+function sanitizeCustomShader(raw: Record<string, unknown>): Record<string, unknown> {
+  const cs: Record<string, unknown> = {};
+  if (typeof raw.enabled === 'boolean') cs.enabled = raw.enabled;
+  if (typeof raw.code === 'string' && raw.code.length <= LIMITS.MAX_SHADER_CHARS) {
+    cs.code = raw.code;
   }
-  if (isRecord(raw.overlay)) {
-    const overlay: Record<string, unknown> = pickNumbers(raw.overlay, {
-      opacity: [0, 1],
-      scale: [0.1, 5],
-      speed: [0, 10],
-    });
-    if (typeof raw.overlay.enabled === 'boolean') overlay.enabled = raw.overlay.enabled;
-    const scene = oneOf(raw.overlay.scene, SCENE_IDS);
-    if (scene) overlay.scene = scene;
-    const blend = oneOf(raw.overlay.blendMode, BLEND_MODE_IDS);
-    if (blend) overlay.blendMode = blend;
-    out.overlay = overlay;
-  }
-  if (isRecord(raw.customShader)) {
-    const cs: Record<string, unknown> = {};
-    if (typeof raw.customShader.enabled === 'boolean') cs.enabled = raw.customShader.enabled;
-    if (typeof raw.customShader.code === 'string' && raw.customShader.code.length <= LIMITS.MAX_SHADER_CHARS) {
-      cs.code = raw.customShader.code;
-    }
-    if (isRecord(raw.customShader.uniforms)) {
-      const uniforms: Record<string, number> = {};
-      for (const [k, v] of Object.entries(raw.customShader.uniforms).slice(0, LIMITS.MAX_UNIFORMS)) {
-        if (UNIFORM_NAME.test(k) && typeof v === 'number' && Number.isFinite(v)) {
-          uniforms[k] = Math.min(1e6, Math.max(-1e6, v));
-        }
-      }
-      cs.uniforms = uniforms;
-    }
-    out.customShader = cs;
-  }
+  if (isRecord(raw.uniforms)) cs.uniforms = sanitizeUniforms(raw.uniforms);
+  return cs;
+}
+
+/** Nested objects and the layer list, each present only when the input has a well-formed container. */
+function applyStructuredFields(raw: Record<string, unknown>, out: PatchOut): void {
+  if (isRecord(raw.audioRouting)) out.audioRouting = sanitizeAudioRouting(raw.audioRouting);
+  if (isRecord(raw.pose)) out.pose = sanitizePose(raw.pose);
+  if (isRecord(raw.overlay)) out.overlay = sanitizeOverlay(raw.overlay);
+  if (isRecord(raw.customShader)) out.customShader = sanitizeCustomShader(raw.customShader);
   if (Array.isArray(raw.layers)) {
     out.layers = raw.layers
       .slice(0, LIMITS.MAX_LAYERS)
       .map(sanitizeLayer)
       .filter((l): l is CompositorLayer => l !== null);
   }
+}
 
+/**
+ * Validates an untrusted partial StudioConfig. Never throws; returns only safe, known fields.
+ */
+export function sanitizeStudioConfigPatch(raw: unknown): Partial<StudioConfig> {
+  if (!isRecord(raw)) return {};
+  const out: PatchOut = {};
+  applyScalarFields(raw, out);
+  applyTextFields(raw, out);
+  applyStructuredFields(raw, out);
   return out as Partial<StudioConfig>;
 }
 

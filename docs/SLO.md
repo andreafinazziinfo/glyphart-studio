@@ -8,7 +8,7 @@ Livello 4 di maturita del framework (`FRAMEWORK_MATURITY`, criterio "SLO definit
 |---|-----------|------------------|--------|----------|------------------|
 | 1 | **Pages raggiungibile** | Risposta HTTP 200 di `https://andreafinazziinfo.github.io/glyphart-studio/` con `index.html` che referenzia `./assets/` | >= 99,5% dei controlli | 30 giorni | ~3 h 36 min di indisponibilita al mese |
 | 2 | **CI verde su `main`** | Run del workflow `CI` su push a `main` conclusi con `success` / run conclusi (`success` + `failure`) | >= 95% | 30 giorni | 1 run rosso ogni 20 |
-| 3 | **Budget bundle rispettato** | `npm run check:bundle` su ogni merge: JS iniziale <= 790 kB raw e <= 222 kB gzip, entry <= 750 kB, CSS <= 165 kB, un solo decoder Draco, chunk 3D/media non nel carico iniziale (`scripts/check-bundle-budget.mjs`) | 100% dei merge su `main`; margine >= 5% sul budget | ogni merge | 0: un superamento blocca la PR |
+| 3 | **Budget bundle rispettato** | `npm run check:bundle` su ogni merge: JS iniziale <= 800 kB raw e <= 226 kB gzip, entry <= 750 kB, CSS <= 165 kB, un solo decoder Draco, chunk 3D/media non nel carico iniziale (`scripts/check-bundle-budget.mjs`) | 100% dei merge su `main`; margine >= 5% sul budget | ogni merge | 0: un superamento blocca la PR |
 
 Perche questi tre: (1) e l'unico servizio che gli utenti vedono; (2) una CI rossa su `main` blocca fix e release e fu la causa dei tre fallimenti del 2026-12-06; (3) il carico iniziale e la regressione piu probabile di un'app con molte dipendenze lazy (TD-012, TD-040).
 

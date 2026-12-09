@@ -32,6 +32,7 @@ In scope:
 - **The MCP bridge and live WebSocket relay** (`packages/mcp-bridge`): authentication of relay clients, loopback binding, origin checks, message validation, command injection through tool arguments, path traversal in the CLI renderer.
 - The `@glyphart/player` Web Component (XSS through scene configuration or attributes).
 - GitHub Actions workflows and the npm release pipeline (supply-chain issues).
+- **Secrets in the browser**: the BYOK LLM API key of the AI Copilot is held in memory only. It is never written to `sessionStorage`, `localStorage`, IndexedDB or the logs, and must be re-entered after a reload (the old `glyphart_copilot_apikey` entry is deleted on load). The endpoint URL and the model name are the only Copilot values kept in `sessionStorage`. Covered by a test in `src/__tests__/AiCopilotDrawer.characterization.test.tsx`.
 
 Out of scope:
 

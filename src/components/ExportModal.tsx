@@ -1,45 +1,20 @@
-import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import {
-  Archive,
-  Box,
-  Check,
-  Code2,
-  Copy,
-  Download,
-  FileCode,
-  FileJson,
-  FileText,
-  Film,
-  FolderOpen,
-  Image as ImageIcon,
-  Layers,
-  Link2,
-  Loader2,
-  Save,
-  Sparkles,
-  Terminal,
-  Upload,
-  X,
-} from 'lucide-react';
+import React, { useEffect, useId, useState } from 'react';
 import { encodeConfigToHash } from '../data/presets';
 import { useI18n } from '../i18n/i18n';
 import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
-import {
-  generateHtmlExport,
-  generateReactExport,
-  generateWebComponentEmbed,
-} from '../utils/codeExporter';
 import { logger } from '../utils/logger';
-import { runAsync } from '../utils/asyncHandler';
-import { gifencModule, mediabunnyModule } from '../utils/exportCodecs';
-import { handleRovingKeyDown } from './ui/roving';
-import {
-  probeWebmAlphaCodec,
-  TRANSPARENCY_SUPPORT,
-  type ExportFrameOptions,
-  type WebmAlphaCodec,
-} from '../utils/transparentExport';
+import type { ExportFrameOptions } from '../utils/transparentExport';
+import { CodeTab } from './export/CodeTab';
+import { describeCodeDownload, triggerDownload } from './export/codeDownload';
+import { ExportHeader } from './export/ExportHeader';
+import { ExportTabList } from './export/ExportTabList';
+import { MediaTab } from './export/MediaTab';
+import { TerminalTab } from './export/TerminalTab';
+import type { ExportTab, OfflineExportKind } from './export/types';
+import { useExportCode } from './export/useExportCode';
+import { useOfflineExport } from './export/useOfflineExport';
+import { useWebmAlphaProbe } from './export/useWebmAlphaProbe';
 
 const log = logger.scope('export');
 
@@ -98,19 +73,34 @@ interface ExportModalProps {
   onToggleRecord: () => void;
 }
 
-type ExportTab = 'media' | 'terminal' | 'embed' | 'react' | 'html' | 'json';
-type OfflineExportKind = 'mp4' | 'gif' | 'zip' | 'webm' | 'ansi';
-type WebmAlphaStatus = 'checking' | WebmAlphaCodec | 'unsupported';
+/** Escape closes the dialog, except while an export is running. */
+function useEscapeToClose(open: boolean, busy: boolean, onClose: () => void) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, busy, onClose]);
+}
 
-
-function triggerDownload(content: string, filename: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+async function writeClipboardWithFallback(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (err) {
+    // Async Clipboard API denied/unavailable: fall back to the legacy execCommand path below.
+    log.debug('navigator.clipboard unavailable, using execCommand fallback', err);
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
 }
 
 export const ExportModal: React.FC<ExportModalProps> = ({
@@ -145,23 +135,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   const [exportDuration, setExportDuration] = useState<number>(4);
   const [exportFps, setExportFps] = useState<number>(30);
-  const [busyKind, setBusyKind] = useState<OfflineExportKind | null>(null);
   // "Sfondo trasparente" (ADR-011): opt-in, off by default so every export stays as before.
   const [transparent, setTransparent] = useState(false);
-  const [webmAlpha, setWebmAlpha] = useState<WebmAlphaStatus>('checking');
   const frameOptions: ExportFrameOptions | undefined = transparent ? { transparent: true } : undefined;
-  const [progress, setProgress] = useState<number>(0);
-  const [exportError, setExportError] = useState<string | null>(null);
-  /** Text of the always-mounted polite live region (start / 25% steps / done / cancelled). */
-  const [announcement, setAnnouncement] = useState('');
-  // On-demand encoder chunk (ADR-009): shown instead of "0%" while it downloads.
-  const mediabunnyStatus = useSyncExternalStore(mediabunnyModule.subscribe, mediabunnyModule.getStatus);
-  const gifencStatus = useSyncExternalStore(gifencModule.subscribe, gifencModule.getStatus);
-  const encoderLoading =
-    ((busyKind === 'mp4' || busyKind === 'webm') && mediabunnyStatus === 'loading') ||
-    (busyKind === 'gif' && gifencStatus === 'loading');
-  const abortRef = useRef<AbortController | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { busyKind, progress, exportError, setExportError, encoderLoading, liveText, run, cancel } =
+    useOfflineExport();
+  const busy = busyKind !== null;
 
   // ANSI Terminal export settings
   const [ansiCols, setAnsiCols] = useState<number>(100);
@@ -171,59 +150,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [ansiDuration, setAnsiDuration] = useState<number>(3);
   const [ansiFps, setAnsiFps] = useState<number>(15);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && busyKind === null) {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, busyKind, onClose]);
-
-  // Screen readers hear progress in 25% steps, not on every frame.
-  const progressBucket = Math.min(100, Math.floor(progress / 25) * 25);
-  const liveText =
-    busyKind && progressBucket > 0 ? t('export.progressLive', { kind: busyKind.toUpperCase(), percent: progressBucket }) : announcement;
-
-  // The "Annulla" button that held focus unmounts when a job ends: keep focus inside the dialog.
-  const wasBusyRef = useRef(false);
-  useEffect(() => {
-    if (wasBusyRef.current && busyKind === null) document.getElementById('export-tabpanel')?.focus({ preventScroll: true });
-    wasBusyRef.current = busyKind !== null;
-  }, [busyKind]);
-
-  // Feature-detect VP9/VP8 alpha encoding only once transparency is requested (native probe, no chunk download).
-  const needsWebmProbe = open && transparent && Boolean(onExportWebmAlpha) && webmAlpha === 'checking';
-  useEffect(() => {
-    if (!needsWebmProbe) return;
-    let cancelled = false;
-    runAsync(
-      probeWebmAlphaCodec().then((codec) => {
-        if (!cancelled) setWebmAlpha(codec ?? 'unsupported');
-      }),
-      'probe webm alpha'
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [needsWebmProbe]);
-
-  const reactCode = useMemo(
-    () => (open && tab === 'react' ? generateReactExport(config) : ''),
-    [open, tab, config]
-  );
-  const htmlCode = useMemo(
-    () => (open && tab === 'html' ? generateHtmlExport(config) : ''),
-    [open, tab, config]
-  );
-  const embedCode = useMemo(
-    () => (open && tab === 'embed' ? generateWebComponentEmbed(config) : ''),
-    [open, tab, config]
-  );
-  const jsonCode = useMemo(() => JSON.stringify(config, null, 2), [config]);
+  useEscapeToClose(open, busy, onClose);
+  const webmAlpha = useWebmAlphaProbe(open, transparent, Boolean(onExportWebmAlpha));
+  const { reactCode, htmlCode, embedCode, jsonCode, activeCode } = useExportCode(open, tab, config);
 
   const titleId = useId();
   const transparentHelpId = useId();
@@ -232,28 +161,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
 
   if (!open) return null;
 
-  const activeCode =
-    tab === 'react'
-      ? reactCode
-      : tab === 'html'
-      ? htmlCode
-      : tab === 'embed'
-      ? embedCode
-      : jsonCode;
-
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(activeCode);
-    } catch (err) {
-      // Async Clipboard API denied/unavailable: fall back to the legacy execCommand path below.
-      log.debug('navigator.clipboard unavailable, using execCommand fallback', err);
-      const ta = document.createElement('textarea');
-      ta.value = activeCode;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
+    await writeClipboardWithFallback(activeCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
@@ -273,19 +182,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   const handleDownloadCode = () => {
-    if (tab === 'react') {
-      triggerDownload(reactCode, `GlyphArt_${config.scene}.jsx`, 'text/javascript;charset=utf-8');
-    } else if (tab === 'html') {
-      triggerDownload(htmlCode, `glyphart_${config.scene}.html`, 'text/html;charset=utf-8');
-    } else if (tab === 'embed') {
-      triggerDownload(
-        embedCode,
-        `glyphart_embed_${config.scene}.html`,
-        'text/html;charset=utf-8'
-      );
-    } else if (tab === 'json') {
-      triggerDownload(jsonCode, `glyphart_preset_${config.scene}.json`, 'application/json;charset=utf-8');
-    }
+    const download = describeCodeDownload(tab, config.scene);
+    if (!download) return;
+    const content = { react: reactCode, html: htmlCode, embed: embedCode, json: jsonCode }[
+      tab as 'react' | 'html' | 'embed' | 'json'
+    ];
+    triggerDownload(content, download.filename, download.mime);
   };
 
   const handleApplyJson = () => {
@@ -299,53 +201,19 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  const runOfflineExport = async (kind: OfflineExportKind) => {
-    setExportError(null);
-    setBusyKind(kind);
-    setProgress(0);
-    setAnnouncement(t('export.started', { kind: kind.toUpperCase() }));
-    const controller = new AbortController();
-    abortRef.current = controller;
-    try {
-      if (kind === 'mp4') {
-        await onExportMp4(exportDuration, exportFps, setProgress, controller.signal);
-      } else if (kind === 'gif') {
-        // Opaque exports keep the exact pre-ADR-011 call; options are passed only when opted in.
-        const gifArgs = [exportDuration, Math.min(exportFps, 24), setProgress, controller.signal] as const;
-        await (frameOptions ? onExportGif(...gifArgs, frameOptions) : onExportGif(...gifArgs));
-      } else if (kind === 'zip' && onExportPngZip) {
-        const zipArgs = [exportDuration, Math.min(exportFps, 30), setProgress, controller.signal] as const;
-        await (frameOptions ? onExportPngZip(...zipArgs, frameOptions) : onExportPngZip(...zipArgs));
-      } else if (kind === 'webm' && onExportWebmAlpha) {
-        await onExportWebmAlpha(exportDuration, exportFps, setProgress, controller.signal);
-      } else if (kind === 'ansi' && onDownloadAnsiScript) {
-        await onDownloadAnsiScript(
-          ansiDuration,
-          ansiFps,
-          ansiCols,
-          ansiRows,
-          ansiIncludeBg,
-          setProgress,
-          controller.signal
-        );
-      }
-      setAnnouncement(t('export.done', { kind: kind.toUpperCase() }));
-    } catch (err) {
-      if ((err as Error)?.name !== 'AbortError') {
-        log.error('Export failed', err);
-        setExportError(err instanceof Error ? err.message : t('export.failed'));
-        setAnnouncement('');
-      } else {
-        setAnnouncement(t('export.cancelled', { kind: kind.toUpperCase() }));
-      }
-    } finally {
-      setBusyKind(null);
-      setProgress(0);
-      abortRef.current = null;
-    }
-  };
+  const runOfflineExport = (kind: OfflineExportKind) =>
+    run(kind, {
+      exportDuration,
+      exportFps,
+      frameOptions,
+      ansi: { duration: ansiDuration, fps: ansiFps, cols: ansiCols, rows: ansiRows, includeBg: ansiIncludeBg },
+      onExportMp4,
+      onExportGif,
+      onExportPngZip,
+      onExportWebmAlpha,
+      onDownloadAnsiScript,
+    });
 
-  const isCodeEmbedTab = tab === 'embed' || tab === 'react' || tab === 'html';
   const durationOptions = Array.from(
     new Set([2, 4, 6, 8, 12, Math.round(timelineDuration)])
   ).sort((a, b) => a - b);
@@ -354,7 +222,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     <Modal
       open
       onClose={onClose}
-      dismissible={busyKind === null}
+      dismissible={!busy}
       labelledBy={titleId}
       fallbackFocusSelector="#hdr-export"
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85"
@@ -364,85 +232,15 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
           {liveText}
         </div>
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
-          <div>
-            <h2 id={titleId} className="text-sm font-semibold text-white flex items-center gap-2">
-              <Download className="w-4 h-4 text-sky-400" />
-              <span>{t('export.title')}</span>
-            </h2>
-            <p className="text-[11px] font-mono text-glyph-muted mt-0.5">
-              {t('export.subtitle')}
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            {onSaveGlyphProject && (
-              <button
-                type="button"
-                onClick={onSaveGlyphProject}
-                className="px-2.5 py-1.5 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-mono text-purple-200 flex items-center gap-1.5"
-                title={t('export.saveGlyphTitle')}
-              >
-                <Save className="w-3.5 h-3.5" />
-                <span>{t('export.saveGlyph')}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => runAsync(handleCopyShareLink(), 'copyShareLink')}
-              className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-[11px] font-mono text-sky-200 flex items-center gap-1.5"
-            >
-              {copiedLink ? <Check className="w-3.5 h-3.5 text-sky-300" /> : <Link2 className="w-3.5 h-3.5" />}
-              <span>{copiedLink ? t('export.linkCopied') : t('export.copyLink')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={busyKind !== null}
-              aria-label={t('export.close')}
-              title={t('export.closeShort')}
-              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 disabled:opacity-40 text-white/60 hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label={t('export.formats')}
-          onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
-          className="px-5 pt-3 flex flex-wrap gap-1.5 border-b border-white/10 pb-3"
-        >
-          {[
-            { id: 'media' as ExportTab, label: 'MP4 / GIF / ZIP / PNG', icon: <Film className="w-3.5 h-3.5" /> },
-            { id: 'terminal' as ExportTab, label: 'ANSI 24-Bit (.ans / .sh)', icon: <Terminal className="w-3.5 h-3.5" /> },
-            { id: 'embed' as ExportTab, label: '<glyph-embed>', icon: <Box className="w-3.5 h-3.5" /> },
-            { id: 'react' as ExportTab, label: 'React (.jsx)', icon: <Code2 className="w-3.5 h-3.5" /> },
-            { id: 'html' as ExportTab, label: 'HTML', icon: <FileCode className="w-3.5 h-3.5" /> },
-            { id: 'json' as ExportTab, label: t('export.tabProject'), icon: <FileJson className="w-3.5 h-3.5" /> },
-          ].map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              id={`export-tab-${item.id}`}
-              aria-selected={tab === item.id}
-              aria-controls="export-tabpanel"
-              tabIndex={tab === item.id ? 0 : -1}
-              onClick={() => setTab(item.id)}
-              className={`px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors ${
-                tab === item.id
-                  ? 'bg-sky-500/20 border-sky-400/50 text-white'
-                  : 'bg-white/[0.03] border-white/10 text-white/60 hover:text-white'
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </div>
+        <ExportHeader
+          titleId={titleId}
+          busy={busy}
+          copiedLink={copiedLink}
+          onCopyLink={handleCopyShareLink}
+          onSaveGlyphProject={onSaveGlyphProject}
+          onClose={onClose}
+        />
+        <ExportTabList tab={tab} setTab={setTab} />
 
         {/* Body */}
         <div
@@ -452,519 +250,75 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           tabIndex={-1}
           className="focus:outline-none flex-1 overflow-y-auto studio-scroll p-5"
         >
-          {tab === 'media' ? (
-            <div className="space-y-4">
-              {/* Broadcast Offline MP4 / GIF / PNG Sequence ZIP Section */}
-              <div className="p-4 rounded-xl bg-gradient-to-br from-blue-950/35 via-[#0b0d16] to-purple-950/35 border border-sky-400/30 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <div className="text-xs font-semibold text-white flex flex-wrap items-center gap-2">
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-sky-400" />
-                        <span>{t('export.offlineTitle')}</span>
-                      </span>
-                      {timelineKeyframesCount >= 2 && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 font-mono text-[10px] text-emerald-200">
-                          {t('export.timelineBaked', { count: timelineKeyframesCount })}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-white/55 mt-0.5">
-                      {t('export.offlineDesc')}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 font-mono text-[11px]">
-                    <select
-                      aria-label={t('export.duration')}
-                      value={exportDuration}
-                      onChange={(e) => setExportDuration(Number(e.target.value))}
-                      disabled={busyKind !== null}
-                      className="bg-black border border-white/15 rounded-lg px-2 py-1 text-white"
-                    >
-                      {durationOptions.map((sec) => (
-                        <option key={sec} value={sec}>
-                          {sec} sec{timelineKeyframesCount >= 2 && sec === Math.round(timelineDuration) ? t('export.timelineOption') : ''}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label={t('export.fps')}
-                      value={exportFps}
-                      onChange={(e) => setExportFps(Number(e.target.value))}
-                      disabled={busyKind !== null}
-                      className="bg-black border border-white/15 rounded-lg px-2 py-1 text-white"
-                    >
-                      <option value={24}>24 FPS</option>
-                      <option value={30}>30 FPS</option>
-                      <option value={60}>60 FPS</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={transparent}
-                      onChange={(e) => setTransparent(e.target.checked)}
-                      disabled={busyKind !== null}
-                      aria-describedby={transparentHelpId}
-                      className="accent-sky-400"
-                    />
-                    <span>{t('export.transparent')}</span>
-                  </label>
-                  <p id={transparentHelpId} className="text-[11px] text-white/55">
-                    {transparent
-                      ? t('export.transparentOn')
-                      : t('export.transparentOff')}
-                  </p>
-                </div>
-
-                {busyKind ? (
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-xs font-mono text-sky-200">
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-sky-400" />
-                        <span>
-                          {encoderLoading
-                            ? t('export.loadingEncoder', { kind: busyKind.toUpperCase() })
-                            : t('export.rendering', { kind: busyKind === 'zip' ? 'PNG SEQUENCE ZIP' : busyKind === 'webm' ? 'WEBM ALPHA' : busyKind.toUpperCase(), percent: Math.round(progress) })}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => abortRef.current?.abort()}
-                        autoFocus
-                        className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
-                      >
-                        {t('export.cancel')}
-                      </button>
-                    </div>
-                    <div
-                      role="progressbar"
-                      aria-label={t('export.progress', { kind: busyKind.toUpperCase() })}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(progress)}
-                      aria-valuetext={`${Math.round(progress)}%`}
-                      className="h-2 rounded-full bg-black border border-white/10 overflow-hidden"
-                    >
-                      <div
-                        className="h-full bg-gradient-to-r from-blue-500 via-sky-400 to-purple-500 transition-all duration-100"
-                        style={{ width: `${Math.round(progress)}%` }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className={`grid grid-cols-1 gap-2 ${showWebmAlpha ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-                    <button
-                      type="button"
-                      onClick={() => runAsync(runOfflineExport('mp4'), 'export mp4')}
-                      disabled={transparent}
-                      title={transparent ? TRANSPARENCY_SUPPORT.mp4.note : undefined}
-                      aria-describedby={transparent ? transparentHelpId : undefined}
-                      className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-sky-500 to-purple-600 hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold shadow-[0_0_24px_rgba(56,189,248,0.28)]"
-                    >
-                      MP4 H.264 ({exportDuration}s · {exportFps}fps)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => runAsync(runOfflineExport('gif'), 'export gif')}
-                      title={transparent ? TRANSPARENCY_SUPPORT.gif.note : undefined}
-                      className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
-                    >
-                      {t('export.gifLabel', { seconds: exportDuration, fps: Math.min(exportFps, 24), alpha: transparent ? t('export.gifAlpha') : '' })}
-                    </button>
-                    {showWebmAlpha && (
-                      <button
-                        type="button"
-                        onClick={() => runAsync(runOfflineExport('webm'), 'export webm alpha')}
-                        disabled={webmAlpha === 'checking' || webmAlpha === 'unsupported'}
-                        title={webmAlpha === 'unsupported' ? t('export.webmAlphaUnsupported') : TRANSPARENCY_SUPPORT.webm.note}
-                        aria-describedby={webmAlpha === 'unsupported' ? webmHelpId : undefined}
-                        className="py-2.5 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 disabled:opacity-40 disabled:cursor-not-allowed border border-emerald-400/45 text-emerald-100 text-xs font-semibold"
-                      >
-                        {webmAlpha === 'checking'
-                          ? t('export.webmChecking')
-                          : t('export.webmAlpha', { seconds: exportDuration, fps: exportFps })}
-                      </button>
-                    )}
-                    {onExportPngZip && (
-                      <button
-                        type="button"
-                        onClick={() => runAsync(runOfflineExport('zip'), 'export zip')}
-                        className="py-2.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-100 text-xs font-semibold flex items-center justify-center gap-1.5"
-                      >
-                        <Archive className="w-3.5 h-3.5" />
-                        <span>PNG Seq .ZIP</span>
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {showWebmAlpha && webmAlpha === 'unsupported' && !busyKind && (
-                  <p id={webmHelpId} className="text-[11px] text-amber-200/80">
-                    {t('export.webmAlphaUnsupported')}
-                  </p>
-                )}
-
-                {exportError && (
-                  <p role="alert" className="text-[11px] font-mono text-red-300 bg-red-500/10 border border-red-400/30 rounded-lg px-3 py-2">
-                    {exportError}
-                  </p>
-                )}
-              </div>
-
-              {/* Instant Exports Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
-                      <Film className="w-4 h-4 text-purple-400" />
-                      <span>{t('export.recTitle')}</span>
-                    </div>
-                    <p className="text-[11px] text-white/55">{t('export.recDesc')}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onToggleRecord}
-                    className={`w-full py-2 px-3 rounded-lg text-xs font-mono font-medium ${
-                      recording
-                        ? 'bg-red-500/25 border border-red-400/60 text-red-200'
-                        : 'bg-white/10 hover:bg-white/15 border border-white/15 text-white'
-                    }`}
-                  >
-                    {recording ? t('export.recStop', { seconds: recordSeconds }) : t('export.recStart')}
-                  </button>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
-                      <ImageIcon className="w-4 h-4 text-sky-400" />
-                      <span>{t('export.pngTitle')}</span>
-                    </div>
-                    <p className="text-[11px] text-white/55">{t('export.pngDesc')}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => (frameOptions ? onDownloadPng(frameOptions) : onDownloadPng())}
-                    className="w-full py-2 px-3 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-semibold"
-                  >
-                    {t('export.pngDownload')}
-                  </button>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
-                      <Layers className="w-4 h-4 text-sky-300" />
-                      <span>{t('export.svgTitle')}</span>
-                    </div>
-                    <p className="text-[11px] text-white/55">{t('export.svgDesc')}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => (frameOptions ? onDownloadSvg(frameOptions) : onDownloadSvg())}
-                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
-                  >
-                    {t('export.svgDownload')}
-                  </button>
-                </div>
-
-                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
-                      <FileText className="w-4 h-4 text-blue-300" />
-                      <span>{t('export.txtTitle')}</span>
-                    </div>
-                    <p className="text-[11px] text-white/55">{t('export.txtDesc')}</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onDownloadTxt}
-                    className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
-                  >
-                    {t('export.txtDownload')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : tab === 'terminal' ? (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-gradient-to-br from-emerald-950/30 via-[#0a0d12] to-sky-950/30 border border-emerald-400/25 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-xs font-semibold text-white flex items-center gap-2">
-                      <Terminal className="w-4 h-4 text-emerald-400" />
-                      <span>{t('export.ansiTitle')}</span>
-                    </div>
-                    <p className="text-[11px] text-white/55 mt-0.5">
-                      {t('export.ansiDescBefore')} <code className="text-emerald-300">\x1b[38;2;R;G;Bm</code> {t('export.ansiDescAfter')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-[11px] font-mono">
-                  <label className="space-y-1">
-                    <span className="text-white/55 block">{t('export.columns')}</span>
-                    <input
-                      type="number"
-                      min={40}
-                      max={200}
-                      value={ansiCols}
-                      onChange={(e) => setAnsiCols(Math.max(40, Math.min(200, Number(e.target.value) || 100)))}
-                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-white/55 block">{t('export.rows')}</span>
-                    <input
-                      type="number"
-                      min={16}
-                      max={80}
-                      value={ansiRows}
-                      onChange={(e) => setAnsiRows(Math.max(16, Math.min(80, Number(e.target.value) || 40)))}
-                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
-                    />
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-white/55 block">{t('export.shDuration')}</span>
-                    <select
-                      value={ansiDuration}
-                      onChange={(e) => setAnsiDuration(Number(e.target.value))}
-                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
-                    >
-                      <option value={2}>2 sec</option>
-                      <option value={3}>3 sec</option>
-                      <option value={5}>5 sec</option>
-                    </select>
-                  </label>
-                  <label className="space-y-1">
-                    <span className="text-white/55 block">FPS .sh</span>
-                    <select
-                      value={ansiFps}
-                      onChange={(e) => setAnsiFps(Number(e.target.value))}
-                      className="w-full bg-black border border-white/15 rounded-lg px-2 py-1.5 text-white"
-                    >
-                      <option value={10}>10 FPS</option>
-                      <option value={15}>15 FPS</option>
-                      <option value={24}>24 FPS</option>
-                    </select>
-                  </label>
-                </div>
-
-                <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={ansiIncludeBg}
-                    onChange={(e) => setAnsiBgOverride(e.target.checked)}
-                    className="rounded border-white/20 bg-black"
-                  />
-                  <span>{t('export.ansiBg')}</span>
-                </label>
-
-                {busyKind === 'ansi' ? (
-                  <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between text-xs font-mono text-emerald-200">
-                      <span className="flex items-center gap-2">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-emerald-400" />
-                        <span>{t('export.ansiGenerating', { percent: Math.round(progress) })}</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => abortRef.current?.abort()}
-                        autoFocus
-                        className="px-2 py-0.5 rounded bg-red-500/20 border border-red-400/40 text-red-200 text-[11px]"
-                      >
-                        {t('export.cancel')}
-                      </button>
-                    </div>
-                    <div
-                      role="progressbar"
-                      aria-label={t('export.ansiProgress')}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-valuenow={Math.round(progress)}
-                      aria-valuetext={`${Math.round(progress)}%`}
-                      className="h-2 rounded-full bg-black border border-white/10 overflow-hidden"
-                    >
-                      <div
-                        className="h-full bg-gradient-to-r from-emerald-500 to-sky-400 transition-all duration-100"
-                        style={{ width: `${Math.round(progress)}%` }}
-                      />
-                    </div>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => onDownloadAnsiFrame?.(ansiCols, ansiRows, ansiIncludeBg)}
-                      className="py-2.5 px-4 rounded-xl bg-white text-black hover:bg-emerald-100 text-xs font-semibold flex items-center justify-center gap-2"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>{t('export.ansiFrame')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => runAsync(runOfflineExport('ansi'), 'export ansi')}
-                      className="py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-sky-600 hover:opacity-90 text-white text-xs font-semibold flex items-center justify-center gap-2"
-                    >
-                      <Terminal className="w-3.5 h-3.5" />
-                      <span>{t('export.ansiAnim', { seconds: ansiDuration, fps: ansiFps })}</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-white/65 space-y-1.5">
-                <div className="text-emerald-300 font-semibold">{t('export.howToPlay')}</div>
-                <div>$ cat glyphart_{config.scene}.ans</div>
-                <div>$ bash glyphart_{config.scene}_anim.sh  <span className="text-glyph-muted">{t('export.ctrlC')}</span></div>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {/* v4.0 Web Embed Pro Interactive Trigger Toggles */}
-              {isCodeEmbedTab && onUpdateConfig && (
-                <div className="p-3 rounded-xl bg-sky-500/[0.06] border border-sky-400/20 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span className="font-mono text-sky-200 uppercase text-[10px]">
-                    {t('export.embedTriggers')}
-                  </span>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={config.embedAutoPause}
-                        onChange={(e) => onUpdateConfig({ embedAutoPause: e.target.checked })}
-                      />
-                      <span>Auto-Pause Offscreen</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={config.embedScrollReactive}
-                        onChange={(e) => onUpdateConfig({ embedScrollReactive: e.target.checked })}
-                      />
-                      <span>Scroll Reactive</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 text-white/85 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={config.embedHoverBoost}
-                        onChange={(e) => onUpdateConfig({ embedHoverBoost: e.target.checked })}
-                      />
-                      <span>Hover Boost</span>
-                    </label>
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-white/65">
-                  {tab === 'embed' &&
-                    t('export.embedDesc')}
-                  {tab === 'react' &&
-                    t('export.reactDesc')}
-                  {tab === 'html' &&
-                    t('export.htmlDesc')}
-                  {tab === 'json' &&
-                    t('export.jsonDesc')}
-                </span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => runAsync(handleCopy(), 'copyCode')}
-                    className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white flex items-center gap-1.5"
-                  >
-                    {copied ? <Check className="w-3.5 h-3.5 text-sky-400" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copied ? t('export.copied') : t('export.copy')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadCode}
-                    className="px-3 py-1.5 rounded-lg bg-white text-black hover:bg-sky-100 text-xs font-medium flex items-center gap-1.5"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{t('export.download')}</span>
-                  </button>
-                </div>
-              </div>
-
-              <pre
-                tabIndex={0}
-                aria-label={t('export.code')}
-                className="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll"
-              >
-                {activeCode}
-              </pre>
-
-              {tab === 'json' && (
-                <div className="pt-3 border-t border-white/10 space-y-3">
-                  {onLoadGlyphFile && (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".glyph,.json"
-                        className="hidden"
-                        onChange={(e) => runAsync((async () => {
-                          const file = e.target.files?.[0];
-                          e.target.value = '';
-                          if (!file) return;
-                          const err = await onLoadGlyphFile(file);
-                          if (err) setJsonError(err);
-                          else {
-                            setJsonError(null);
-                            onClose();
-                          }
-                        })(), 'loadGlyphFile')}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-mono text-sky-100 flex items-center gap-2"
-                      >
-                        <FolderOpen className="w-3.5 h-3.5 text-sky-300" />
-                        <span>{t('export.loadProject')}</span>
-                      </button>
-                      {onSaveGlyphProject && (
-                        <button
-                          type="button"
-                          onClick={onSaveGlyphProject}
-                          className="px-3.5 py-2 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/40 text-xs font-mono text-purple-100 flex items-center gap-2"
-                        >
-                          <Save className="w-3.5 h-3.5 text-purple-300" />
-                          <span>{t('export.downloadProject')}</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  <label htmlFor="export-json-input" className="text-xs text-white/75 flex items-center gap-1.5">
-                    <Upload className="w-3.5 h-3.5 text-purple-400" aria-hidden="true" />
-                    <span>{t('export.pasteLabel')}</span>
-                  </label>
-                  <textarea
-                    id="export-json-input"
-                    rows={3}
-                    value={jsonInput}
-                    onChange={(e) => setJsonInput(e.target.value)}
-                    placeholder={t('export.pastePlaceholder')}
-                    className="w-full p-2.5 rounded-lg bg-black border border-white/15 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
-                  />
-                  {jsonError && <p role="alert" className="text-xs text-red-400 font-mono">{jsonError}</p>}
-                  <button
-                    type="button"
-                    onClick={handleApplyJson}
-                    disabled={!jsonInput.trim()}
-                    className="px-4 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-xs font-medium text-white"
-                  >
-                    {t('export.apply')}
-                  </button>
-                </div>
-              )}
-            </div>
+          {tab === 'media' && (
+            <MediaTab
+              busyKind={busyKind}
+              encoderLoading={encoderLoading}
+              progress={progress}
+              exportError={exportError}
+              exportDuration={exportDuration}
+              setExportDuration={setExportDuration}
+              exportFps={exportFps}
+              setExportFps={setExportFps}
+              durationOptions={durationOptions}
+              timelineKeyframesCount={timelineKeyframesCount}
+              timelineDuration={timelineDuration}
+              transparent={transparent}
+              setTransparent={setTransparent}
+              transparentHelpId={transparentHelpId}
+              showWebmAlpha={showWebmAlpha}
+              webmAlpha={webmAlpha}
+              webmHelpId={webmHelpId}
+              hasPngZip={Boolean(onExportPngZip)}
+              onRun={runOfflineExport}
+              onCancel={cancel}
+              frameOptions={frameOptions}
+              recording={recording}
+              recordSeconds={recordSeconds}
+              onToggleRecord={onToggleRecord}
+              onDownloadPng={onDownloadPng}
+              onDownloadSvg={onDownloadSvg}
+              onDownloadTxt={onDownloadTxt}
+            />
+          )}
+          {tab === 'terminal' && (
+            <TerminalTab
+              scene={config.scene}
+              busy={busyKind === 'ansi'}
+              progress={progress}
+              ansiCols={ansiCols}
+              setAnsiCols={setAnsiCols}
+              ansiRows={ansiRows}
+              setAnsiRows={setAnsiRows}
+              ansiDuration={ansiDuration}
+              setAnsiDuration={setAnsiDuration}
+              ansiFps={ansiFps}
+              setAnsiFps={setAnsiFps}
+              ansiIncludeBg={ansiIncludeBg}
+              setAnsiBgOverride={setAnsiBgOverride}
+              onDownloadAnsiFrame={onDownloadAnsiFrame}
+              onRunAnimation={() => runOfflineExport('ansi')}
+              onCancel={cancel}
+            />
+          )}
+          {tab !== 'media' && tab !== 'terminal' && (
+            <CodeTab
+              tab={tab}
+              config={config}
+              activeCode={activeCode}
+              copied={copied}
+              onCopy={handleCopy}
+              onDownload={handleDownloadCode}
+              onUpdateConfig={onUpdateConfig}
+              jsonInput={jsonInput}
+              setJsonInput={setJsonInput}
+              jsonError={jsonError}
+              setJsonError={setJsonError}
+              onApply={handleApplyJson}
+              onClose={onClose}
+              onSaveGlyphProject={onSaveGlyphProject}
+              onLoadGlyphFile={onLoadGlyphFile}
+            />
           )}
         </div>
       </>
