@@ -1,0 +1,3348 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`copilot planner characterization (Piano v9 M5) > executes every allowlisted method with a fixed argument matrix exactly as before the split 1`] = `
+{
+  "calls": [
+    [
+      "listCapabilities",
+      [],
+    ],
+    [
+      "getState",
+      [],
+    ],
+    [
+      "setConfig",
+      [
+        {
+          "bloom": 1,
+        },
+      ],
+    ],
+    [
+      "setConfig",
+      [
+        {},
+      ],
+    ],
+    [
+      "setConfig",
+      [
+        {},
+      ],
+    ],
+    [
+      "setWorkspace",
+      [
+        "paint",
+      ],
+    ],
+    [
+      "setWorkspace",
+      [
+        undefined,
+      ],
+    ],
+    [
+      "applyTemplate",
+      [
+        "tpl",
+      ],
+    ],
+    [
+      "applyTemplate",
+      [
+        "",
+      ],
+    ],
+    [
+      "applyTemplate",
+      [
+        "42",
+      ],
+    ],
+    [
+      "selectSculpture",
+      [
+        "wolf_lowpoly",
+      ],
+    ],
+    [
+      "selectSculpture",
+      [
+        "",
+      ],
+    ],
+    [
+      "add3DObject",
+      [
+        {
+          "kind": "text3d",
+        },
+      ],
+    ],
+    [
+      "add3DObject",
+      [
+        {},
+      ],
+    ],
+    [
+      "add3DObject",
+      [
+        {},
+      ],
+    ],
+    [
+      "clear3DObjects",
+      [],
+    ],
+    [
+      "extrudeSvg",
+      [
+        "name",
+        "<svg/>",
+        "ff0000",
+      ],
+    ],
+    [
+      "extrudeSvg",
+      [
+        "SVG",
+        "",
+        undefined,
+      ],
+    ],
+    [
+      "extrudeSvg",
+      [
+        "n",
+        "s",
+        undefined,
+      ],
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        true,
+      ],
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        undefined,
+      ],
+    ],
+    [
+      "setGlslShader",
+      [
+        "",
+        undefined,
+      ],
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        false,
+      ],
+    ],
+    [
+      "setLayers",
+      [
+        [
+          {
+            "id": "a",
+          },
+        ],
+      ],
+    ],
+    [
+      "setLayers",
+      [
+        [],
+      ],
+    ],
+    [
+      "setLayers",
+      [
+        [],
+      ],
+    ],
+    [
+      "setKeyframes",
+      [
+        [
+          {
+            "id": "k",
+          },
+        ],
+        6,
+      ],
+    ],
+    [
+      "setKeyframes",
+      [
+        [
+          {
+            "id": "k",
+          },
+        ],
+        undefined,
+      ],
+    ],
+    [
+      "setKeyframes",
+      [
+        [],
+        undefined,
+      ],
+    ],
+    [
+      "setKeyframes",
+      [
+        [],
+        undefined,
+      ],
+    ],
+    [
+      "loadGlyphProject",
+      [
+        "{"a":1}",
+      ],
+    ],
+    [
+      "loadGlyphProject",
+      [
+        "",
+      ],
+    ],
+    [
+      "exportGlyphProject",
+      [],
+    ],
+    [
+      "capturePng",
+      [],
+    ],
+    [
+      "capturePng",
+      [
+        {
+          "transparent": true,
+        },
+      ],
+    ],
+    [
+      "capturePng",
+      [
+        undefined,
+      ],
+    ],
+    [
+      "captureSvg",
+      [],
+    ],
+    [
+      "captureSvg",
+      [
+        {
+          "transparent": true,
+        },
+      ],
+    ],
+    [
+      "captureSvg",
+      [
+        undefined,
+      ],
+    ],
+    [
+      "captureTxt",
+      [],
+    ],
+    [
+      "captureAnsi",
+      [
+        undefined,
+        undefined,
+        undefined,
+      ],
+    ],
+    [
+      "captureAnsi",
+      [
+        40,
+        20,
+        true,
+      ],
+    ],
+    [
+      "captureAnsi",
+      [
+        40,
+        undefined,
+        undefined,
+      ],
+    ],
+    [
+      "captureAnsi",
+      [
+        undefined,
+        1,
+        false,
+      ],
+    ],
+  ],
+  "results": [
+    [
+      "listCapabilities",
+      [],
+      {
+        "ok": true,
+        "result": "ret:listCapabilities",
+      },
+    ],
+    [
+      "getState",
+      [],
+      {
+        "ok": true,
+        "result": "ret:getState",
+      },
+    ],
+    [
+      "setConfig",
+      [
+        {
+          "bloom": 1,
+        },
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setConfig",
+      [],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setConfig",
+      [
+        null,
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setWorkspace",
+      [
+        "paint",
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setWorkspace",
+      [],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "applyTemplate",
+      [
+        "tpl",
+      ],
+      {
+        "ok": true,
+        "result": "ret:applyTemplate",
+      },
+    ],
+    [
+      "applyTemplate",
+      [],
+      {
+        "ok": true,
+        "result": "ret:applyTemplate",
+      },
+    ],
+    [
+      "applyTemplate",
+      [
+        42,
+      ],
+      {
+        "ok": true,
+        "result": "ret:applyTemplate",
+      },
+    ],
+    [
+      "selectSculpture",
+      [
+        "wolf_lowpoly",
+      ],
+      {
+        "ok": true,
+        "result": "ret:selectSculpture",
+      },
+    ],
+    [
+      "selectSculpture",
+      [],
+      {
+        "ok": true,
+        "result": "ret:selectSculpture",
+      },
+    ],
+    [
+      "add3DObject",
+      [
+        {
+          "kind": "text3d",
+        },
+      ],
+      {
+        "ok": true,
+        "result": "ret:add3DObject",
+      },
+    ],
+    [
+      "add3DObject",
+      [],
+      {
+        "ok": true,
+        "result": "ret:add3DObject",
+      },
+    ],
+    [
+      "add3DObject",
+      [
+        null,
+      ],
+      {
+        "ok": true,
+        "result": "ret:add3DObject",
+      },
+    ],
+    [
+      "clear3DObjects",
+      [],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "extrudeSvg",
+      [
+        "name",
+        "<svg/>",
+        "ff0000",
+      ],
+      {
+        "ok": true,
+        "result": "ret:extrudeSvg",
+      },
+    ],
+    [
+      "extrudeSvg",
+      [],
+      {
+        "ok": true,
+        "result": "ret:extrudeSvg",
+      },
+    ],
+    [
+      "extrudeSvg",
+      [
+        "n",
+        "s",
+        5,
+      ],
+      {
+        "ok": true,
+        "result": "ret:extrudeSvg",
+      },
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        true,
+      ],
+      {
+        "ok": true,
+        "result": "ret:setGlslShader",
+      },
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        "yes",
+      ],
+      {
+        "ok": true,
+        "result": "ret:setGlslShader",
+      },
+    ],
+    [
+      "setGlslShader",
+      [],
+      {
+        "ok": true,
+        "result": "ret:setGlslShader",
+      },
+    ],
+    [
+      "setGlslShader",
+      [
+        "code",
+        false,
+      ],
+      {
+        "ok": true,
+        "result": "ret:setGlslShader",
+      },
+    ],
+    [
+      "setLayers",
+      [
+        [
+          {
+            "id": "a",
+          },
+        ],
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setLayers",
+      [
+        "no",
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setLayers",
+      [],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setKeyframes",
+      [
+        [
+          {
+            "id": "k",
+          },
+        ],
+        6,
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setKeyframes",
+      [
+        [
+          {
+            "id": "k",
+          },
+        ],
+        "x",
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setKeyframes",
+      [
+        "no",
+      ],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "setKeyframes",
+      [],
+      {
+        "ok": true,
+        "result": true,
+      },
+    ],
+    [
+      "loadGlyphProject",
+      [
+        "{"a":1}",
+      ],
+      {
+        "ok": true,
+        "result": "ret:loadGlyphProject",
+      },
+    ],
+    [
+      "loadGlyphProject",
+      [],
+      {
+        "ok": true,
+        "result": "ret:loadGlyphProject",
+      },
+    ],
+    [
+      "exportGlyphProject",
+      [],
+      {
+        "ok": true,
+        "result": "ret:exportGlyphProject",
+      },
+    ],
+    [
+      "capturePng",
+      [],
+      {
+        "ok": true,
+        "result": "ret:capturePng",
+      },
+    ],
+    [
+      "capturePng",
+      [
+        {
+          "transparent": true,
+        },
+      ],
+      {
+        "ok": true,
+        "result": "ret:capturePng",
+      },
+    ],
+    [
+      "capturePng",
+      [
+        "garbage",
+      ],
+      {
+        "ok": true,
+        "result": "ret:capturePng",
+      },
+    ],
+    [
+      "captureSvg",
+      [],
+      {
+        "ok": true,
+        "result": "ret:captureSvg",
+      },
+    ],
+    [
+      "captureSvg",
+      [
+        {
+          "transparent": true,
+        },
+      ],
+      {
+        "ok": true,
+        "result": "ret:captureSvg",
+      },
+    ],
+    [
+      "captureSvg",
+      [
+        null,
+      ],
+      {
+        "ok": true,
+        "result": "ret:captureSvg",
+      },
+    ],
+    [
+      "captureTxt",
+      [],
+      {
+        "ok": true,
+        "result": "ret:captureTxt",
+      },
+    ],
+    [
+      "captureAnsi",
+      [],
+      {
+        "ok": true,
+        "result": "ret:captureAnsi",
+      },
+    ],
+    [
+      "captureAnsi",
+      [
+        40,
+        20,
+        true,
+      ],
+      {
+        "ok": true,
+        "result": "ret:captureAnsi",
+      },
+    ],
+    [
+      "captureAnsi",
+      [
+        40,
+        "x",
+        "y",
+      ],
+      {
+        "ok": true,
+        "result": "ret:captureAnsi",
+      },
+    ],
+    [
+      "captureAnsi",
+      [
+        "a",
+        1,
+        false,
+      ],
+      {
+        "ok": true,
+        "result": "ret:captureAnsi",
+      },
+    ],
+    [
+      "constructor",
+      {
+        "error": "Method "constructor" is not allowed.",
+        "ok": false,
+      },
+    ],
+    [
+      "setConfig-nonarray",
+      {
+        "error": "Action args must be an array.",
+        "ok": false,
+      },
+    ],
+  ],
+}
+`;
+
+exports[`copilot planner characterization (Piano v9 M5) > plans a fixed prompt set exactly as before the split 1`] = `
+{
+  "": [],
+  "   ": [],
+  "2 layer": [
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 2-layer compositor stack",
+    },
+  ],
+  "3 layer aurora": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l3",
+            "name": "Topo Data Grid",
+            "opacity": 0.3,
+            "scale": 0.9,
+            "scene": "topo_waves",
+            "speed": 0.75,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 3-layer compositor stack",
+    },
+    {
+      "args": [
+        {
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "3d text WORLD": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear previous 3D objects",
+    },
+    {
+      "args": [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "kind": "text3d",
+          "name": "3D Text: WORLD",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "WORLD",
+        },
+      ],
+      "method": "add3DObject",
+      "note": "Add 3D extruded text "WORLD"",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "WORLD",
+          "scene": "model_3d",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "5 layer": [
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l3",
+            "name": "Topo Data Grid",
+            "opacity": 0.3,
+            "scale": 0.9,
+            "scene": "topo_waves",
+            "speed": 0.75,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l4",
+            "name": "SDF Energy Ring",
+            "opacity": 0.25,
+            "scale": 1,
+            "scene": "sdf_torus",
+            "speed": 1,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l5",
+            "name": "Fluid Swirl",
+            "opacity": 0.28,
+            "scale": 1,
+            "scene": "fluid_swirl",
+            "speed": 1.1,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 5-layer compositor stack",
+    },
+  ],
+  "9 layer": [
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Apply procedural Aurora preset",
+    },
+  ],
+  "Ripristina tutto": [
+    {
+      "args": [
+        "studio",
+      ],
+      "method": "setWorkspace",
+      "note": "Return to Studio view",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear custom 3D objects",
+    },
+    {
+      "args": [
+        [],
+      ],
+      "method": "setLayers",
+      "note": "Clear compositor layers",
+    },
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override",
+    },
+    {
+      "args": [
+        {
+          "ansiBg": false,
+          "aspectRatio": "full",
+          "audioGain": 1.3,
+          "audioReactive": false,
+          "audioRouting": {
+            "bass": "intensity",
+            "mid": "bloom",
+            "treble": "rgbSplit",
+          },
+          "bloom": 0.55,
+          "brightness": 0,
+          "builtInSculpture": "cyber_humanoid",
+          "cellSize": 8,
+          "colorMode": "palette",
+          "colors": [
+            "#1638b8",
+            "#38bdf8",
+            "#a855f7",
+            "#ffffff",
+          ],
+          "contrast": 1.12,
+          "customFontName": null,
+          "customRamp": " .'\`^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+          "customShader": {
+            "code": "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+            "enabled": false,
+          },
+          "dithering": false,
+          "edgeDetection": true,
+          "edgeThreshold": 0.28,
+          "embedAutoPause": true,
+          "embedHoverBoost": true,
+          "embedScrollReactive": true,
+          "fontId": "mono",
+          "glitch": 0,
+          "glow": 0.3,
+          "intensity": 1,
+          "interactive": true,
+          "invert": false,
+          "kaleidoscope": 0,
+          "kineticText": "GLYPHART",
+          "layers": [],
+          "loopDuration": 6,
+          "mirrorX": false,
+          "mirrorY": false,
+          "overlay": {
+            "blendMode": "screen",
+            "enabled": false,
+            "opacity": 0.65,
+            "scale": 1,
+            "scene": "kinetic_text",
+            "speed": 1,
+          },
+          "paletteId": "glyphart_cosmic",
+          "particles": 0.35,
+          "pbrEnvironment": true,
+          "playing": true,
+          "pose": {
+            "armsRaise": 0,
+            "cameraFov": 36,
+            "depthFog": 0.2,
+            "haloSpeed": 1,
+            "headYaw": 0,
+            "lightAngle": 0.8,
+            "preset": "idle",
+            "torsoTwist": 0,
+          },
+          "rampId": "full_ascii_64",
+          "renderStyle": "ascii",
+          "rgbSplit": 0.12,
+          "scale": 1,
+          "scanlines": 0,
+          "scene": "humanoid_3d",
+          "seamlessLoop": false,
+          "speed": 1,
+          "splitPos": 0.48,
+          "splitView": false,
+          "temporalSmooth": 0.15,
+          "trails": 0.25,
+          "twist": 0,
+          "vignette": 0.22,
+          "vrmLipSync": true,
+          "waveWarp": 0,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Restore default StudioConfig",
+    },
+  ],
+  "animazione timeline bloom": [
+    {
+      "args": [
+        [
+          {
+            "easing": "easeInOut",
+            "id": "kf_copilot_0",
+            "label": "Start",
+            "time": 0,
+            "values": {
+              "bloom": 0.4,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0,
+              "intensity": 1,
+              "kaleidoscope": 0,
+              "orbitPitch": 0,
+              "orbitYaw": 0,
+              "rgbSplit": 0.1,
+              "scale": 0.95,
+              "speed": 0.8,
+              "trails": 0.25,
+              "waveWarp": 0,
+            },
+          },
+          {
+            "easing": "elastic",
+            "id": "kf_copilot_1",
+            "label": "Peak",
+            "time": 4,
+            "values": {
+              "bloom": 0.88,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0.22,
+              "intensity": 1.35,
+              "kaleidoscope": 0,
+              "orbitPitch": 0.2,
+              "orbitYaw": 3.141592653589793,
+              "rgbSplit": 0.32,
+              "scale": 1.15,
+              "speed": 1.4,
+              "trails": 0.55,
+              "waveWarp": 0.12,
+            },
+          },
+        ],
+        8,
+      ],
+      "method": "setKeyframes",
+      "note": "Create 2 smooth timeline keyframes (8s)",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "glow": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "arcobaleno multicolor": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#1e1b4b",
+            "#ec4899",
+            "#38bdf8",
+            "#fde047",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "argento silver mono": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#18181b",
+            "#71717a",
+            "#d4d4d8",
+            "#ffffff",
+          ],
+          "paletteId": "monochrome",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "ascii hd64": [
+    {
+      "args": [
+        {
+          "renderStyle": "ascii",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "atkinson dithering": [
+    {
+      "args": [
+        {
+          "renderStyle": "atkinson",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "audio musica beat": [
+    {
+      "args": [
+        {
+          "audioReactive": true,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "aurora": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "blackhole": [
+    {
+      "args": [
+        "vfx_blackhole_shader",
+      ],
+      "method": "applyTemplate",
+      "note": "Apply Event Horizon template",
+    },
+  ],
+  "bloom glow": [
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "glow": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "bonsai tree": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "bonsai_tree",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "bonsai_tree"",
+    },
+  ],
+  "buco nero": [
+    {
+      "args": [
+        "vfx_blackhole_shader",
+      ],
+      "method": "applyTemplate",
+      "note": "Apply Event Horizon template",
+    },
+  ],
+  "busto marmo": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "ancient_bust",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "ancient_bust"",
+    },
+  ],
+  "caleidoscopio mandala": [
+    {
+      "args": [
+        {
+          "kaleidoscope": 6,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "clear all": [
+    {
+      "args": [
+        "studio",
+      ],
+      "method": "setWorkspace",
+      "note": "Return to Studio view",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear custom 3D objects",
+    },
+    {
+      "args": [
+        [],
+      ],
+      "method": "setLayers",
+      "note": "Clear compositor layers",
+    },
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override",
+    },
+    {
+      "args": [
+        {
+          "ansiBg": false,
+          "aspectRatio": "full",
+          "audioGain": 1.3,
+          "audioReactive": false,
+          "audioRouting": {
+            "bass": "intensity",
+            "mid": "bloom",
+            "treble": "rgbSplit",
+          },
+          "bloom": 0.55,
+          "brightness": 0,
+          "builtInSculpture": "cyber_humanoid",
+          "cellSize": 8,
+          "colorMode": "palette",
+          "colors": [
+            "#1638b8",
+            "#38bdf8",
+            "#a855f7",
+            "#ffffff",
+          ],
+          "contrast": 1.12,
+          "customFontName": null,
+          "customRamp": " .'\`^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+          "customShader": {
+            "code": "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+            "enabled": false,
+          },
+          "dithering": false,
+          "edgeDetection": true,
+          "edgeThreshold": 0.28,
+          "embedAutoPause": true,
+          "embedHoverBoost": true,
+          "embedScrollReactive": true,
+          "fontId": "mono",
+          "glitch": 0,
+          "glow": 0.3,
+          "intensity": 1,
+          "interactive": true,
+          "invert": false,
+          "kaleidoscope": 0,
+          "kineticText": "GLYPHART",
+          "layers": [],
+          "loopDuration": 6,
+          "mirrorX": false,
+          "mirrorY": false,
+          "overlay": {
+            "blendMode": "screen",
+            "enabled": false,
+            "opacity": 0.65,
+            "scale": 1,
+            "scene": "kinetic_text",
+            "speed": 1,
+          },
+          "paletteId": "glyphart_cosmic",
+          "particles": 0.35,
+          "pbrEnvironment": true,
+          "playing": true,
+          "pose": {
+            "armsRaise": 0,
+            "cameraFov": 36,
+            "depthFog": 0.2,
+            "haloSpeed": 1,
+            "headYaw": 0,
+            "lightAngle": 0.8,
+            "preset": "idle",
+            "torsoTwist": 0,
+          },
+          "rampId": "full_ascii_64",
+          "renderStyle": "ascii",
+          "rgbSplit": 0.12,
+          "scale": 1,
+          "scanlines": 0,
+          "scene": "humanoid_3d",
+          "seamlessLoop": false,
+          "speed": 1,
+          "splitPos": 0.48,
+          "splitView": false,
+          "temporalSmooth": 0.15,
+          "trails": 0.25,
+          "twist": 0,
+          "vignette": 0.22,
+          "vrmLipSync": true,
+          "waveWarp": 0,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Restore default StudioConfig",
+    },
+  ],
+  "cristallo prisma": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "floating_crystal",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "floating_crystal"",
+    },
+  ],
+  "crt scanlines retro": [
+    {
+      "args": [
+        {
+          "scanlines": 0.34,
+          "vignette": 0.38,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "cuore heart": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "pulsing_heart",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "pulsing_heart"",
+    },
+  ],
+  "cyber": [
+    {
+      "args": [
+        {
+          "bloom": 0.72,
+          "rgbSplit": 0.24,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "cyberpunk bloom glitch": [
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "colorMode": "palette",
+          "colors": [
+            "#3b0764",
+            "#ec4899",
+            "#38bdf8",
+            "#ffffff",
+          ],
+          "glitch": 0.45,
+          "glow": 0.55,
+          "paletteId": "glyphart_cosmic",
+          "rgbSplit": 0.36,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "cyberpunk viola": [
+    {
+      "args": [
+        {
+          "bloom": 0.72,
+          "colorMode": "palette",
+          "colors": [
+            "#2e1065",
+            "#7c3aed",
+            "#c084fc",
+            "#f5f3ff",
+          ],
+          "paletteId": "ultraviolet",
+          "rgbSplit": 0.24,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "dna elica": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "dna_helix",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "dna_helix"",
+    },
+  ],
+  "drago rosso": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "dragon_coil",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "dragon_coil"",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#450a0a",
+            "#ef4444",
+            "#fb7185",
+            "#fff1f2",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "drone mech": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "mech_drone",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "mech_drone"",
+    },
+  ],
+  "farfalla": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "butterfly_wings",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "butterfly_wings"",
+    },
+  ],
+  "fluid swirl": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "scene": "fluid_swirl",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "ghiaccio chrome blu": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#0f296b",
+            "#0284c7",
+            "#7dd3fc",
+            "#ffffff",
+          ],
+          "paletteId": "ice_chrome",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "glitch crt loop veloce audio": [
+    {
+      "args": [
+        {
+          "audioReactive": true,
+          "glitch": 0.45,
+          "loopDuration": 6,
+          "rgbSplit": 0.36,
+          "scanlines": 0.34,
+          "seamlessLoop": true,
+          "speed": 1.85,
+          "vignette": 0.38,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "glitch vhs": [
+    {
+      "args": [
+        {
+          "glitch": 0.45,
+          "rgbSplit": 0.36,
+          "scanlines": 0.34,
+          "vignette": 0.38,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "glsl custom": [
+    {
+      "args": [
+        "<str len=576 head="// Cyber Warp Tunnel Shader (WebGL1 GLSL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Cyber Warp Tunnel GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "glsl plasma": [
+    {
+      "args": [
+        "<str len=454 head="// Rainbow Plasma Shader (WebGL1 GLSL ES">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Rainbow Plasma GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.65,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "halftone retino": [
+    {
+      "args": [
+        {
+          "renderStyle": "halftone",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "keyframe": [
+    {
+      "args": [
+        [
+          {
+            "easing": "easeInOut",
+            "id": "kf_copilot_0",
+            "label": "Start",
+            "time": 0,
+            "values": {
+              "bloom": 0.4,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0,
+              "intensity": 1,
+              "kaleidoscope": 0,
+              "orbitPitch": 0,
+              "orbitYaw": 0,
+              "rgbSplit": 0.1,
+              "scale": 0.95,
+              "speed": 0.8,
+              "trails": 0.25,
+              "waveWarp": 0,
+            },
+          },
+          {
+            "easing": "elastic",
+            "id": "kf_copilot_1",
+            "label": "Peak",
+            "time": 4,
+            "values": {
+              "bloom": 0.88,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0.22,
+              "intensity": 1.35,
+              "kaleidoscope": 0,
+              "orbitPitch": 0.2,
+              "orbitYaw": 3.141592653589793,
+              "rgbSplit": 0.32,
+              "scale": 1.15,
+              "speed": 1.4,
+              "trails": 0.55,
+              "waveWarp": 0.12,
+            },
+          },
+        ],
+        8,
+      ],
+      "method": "setKeyframes",
+      "note": "Create 2 smooth timeline keyframes (8s)",
+    },
+  ],
+  "lento zen": [
+    {
+      "args": [
+        {
+          "speed": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "loop seamless": [
+    {
+      "args": [
+        {
+          "loopDuration": 6,
+          "seamlessLoop": true,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "lupo": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "wolf_lowpoly",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "wolf_lowpoly"",
+    },
+  ],
+  "lupo con bloom viola e stile braille": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "wolf_lowpoly",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "wolf_lowpoly"",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "colorMode": "palette",
+          "colors": [
+            "#2e1065",
+            "#7c3aed",
+            "#c084fc",
+            "#f5f3ff",
+          ],
+          "glow": 0.55,
+          "paletteId": "ultraviolet",
+          "renderStyle": "braille_dots",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "macintosh noir": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#18181b",
+            "#71717a",
+            "#d4d4d8",
+            "#ffffff",
+          ],
+          "paletteId": "monochrome",
+          "renderStyle": "atkinson",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "matrix": [
+    {
+      "args": [
+        "<str len=710 head="// Digital Matrix Rain Shader (WebGL1 GL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Matrix Rain GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+          "rampId": "binary_hex",
+          "scanlines": 0.24,
+          "trails": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "matrix 3 layer keyframe lupo": [
+    {
+      "args": [
+        "<str len=710 head="// Digital Matrix Rain Shader (WebGL1 GL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Matrix Rain GLSL shader",
+    },
+    {
+      "args": [
+        "wolf_lowpoly",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "wolf_lowpoly"",
+    },
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l3",
+            "name": "Topo Data Grid",
+            "opacity": 0.3,
+            "scale": 0.9,
+            "scene": "topo_waves",
+            "speed": 0.75,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 3-layer compositor stack",
+    },
+    {
+      "args": [
+        [
+          {
+            "easing": "easeInOut",
+            "id": "kf_copilot_0",
+            "label": "Start",
+            "time": 0,
+            "values": {
+              "bloom": 0.4,
+              "cellSize": 8,
+              "colors": [
+                "#022c22",
+                "#10b981",
+                "#5eead4",
+                "#ecfdf5",
+              ],
+              "glitch": 0,
+              "intensity": 1,
+              "kaleidoscope": 0,
+              "orbitPitch": 0,
+              "orbitYaw": 0,
+              "rgbSplit": 0.1,
+              "scale": 0.95,
+              "speed": 0.8,
+              "trails": 0.25,
+              "waveWarp": 0,
+            },
+          },
+          {
+            "easing": "elastic",
+            "id": "kf_copilot_1",
+            "label": "Peak",
+            "time": 4,
+            "values": {
+              "bloom": 0.88,
+              "cellSize": 8,
+              "colors": [
+                "#022c22",
+                "#10b981",
+                "#5eead4",
+                "#ecfdf5",
+              ],
+              "glitch": 0.22,
+              "intensity": 1.35,
+              "kaleidoscope": 0,
+              "orbitPitch": 0.2,
+              "orbitYaw": 3.141592653589793,
+              "rgbSplit": 0.32,
+              "scale": 1.15,
+              "speed": 1.4,
+              "trails": 0.55,
+              "waveWarp": 0.12,
+            },
+          },
+        ],
+        8,
+      ],
+      "method": "setKeyframes",
+      "note": "Create 2 smooth timeline keyframes (8s)",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+          "rampId": "binary_hex",
+          "scanlines": 0.24,
+          "trails": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "matrix rain con audio": [
+    {
+      "args": [
+        "<str len=710 head="// Digital Matrix Rain Shader (WebGL1 GL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Matrix Rain GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "audioReactive": true,
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+          "rampId": "binary_hex",
+          "scanlines": 0.24,
+          "trails": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "medusa neon": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "jellyfish_bio",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "jellyfish_bio"",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#3b0764",
+            "#ec4899",
+            "#38bdf8",
+            "#ffffff",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "mosaico gameboy": [
+    {
+      "args": [
+        {
+          "renderStyle": "pixel",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "multi-layer viola": [
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l3",
+            "name": "Topo Data Grid",
+            "opacity": 0.3,
+            "scale": 0.9,
+            "scene": "topo_waves",
+            "speed": 0.75,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 3-layer compositor stack",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#2e1065",
+            "#7c3aed",
+            "#c084fc",
+            "#f5f3ff",
+          ],
+          "paletteId": "ultraviolet",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "multilayer": [
+    {
+      "args": [
+        [
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l1",
+            "name": "Aurora Atmosfera",
+            "opacity": 0.45,
+            "scale": 1,
+            "scene": "curl_aurora",
+            "speed": 0.85,
+          },
+          {
+            "blendMode": "add",
+            "enabled": true,
+            "id": "copilot_l2",
+            "name": "Liquid Ribbons",
+            "opacity": 0.35,
+            "scale": 1.1,
+            "scene": "ribbons",
+            "speed": 1.15,
+          },
+          {
+            "blendMode": "screen",
+            "enabled": true,
+            "id": "copilot_l3",
+            "name": "Topo Data Grid",
+            "opacity": 0.3,
+            "scale": 0.9,
+            "scene": "topo_waves",
+            "speed": 0.75,
+          },
+        ],
+      ],
+      "method": "setLayers",
+      "note": "Configure 3-layer compositor stack",
+    },
+  ],
+  "nebula plasma": [
+    {
+      "args": [
+        {
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "occhio scanner": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "cyber_eye",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "cyber_eye"",
+    },
+  ],
+  "onda wave": [
+    {
+      "args": [
+        {
+          "scene": "ribbons",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "oro fuoco lava": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#451a03",
+            "#ea580c",
+            "#fbbf24",
+            "#fffbeb",
+          ],
+          "paletteId": "molten_glass",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "pioggia digitale verde": [
+    {
+      "args": [
+        "<str len=710 head="// Digital Matrix Rain Shader (WebGL1 GL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Matrix Rain GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+          "rampId": "binary_hex",
+          "scanlines": 0.24,
+          "trails": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "pixel 8bit arcade": [
+    {
+      "args": [
+        {
+          "renderStyle": "pixel",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "pulisci tutto adesso": [
+    {
+      "args": [
+        "studio",
+      ],
+      "method": "setWorkspace",
+      "note": "Return to Studio view",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear custom 3D objects",
+    },
+    {
+      "args": [
+        [],
+      ],
+      "method": "setLayers",
+      "note": "Clear compositor layers",
+    },
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override",
+    },
+    {
+      "args": [
+        {
+          "ansiBg": false,
+          "aspectRatio": "full",
+          "audioGain": 1.3,
+          "audioReactive": false,
+          "audioRouting": {
+            "bass": "intensity",
+            "mid": "bloom",
+            "treble": "rgbSplit",
+          },
+          "bloom": 0.55,
+          "brightness": 0,
+          "builtInSculpture": "cyber_humanoid",
+          "cellSize": 8,
+          "colorMode": "palette",
+          "colors": [
+            "#1638b8",
+            "#38bdf8",
+            "#a855f7",
+            "#ffffff",
+          ],
+          "contrast": 1.12,
+          "customFontName": null,
+          "customRamp": " .'\`^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+          "customShader": {
+            "code": "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+            "enabled": false,
+          },
+          "dithering": false,
+          "edgeDetection": true,
+          "edgeThreshold": 0.28,
+          "embedAutoPause": true,
+          "embedHoverBoost": true,
+          "embedScrollReactive": true,
+          "fontId": "mono",
+          "glitch": 0,
+          "glow": 0.3,
+          "intensity": 1,
+          "interactive": true,
+          "invert": false,
+          "kaleidoscope": 0,
+          "kineticText": "GLYPHART",
+          "layers": [],
+          "loopDuration": 6,
+          "mirrorX": false,
+          "mirrorY": false,
+          "overlay": {
+            "blendMode": "screen",
+            "enabled": false,
+            "opacity": 0.65,
+            "scale": 1,
+            "scene": "kinetic_text",
+            "speed": 1,
+          },
+          "paletteId": "glyphart_cosmic",
+          "particles": 0.35,
+          "pbrEnvironment": true,
+          "playing": true,
+          "pose": {
+            "armsRaise": 0,
+            "cameraFov": 36,
+            "depthFog": 0.2,
+            "haloSpeed": 1,
+            "headYaw": 0,
+            "lightAngle": 0.8,
+            "preset": "idle",
+            "torsoTwist": 0,
+          },
+          "rampId": "full_ascii_64",
+          "renderStyle": "ascii",
+          "rgbSplit": 0.12,
+          "scale": 1,
+          "scanlines": 0,
+          "scene": "humanoid_3d",
+          "seamlessLoop": false,
+          "speed": 1,
+          "splitPos": 0.48,
+          "splitView": false,
+          "temporalSmooth": 0.15,
+          "trails": 0.25,
+          "twist": 0,
+          "vignette": 0.22,
+          "vrmLipSync": true,
+          "waveWarp": 0,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Restore default StudioConfig",
+    },
+  ],
+  "puntini braille con dots": [
+    {
+      "args": [
+        {
+          "renderStyle": "braille_dots",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "qwerty asdf": [
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Apply procedural Aurora preset",
+    },
+  ],
+  "razzo spazio": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "space_rocket",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "space_rocket"",
+    },
+  ],
+  "reset": [
+    {
+      "args": [
+        "studio",
+      ],
+      "method": "setWorkspace",
+      "note": "Return to Studio view",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear custom 3D objects",
+    },
+    {
+      "args": [
+        [],
+      ],
+      "method": "setLayers",
+      "note": "Clear compositor layers",
+    },
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override",
+    },
+    {
+      "args": [
+        {
+          "ansiBg": false,
+          "aspectRatio": "full",
+          "audioGain": 1.3,
+          "audioReactive": false,
+          "audioRouting": {
+            "bass": "intensity",
+            "mid": "bloom",
+            "treble": "rgbSplit",
+          },
+          "bloom": 0.55,
+          "brightness": 0,
+          "builtInSculpture": "cyber_humanoid",
+          "cellSize": 8,
+          "colorMode": "palette",
+          "colors": [
+            "#1638b8",
+            "#38bdf8",
+            "#a855f7",
+            "#ffffff",
+          ],
+          "contrast": 1.12,
+          "customFontName": null,
+          "customRamp": " .'\`^",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
+          "customShader": {
+            "code": "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+            "enabled": false,
+          },
+          "dithering": false,
+          "edgeDetection": true,
+          "edgeThreshold": 0.28,
+          "embedAutoPause": true,
+          "embedHoverBoost": true,
+          "embedScrollReactive": true,
+          "fontId": "mono",
+          "glitch": 0,
+          "glow": 0.3,
+          "intensity": 1,
+          "interactive": true,
+          "invert": false,
+          "kaleidoscope": 0,
+          "kineticText": "GLYPHART",
+          "layers": [],
+          "loopDuration": 6,
+          "mirrorX": false,
+          "mirrorY": false,
+          "overlay": {
+            "blendMode": "screen",
+            "enabled": false,
+            "opacity": 0.65,
+            "scale": 1,
+            "scene": "kinetic_text",
+            "speed": 1,
+          },
+          "paletteId": "glyphart_cosmic",
+          "particles": 0.35,
+          "pbrEnvironment": true,
+          "playing": true,
+          "pose": {
+            "armsRaise": 0,
+            "cameraFov": 36,
+            "depthFog": 0.2,
+            "haloSpeed": 1,
+            "headYaw": 0,
+            "lightAngle": 0.8,
+            "preset": "idle",
+            "torsoTwist": 0,
+          },
+          "rampId": "full_ascii_64",
+          "renderStyle": "ascii",
+          "rgbSplit": 0.12,
+          "scale": 1,
+          "scanlines": 0,
+          "scene": "humanoid_3d",
+          "seamlessLoop": false,
+          "speed": 1,
+          "splitPos": 0.48,
+          "splitView": false,
+          "temporalSmooth": 0.15,
+          "trails": 0.25,
+          "twist": 0,
+          "vignette": 0.22,
+          "vrmLipSync": true,
+          "waveWarp": 0,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Restore default StudioConfig",
+    },
+  ],
+  "resetting is not a reset": [
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+          "scene": "curl_aurora",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Apply procedural Aurora preset",
+    },
+  ],
+  "ribbons nastri": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "scene": "ribbons",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "rosa neon synthwave": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#3b0764",
+            "#ec4899",
+            "#38bdf8",
+            "#ffffff",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "rosso crimson": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#450a0a",
+            "#ef4444",
+            "#fb7185",
+            "#fff1f2",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "saturno pianeta": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "saturn_planet",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "saturn_planet"",
+    },
+  ],
+  "scie trails fosforo": [
+    {
+      "args": [
+        {
+          "trails": 0.62,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "scritta: MONDO con stile retro": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "MONDO",
+          "scanlines": 0.34,
+          "scene": "kinetic_text",
+          "vignette": 0.38,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "shader lupo": [
+    {
+      "args": [
+        "<str len=576 head="// Cyber Warp Tunnel Shader (WebGL1 GLSL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Cyber Warp Tunnel GLSL shader",
+    },
+    {
+      "args": [
+        "wolf_lowpoly",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "wolf_lowpoly"",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "shader plasma arcobaleno": [
+    {
+      "args": [
+        "<str len=454 head="// Rainbow Plasma Shader (WebGL1 GLSL ES">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Rainbow Plasma GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.65,
+          "colorMode": "palette",
+          "colors": [
+            "#1e1b4b",
+            "#ec4899",
+            "#38bdf8",
+            "#fde047",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "shader tunnel": [
+    {
+      "args": [
+        "<str len=576 head="// Cyber Warp Tunnel Shader (WebGL1 GLSL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Cyber Warp Tunnel GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.7,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "squalo shark": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "shark_mech",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "shark_mech"",
+    },
+  ],
+  "stampa halftone": [
+    {
+      "args": [
+        {
+          "renderStyle": "halftone",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "stile braille": [
+    {
+      "args": [
+        {
+          "renderStyle": "braille_dots",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "terminale verde": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+          "renderStyle": "ascii",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "teschio glitch": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "cyber_skull",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "cyber_skull"",
+    },
+    {
+      "args": [
+        {
+          "glitch": 0.45,
+          "rgbSplit": 0.36,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "testo "CIAO"": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "CIAO",
+          "scene": "kinetic_text",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "testo 3D "HELLO"": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear previous 3D objects",
+    },
+    {
+      "args": [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "kind": "text3d",
+          "name": "3D Text: HELLO",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "HELLO",
+        },
+      ],
+      "method": "add3DObject",
+      "note": "Add 3D extruded text "HELLO"",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "HELLO",
+          "scene": "model_3d",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "testo 3d lupo": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear previous 3D objects",
+    },
+    {
+      "args": [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "kind": "text3d",
+          "name": "3D Text: lupo",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "lupo",
+        },
+      ],
+      "method": "add3DObject",
+      "note": "Add 3D extruded text "lupo"",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "lupo",
+          "scene": "model_3d",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "text brand: ACME with glow": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "glow": 0.55,
+          "kineticText": "brand: ACME",
+          "scene": "kinetic_text",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "timeline con testo "UNO"": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        [
+          {
+            "easing": "easeInOut",
+            "id": "kf_copilot_0",
+            "label": "Start",
+            "time": 0,
+            "values": {
+              "bloom": 0.4,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0,
+              "intensity": 1,
+              "kaleidoscope": 0,
+              "orbitPitch": 0,
+              "orbitYaw": 0,
+              "rgbSplit": 0.1,
+              "scale": 0.95,
+              "speed": 0.8,
+              "trails": 0.25,
+              "waveWarp": 0,
+            },
+          },
+          {
+            "easing": "elastic",
+            "id": "kf_copilot_1",
+            "label": "Peak",
+            "time": 4,
+            "values": {
+              "bloom": 0.88,
+              "cellSize": 8,
+              "colors": [
+                "#1638b8",
+                "#38bdf8",
+                "#a855f7",
+                "#ffffff",
+              ],
+              "glitch": 0.22,
+              "intensity": 1.35,
+              "kaleidoscope": 0,
+              "orbitPitch": 0.2,
+              "orbitYaw": 3.141592653589793,
+              "rgbSplit": 0.32,
+              "scale": 1.15,
+              "speed": 1.4,
+              "trails": 0.55,
+              "waveWarp": 0.12,
+            },
+          },
+        ],
+        8,
+      ],
+      "method": "setKeyframes",
+      "note": "Create 2 smooth timeline keyframes (8s)",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "UNO",
+          "scene": "kinetic_text",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "titolo extrude kinetic": [
+    {
+      "args": [],
+      "method": "clear3DObjects",
+      "note": "Clear previous 3D objects",
+    },
+    {
+      "args": [
+        {
+          "autoSpin": 0.55,
+          "color": "#38bdf8",
+          "emissive": true,
+          "kind": "text3d",
+          "name": "3D Text: extrude kinetic",
+          "position": [
+            0,
+            0,
+            0,
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+          ],
+          "scale": [
+            1.15,
+            1.15,
+            1.15,
+          ],
+          "text": "extrude kinetic",
+        },
+      ],
+      "method": "add3DObject",
+      "note": "Add 3D extruded text "extrude kinetic"",
+    },
+    {
+      "args": [
+        {
+          "kineticText": "extrude kinetic",
+          "scene": "model_3d",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "topo mappa": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "scene": "topo_waves",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "torus sdf": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        {
+          "scene": "sdf_torus",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "umanoide android": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "cyber_humanoid",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "cyber_humanoid"",
+    },
+  ],
+  "vaporwave": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#3b0764",
+            "#ec4899",
+            "#38bdf8",
+            "#ffffff",
+          ],
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "veloce turbo": [
+    {
+      "args": [
+        {
+          "speed": 1.85,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "verde emerald": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#022c22",
+            "#10b981",
+            "#5eead4",
+            "#ecfdf5",
+          ],
+          "paletteId": "cyber_emerald",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "viola ultraviolet": [
+    {
+      "args": [
+        {
+          "colorMode": "palette",
+          "colors": [
+            "#2e1065",
+            "#7c3aed",
+            "#c084fc",
+            "#f5f3ff",
+          ],
+          "paletteId": "ultraviolet",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "warp tunnel bloom": [
+    {
+      "args": [
+        "<str len=576 head="// Cyber Warp Tunnel Shader (WebGL1 GLSL">",
+        true,
+      ],
+      "method": "setGlslShader",
+      "note": "Activate Cyber Warp Tunnel GLSL shader",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "glow": 0.55,
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+  "wolf cyberpunk bloom": [
+    {
+      "args": [
+        "<str len=951 head="// Shadertoy-compatible Live GLSL Lab — ">",
+        false,
+      ],
+      "method": "setGlslShader",
+      "note": "Disable custom GLSL override for scene",
+    },
+    {
+      "args": [
+        "wolf_lowpoly",
+      ],
+      "method": "selectSculpture",
+      "note": "Select 3D sculpture "wolf_lowpoly"",
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.85,
+          "colorMode": "palette",
+          "colors": [
+            "#3b0764",
+            "#ec4899",
+            "#38bdf8",
+            "#ffffff",
+          ],
+          "glow": 0.55,
+          "paletteId": "glyphart_cosmic",
+        },
+      ],
+      "method": "setConfig",
+      "note": "Patch StudioConfig parameters",
+    },
+  ],
+}
+`;

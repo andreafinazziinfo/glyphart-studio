@@ -82,23 +82,17 @@ export function safeLabel(value: unknown): string {
     .slice(0, 64);
 }
 
-function buildExportConfig(cfg: StudioConfig) {
-  const ramp =
-    cfg.rampId === 'custom'
-      ? normalizeRamp64(cfg.customRamp)
-      : normalizeRamp64(ASCII_RAMPS[cfg.rampId].chars);
-  const c0 = hexToRgbNormalized(cfg.colors[0]).map((n) => Number(n.toFixed(3)));
-  const c1 = hexToRgbNormalized(cfg.colors[1]).map((n) => Number(n.toFixed(3)));
-  const c2 = hexToRgbNormalized(cfg.colors[2]).map((n) => Number(n.toFixed(3)));
-  const c3 = hexToRgbNormalized(cfg.colors[3]).map((n) => Number(n.toFixed(3)));
-  const renderStyle: RenderStyleId = cfg.renderStyle ?? 'ascii';
-  const customShaderEnabled = Boolean(cfg.customShader?.enabled && cfg.customShader.code?.trim());
-  const overlayEnabled = Boolean(cfg.overlay?.enabled);
-  const overlayScene: SceneId = cfg.overlay?.scene ?? 'ribbons';
-  const overlayBlendModeId: BlendModeId = cfg.overlay?.blendMode ?? 'add';
+function finiteOr(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
 
+function exportColor(hex: string): number[] {
+  return hexToRgbNormalized(hex).map((n) => Number(n.toFixed(3)));
+}
+
+function buildExportLayers(cfg: StudioConfig): ExportLayerConfig[] {
   const rawLayers = Array.isArray(cfg.layers) ? cfg.layers : [];
-  const layers: ExportLayerConfig[] = rawLayers.map((layer, idx) => {
+  return rawLayers.map((layer, idx) => {
     const layerScene: SceneId = layer.scene ?? 'ribbons';
     const layerBlend: BlendModeId = layer.blendMode ?? 'normal';
     return {
@@ -114,16 +108,56 @@ function buildExportConfig(cfg: StudioConfig) {
           : 0.75,
       blendMode: layerBlend,
       blendModeIdx: BLEND_MODE_NUM[layerBlend] ?? 0,
-      scale:
-        typeof layer.scale === 'number' && Number.isFinite(layer.scale)
-          ? layer.scale
-          : 1.0,
-      speed:
-        typeof layer.speed === 'number' && Number.isFinite(layer.speed)
-          ? layer.speed
-          : 1.0,
+      scale: finiteOr(layer.scale, 1.0),
+      speed: finiteOr(layer.speed, 1.0),
     };
   });
+}
+
+function buildOverlayExport(cfg: StudioConfig) {
+  const overlayScene: SceneId = cfg.overlay?.scene ?? 'ribbons';
+  const overlayBlendModeId: BlendModeId = cfg.overlay?.blendMode ?? 'add';
+  return {
+    overlayEnabled: Boolean(cfg.overlay?.enabled),
+    overlaySceneIdx: SCENE_NUM[overlayScene] ?? 1,
+    overlayOpacity: cfg.overlay?.opacity ?? 0.5,
+    overlayBlendMode: BLEND_MODE_NUM[overlayBlendModeId] ?? 1,
+    overlayScale: cfg.overlay?.scale ?? 1.0,
+    overlaySpeed: cfg.overlay?.speed ?? 1.0,
+  };
+}
+
+function buildEmbedExport(cfg: StudioConfig) {
+  return {
+    embedAutoPause: Boolean(cfg.embedAutoPause),
+    embedScrollReactive: Boolean(cfg.embedScrollReactive),
+    embedHoverBoost: Boolean(cfg.embedHoverBoost),
+    seamlessLoop: Boolean(cfg.seamlessLoop),
+    loopDuration: Math.max(2, cfg.loopDuration || 6),
+  };
+}
+
+function buildPostFxExport(cfg: StudioConfig) {
+  return {
+    contrast: cfg.contrast,
+    brightness: cfg.brightness,
+    glow: cfg.glow,
+    bloom: cfg.bloom,
+    trails: cfg.trails,
+    rgbSplit: cfg.rgbSplit,
+    glitch: cfg.glitch,
+    scanlines: cfg.scanlines,
+    vignette: cfg.vignette,
+  };
+}
+
+function buildExportConfig(cfg: StudioConfig) {
+  const ramp =
+    cfg.rampId === 'custom'
+      ? normalizeRamp64(cfg.customRamp)
+      : normalizeRamp64(ASCII_RAMPS[cfg.rampId].chars);
+  const renderStyle: RenderStyleId = cfg.renderStyle ?? 'ascii';
+  const customShaderEnabled = Boolean(cfg.customShader?.enabled && cfg.customShader.code?.trim());
 
   return {
     sceneIdx: SCENE_NUM[cfg.scene],
@@ -151,32 +185,15 @@ function buildExportConfig(cfg: StudioConfig) {
     ansiBg: cfg.ansiBg ? 1 : 0,
     temporalSmooth: cfg.temporalSmooth,
     colorMode: cfg.colorMode === 'source' ? 1 : 0,
-    c0,
-    c1,
-    c2,
-    c3,
-    contrast: cfg.contrast,
-    brightness: cfg.brightness,
-    glow: cfg.glow,
-    bloom: cfg.bloom,
-    trails: cfg.trails,
-    rgbSplit: cfg.rgbSplit,
-    glitch: cfg.glitch,
-    scanlines: cfg.scanlines,
-    vignette: cfg.vignette,
-    embedAutoPause: Boolean(cfg.embedAutoPause),
-    embedScrollReactive: Boolean(cfg.embedScrollReactive),
-    embedHoverBoost: Boolean(cfg.embedHoverBoost),
-    seamlessLoop: Boolean(cfg.seamlessLoop),
-    loopDuration: Math.max(2, cfg.loopDuration || 6),
+    c0: exportColor(cfg.colors[0]),
+    c1: exportColor(cfg.colors[1]),
+    c2: exportColor(cfg.colors[2]),
+    c3: exportColor(cfg.colors[3]),
+    ...buildPostFxExport(cfg),
+    ...buildEmbedExport(cfg),
     customShaderEnabled,
-    overlayEnabled,
-    overlaySceneIdx: SCENE_NUM[overlayScene] ?? 1,
-    overlayOpacity: cfg.overlay?.opacity ?? 0.5,
-    overlayBlendMode: BLEND_MODE_NUM[overlayBlendModeId] ?? 1,
-    overlayScale: cfg.overlay?.scale ?? 1.0,
-    overlaySpeed: cfg.overlay?.speed ?? 1.0,
-    layers,
+    ...buildOverlayExport(cfg),
+    layers: buildExportLayers(cfg),
   };
 }
 

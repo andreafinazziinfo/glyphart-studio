@@ -292,119 +292,122 @@ function isRpcRequest(data: unknown): data is GlyphArtRpcRequest {
   );
 }
 
+type RpcHandler = (api: GlyphArtPublicApi, args: unknown[]) => unknown;
+
+function optionalString(value: unknown): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
+function optionalNumber(value: unknown): number | undefined {
+  return typeof value === 'number' ? value : undefined;
+}
+
+function optionalBoolean(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined;
+}
+
+/** Untrusted-argument validation per allowlisted method; every handler throws a descriptive Error on bad input. */
+const RPC_HANDLERS: Record<GlyphArtRpcMethod, RpcHandler> = {
+  listCapabilities: (api) => api.listCapabilities(),
+  getState: (api) => api.getState(),
+  setConfig: (api, args) => {
+    const patch = args[0];
+    if (!isRecord(patch)) {
+      throw new Error('setConfig requires a partial StudioConfig object.');
+    }
+    api.setConfig(patch as Partial<StudioConfig>);
+    return true;
+  },
+  setWorkspace: (api, args) => {
+    const mode = args[0];
+    if (typeof mode !== 'string' || !VALID_WORKSPACES.has(mode as WorkspaceMode)) {
+      throw new Error(`Invalid workspace mode: ${String(mode)}`);
+    }
+    api.setWorkspace(mode as WorkspaceMode);
+    return true;
+  },
+  applyTemplate: (api, args) => {
+    const templateId = args[0];
+    if (typeof templateId !== 'string') {
+      throw new Error('applyTemplate requires a string templateId.');
+    }
+    return api.applyTemplate(templateId);
+  },
+  selectSculpture: (api, args) => {
+    const sculptureId = args[0];
+    if (typeof sculptureId !== 'string') {
+      throw new Error('selectSculpture requires a string sculptureId.');
+    }
+    return api.selectSculpture(sculptureId as BuiltInSculptureId);
+  },
+  add3DObject: (api, args) => {
+    const obj = args[0];
+    if (obj !== undefined && !isRecord(obj)) {
+      throw new Error('add3DObject requires an object payload.');
+    }
+    return api.add3DObject((obj ?? {}) as Partial<SceneObject3D>);
+  },
+  clear3DObjects: (api) => {
+    api.clear3DObjects();
+    return true;
+  },
+  extrudeSvg: (api, args) => {
+    const [name, svgMarkup, color] = args;
+    if (typeof name !== 'string' || typeof svgMarkup !== 'string') {
+      throw new Error('extrudeSvg requires (name: string, svgMarkup: string, color?: string).');
+    }
+    return api.extrudeSvg(name, svgMarkup, optionalString(color));
+  },
+  setGlslShader: (api, args) => {
+    const [code, enable] = args;
+    if (typeof code !== 'string') {
+      throw new Error('setGlslShader requires a GLSL code string.');
+    }
+    return api.setGlslShader(code, optionalBoolean(enable));
+  },
+  setLayers: (api, args) => {
+    const layers = args[0];
+    if (!Array.isArray(layers)) {
+      throw new Error('setLayers requires an array of CompositorLayer objects.');
+    }
+    api.setLayers(layers as CompositorLayer[]);
+    return true;
+  },
+  setKeyframes: (api, args) => {
+    const [keyframes, duration] = args;
+    if (!Array.isArray(keyframes)) {
+      throw new Error('setKeyframes requires an array of TimelineKeyframe objects.');
+    }
+    api.setKeyframes(keyframes as TimelineKeyframe[], optionalNumber(duration));
+    return true;
+  },
+  loadGlyphProject: (api, args) => {
+    const rawJson = args[0];
+    if (typeof rawJson !== 'string') {
+      throw new Error('loadGlyphProject requires a JSON string.');
+    }
+    return api.loadGlyphProject(rawJson);
+  },
+  exportGlyphProject: (api) => api.exportGlyphProject(),
+  capturePng: (api, args) => {
+    const options = parseExportFrameOptions(args[0]);
+    return options ? api.capturePng(options) : api.capturePng();
+  },
+  captureSvg: (api, args) => {
+    const options = parseExportFrameOptions(args[0]);
+    return options ? api.captureSvg(options) : api.captureSvg();
+  },
+  captureTxt: (api) => api.captureTxt(),
+  captureAnsi: (api, args) =>
+    api.captureAnsi(optionalNumber(args[0]), optionalNumber(args[1]), optionalBoolean(args[2])),
+};
+
 function dispatchRpcMethod(
   api: GlyphArtPublicApi,
   method: GlyphArtRpcMethod,
   args: unknown[]
 ): unknown {
-  switch (method) {
-    case 'listCapabilities':
-      return api.listCapabilities();
-    case 'getState':
-      return api.getState();
-    case 'setConfig': {
-      const patch = args[0];
-      if (!isRecord(patch)) {
-        throw new Error('setConfig requires a partial StudioConfig object.');
-      }
-      api.setConfig(patch as Partial<StudioConfig>);
-      return true;
-    }
-    case 'setWorkspace': {
-      const mode = args[0];
-      if (typeof mode !== 'string' || !VALID_WORKSPACES.has(mode as WorkspaceMode)) {
-        throw new Error(`Invalid workspace mode: ${String(mode)}`);
-      }
-      api.setWorkspace(mode as WorkspaceMode);
-      return true;
-    }
-    case 'applyTemplate': {
-      const templateId = args[0];
-      if (typeof templateId !== 'string') {
-        throw new Error('applyTemplate requires a string templateId.');
-      }
-      return api.applyTemplate(templateId);
-    }
-    case 'selectSculpture': {
-      const sculptureId = args[0];
-      if (typeof sculptureId !== 'string') {
-        throw new Error('selectSculpture requires a string sculptureId.');
-      }
-      return api.selectSculpture(sculptureId as BuiltInSculptureId);
-    }
-    case 'add3DObject': {
-      const obj = args[0];
-      if (obj !== undefined && !isRecord(obj)) {
-        throw new Error('add3DObject requires an object payload.');
-      }
-      return api.add3DObject((obj ?? {}) as Partial<SceneObject3D>);
-    }
-    case 'clear3DObjects':
-      api.clear3DObjects();
-      return true;
-    case 'extrudeSvg': {
-      const name = args[0];
-      const svgMarkup = args[1];
-      const color = args[2];
-      if (typeof name !== 'string' || typeof svgMarkup !== 'string') {
-        throw new Error('extrudeSvg requires (name: string, svgMarkup: string, color?: string).');
-      }
-      return api.extrudeSvg(name, svgMarkup, typeof color === 'string' ? color : undefined);
-    }
-    case 'setGlslShader': {
-      const code = args[0];
-      const enable = args[1];
-      if (typeof code !== 'string') {
-        throw new Error('setGlslShader requires a GLSL code string.');
-      }
-      return api.setGlslShader(code, typeof enable === 'boolean' ? enable : undefined);
-    }
-    case 'setLayers': {
-      const layers = args[0];
-      if (!Array.isArray(layers)) {
-        throw new Error('setLayers requires an array of CompositorLayer objects.');
-      }
-      api.setLayers(layers as CompositorLayer[]);
-      return true;
-    }
-    case 'setKeyframes': {
-      const keyframes = args[0];
-      const duration = args[1];
-      if (!Array.isArray(keyframes)) {
-        throw new Error('setKeyframes requires an array of TimelineKeyframe objects.');
-      }
-      api.setKeyframes(
-        keyframes as TimelineKeyframe[],
-        typeof duration === 'number' ? duration : undefined
-      );
-      return true;
-    }
-    case 'loadGlyphProject': {
-      const rawJson = args[0];
-      if (typeof rawJson !== 'string') {
-        throw new Error('loadGlyphProject requires a JSON string.');
-      }
-      return api.loadGlyphProject(rawJson);
-    }
-    case 'exportGlyphProject':
-      return api.exportGlyphProject();
-    case 'capturePng': {
-      const options = parseExportFrameOptions(args[0]);
-      return options ? api.capturePng(options) : api.capturePng();
-    }
-    case 'captureSvg': {
-      const options = parseExportFrameOptions(args[0]);
-      return options ? api.captureSvg(options) : api.captureSvg();
-    }
-    case 'captureTxt':
-      return api.captureTxt();
-    case 'captureAnsi': {
-      const cols = typeof args[0] === 'number' ? args[0] : undefined;
-      const rows = typeof args[1] === 'number' ? args[1] : undefined;
-      const includeBg = typeof args[2] === 'boolean' ? args[2] : undefined;
-      return api.captureAnsi(cols, rows, includeBg);
-    }
-  }
+  return RPC_HANDLERS[method](api, args);
 }
 
 interface PostMessageTarget {

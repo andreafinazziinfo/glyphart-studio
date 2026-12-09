@@ -1,0 +1,1146 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`postMessage RPC argument validation (characterization) > records reply and hook calls for every method x argument shape 1`] = `
+{
+  "add3DObject": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "add3DObject",
+          [
+            {},
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "id": "o1",
+      },
+    },
+    {
+      "args": [
+        undefined,
+      ],
+      "calls": [
+        [
+          "add3DObject",
+          [
+            {},
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "id": "o1",
+      },
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "add3DObject requires an object payload.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "s",
+      ],
+      "calls": [],
+      "error": "add3DObject requires an object payload.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        [],
+      ],
+      "calls": [],
+      "error": "add3DObject requires an object payload.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "type": "cube",
+        },
+      ],
+      "calls": [
+        [
+          "add3DObject",
+          [
+            {
+              "type": "cube",
+            },
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "id": "o1",
+      },
+    },
+  ],
+  "applyTemplate": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "applyTemplate requires a string templateId.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        5,
+      ],
+      "calls": [],
+      "error": "applyTemplate requires a string templateId.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "unknown_tpl",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+    {
+      "args": [
+        "scifi_saturn_rings",
+      ],
+      "calls": [
+        [
+          "applyTemplate",
+          [
+            "scifi_saturn_rings",
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        "saas_plety_flagship",
+      ],
+      "calls": [
+        [
+          "applyTemplate",
+          [
+            "saas_glyphart_flagship",
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "captureAnsi": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            undefined,
+            undefined,
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+    {
+      "args": [
+        80,
+      ],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            80,
+            undefined,
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+    {
+      "args": [
+        80,
+        24,
+      ],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            80,
+            24,
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+    {
+      "args": [
+        80,
+        24,
+        true,
+      ],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            80,
+            24,
+            true,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+    {
+      "args": [
+        "80",
+        "24",
+        "true",
+      ],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            undefined,
+            undefined,
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+    {
+      "args": [
+        80,
+        24,
+        1,
+      ],
+      "calls": [
+        [
+          "captureAnsi",
+          [
+            80,
+            24,
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "ansi",
+    },
+  ],
+  "capturePng": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        "x",
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        {},
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        {
+          "transparent": false,
+        },
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        {
+          "transparent": true,
+        },
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [
+            {
+              "transparent": true,
+            },
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+    {
+      "args": [
+        {
+          "transparent": "true",
+        },
+      ],
+      "calls": [
+        [
+          "capturePng",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "png",
+    },
+  ],
+  "captureSvg": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "captureSvg",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "svg",
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [
+        [
+          "captureSvg",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "svg",
+    },
+    {
+      "args": [
+        {},
+      ],
+      "calls": [
+        [
+          "captureSvg",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "svg",
+    },
+    {
+      "args": [
+        {
+          "transparent": true,
+        },
+      ],
+      "calls": [
+        [
+          "captureSvg",
+          [
+            {
+              "transparent": true,
+            },
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "svg",
+    },
+  ],
+  "captureTxt": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "captureTxt",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": "txt",
+    },
+  ],
+  "clear3DObjects": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "setSceneObjects",
+          [
+            [],
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "exportGlyphProject": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "exportGlyphProject",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "version": 1,
+      },
+    },
+  ],
+  "extrudeSvg": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "extrudeSvg requires (name: string, svgMarkup: string, color?: string).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "n",
+      ],
+      "calls": [],
+      "error": "extrudeSvg requires (name: string, svgMarkup: string, color?: string).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        1,
+        "<svg/>",
+      ],
+      "calls": [],
+      "error": "extrudeSvg requires (name: string, svgMarkup: string, color?: string).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "n",
+        5,
+      ],
+      "calls": [],
+      "error": "extrudeSvg requires (name: string, svgMarkup: string, color?: string).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "n",
+        "no svg",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+    {
+      "args": [
+        "  ",
+        "<svg></svg>",
+      ],
+      "calls": [
+        [
+          "extrudeSvg",
+          [
+            "SVG 3D",
+            "<svg></svg>",
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        "n",
+        "<svg></svg>",
+        7,
+      ],
+      "calls": [
+        [
+          "extrudeSvg",
+          [
+            "n",
+            "<svg></svg>",
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        "n",
+        "<svg></svg>",
+        "#fff",
+      ],
+      "calls": [
+        [
+          "extrudeSvg",
+          [
+            "n",
+            "<svg></svg>",
+            "#fff",
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "getState": [
+    {
+      "args": [],
+      "calls": [
+        [
+          "getState",
+          [],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "workspace": "studio",
+      },
+    },
+  ],
+  "listCapabilities": [
+    {
+      "args": [],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "templates": 60,
+      },
+    },
+  ],
+  "loadGlyphProject": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "loadGlyphProject requires a JSON string.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        1,
+      ],
+      "calls": [],
+      "error": "loadGlyphProject requires a JSON string.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "error": "Project JSON must be a non-empty string.",
+        "ok": false,
+      },
+    },
+    {
+      "args": [
+        "{}",
+      ],
+      "calls": [
+        [
+          "loadGlyphProject",
+          [
+            "{}",
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "ok": true,
+      },
+    },
+  ],
+  "selectSculpture": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "selectSculpture requires a string sculptureId.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        5,
+      ],
+      "calls": [],
+      "error": "selectSculpture requires a string sculptureId.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "unknown",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+    {
+      "args": [
+        "torus",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+  ],
+  "setConfig": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "setConfig requires a partial StudioConfig object.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "setConfig requires a partial StudioConfig object.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "x",
+      ],
+      "calls": [],
+      "error": "setConfig requires a partial StudioConfig object.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        [
+          1,
+        ],
+      ],
+      "calls": [],
+      "error": "setConfig requires a partial StudioConfig object.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {},
+      ],
+      "calls": [
+        [
+          "setConfig",
+          [
+            {},
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        {
+          "bloom": 0.5,
+        },
+      ],
+      "calls": [
+        [
+          "setConfig",
+          [
+            {
+              "bloom": 0.5,
+            },
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        {},
+      ],
+      "calls": [
+        [
+          "setConfig",
+          [
+            {},
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "setGlslShader": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "setGlslShader requires a GLSL code string.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        5,
+      ],
+      "calls": [],
+      "error": "setGlslShader requires a GLSL code string.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "   ",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "error": "GLSL shader source cannot be empty.",
+        "line": 1,
+        "ok": false,
+      },
+    },
+    {
+      "args": [
+        "void main(){}",
+      ],
+      "calls": [
+        [
+          "setGlslShader",
+          [
+            "void main(){}",
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "ok": true,
+      },
+    },
+    {
+      "args": [
+        "void main(){}",
+        true,
+      ],
+      "calls": [
+        [
+          "setGlslShader",
+          [
+            "void main(){}",
+            true,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "ok": true,
+      },
+    },
+    {
+      "args": [
+        "void main(){}",
+        "yes",
+      ],
+      "calls": [
+        [
+          "setGlslShader",
+          [
+            "void main(){}",
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "ok": true,
+      },
+    },
+  ],
+  "setKeyframes": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "setKeyframes requires an array of TimelineKeyframe objects.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "x",
+      ],
+      "calls": [],
+      "error": "setKeyframes requires an array of TimelineKeyframe objects.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        [],
+      ],
+      "calls": [
+        [
+          "setKeyframes",
+          [
+            [],
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        [
+          {
+            "t": 0,
+          },
+        ],
+        5,
+      ],
+      "calls": [
+        [
+          "setKeyframes",
+          [
+            [
+              {
+                "t": 0,
+              },
+            ],
+            5,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        [
+          {
+            "t": 0,
+          },
+        ],
+        "5",
+      ],
+      "calls": [
+        [
+          "setKeyframes",
+          [
+            [
+              {
+                "t": 0,
+              },
+            ],
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        [
+          {
+            "t": 0,
+          },
+        ],
+        -1,
+      ],
+      "calls": [
+        [
+          "setKeyframes",
+          [
+            [
+              {
+                "t": 0,
+              },
+            ],
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        [
+          {
+            "t": 0,
+          },
+        ],
+        NaN,
+      ],
+      "calls": [
+        [
+          "setKeyframes",
+          [
+            [
+              {
+                "t": 0,
+              },
+            ],
+            undefined,
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "setLayers": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "setLayers requires an array of CompositorLayer objects.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "x",
+      ],
+      "calls": [],
+      "error": "setLayers requires an array of CompositorLayer objects.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {},
+      ],
+      "calls": [],
+      "error": "setLayers requires an array of CompositorLayer objects.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        [],
+      ],
+      "calls": [
+        [
+          "setLayers",
+          [
+            [],
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        [
+          {
+            "id": "a",
+          },
+        ],
+      ],
+      "calls": [
+        [
+          "setLayers",
+          [
+            [
+              {
+                "id": "a",
+              },
+            ],
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+  ],
+  "setWorkspace": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "Invalid workspace mode: undefined",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        1,
+      ],
+      "calls": [],
+      "error": "Invalid workspace mode: 1",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "nope",
+      ],
+      "calls": [],
+      "error": "Invalid workspace mode: nope",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "studio",
+      ],
+      "calls": [
+        [
+          "setWorkspace",
+          [
+            "studio",
+          ],
+        ],
+      ],
+      "error": undefined,
+      "ok": true,
+      "result": true,
+    },
+    {
+      "args": [
+        "constructor",
+      ],
+      "calls": [],
+      "error": "Invalid workspace mode: constructor",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "Invalid workspace mode: null",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
+}
+`;

@@ -169,7 +169,7 @@ export const en: Catalogue = {
   "copilot.connecting": "Connecting...",
   "copilot.offlineError": "Offline / error",
   "copilot.disconnected": "Disconnected",
-  "copilot.keyNote1": "The API key stays only in",
+  "copilot.keyNote1": "The API key is kept in memory only: it is not saved and must be re-entered after every reload.",
   "copilot.keyNote2": "Actions returned by the LLM are filtered by the allowlist of 18 methods of",
   "copilot.relayIntro1": "Connect this GlyphArt Studio tab to the local relay to let",
   "copilot.or": "or",

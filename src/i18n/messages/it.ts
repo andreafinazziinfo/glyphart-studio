@@ -172,7 +172,7 @@ export const it = {
   "copilot.connecting": "Connessione...",
   "copilot.offlineError": "Offline / Errore",
   "copilot.disconnected": "Disconnesso",
-  "copilot.keyNote1": "La API key resta solo in",
+  "copilot.keyNote1": "La API key resta solo in memoria: non viene salvata e va reinserita dopo ogni ricaricamento.",
   "copilot.keyNote2": "Le azioni restituite dall’LLM vengono filtrate dalla allowlist di 18 metodi di",
   "copilot.relayIntro1": "Collega questa scheda di GlyphArt Studio al relay locale per permettere a",
   "copilot.or": "o",
