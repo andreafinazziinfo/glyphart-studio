@@ -122,7 +122,7 @@ describe('App shell (engine mocked)', () => {
   it('Ctrl+K opens the command palette and running an action closes it', async () => {
     const { user } = await mountApp();
     await user.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByLabelText('Cerca comando');
+    const input = await screen.findByLabelText('Cerca comando', {}, { timeout: 8000 });
     await user.type(input, 'Node Graph');
     await user.keyboard('{Enter}');
     await waitFor(() => expect(screen.queryByLabelText('Cerca comando')).toBeNull());

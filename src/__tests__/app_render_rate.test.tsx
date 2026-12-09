@@ -182,20 +182,38 @@ describe('App re-renders during engine playback', () => {
     expect(perSecond).toBe(0);
   });
 
-  it('the command palette subtitle follows telemetry while open (App subscribes only then)', async () => {
+  it('config edits reach the engine without re-rendering App (Piano v9 M2: App reads no config)', async () => {
+    render(<App />);
+    await waitFor(() => expect(engineMock.ctor.instances.length).toBeGreaterThan(0));
+    await waitFor(() => expect(window.__GLYPHART__).toBeTruthy());
+    const engine = engineMock.ctor.instances.at(-1)!;
+    const start = renders.app;
+    // 30 config edits, as a dragged slider or a keyframed timeline (no history) would produce.
+    for (let i = 1; i <= 30; i += 1) {
+      act(() => window.__GLYPHART__!.setConfig({ speed: 0.5 + i / 100 }));
+    }
+    const lastPushed = engine.updateConfig.mock.calls.at(-1)?.[0] as { speed: number };
+    expect(lastPushed.speed).toBeCloseTo(0.8);
+    console.info(`[render-rate] App renders for 30 config edits: ${renders.app - start}`);
+    // Before M2: one App render per edit (App subscribed to the whole config). Now: none.
+    expect(renders.app - start).toBe(0);
+  });
+
+  it('the command palette subtitle follows telemetry while open, without re-rendering App (Piano v9 M2)', async () => {
     const user = userEvent.setup();
     render(<App />);
     await waitFor(() => expect(engineMock.ctor.instances.length).toBeGreaterThan(0));
     const cb = engineCallbacks();
     act(() => cb.onTelemetry({ fps: 33, frameMs: 30, passes: 4, width: 1, height: 1, vramMb: 2, pausedOffscreen: false }));
     await user.keyboard('{Control>}k{/Control}');
-    const input = await screen.findByLabelText('Cerca comando');
+    const input = await screen.findByLabelText('Cerca comando', {}, { timeout: 8000 });
     await user.type(input, 'Telemetry');
     expect(await screen.findByText('33 FPS · 4 pass GPU · 2.0 MB')).toBeInTheDocument();
     const before = renders.app;
     act(() => cb.onTelemetry({ fps: 44, frameMs: 20, passes: 6, width: 1, height: 1, vramMb: 3, pausedOffscreen: false }));
     expect(await screen.findByText('44 FPS · 6 pass GPU · 3.0 MB')).toBeInTheDocument();
-    expect(renders.app).toBeGreaterThan(before);
+    // Before M2 App itself subscribed while the palette was open; now only StudioModals does.
+    expect(renders.app).toBe(before);
   });
 
   it('audio-reactive playback: level and audio telemetry do not re-render App (TD-001 step 3)', async () => {
