@@ -138,6 +138,51 @@ export const ALLOWED_LIVE_METHODS = Object.freeze([
 const ALLOWED_LIVE_METHOD_SET = new Set(ALLOWED_LIVE_METHODS);
 
 /**
+ * Declared retry semantics of every allowlisted method, as seen by the Studio state:
+ * - `read`: no state change; safe to retry, never cached by the relay.
+ * - `idempotent`: replaces or merges state with the given arguments; calling it twice with the
+ *   same arguments leaves the same state as calling it once (an extra no-op undo step may appear).
+ * - `non-idempotent`: appends (a new 3D object per call); a blind retry duplicates the effect.
+ * Callers that may retry a mutating call should send a `requestId` (see POST /rpc).
+ */
+export const LIVE_METHOD_SEMANTICS = Object.freeze({
+  listCapabilities: 'read',
+  getState: 'read',
+  exportGlyphProject: 'read',
+  capturePng: 'read',
+  captureSvg: 'read',
+  captureTxt: 'read',
+  captureAnsi: 'read',
+  setConfig: 'idempotent',
+  setWorkspace: 'idempotent',
+  applyTemplate: 'idempotent',
+  selectSculpture: 'idempotent',
+  clear3DObjects: 'idempotent',
+  setGlslShader: 'idempotent',
+  setLayers: 'idempotent',
+  setKeyframes: 'idempotent',
+  loadGlyphProject: 'idempotent',
+  add3DObject: 'non-idempotent',
+  extrudeSvg: 'non-idempotent',
+});
+
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
+const DEFAULT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_IDEMPOTENCY_ENTRIES = 256;
+const MAX_CACHED_RESPONSE_BYTES = 256 * 1024; // mutating methods answer with small confirmations
+const MAX_OPEN_CONNECTIONS = 64;
+const MAX_CALL_TIMEOUT_MS = 30000; // callLiveStudio clamps timeoutMs to this
+
+/** JSON with object keys sorted at every level: `{a,b}` and `{b,a}` give the same fingerprint. */
+function canonicalJson(value) {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]]))
+      : v
+  );
+}
+
+/**
  * Encodes a single unmasked server-to-client RFC 6455 WebSocket frame.
  * @param {string | Buffer} data
  * @param {number} [opcode=0x1] 0x1=text, 0x2=binary, 0x8=close, 0x9=ping, 0xA=pong
@@ -334,6 +379,7 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
  * @param {number} [options.rateLimitPerSec=60] Max inbound WS messages per second per connection.
  * @param {number} [options.heartbeatMs=15000] Ping interval; a connection silent for 2 intervals is dropped.
  * @param {string} [options.tokenFile] If set, the token is written there with mode 0600 (removed on close).
+ * @param {number} [options.idempotencyWindowMs=600000] How long a completed POST /rpc `requestId` is remembered (30 s - 1 h).
  * @returns {Promise<{
  *   server: import('node:http').Server,
  *   host: string,
@@ -382,6 +428,12 @@ export async function startLiveRelay(options = {}) {
   const heartbeatMs =
     Number.isInteger(options.heartbeatMs) && options.heartbeatMs >= 20 ? options.heartbeatMs : DEFAULT_HEARTBEAT_MS;
   const tokenFile = typeof options.tokenFile === 'string' && options.tokenFile ? options.tokenFile : null;
+  const idempotencyWindowMs =
+    Number.isInteger(options.idempotencyWindowMs) &&
+    options.idempotencyWindowMs >= MAX_CALL_TIMEOUT_MS &&
+    options.idempotencyWindowMs <= 3600000
+      ? options.idempotencyWindowMs
+      : DEFAULT_IDEMPOTENCY_WINDOW_MS;
 
   /** Returns null when the request may proceed, or { status, error } to reject it. */
   function checkRequestAccess(req, { requireToken, queryToken }) {
@@ -426,6 +478,144 @@ export async function startLiveRelay(options = {}) {
   /** @type {Map<string, { clientId: string, method: string, resolve: (val: any) => void, reject: (err: Error) => void, timer: NodeJS.Timeout }>} */
   const pendingCalls = new Map();
 
+  /**
+   * POST /rpc idempotency cache, keyed by the caller's `requestId`. Only mutating methods are
+   * remembered. An entry is never evicted or expired while its call is in flight, and its window
+   * starts when the call completes.
+   * - Studio answered (HTTP 200, `ok` true or false): the answer is stored and replayed.
+   * - Never dispatched (503, no tab): nothing is remembered, a retry is really sent.
+   * - Any other failure (timeout 504, tab disconnected 502, socket error 500): for `idempotent`
+   *   methods nothing is remembered (repeating is safe); for `non-idempotent` methods the tab may
+   *   already have applied the call, so the entry stays as `outcomeUnknown` and is never re-sent.
+   * @type {Map<string, { fingerprint: string, expiresAt: number, promise: Promise<object> | null, cached: { status: number, body: object } | null }>}
+   */
+  const idempotencyCache = new Map();
+
+  function pruneExpiredIdempotencyEntries(now) {
+    for (const [key, entry] of idempotencyCache) {
+      if (!entry.promise && entry.expiresAt <= now) idempotencyCache.delete(key);
+    }
+  }
+
+  /** Before inserting a new id: evict the oldest completed entries (insertion order), never in-flight ones. */
+  function makeRoomForIdempotencyEntry() {
+    for (const [key, entry] of idempotencyCache) {
+      if (idempotencyCache.size < MAX_IDEMPOTENCY_ENTRIES) break;
+      if (!entry.promise) idempotencyCache.delete(key);
+    }
+  }
+
+  function noTabResult(rpcMethod, semantics) {
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        method: rpcMethod,
+        semantics,
+        retrySafe: true,
+        error:
+          'No GlyphArt Studio browser tab connected to live relay. Open GlyphArt Studio -> AI Copilot -> Live MCP and click Connect.',
+        connectedClients: 0,
+        wsUrl: `ws://${host}:${actualPort}`,
+      },
+    };
+  }
+
+  /**
+   * Runs a live call with at-most-once dispatch per `requestId` inside the idempotency window.
+   * Resolves `{ status, body, replayed }`; `status` 409 = same id reused with different arguments.
+   * The cache is consulted before the "no tab" check, so a retry of an applied id gets its stored
+   * answer even while the tab is reloading.
+   */
+  async function dispatchRpc(rpcMethod, rpcArgs, { timeoutMs, clientId, requestId }) {
+    const semantics = LIVE_METHOD_SEMANTICS[rpcMethod];
+    const run = async () => {
+      if (clients.size === 0) return noTabResult(rpcMethod, semantics);
+      try {
+        const outcome = await callLiveStudio(rpcMethod, rpcArgs, { timeoutMs, clientId });
+        return { status: 200, body: { ...outcome, semantics } };
+      } catch (err) {
+        const statusCode =
+          err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number'
+            ? err.statusCode
+            : 500;
+        return {
+          status: statusCode,
+          body: {
+            ok: false,
+            method: rpcMethod,
+            semantics,
+            // 503 = never dispatched; otherwise (timeout, disconnect, socket error) the outcome is
+            // unknown and only read/idempotent calls are safe to repeat
+            retrySafe: semantics !== 'non-idempotent' || statusCode === 503,
+            error: err instanceof Error ? err.message : String(err),
+            connectedClients: clients.size,
+          },
+        };
+      }
+    };
+
+    if (requestId === undefined || semantics === 'read') {
+      return { ...(await run()), replayed: false };
+    }
+
+    pruneExpiredIdempotencyEntries(Date.now());
+    const fingerprint = crypto
+      .createHash('sha256')
+      .update(canonicalJson([rpcMethod, rpcArgs, clientId ?? null]))
+      .digest('hex');
+    const existing = idempotencyCache.get(requestId);
+    if (existing) {
+      if (existing.fingerprint !== fingerprint) {
+        return {
+          status: 409,
+          replayed: false,
+          body: {
+            ok: false,
+            method: rpcMethod,
+            semantics,
+            error: 'requestId was already used with a different method, arguments or clientId.',
+          },
+        };
+      }
+      if (existing.cached) return { ...existing.cached, replayed: true };
+      if (existing.promise) {
+        const shared = await existing.promise;
+        return { ...shared, replayed: true };
+      }
+    }
+
+    makeRoomForIdempotencyEntry();
+    const entry = { fingerprint, expiresAt: Infinity, promise: null, cached: null };
+    entry.promise = run();
+    idempotencyCache.set(requestId, entry);
+    const result = await entry.promise;
+    entry.promise = null;
+    entry.expiresAt = Date.now() + idempotencyWindowMs;
+    if (result.status === 200) {
+      const size = Buffer.byteLength(JSON.stringify(result.body));
+      entry.cached = {
+        status: 200,
+        body:
+          size <= MAX_CACHED_RESPONSE_BYTES
+            ? result.body
+            : { ok: result.body.ok, method: rpcMethod, semantics, resultOmitted: true },
+      };
+    } else if (result.status !== 503 && semantics === 'non-idempotent') {
+      entry.cached = {
+        status: result.status,
+        body: {
+          ...result.body,
+          outcomeUnknown: true,
+          error: `${result.body.error} The call may still have been applied: check getState before sending it again with a new requestId.`,
+        },
+      };
+    } else if (idempotencyCache.get(requestId) === entry) {
+      idempotencyCache.delete(requestId);
+    }
+    return { ...result, replayed: false };
+  }
+
   let actualPort = requestedPort;
 
   function getStatus() {
@@ -449,6 +639,13 @@ export async function startLiveRelay(options = {}) {
       connectedClients: clients.size,
       clients: clientList,
       allowedMethods: ALLOWED_LIVE_METHODS,
+      methodSemantics: LIVE_METHOD_SEMANTICS,
+      idempotency: {
+        requestIdPattern: REQUEST_ID_PATTERN.source,
+        windowMs: idempotencyWindowMs,
+        maxEntries: MAX_IDEMPOTENCY_ENTRIES,
+        entries: idempotencyCache.size,
+      },
       uptimeMs: Date.now() - startedAt,
     };
   }
@@ -486,7 +683,7 @@ export async function startLiveRelay(options = {}) {
         return;
       }
 
-      const timeoutMs = Math.min(30000, Math.max(500, Number(opts.timeoutMs) || 10000));
+      const timeoutMs = Math.min(MAX_CALL_TIMEOUT_MS, Math.max(500, Number(opts.timeoutMs) || 10000));
       const id = `ga_${Date.now()}_${++callCounter}_${crypto.randomBytes(3).toString('hex')}`;
 
       const timer = setTimeout(() => {
@@ -526,6 +723,11 @@ export async function startLiveRelay(options = {}) {
     const urlPath = (req.url || '/').split('?')[0];
     const cors = corsHeadersFor(req);
     res.corsHeaders = cors;
+    // No HTTP keep-alive: `server.maxConnections` counts idle keep-alive sockets too, so a client
+    // that pools connections (undici `fetch`) would fill the 64 slots with idle sockets during a
+    // burst and the relay would reset new connections, a reconnecting Studio tab included. On
+    // loopback a new connection per request costs nothing; open sockets = requests in flight.
+    res.setHeader('Connection', 'close');
 
     const hostOrOriginDenied = checkRequestAccess(req, { requireToken: false });
     if (hostOrOriginDenied) {
@@ -539,7 +741,7 @@ export async function startLiveRelay(options = {}) {
         ...(cors['Access-Control-Allow-Origin']
           ? {
               'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-              'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+              'Access-Control-Allow-Headers': 'Content-Type, Authorization, Idempotency-Key',
               'Access-Control-Max-Age': '600',
             }
           : {}),
@@ -581,6 +783,8 @@ export async function startLiveRelay(options = {}) {
       const rpcArgs = body?.args === undefined ? [] : body.args;
       const timeoutMs = body?.timeoutMs;
       const clientId = typeof body?.clientId === 'string' ? body.clientId : undefined;
+      const headerKey = req.headers['idempotency-key'];
+      const rawRequestId = body?.requestId !== undefined ? body.requestId : headerKey;
 
       if (typeof rpcMethod !== 'string' || !ALLOWED_LIVE_METHOD_SET.has(rpcMethod)) {
         sendJson(res, 400, {
@@ -599,32 +803,22 @@ export async function startLiveRelay(options = {}) {
         return;
       }
 
-      if (clients.size === 0) {
-        sendJson(res, 503, {
+      if (rawRequestId !== undefined && (typeof rawRequestId !== 'string' || !REQUEST_ID_PATTERN.test(rawRequestId))) {
+        sendJson(res, 400, {
           ok: false,
-          error:
-            'No GlyphArt Studio browser tab connected to live relay. Open GlyphArt Studio -> AI Copilot -> Live MCP and click Connect.',
-          connectedClients: 0,
-          wsUrl: `ws://${host}:${actualPort}`,
+          error: 'requestId / Idempotency-Key must be 8-128 chars of [A-Za-z0-9._:-].',
         }, cors);
         return;
       }
 
-      try {
-        const outcome = await callLiveStudio(rpcMethod, rpcArgs, { timeoutMs, clientId });
-        sendJson(res, 200, outcome, cors);
-      } catch (err) {
-        const statusCode =
-          err && typeof err === 'object' && 'statusCode' in err && typeof err.statusCode === 'number'
-            ? err.statusCode
-            : 500;
-        sendJson(res, statusCode, {
-          ok: false,
-          method: rpcMethod,
-          error: err instanceof Error ? err.message : String(err),
-          connectedClients: clients.size,
-        }, cors);
-      }
+
+      const outcome = await dispatchRpc(rpcMethod, rpcArgs, { timeoutMs, clientId, requestId: rawRequestId });
+      sendJson(
+        res,
+        outcome.status,
+        outcome.replayed ? { ...outcome.body, replayed: true } : outcome.body,
+        outcome.replayed ? { ...cors, 'Idempotent-Replayed': 'true' } : cors
+      );
       return;
     }
 
@@ -634,7 +828,10 @@ export async function startLiveRelay(options = {}) {
     }, cors);
   });
 
-  server.maxConnections = 64;
+  // Hard cap on open sockets (HTTP requests in flight + Studio WebSockets); beyond it Node resets
+  // new connections. HTTP sockets are closed after each response (see above), so idle keep-alive
+  // sockets never hold a slot.
+  server.maxConnections = MAX_OPEN_CONNECTIONS;
 
   function rejectUpgrade(socket, status, reason) {
     const text = { 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 503: 'Service Unavailable' }[status] || 'Error';
@@ -876,6 +1073,7 @@ export async function startLiveRelay(options = {}) {
       pending.reject(new Error('Live relay shutting down.'));
     }
     pendingCalls.clear();
+    idempotencyCache.clear();
 
     for (const client of clients.values()) {
       try {

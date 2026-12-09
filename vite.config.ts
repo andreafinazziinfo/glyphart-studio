@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -52,6 +52,54 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
       },
     },
   ];
+}
+
+/**
+ * CSP / Trusted Types probe for `vite preview` (opt-in; never active in production, nor in CI unless
+ * the variable is set). With GLYPHART_CSP_REPORT_FILE set, every preview response carries a
+ * `Content-Security-Policy-Report-Only` header equal to the shipped `<meta>` policy plus
+ * `require-trusted-types-for 'script'`, and the browser's violation reports (POST /__csp-report)
+ * are appended to that file as JSON lines. Running the whole E2E suite this way lists every origin
+ * and every Trusted Types sink the app actually hits:
+ *
+ *   npm run build && GLYPHART_CSP_REPORT_FILE=/tmp/csp.jsonl PLAYWRIGHT_PORT=4430 npm run test:e2e
+ *
+ * Browsers ignore a report-only policy delivered in `<meta>`, hence the header.
+ */
+function cspReportProbePlugin(): Plugin {
+  const reportFile = process.env.GLYPHART_CSP_REPORT_FILE;
+  let root = process.cwd();
+  return {
+    name: 'glyphart-csp-report-probe',
+    apply: 'serve',
+    configResolved(config) {
+      root = config.root;
+    },
+    configurePreviewServer(server) {
+      if (!reportFile) return;
+      const html = readFileSync(path.resolve(root, 'index.html'), 'utf8');
+      const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/i.exec(html)?.[1];
+      if (!meta) throw new Error('index.html has no CSP <meta>: nothing to probe.');
+      const policy = `${meta}; require-trusted-types-for 'script'; report-uri /__csp-report`;
+      server.middlewares.use((req, res, next) => {
+        if (req.method === 'POST' && req.url === '/__csp-report') {
+          let body = '';
+          req.setEncoding('utf8');
+          req.on('data', (c: string) => {
+            if (body.length < 64 * 1024) body += c;
+          });
+          req.on('end', () => {
+            appendFileSync(reportFile, `${body.replace(/\s+/g, ' ')}\n`);
+            res.statusCode = 204;
+            res.end();
+          });
+          return;
+        }
+        res.setHeader('Content-Security-Policy-Report-Only', policy);
+        next();
+      });
+    },
+  };
 }
 
 /** Fills the `<html lang>` placeholder of index.html from `src/i18n/locale.ts` (single source of the UI language). */
@@ -110,6 +158,7 @@ export default defineConfig(({ mode }) => {
       uiLocalePlugin(),
       dracoSingleDecoderPlugin(),
       ...cspPlugin(isSingleFile),
+      cspReportProbePlugin(),
       ...(isSingleFile ? [] : [swPlugin()]),
       ...(isSingleFile ? [viteSingleFile()] : []),
     ],
