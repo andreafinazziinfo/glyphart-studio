@@ -142,6 +142,19 @@ Riferimento: `1_DESIGN_FRAMEWORK.md` (bloccanti 2, 7, 8), `DEFINITION_OF_DONE.md
 
 Grezzo **7/10** (la tabella darebbe livello 4). **Livello assegnato: 3 (Incremental)**, invariato: i criteri sintetici del livello 4 (SLO + monitoring, restore drill <= 90 gg, post-mortem su P1/P2) sono **tutti a 0**. Per salire: 2-3 SLO (Pages raggiungibile, CI verde su `main` >= 95% dei run, budget bundle), un drill di rollback Pages con data, il post-mortem delle PR impilate (Piano v9, M7).
 
+**Aggiornamento M7 (2026-12-09): cosa e in piedi e cosa serve dall'owner**
+
+Il livello assegnato sopra (3) e la fotografia del 2026-12-08; questa tabella tiene il conto di M7 (TD-043) e non riscrive la misura di v8.
+
+| Criterio del livello 4 | Stato dopo M7 | Cosa resta (owner) |
+|---|---|---|
+| SLO definiti + dashboard | 3 SLO in [SLO.md](../SLO.md); misura settimanale automatica nel *job summary* (`.github/workflows/slo-report.yml`: SLO 2 e 3 dal cloud, SLO 1 con una sola sonda `curl`); pilastro 7 in [OBSERVABILITY](../OBSERVABILITY.md) | Monitor esterno continuo di Pages: [LOCAL_ACTIONS](../../LOCAL_ACTIONS.md) sezione I. SLO 2 era al 90,3% il 2026-12-08 (sotto il 95%: esce dalla finestra il 2027-01-05) |
+| DR/backup + restore drill <= 90 gg | [DR_BACKUP_PLAN](../DR_BACKUP_PLAN.md) compilato (Pages, mirror, npm) | **Esecuzione del drill** (rollback Pages da tag, mirror con clone di prova): LOCAL_ACTIONS sezione I; senza una data nel "Registro dei drill" il criterio resta a 0 |
+| Post-mortem sull'ultimo P1/P2 | [post-mortem PR impilate](../../runbooks/post-mortem-2026-12-07-pr-impilate.md) | Nessuna azione |
+| Pre-mortem >= 3 scenari per modulo (pilastro 1) | 15 scenari in [docs/premortem/](../premortem/README.md): motore/export (5), import (5), relay (5) | Revisione trimestrale |
+
+Pilastro 7: da **Aperto** a **Ok con riserva** (logging e redazione documentati, report a consenso solo progettato, nessun monitor continuo). Livello 4 assegnabile **dopo** l'esito di LOCAL_ACTIONS I: il grezzo sale a 9/10 (SLO + dashboard e post-mortem passano a 1; DR + drill resta a 0 perche il drill non e stato eseguito) e, per la regola usata sopra (i tre criteri sintetici del livello 4 tutti a 1), il livello resta 3 fino al drill. Residui di rilevazione: TD-XXX.
+
 **Brownfield Area A (confini)**
 
 | Confine | Contratto | Test (eseguiti) |

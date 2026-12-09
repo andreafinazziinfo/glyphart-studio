@@ -25,3 +25,7 @@ Runbook operativi di GlyphArt Studio (formato del Operational Engineering Framew
 Formato: [POST_MORTEM_TEMPLATE](https://github.com/andreafinazziinfo/operational-engineering-framework/blob/main/POST_MORTEM_TEMPLATE.md), entro 48 h da ogni P1/P2.
 
 Segnalazioni di sicurezza esterne: [SECURITY.md](../SECURITY.md). Dopo ogni P1/P2 scrivi un post-mortem breve e, se serve, una voce in [TECHNICAL_DEBT_LEDGER.md](../TECHNICAL_DEBT_LEDGER.md).
+
+## Pre-mortem
+
+Scenari di guasto ipotizzati per modulo (motore/export, import, relay) e relativa copertura: [docs/premortem/](../docs/premortem/README.md). Dopo un incidente confrontali con il post-mortem.

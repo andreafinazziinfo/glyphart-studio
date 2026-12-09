@@ -36,6 +36,18 @@ Percentuale = `verdi / totale`. I run `cancelled` e `skipped` non contano. Un ru
 
 `npm run check` (gia in CI nel job `Quality & Build`) esegue `check:bundle`; la CI rossa e la violazione. La misura per il trend sta nell'audit (JS iniziale, margine) e nel ledger (TD-040). Quando il margine scende sotto il 5% (oggi: 785,1 su 790 kB, circa 0,6%, quindi **gia sotto il margine richiesto**) si apre o si aggiorna la voce di debito prima di aggiungere codice all'entry.
 
+## Misura automatica settimanale
+
+Il workflow [`slo-report.yml`](../.github/workflows/slo-report.yml) gira ogni lunedi (e a mano da Actions, *Run workflow*) e scrive nel *job summary* della run:
+
+| SLO | Cosa calcola il workflow | Limite |
+|-----|--------------------------|--------|
+| 2 | Rapporto verdi/(verdi+rossi) dei run di `ci.yml` su push a `main` negli ultimi 30 giorni (API di Actions, stesso criterio del comando sopra) | Nessuno: e la misura completa |
+| 3 | Build di `main` e lettura di JS iniziale (raw e gzip) e CSS rispetto ai budget di `scripts/check-bundle-budget.mjs`, con il margine in percentuale e il confronto con il 5% richiesto | Misura il build del lunedi, non ogni merge (quello lo fa la CI) |
+| 1 | **Una sola** richiesta `curl` all'URL di Pages: HTTP 200 e `index.html` che referenzia `./assets/` | **E l'unica misura possibile dal cloud**: dice che il sito risponde ora, non il 99,5% a 30 giorni. La percentuale continua richiede il monitor esterno (LOCAL_ACTIONS I, [LOCAL_ACTIONS](../LOCAL_ACTIONS.md)); fino ad allora lo SLO 1 resta dichiarato ma non misurato |
+
+Il workflow non e bloccante (ogni passo ha `continue-on-error`), non fa commit e non tocca `main`: il risultato si copia a mano nel Registro qui sotto. Il pilastro osservabilita e in [OBSERVABILITY](./OBSERVABILITY.md).
+
 ## Registro (aggiornare ogni mese)
 
 | Data | SLO 1 Pages | SLO 2 CI su `main` | SLO 3 bundle | Note |
