@@ -170,6 +170,16 @@ const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 const DEFAULT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_IDEMPOTENCY_ENTRIES = 256;
 const MAX_CACHED_RESPONSE_BYTES = 256 * 1024; // mutating methods answer with small confirmations
+const MAX_CALL_TIMEOUT_MS = 30000; // callLiveStudio clamps timeoutMs to this
+
+/** JSON with object keys sorted at every level: `{a,b}` and `{b,a}` give the same fingerprint. */
+function canonicalJson(value) {
+  return JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]]))
+      : v
+  );
+}
 
 /**
  * Encodes a single unmasked server-to-client RFC 6455 WebSocket frame.
@@ -368,7 +378,7 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
  * @param {number} [options.rateLimitPerSec=60] Max inbound WS messages per second per connection.
  * @param {number} [options.heartbeatMs=15000] Ping interval; a connection silent for 2 intervals is dropped.
  * @param {string} [options.tokenFile] If set, the token is written there with mode 0600 (removed on close).
- * @param {number} [options.idempotencyWindowMs=600000] How long a POST /rpc `requestId` is remembered (1 s - 1 h).
+ * @param {number} [options.idempotencyWindowMs=600000] How long a completed POST /rpc `requestId` is remembered (30 s - 1 h).
  * @returns {Promise<{
  *   server: import('node:http').Server,
  *   host: string,
@@ -419,7 +429,7 @@ export async function startLiveRelay(options = {}) {
   const tokenFile = typeof options.tokenFile === 'string' && options.tokenFile ? options.tokenFile : null;
   const idempotencyWindowMs =
     Number.isInteger(options.idempotencyWindowMs) &&
-    options.idempotencyWindowMs >= 1000 &&
+    options.idempotencyWindowMs >= MAX_CALL_TIMEOUT_MS &&
     options.idempotencyWindowMs <= 3600000
       ? options.idempotencyWindowMs
       : DEFAULT_IDEMPOTENCY_WINDOW_MS;
@@ -469,33 +479,57 @@ export async function startLiveRelay(options = {}) {
 
   /**
    * POST /rpc idempotency cache, keyed by the caller's `requestId`. Only mutating methods are
-   * remembered, and only once the Studio tab has answered: relay-side failures (no tab, timeout,
-   * socket error) drop the entry so that a retry is dispatched again.
-   * Exception: a non-idempotent call that timed out keeps its entry (outcome unknown), so a retry
-   * with the same `requestId` cannot apply it a second time.
+   * remembered. An entry is never evicted or expired while its call is in flight, and its window
+   * starts when the call completes.
+   * - Studio answered (HTTP 200, `ok` true or false): the answer is stored and replayed.
+   * - Never dispatched (503, no tab): nothing is remembered, a retry is really sent.
+   * - Any other failure (timeout 504, tab disconnected 502, socket error 500): for `idempotent`
+   *   methods nothing is remembered (repeating is safe); for `non-idempotent` methods the tab may
+   *   already have applied the call, so the entry stays as `outcomeUnknown` and is never re-sent.
    * @type {Map<string, { fingerprint: string, expiresAt: number, promise: Promise<object> | null, cached: { status: number, body: object } | null }>}
    */
   const idempotencyCache = new Map();
 
-  function pruneIdempotencyCache(now) {
+  function pruneExpiredIdempotencyEntries(now) {
     for (const [key, entry] of idempotencyCache) {
-      if (entry.expiresAt <= now) idempotencyCache.delete(key);
+      if (!entry.promise && entry.expiresAt <= now) idempotencyCache.delete(key);
     }
-    // Map iteration order is insertion order: evict the oldest entries first.
-    // `>=`: leave room for the entry about to be inserted.
-    while (idempotencyCache.size >= MAX_IDEMPOTENCY_ENTRIES) {
-      const oldest = idempotencyCache.keys().next().value;
-      idempotencyCache.delete(oldest);
+  }
+
+  /** Before inserting a new id: evict the oldest completed entries (insertion order), never in-flight ones. */
+  function makeRoomForIdempotencyEntry() {
+    for (const [key, entry] of idempotencyCache) {
+      if (idempotencyCache.size < MAX_IDEMPOTENCY_ENTRIES) break;
+      if (!entry.promise) idempotencyCache.delete(key);
     }
+  }
+
+  function noTabResult(rpcMethod, semantics) {
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        method: rpcMethod,
+        semantics,
+        retrySafe: true,
+        error:
+          'No GlyphArt Studio browser tab connected to live relay. Open GlyphArt Studio -> AI Copilot -> Live MCP and click Connect.',
+        connectedClients: 0,
+        wsUrl: `ws://${host}:${actualPort}`,
+      },
+    };
   }
 
   /**
    * Runs a live call with at-most-once dispatch per `requestId` inside the idempotency window.
    * Resolves `{ status, body, replayed }`; `status` 409 = same id reused with different arguments.
+   * The cache is consulted before the "no tab" check, so a retry of an applied id gets its stored
+   * answer even while the tab is reloading.
    */
   async function dispatchRpc(rpcMethod, rpcArgs, { timeoutMs, clientId, requestId }) {
     const semantics = LIVE_METHOD_SEMANTICS[rpcMethod];
     const run = async () => {
+      if (clients.size === 0) return noTabResult(rpcMethod, semantics);
       try {
         const outcome = await callLiveStudio(rpcMethod, rpcArgs, { timeoutMs, clientId });
         return { status: 200, body: { ...outcome, semantics } };
@@ -510,8 +544,8 @@ export async function startLiveRelay(options = {}) {
             ok: false,
             method: rpcMethod,
             semantics,
-            // 503 = never dispatched; otherwise (timeout, socket error) the outcome is unknown and
-            // only read/idempotent calls are safe to repeat
+            // 503 = never dispatched; otherwise (timeout, disconnect, socket error) the outcome is
+            // unknown and only read/idempotent calls are safe to repeat
             retrySafe: semantics !== 'non-idempotent' || statusCode === 503,
             error: err instanceof Error ? err.message : String(err),
             connectedClients: clients.size,
@@ -524,11 +558,10 @@ export async function startLiveRelay(options = {}) {
       return { ...(await run()), replayed: false };
     }
 
-    const now = Date.now();
-    pruneIdempotencyCache(now);
+    pruneExpiredIdempotencyEntries(Date.now());
     const fingerprint = crypto
       .createHash('sha256')
-      .update(JSON.stringify([rpcMethod, rpcArgs, clientId ?? null]))
+      .update(canonicalJson([rpcMethod, rpcArgs, clientId ?? null]))
       .digest('hex');
     const existing = idempotencyCache.get(requestId);
     if (existing) {
@@ -539,6 +572,7 @@ export async function startLiveRelay(options = {}) {
           body: {
             ok: false,
             method: rpcMethod,
+            semantics,
             error: 'requestId was already used with a different method, arguments or clientId.',
           },
         };
@@ -550,11 +584,13 @@ export async function startLiveRelay(options = {}) {
       }
     }
 
-    const entry = { fingerprint, expiresAt: now + idempotencyWindowMs, promise: null, cached: null };
+    makeRoomForIdempotencyEntry();
+    const entry = { fingerprint, expiresAt: Infinity, promise: null, cached: null };
     entry.promise = run();
     idempotencyCache.set(requestId, entry);
     const result = await entry.promise;
     entry.promise = null;
+    entry.expiresAt = Date.now() + idempotencyWindowMs;
     if (result.status === 200) {
       const size = Buffer.byteLength(JSON.stringify(result.body));
       entry.cached = {
@@ -564,9 +600,9 @@ export async function startLiveRelay(options = {}) {
             ? result.body
             : { ok: result.body.ok, method: rpcMethod, semantics, resultOmitted: true },
       };
-    } else if (result.status === 504 && semantics === 'non-idempotent') {
+    } else if (result.status !== 503 && semantics === 'non-idempotent') {
       entry.cached = {
-        status: 504,
+        status: result.status,
         body: {
           ...result.body,
           outcomeUnknown: true,
@@ -603,7 +639,12 @@ export async function startLiveRelay(options = {}) {
       clients: clientList,
       allowedMethods: ALLOWED_LIVE_METHODS,
       methodSemantics: LIVE_METHOD_SEMANTICS,
-      idempotency: { requestIdPattern: REQUEST_ID_PATTERN.source, windowMs: idempotencyWindowMs },
+      idempotency: {
+        requestIdPattern: REQUEST_ID_PATTERN.source,
+        windowMs: idempotencyWindowMs,
+        maxEntries: MAX_IDEMPOTENCY_ENTRIES,
+        entries: idempotencyCache.size,
+      },
       uptimeMs: Date.now() - startedAt,
     };
   }
@@ -641,7 +682,7 @@ export async function startLiveRelay(options = {}) {
         return;
       }
 
-      const timeoutMs = Math.min(30000, Math.max(500, Number(opts.timeoutMs) || 10000));
+      const timeoutMs = Math.min(MAX_CALL_TIMEOUT_MS, Math.max(500, Number(opts.timeoutMs) || 10000));
       const id = `ga_${Date.now()}_${++callCounter}_${crypto.randomBytes(3).toString('hex')}`;
 
       const timer = setTimeout(() => {
@@ -764,16 +805,6 @@ export async function startLiveRelay(options = {}) {
         return;
       }
 
-      if (clients.size === 0) {
-        sendJson(res, 503, {
-          ok: false,
-          error:
-            'No GlyphArt Studio browser tab connected to live relay. Open GlyphArt Studio -> AI Copilot -> Live MCP and click Connect.',
-          connectedClients: 0,
-          wsUrl: `ws://${host}:${actualPort}`,
-        }, cors);
-        return;
-      }
 
       const outcome = await dispatchRpc(rpcMethod, rpcArgs, { timeoutMs, clientId, requestId: rawRequestId });
       sendJson(
