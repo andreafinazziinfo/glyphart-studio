@@ -27,7 +27,7 @@ GlyphArt Studio is a **100% client-side**, GPU-accelerated studio (**WebGL2 HDR*
 
 - **Top toolbar**: the four workspace buttons (`3D Studio`, `Node Graph`, `Paint Pro`, `GLSL Lab`); the Asset Library (`A`), Templates (`T`), Command Palette (`Cmd/Ctrl + K`) and AI Copilot buttons; undo/redo, Zen mode (`H`), save `.glyph` (`Cmd/Ctrl + S`) and the Export Center (`Cmd/Ctrl + E`, "Esporta").
 - **Left sidebar (sources and inputs)**: the 9 GPU scenes, the 3D Scene Builder (poses, primitives, VRM/GLB), media/video/webcam upload, Audio FFT and Auto-BPM, WebMIDI.
-- **Centre viewport (60 FPS)**: drag to orbit the 3D camera, double-click to reset it. A telemetry HUD (FPS, ms/frame, GPU passes, resolution, estimated VRAM), a **Before/After split view**, and a per-axis 3D gizmo bar that appears when custom 3D objects exist.
+- **Centre viewport (60 FPS)**: drag to orbit the 3D camera, double-click to reset it. A telemetry HUD (FPS, ms/frame, GPU passes, resolution, estimated VRAM, an **estimated cost per frame** with a LIGHT / MEDIUM / HEAVY badge and the setting that costs most; "slower than estimated" appears when the real FPS fall well below it), a **Before/After split view**, and a per-axis 3D gizmo bar that appears when custom 3D objects exist.
 - **Right inspector (4 tabs)**:
   - `Scena` (Scene): speed, intensity, scale, kinetic text, seamless loop, the 5-layer stack, UV modifiers.
   - `Stile` (Style): the 5 render styles, cell size, 8 character ramps plus a custom ramp, 4 fonts plus custom `.ttf/.otf/.woff/.woff2`, Sobel edges, Bayer dither, invert, ANSI dual-colour background, temporal anti-flicker.

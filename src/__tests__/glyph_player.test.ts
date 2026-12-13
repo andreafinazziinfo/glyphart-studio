@@ -191,6 +191,61 @@ describe('mountGlyphPlayer', () => {
     h.destroy();
   });
 
+  describe('tab visibility', () => {
+    const setHidden = (hidden: boolean): void => {
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    afterEach(() => {
+      Reflect.deleteProperty(document, 'hidden');
+    });
+
+    it('stops drawing while the tab is hidden and resumes when it is shown again', () => {
+      const h = mountGlyphPlayer(makeCanvas(), { autoPause: true });
+      setHidden(true);
+      const before = drawCount(gl!);
+      frame();
+      expect(drawCount(gl!)).toBe(before);
+      setHidden(false);
+      frame();
+      expect(drawCount(gl!)).toBeGreaterThan(before);
+      h.destroy();
+    });
+
+    it('stays paused when the canvas scrolls back into view while the tab is hidden', () => {
+      const h = mountGlyphPlayer(makeCanvas(), { autoPause: true });
+      const io = ioCallbacks[ioCallbacks.length - 1];
+      io([{ isIntersecting: false }]);
+      setHidden(true);
+      io([{ isIntersecting: true }]);
+      const before = drawCount(gl!);
+      frame();
+      expect(drawCount(gl!)).toBe(before);
+      h.destroy();
+    });
+
+    it('ignores tab visibility with autoPause off and unbinds the listener on destroy', () => {
+      const add = vi.spyOn(document, 'addEventListener');
+      const remove = vi.spyOn(document, 'removeEventListener');
+      const off = mountGlyphPlayer(makeCanvas(), { autoPause: false });
+      expect(add).not.toHaveBeenCalledWith('visibilitychange', expect.anything());
+      setHidden(true);
+      const before = drawCount(gl!);
+      frame();
+      expect(drawCount(gl!)).toBeGreaterThan(before);
+      off.destroy();
+      setHidden(false);
+
+      const on = mountGlyphPlayer(makeCanvas(), { autoPause: true });
+      expect(add).toHaveBeenCalledWith('visibilitychange', expect.anything());
+      on.setOptions({ autoPause: false });
+      expect(remove).toHaveBeenCalledWith('visibilitychange', expect.anything());
+      on.setOptions({ autoPause: true });
+      on.destroy();
+      expect(remove).toHaveBeenCalledTimes(2);
+    });
+  });
+
   it('re-allocates framebuffers when the layout size changes', () => {
     const canvas = makeCanvas(300, 150);
     const h = mountGlyphPlayer(canvas);

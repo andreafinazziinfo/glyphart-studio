@@ -235,7 +235,7 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 | `glitch` | `number` | `0.0` | Row-tear + glyph jitter intensity (`0..1`) |
 | `seamlessLoop` | `boolean` | `false` | Maps time cleanly across `loopDuration` |
 | `loopDuration` | `number` | `6` | Loop period in seconds (`>= 2`) |
-| `autoPause` | `boolean` | `true` | Pauses GPU loop via `IntersectionObserver` offscreen |
+| `autoPause` | `boolean` | `true` | Pauses the GPU loop while the canvas is offscreen (`IntersectionObserver`) or the tab is hidden (`visibilitychange`); resumes when both are visible |
 | `scrollReactive` | `boolean` | `true` | Couples page scroll to phase & 3D orbit yaw |
 | `hoverBoost` | `boolean` | `true` | Boosts speed, intensity & bloom on pointer hover |
 | `kineticText` | `string` | `'GLYPHART'` | Text displayed when `scene: 'kinetic_text'` |
