@@ -399,8 +399,9 @@ GlyphArt Studio si può usare **solo con la tastiera** e con uno screen reader. 
 ### Screen reader
 
 - Pulsanti a due stati (pannelli, stili, simmetria, griglia, zoom, mute...) espongono "premuto / non premuto"; le schede espongono "selezionata".
+- **Orbita 3D da tastiera**: con `Tab` il focus arriva al canvas (anello azzurro visibile; il lettore legge nome, descrizione e le istruzioni). **Frecce** orbitano la camera (`Maiusc`: passi tripli), **`+` / `-`** oppure **`Pag su` / `Pag giù`** fanno zoom (stesso valore dello slider "Scala / Zoom 3D"), **`Home`** ripristina vista e zoom. Ogni azione viene annunciata (rotazione, inclinazione, zoom). I tasti agiscono solo con il canvas a fuoco, mai nei campi di testo, nella palette comandi o con `Ctrl` / `Alt`. Con "Riduci movimento" la vista cambia di colpo, senza l'inerzia dell'animazione.
 - **Canvas 3D**: ha una descrizione sempre aggiornata (scena, stile, palette, effetti, stato dell'animazione). Il pulsante **"Descrivi la scena"** (compare col focus da tastiera, subito dopo il viewport) apre una regione con la descrizione e il **fotogramma corrente come testo ASCII** (la stessa cattura dell'export `.TXT`).
-- **Annunci**: i messaggi informativi sono cortesi (`status`), gli errori (webcam, modello 3D, SVG, font, encoder, compilazione GLSL, export) sono immediati (`alert`). L'export annuncia avvio, 25 / 50 / 75 %, completamento o annullamento e mantiene il focus nella finestra.
+- **Annunci**: i messaggi informativi sono cortesi (`status`), gli errori (webcam, modello 3D, SVG, font, encoder, compilazione GLSL, export, import di un progetto o di un formato non supportato) sono immediati (`alert`). L'export annuncia avvio, 25 / 50 / 75 %, completamento o annullamento e mantiene il focus nella finestra.
 - Lingua del documento: `lang="it"`, definita in un solo punto (`src/i18n/locale.ts`).
 
 ### Movimento ridotto e alto contrasto
@@ -410,6 +411,6 @@ GlyphArt Studio si può usare **solo con la tastiera** e con uno screen reader. 
 
 ### Limiti noti
 
-- L'orbita della camera 3D (trascinamento sul canvas) non ha ancora un equivalente da tastiera: le pose e gli oggetti sono comunque regolabili con gli slider.
+- Il gizmo 3D per asse (sposta / ruota / scala di un oggetto) resta a puntatore: oggetti e pose sono regolabili con gli slider.
 - Il testo ASCII del fotogramma è una descrizione "grezza": per uno screen reader il riassunto in prosa è più utile del fotogramma.
 - Nessuna prova con screen reader reali è stata ancora eseguita.

@@ -8,6 +8,7 @@ import { useStore } from '../state/createStore';
 import { activeSceneObject, type SceneState } from '../state/sceneStore';
 import type { UiState } from '../state/uiStore';
 import type { AspectRatioId, WorkspaceMode } from '../types/studio';
+import { useViewportKeyboard, VIEWPORT_KEYS_HINT_ID } from './viewportKeyboard';
 import { ThreeLoadingBadge } from './ThreeLoadingBadge';
 import { VIEWPORT_SUMMARY_ID, ViewportDescription } from './ViewportDescription';
 import { GizmoModeToolbar, LiveTelemetryHud, ZenExitButton } from './ViewportOverlays';
@@ -119,6 +120,7 @@ export function StudioViewport({ canvasRef, engineRef, workspaceMode, zenMode }:
   const gizmoMode = useStore(stores.ui.store, selectGizmoMode);
   const showTelemetry = useStore(stores.ui.store, selectShowTelemetry);
   const pointer = useViewportPointer(engineRef, gizmoMode, config.scene, config.interactive);
+  const keyboard = useViewportKeyboard(engineRef, config.interactive);
   const framed = config.aspectRatio !== 'full';
 
   return (
@@ -141,11 +143,19 @@ export function StudioViewport({ canvasRef, engineRef, workspaceMode, zenMode }:
             onPointerCancel={pointer.onPointerUp}
             onPointerMove={pointer.onPointerMove}
             onDoubleClick={pointer.onDoubleClick}
-            role="img"
+            onKeyDown={keyboard.onKeyDown}
+            role="application"
+            tabIndex={0}
             aria-label={t('app.previewCanvas')}
-            aria-describedby={VIEWPORT_SUMMARY_ID}
-            className="w-full h-full block bg-black cursor-grab active:cursor-grabbing"
+            aria-describedby={`${VIEWPORT_SUMMARY_ID} ${VIEWPORT_KEYS_HINT_ID}`}
+            className="w-full h-full block bg-black cursor-grab active:cursor-grabbing focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-400"
           />
+          <p id={VIEWPORT_KEYS_HINT_ID} className="sr-only">
+            {t('viewport.keysHint')}
+          </p>
+          <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+            {keyboard.announcement}
+          </div>
           <ThreeLoadingBadge />
           <ViewportDescription
             config={config}
