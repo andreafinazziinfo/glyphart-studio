@@ -117,7 +117,7 @@ test.describe('Names, roles and states', () => {
         - navigation "Workspace"
       - complementary "Sorgente e scena"
       - main "Anteprima GPU live":
-        - img "Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
+        - application "Anteprima ASCII GPU live. Trascina per orbitare, doppio clic per ricentrare."
       - complementary "Ispettore proprietà"
       - contentinfo "Timeline e preset"
     `);
@@ -131,7 +131,7 @@ test.describe('Canvas text alternative', () => {
   });
 
   test('the canvas has an accessible description that follows the configuration', async ({ page }) => {
-    const canvas = page.getByRole('img', { name: /Anteprima ASCII GPU live/ });
+    const canvas = page.getByRole('application', { name: /Anteprima ASCII GPU live/ });
     await expect(canvas).toHaveAccessibleDescription(/Scena: Humanoid 3D ASCII.*ASCII HD 64.*animazione in pausa/);
     await callApi(page, 'setConfig', { renderStyle: 'halftone', bloom: 0.8 });
     await expect(canvas).toHaveAccessibleDescription(/Halftone Dots.*bagliore forte/);

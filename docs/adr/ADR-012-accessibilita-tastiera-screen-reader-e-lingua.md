@@ -28,7 +28,7 @@
 
 - `role="application"` sul canvas di Paint fa passare alcuni screen reader in modalita focus: voluto, il canvas gestisce le frecce; l'etichetta spiega i tasti.
 - Gli `aria-label` che sostituiscono il testo visibile devono contenerlo (regola axe `label-content-name-mismatch`): il pulsante "KF" ha l'etichetta "KF: aggiungi keyframe...".
-- L'orbita della camera 3D resta solo a puntatore (vedi TD-024).
+- L'orbita della camera 3D era solo a puntatore; da Piano v9 M9 ha l'equivalente da tastiera (frecce, +/-, Home sul canvas). Il gizmo per asse resta a puntatore (TD-024).
 
 ## Criterio di falsificazione
 

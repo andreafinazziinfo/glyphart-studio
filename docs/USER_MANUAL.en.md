@@ -373,6 +373,7 @@ GlyphArt Studio can be used **with the keyboard alone** and with a screen reader
 
 ### Known limits
 
-- Orbiting the 3D camera (dragging on the canvas) has no keyboard equivalent yet: poses and objects can still be adjusted with the sliders.
+- The per-axis 3D gizmo (move / rotate / scale an object) is still pointer-only: objects and poses can be adjusted with the sliders.
+- **Keyboard orbit**: `Tab` focuses the 3D canvas (visible sky-blue ring; the screen reader reads its name, description and instructions). **Arrow keys** orbit the camera (`Shift`: triple steps), **`+` / `-`** or **`Page Up` / `Page Down`** zoom (same value as the "Scale / 3D zoom" slider), **`Home`** resets view and zoom. Every action is announced (yaw, pitch, zoom). Keys only act while the canvas itself has focus, never in text fields, the command palette or with `Ctrl` / `Alt`. With reduced motion the view changes at once, without the animated easing.
 - The ASCII text of the frame is a raw description: for a screen reader the prose summary is more useful than the frame.
 - No tests with real screen readers have been run yet.
