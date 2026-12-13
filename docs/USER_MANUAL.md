@@ -125,6 +125,7 @@ Un vero studio di animazione ASCII multi-frame e **multi-layer** con anteprima i
 - **Animazione Frame-by-Frame:** Aggiungi/duplica/copia-incolla/riordina frame, attiva **Onion-Skinning bicolore (Prev/Next)** e **Symmetry X**, scegli la velocità tra `4`, `8`, `12` e `24 FPS`.
 - **Esportazione Diretta & Bridge GPU:**
   - Esporta direttamente in **Animated GIF**, **PNG Spritesheet orizzontale** (`glyphart_paint_spritesheet.png`), **ANSI 24-bit `.ans`** (`glyphart_paint.ans`), **Script Terminale Animato `.sh`** (`glyphart_paint_anim.sh`) o testo puro `.txt`.
+  - **Importa** (pulsante *Importa* o trascinando il file sul canvas): **`.ans`** (ANSI art, UTF-8 o CP437, colori 16/256/TrueColor, larghezza da SAUCE), **`.xp`** (REXPaint, livelli mantenuti, sfondo magenta 255,0,255 = trasparente) e **`.txt`**. Il disegno diventa un **nuovo frame** dopo quello attivo; la griglia si ingrandisce se serve. Limiti: file 2 MiB, max 120x60 celle, 9 livelli, 1 MiB dopo la decompressione. I file fuori limite o corrotti vengono rifiutati con un messaggio. Il formato `.ans` esportato da Paint si reimporta identico.
   - Premi **"Invia al Motore GPU"** per trasferire la tua animazione disegnata a mano nella scena GPU e applicarvi *Unreal Bloom*, *Motion Trails*, *Wave Warp*, *CRT Scanlines* o *Halftone*!
 
 ### 2.4 Live GLSL Lab Pro (`[4]`)
