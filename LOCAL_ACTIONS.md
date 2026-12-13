@@ -364,7 +364,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
-## N. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
+## O. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
 
 - [ ] Provato
 

@@ -1,4 +1,4 @@
-# ADR-XXX: Export video dall'API di automazione (chunk base64, un export alla volta) e segnale di pronto
+# ADR-016: Export video dall'API di automazione (chunk base64, un export alla volta) e segnale di pronto
 
 **Stato**: Accettato
 **Data**: 2026-12-13
@@ -26,7 +26,7 @@
 ## Trade-off
 
 - Il trasferimento base64 costa +33% di byte e una chiamata per 4 MiB: accettabile per clip limitati a 32 MiB su loopback.
-- Mentre un export API gira la viewport e ferma e la UI non lo mostra (TD-XXX); un export dall'Export Center nello stesso momento fallisce con un messaggio chiaro invece di corrompere i frame.
+- Mentre un export API gira la viewport e ferma e la UI non lo mostra (TD-057); un export dall'Export Center nello stesso momento fallisce con un messaggio chiaro invece di corrompere i frame.
 - Un chiamante ammesso puo tenere occupata la tab con export consecutivi (come poteva gia con altre chiamate costose).
 - Il buffer delle chiamate precoci trattiene fino a 32 `MessageEvent` finche l'API non arriva.
 

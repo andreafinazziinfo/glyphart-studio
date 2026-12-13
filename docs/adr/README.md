@@ -20,4 +20,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-012](./ADR-012-accessibilita-tastiera-screen-reader-e-lingua.md) | Accessibilita: tastiera, screen reader, preferenze di sistema e lingua da un'unica fonte |
 | [ADR-013](./ADR-013-galleria-locale-con-remix.md) | Galleria locale con remix (IndexedDB) |
 | [ADR-014](./ADR-014-interfaccia-multilingua-catalogo-tipizzato.md) | Interfaccia in inglese e italiano con un catalogo di messaggi tipizzato fatto in casa |
-| [ADR-XXX](./ADR-XXX-export-video-dall-api-e-segnale-di-pronto.md) | Export video dall'API di automazione (chunk base64, un export alla volta) e segnale di pronto |
+| [ADR-016](./ADR-016-export-video-dall-api-e-segnale-di-pronto.md) | Export video dall'API di automazione (chunk base64, un export alla volta) e segnale di pronto |
