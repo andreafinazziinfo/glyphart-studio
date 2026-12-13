@@ -12,13 +12,16 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 
-/** Budgets in kB (1 kB = 1000 bytes, like Vite's reporter). Measured 2026-12-07 after the lazy export encoders (ADR-009): initial JS 749.7 kB / 211.3 kB gzip, +5% headroom.
- * 2026-12-08 (Piano v9 M5, TD-042): the complexity splits add ~9 kB (2.7 kB gzip) of eager module/prop plumbing (main 785.1 / 219.4 gzip -> 794.1 / 222.2); budget raised to 800 / 226. Lowering it again is part of the ExportModal/LeftSidebar lazy-loading follow-up. */
+/** Budgets in kB (1 kB = 1000 bytes, like Vite's reporter), each = measured value + ~5% headroom.
+ * History: 749.7 / 211.3 gzip after the lazy export encoders (ADR-009); raised to 800 / 226 in Piano v9 M5 (TD-042).
+ * Piano v9 M6 (2026-12-13): template/asset catalogs, the palette actions, the vision engine and the exporters moved to
+ * lazy chunks, and the `@supports (color-mix)` fallbacks left the CSS: entry 435.3 kB, initial JS 689.3 kB / 191.3 kB gzip,
+ * initial CSS 129.4 kB. */
 export const BUDGETS = {
-  entryKb: 750,
-  initialJsKb: 800,
-  initialJsGzipKb: 226,
-  cssKb: 165,
+  entryKb: 460,
+  initialJsKb: 725,
+  initialJsGzipKb: 201,
+  cssKb: 136,
   dracoWasmMax: 1,
   dracoWrapperMax: 1,
 };

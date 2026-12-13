@@ -305,6 +305,6 @@ describe('command palette preload (lazy chunk)', () => {
     const first = preloadCommandPalette();
     expect(preloadCommandPalette()).toBe(first);
     const mod = await first;
-    expect(typeof mod.CommandPaletteModal).toBe('function');
+    expect(typeof mod.CommandPaletteContainer).toBe('function');
   });
 });

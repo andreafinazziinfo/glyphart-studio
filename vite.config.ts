@@ -5,6 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { colorMixSupportsPlugin } from './build/colorMixSupportsPlugin.ts';
 import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin.ts';
 import { UI_LOCALE } from './src/i18n/locale.ts';
 
@@ -157,6 +158,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       uiLocalePlugin(),
       dracoSingleDecoderPlugin(),
+      ...(isSingleFile ? [] : [colorMixSupportsPlugin()]),
       ...cspPlugin(isSingleFile),
       cspReportProbePlugin(),
       ...(isSingleFile ? [] : [swPlugin()]),
