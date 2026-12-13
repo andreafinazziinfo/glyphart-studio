@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Eye, Maximize2, Move, RotateCw } from 'lucide-react';
 import { useI18n } from '../i18n/i18n';
 import { useAppStores } from '../state/appStores';
@@ -46,6 +47,9 @@ export function GizmoModeToolbar() {
   );
 }
 
+/** Cost estimator + badge in their own chunk: they are only needed once the HUD is shown (initial JS budget). */
+const PerfBadge = lazy(() => import('../perf/PerfBadge').then((m) => ({ default: m.PerfBadge })));
+
 const selectTelemetry = (s: TelemetryState) => s.telemetry;
 
 /**
@@ -69,6 +73,9 @@ export function TelemetryHud({ telemetry, config }: { telemetry: GpuTelemetry; c
         {telemetry.width}×{telemetry.height}
       </span>
       <span className="text-purple-300">~{telemetry.vramMb.toFixed(1)} MB VRAM</span>
+      <Suspense fallback={null}>
+        <PerfBadge telemetry={telemetry} config={config} />
+      </Suspense>
       <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-200 uppercase">
         {config.renderStyle}
       </span>
