@@ -1,0 +1,145 @@
+name: SLO report
+
+# Weekly measurement of the SLOs in docs/SLO.md (Piano v9 M7, TD-043).
+# Non-blocking by design: it only writes the job summary. It never commits and never fails the
+# repository checks (every measurement step is allowed to fail; the summary says so).
+# Only SLO 2 and SLO 3 are measured from the data GitHub holds. SLO 1 (Pages up) is a single
+# reachability probe from a GitHub runner: it is the only measurement possible from the cloud.
+# A continuous availability percentage needs an external monitor (LOCAL_ACTIONS I).
+
+on:
+  schedule:
+    - cron: '41 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: slo-report
+  cancel-in-progress: false
+
+env:
+  PAGES_URL: https://andreafinazziinfo.github.io/glyphart-studio/
+
+jobs:
+  report:
+    name: SLO measurements
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Header
+        run: |
+          {
+            echo "# SLO report"
+            echo
+            echo "Run: $(date -u +'%Y-%m-%d %H:%M UTC') on commit \`$(git rev-parse --short HEAD)\` of \`main\`. Targets and method: [docs/SLO.md](../blob/main/docs/SLO.md)."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: SLO 2 - CI green on main (30 days)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          SINCE=$(date -u -d '30 days ago' +%F)
+          COUNTS=$(gh api -X GET "repos/${REPO}/actions/workflows/ci.yml/runs" \
+            -f branch=main -f event=push -f status=completed -f "created=>=${SINCE}" -F per_page=100 --paginate \
+            --jq '.workflow_runs[] | select(.conclusion=="success" or .conclusion=="failure") | .conclusion' \
+            | sort | uniq -c)
+          GREEN=$(printf '%s\n' "$COUNTS" | awk '$2=="success"{print $1}')
+          RED=$(printf '%s\n' "$COUNTS" | awk '$2=="failure"{print $1}')
+          GREEN=${GREEN:-0}; RED=${RED:-0}
+          TOTAL=$((GREEN + RED))
+          {
+            echo "## SLO 2: CI green on main (since ${SINCE})"
+            echo
+            if [ "$TOTAL" -eq 0 ]; then
+              echo "No completed push runs on main in the window: nothing to measure."
+            else
+              PCT=$(awk -v g="$GREEN" -v t="$TOTAL" 'BEGIN{printf "%.1f", 100*g/t}')
+              STATUS=$(awk -v g="$GREEN" -v t="$TOTAL" 'BEGIN{print (100*g/t >= 95) ? "meets target" : "BELOW TARGET"}')
+              echo "| Green | Red | Total | Ratio | Target | Status |"
+              echo "|------:|----:|------:|------:|-------:|--------|"
+              echo "| ${GREEN} | ${RED} | ${TOTAL} | ${PCT}% | >= 95% | ${STATUS} |"
+              echo
+              echo "Cancelled and skipped runs are not counted; a red run stays counted even if a rerun is green."
+            fi
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build main
+        id: build
+        continue-on-error: true
+        run: |
+          npm ci
+          npm run build
+
+      - name: SLO 3 - bundle budget (latest main build)
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          node --input-type=module -e '
+            import { analyzeBundle, BUDGETS } from "./scripts/check-bundle-budget.mjs";
+            const r = analyzeBundle("dist");
+            const kb = (b) => (b / 1000).toFixed(1);
+            const margin = (used, budget) => ((1 - used / budget) * 100).toFixed(1);
+            const rows = [
+              ["Initial JS (raw)", r.initialBytes / 1000, BUDGETS.initialJsKb],
+              ["Initial JS (gzip)", r.initialGzip / 1000, BUDGETS.initialJsGzipKb],
+              ["Initial CSS", r.cssBytes / 1000, BUDGETS.cssKb],
+            ];
+            const out = ["## SLO 3: bundle budget (build of main)", "",
+              "| Metric | Measured kB | Budget kB | Margin | Margin target >= 5% |",
+              "|--------|------------:|----------:|-------:|---------------------|"];
+            for (const [name, used, budget] of rows) {
+              const m = Number(margin(used, budget));
+              out.push(`| ${name} | ${used.toFixed(1)} | ${budget} | ${m}% | ${m >= 5 ? "ok" : "BELOW 5% MARGIN"} |`);
+            }
+            out.push("", r.failures.length === 0 ? "Budget guard: PASS." : "Budget guard: FAIL");
+            for (const f of r.failures) out.push(`- ${f}`);
+            out.push("");
+            console.log(out.join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: SLO 3 - bundle not measured
+        if: steps.build.outcome != 'success'
+        run: |
+          {
+            echo "## SLO 3: bundle budget"
+            echo
+            echo "The build of main failed in this run: bundle not measured. Check the CI workflow."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: SLO 1 - Pages reachability (single probe from a GitHub runner)
+        continue-on-error: true
+        run: |
+          CODE=$(curl -sS -o page.html -w '%{http_code}' --max-time 30 --retry 2 --retry-delay 5 "$PAGES_URL" || echo "000")
+          ASSETS=$(grep -c './assets/' page.html 2>/dev/null || true)
+          if [ "$CODE" = "200" ] && [ "${ASSETS:-0}" -ge 1 ]; then RESULT="up"; else RESULT="PROBLEM"; fi
+          {
+            echo "## SLO 1: Pages reachability (single probe)"
+            echo
+            echo "| URL | HTTP | index.html references ./assets/ | Result |"
+            echo "|-----|-----:|--------------------------------:|--------|"
+            echo "| ${PAGES_URL} | ${CODE} | ${ASSETS:-0} | ${RESULT} |"
+            echo
+            echo "This is the only availability measurement possible from the cloud: one probe per week says the site is up now, not that it was up 99.5% of the time. The continuous percentage needs an external monitor (LOCAL_ACTIONS section I); until it is active SLO 1 stays declared but not measured."
+            echo
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$RESULT" = "up" ] || echo "::warning::Pages probe failed (HTTP ${CODE})"
