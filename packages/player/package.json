@@ -14,7 +14,9 @@
   "bugs": {
     "url": "https://github.com/andreafinazziinfo/glyphart-studio/issues"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/glyph-player.global.js"
+  ],
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
@@ -24,10 +26,20 @@
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs",
       "default": "./dist/index.mjs"
-    }
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "import": "./dist/react.mjs",
+      "require": "./dist/react.cjs",
+      "default": "./dist/react.mjs"
+    },
+    "./package.json": "./package.json",
+    "./global": "./dist/glyph-player.global.js"
   },
   "files": [
     "dist",
+    "bin",
+    "framer/GlyphPlayer.tsx",
     "README.md",
     "LICENSE"
   ],
@@ -45,7 +57,10 @@
     "web-component",
     "glyphart",
     "creative-coding",
-    "animation"
+    "animation",
+    "react",
+    "framer",
+    "webflow"
   ],
   "engines": {
     "node": ">=18.0.0"
@@ -53,5 +68,18 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
-  }
+  },
+  "bin": {
+    "glyphart-player": "./bin/glyphart-player.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "unpkg": "./dist/glyph-player.global.js",
+  "jsdelivr": "./dist/glyph-player.global.js"
 }

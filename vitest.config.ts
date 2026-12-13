@@ -5,14 +5,16 @@ import react from '@vitejs/plugin-react';
 // Default environment stays `node` (fast); component tests opt in with `// @vitest-environment jsdom`.
 export default defineConfig({
   plugins: [react()],
+  // `framer` only exists inside Framer: tests of framer/GlyphPlayer.tsx resolve it to a stub.
+  resolve: { alias: { framer: new URL('./packages/player/test/framer-stub.ts', import.meta.url).pathname } },
   test: {
     testTimeout: 20_000,
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'packages/player/test/**/*.test.{ts,tsx}'],
     setupFiles: ['src/__tests__/setup/global.ts'],
     css: false,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}', 'packages/player/index.ts'],
+      include: ['src/**/*.{ts,tsx}', 'packages/player/index.ts', 'packages/player/react.tsx'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',
