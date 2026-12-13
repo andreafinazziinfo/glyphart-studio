@@ -23,6 +23,13 @@ import {
   type GlyphArtRpcResponse,
 } from '../utils/aiAutomationApi';
 import { parseGlyphProject } from '../utils/projectCodec';
+import {
+  AUTOMATION_EXPORT_LIMITS,
+  createAutomationExportJobs,
+  parseAutomationExportOptions,
+  type RenderExportFn,
+  type ResolvedExportRequest,
+} from '../utils/automationExport';
 
 interface MinimalReadable {
   on(event: 'data', listener: (chunk: Uint8Array | string) => void): void;
@@ -248,7 +255,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
 
     // 1. listCapabilities()
     const caps = api!.listCapabilities();
-    expect(caps.version).toBe('5.6.0');
+    expect(caps.version).toBe('5.7.0');
     expect(caps.scenes).toHaveLength(9);
     expect(caps.renderStyles).toHaveLength(5);
     expect(caps.blendModes).toHaveLength(5);
@@ -449,8 +456,201 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
   });
 });
 
-describe('@glyphart/mcp-bridge (12 Tools + Resources) Stdio Integration', () => {
-  it('exposes all 12 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
+describe('API 5.7.0 exports (Piano v9 N4): exportMp4 / exportWebmAlpha / exportPngSequence', () => {
+  const originalWindow = (globalThis as { window?: unknown }).window;
+  let mockWin: MockWindow;
+
+  beforeEach(() => {
+    mockWin = createMockWindow();
+    (globalThis as { window?: unknown }).window = mockWin;
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    if (originalWindow === undefined) delete (globalThis as { window?: unknown }).window;
+    else (globalThis as { window?: unknown }).window = originalWindow;
+  });
+
+  const bytesOf = (n: number) => Uint8Array.from({ length: n }, (_, i) => (i * 7 + 3) % 256);
+
+  /** A renderer standing in for the Export Center pipeline; resolves when `release()` is called. */
+  function controllableRender(size = 10) {
+    const requests: ResolvedExportRequest[] = [];
+    let release: (() => void) | null = null;
+    let lastSignal: AbortSignal | null = null;
+    const render: RenderExportFn = (request, onProgress, signal) => {
+      requests.push(request);
+      lastSignal = signal;
+      onProgress(40);
+      return new Promise((resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          const err = new Error('Export cancelled');
+          err.name = 'AbortError';
+          reject(err);
+        });
+        release = () =>
+          resolve({ blob: new Blob([bytesOf(size)], { type: 'video/webm' }), fileName: `glyphart_x.${request.format}` });
+      });
+    };
+    return { render, requests, finish: () => release?.(), signal: () => lastSignal };
+  }
+
+  it('lists the new methods in the allowlist and capabilities', () => {
+    for (const m of ['exportMp4', 'exportWebmAlpha', 'exportPngSequence', 'getExportStatus', 'readExportChunk', 'cancelExport', 'releaseExport']) {
+      expect(ALLOWED_RPC_METHODS).toContain(m);
+    }
+    const api = createGlyphArtApi(createStudioHarness().hooks);
+    expect(api.listCapabilities().methods).toContain('exportWebmAlpha');
+  });
+
+  it('validates options against the limits (duration, integer fps, frame cap, MP4 without alpha)', () => {
+    expect(parseAutomationExportOptions('webm-alpha', undefined)).toEqual({
+      format: 'webm-alpha',
+      durationSec: 2,
+      fps: 24,
+      frames: 48,
+      transparent: true,
+    });
+    expect(parseAutomationExportOptions('png-sequence', { transparent: true, durationSec: 1, fps: 30 }).transparent).toBe(true);
+    expect(parseAutomationExportOptions('png-sequence', { transparent: 'yes' }).transparent).toBe(false);
+    expect(parseAutomationExportOptions('mp4', { durationSec: 20, fps: 30 }).frames).toBe(600);
+    expect(() => parseAutomationExportOptions('mp4', { durationSec: 20, fps: 31 })).toThrow(/EXPORT_INVALID_OPTIONS.*limit is 600/);
+    expect(() => parseAutomationExportOptions('mp4', { durationSec: 0.4 })).toThrow(/durationSec/);
+    expect(() => parseAutomationExportOptions('mp4', { fps: 24.5 })).toThrow(/fps/);
+    expect(() => parseAutomationExportOptions('mp4', { transparent: true })).toThrow(/no alpha/);
+    expect(() => parseAutomationExportOptions('mp4', 'x')).toThrow(/must be an object/);
+  });
+
+  it('runs through the hooks pipeline, returns metadata and reads the bytes back in base64 chunks', async () => {
+    const { hooks } = createStudioHarness();
+    const size = AUTOMATION_EXPORT_LIMITS.chunkBytes + 1234; // two chunks
+    const r = controllableRender(size);
+    hooks.renderExport = r.render;
+    const api = createGlyphArtApi(hooks);
+    const pending = api.exportWebmAlpha({ durationSec: 1, fps: 12 });
+    expect(api.getExportStatus()).toMatchObject({ busy: true, running: { format: 'webm-alpha', progress: 40 }, ready: null });
+    r.finish();
+    const meta = await pending;
+    expect(r.requests).toEqual([{ format: 'webm-alpha', durationSec: 1, fps: 12, frames: 12, transparent: true }]);
+    expect(meta).toMatchObject({
+      format: 'webm-alpha',
+      mimeType: 'video/webm',
+      bytes: size,
+      chunkCount: 2,
+      chunkBytes: AUTOMATION_EXPORT_LIMITS.chunkBytes,
+      frames: 12,
+      transparent: true,
+    });
+    expect(api.getExportStatus()).toMatchObject({ busy: false, running: null, ready: { exportId: meta.exportId } });
+    const c0 = await api.readExportChunk(meta.exportId, 0);
+    const c1 = await api.readExportChunk(meta.exportId, 1);
+    expect([c0.bytes, c1.bytes]).toEqual([AUTOMATION_EXPORT_LIMITS.chunkBytes, 1234]);
+    const joined = new Uint8Array([...atob(c0.base64 + '').split('').map((ch) => ch.charCodeAt(0)), ...atob(c1.base64).split('').map((ch) => ch.charCodeAt(0))]);
+    expect(joined).toEqual(bytesOf(size));
+    expect(() => api.readExportChunk(meta.exportId, 2)).toThrow(/EXPORT_INVALID_OPTIONS/);
+    expect(api.releaseExport('other')).toBe(false);
+    expect(api.releaseExport(meta.exportId)).toBe(true);
+    expect(() => api.readExportChunk(meta.exportId, 0)).toThrow(/EXPORT_NOT_FOUND/);
+  });
+
+  it('one export at a time: a second call is EXPORT_BUSY until the first settles; cancelExport aborts it', async () => {
+    const { hooks } = createStudioHarness();
+    const r = controllableRender();
+    hooks.renderExport = r.render;
+    const api = createGlyphArtApi(hooks);
+    const first = api.exportPngSequence({ durationSec: 1, fps: 4 });
+    expect(() => api.exportMp4()).toThrow(/EXPORT_BUSY/);
+    expect(api.cancelExport()).toBe(true);
+    expect(r.signal()?.aborted).toBe(true);
+    await expect(first).rejects.toThrow(/EXPORT_CANCELLED/);
+    expect(api.cancelExport()).toBe(false);
+    expect(api.getExportStatus().busy).toBe(false);
+    const second = api.exportMp4({ durationSec: 1, fps: 4 });
+    r.finish();
+    await expect(second).resolves.toMatchObject({ format: 'mp4' });
+  });
+
+  it('times out a render that ignores its signal, refuses results over the size cap, and expires results', async () => {
+    vi.useFakeTimers();
+    const hang: RenderExportFn = () => new Promise(() => {});
+    const jobs = createAutomationExportJobs(hang, { limits: { timeoutMs: 1000 } });
+    const p = jobs.start('webm-alpha', {});
+    const settled = expect(p).rejects.toThrow(/EXPORT_TIMEOUT/);
+    await vi.advanceTimersByTimeAsync(1001);
+    await settled;
+    expect(jobs.status().busy).toBe(false);
+
+    const big: RenderExportFn = async () => ({ blob: new Blob([bytesOf(20)]), fileName: 'f.zip' });
+    const capped = createAutomationExportJobs(big, { limits: { maxBytes: 10 } });
+    await expect(capped.start('png-sequence', {})).rejects.toThrow(/EXPORT_TOO_LARGE/);
+    expect(capped.status().ready).toBeNull();
+
+    const revoked: string[] = [];
+    const small: RenderExportFn = async () => ({ blob: new Blob([bytesOf(5)]), fileName: 'f.zip' });
+    const ttl = createAutomationExportJobs(small, {
+      limits: { resultTtlMs: 5000 },
+      createObjectURL: () => 'blob:test/1',
+      revokeObjectURL: (u) => void revoked.push(u),
+    });
+    const meta = await ttl.start('png-sequence', {});
+    expect(meta.blobUrl).toBe('blob:test/1');
+    await vi.advanceTimersByTimeAsync(5001);
+    expect(ttl.status().ready).toBeNull();
+    expect(revoked).toEqual(['blob:test/1']);
+  });
+
+  it('an export without a mounted engine fails with EXPORT_UNAVAILABLE', async () => {
+    const jobs = createAutomationExportJobs(async () => null);
+    await expect(jobs.start('mp4', {})).rejects.toThrow(/EXPORT_UNAVAILABLE/);
+  });
+
+  it('postMessage: replies after the render settles; validation and busy errors reply immediately', async () => {
+    const { hooks } = createStudioHarness();
+    const r = controllableRender(3);
+    hooks.renderExport = r.render;
+    const uninstall = installGlyphArtAiApi(hooks);
+    const replies: GlyphArtRpcResponse[] = [];
+    const src = { postMessage: (msg: unknown) => void replies.push(msg as GlyphArtRpcResponse) };
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'e1', method: 'exportWebmAlpha', args: [{ durationSec: 1 }] }, src);
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'e2', method: 'exportMp4', args: [] }, src);
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'e3', method: 'exportMp4', args: [{ fps: 999 }] }, src);
+    expect(replies.map((x) => [x.id, x.ok, /EXPORT_\w+/.exec(x.error ?? '')?.[0]])).toEqual([
+      ['e2', false, 'EXPORT_BUSY'],
+      ['e3', false, 'EXPORT_INVALID_OPTIONS'],
+    ]);
+    r.finish();
+    await vi.waitFor(() => expect(replies).toHaveLength(3));
+    expect(replies[2]).toMatchObject({ id: 'e1', ok: true, result: { format: 'webm-alpha', bytes: 3, chunkCount: 1 } });
+    uninstall();
+  });
+
+  it('uninstall cancels a running export (the bridge never leaves a bake behind)', async () => {
+    const { hooks } = createStudioHarness();
+    const r = controllableRender();
+    hooks.renderExport = r.render;
+    const uninstall = installGlyphArtAiApi(hooks);
+    const p = mockWin.__GLYPHART__!.exportMp4();
+    uninstall();
+    await expect(p).rejects.toThrow(/EXPORT_CANCELLED/);
+  });
+
+  it('TD-051: calls buffered before install (pendingMessages) are answered once the bridge is installed', () => {
+    const { hooks } = createStudioHarness();
+    const replies: GlyphArtRpcResponse[] = [];
+    const src = { postMessage: (msg: unknown) => void replies.push(msg as GlyphArtRpcResponse) };
+    const early = [
+      { data: { type: 'glyphart:call', id: 'b1', method: 'getExportStatus', args: [] }, source: src, origin: 'https://studio.test' },
+      { data: { type: 'glyphart:call', id: 'b2', method: 'getState', args: [] }, source: src, origin: 'https://evil.test' },
+    ] as unknown as MessageEvent[];
+    const uninstall = installGlyphArtAiApi(hooks, { pendingMessages: early });
+    // The foreign origin is still filtered by the real handler.
+    expect(replies.map((x) => x.id)).toEqual(['b1']);
+    expect(replies[0]).toMatchObject({ ok: true, result: { busy: false, limits: { maxFrames: 600 } } });
+    uninstall();
+  });
+});
+
+describe('@glyphart/mcp-bridge (13 Tools + Resources) Stdio Integration', () => {
+  it('exposes all 13 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
     const cpSpecifier = 'node:child_process';
     const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
     const serverPath = decodeURIComponent(
@@ -545,10 +745,10 @@ describe('@glyphart/mcp-bridge (12 Tools + Resources) Stdio Integration', () => 
         (initRes.result?.capabilities as { resources?: unknown } | undefined)?.resources
       ).toBeDefined();
 
-      // 2. tools/list -> all 12 tools (v6.0 includes live_studio_status & live_studio_call)
+      // 2. tools/list -> all 13 tools (v6.0 live_studio_status & live_studio_call, API 5.7.0 live_studio_export)
       const toolsRes = await rpcCall('tools/list');
       const tools = (toolsRes.result?.tools as { name: string }[] | undefined) ?? [];
-      expect(tools).toHaveLength(12);
+      expect(tools).toHaveLength(13);
       const toolNames = tools.map((t) => t.name);
       expect(toolNames).toEqual(
         expect.arrayContaining([
@@ -564,6 +764,7 @@ describe('@glyphart/mcp-bridge (12 Tools + Resources) Stdio Integration', () => 
           'get_ai_automation_guide',
           'live_studio_status',
           'live_studio_call',
+          'live_studio_export',
         ])
       );
 
@@ -746,10 +947,10 @@ describe('@glyphart/mcp-bridge (12 Tools + Resources) Stdio Integration', () => 
       }>('get_ai_automation_guide', { topic: 'all' });
       expect(guide.version).toBe('6.0.0');
       expect(guide.browserApi.globalObject).toBe('window.__GLYPHART__');
-      expect(guide.browserApi.methods.length).toBe(18);
+      expect(guide.browserApi.methods.length).toBe(25);
       expect(guide.postMessageRpc.requestFormat.type).toBe('glyphart:call');
       expect(guide.glyphSchema.format).toBe('glyphart-project');
-      expect(guide.mcpTools).toHaveLength(12);
+      expect(guide.mcpTools).toHaveLength(13);
       expect(guide.recipes.length).toBeGreaterThanOrEqual(3);
 
       expect(stderrText).toBe('');

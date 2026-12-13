@@ -304,6 +304,7 @@ export const it = {
   "exporter.mp4Failed": "Errore durante la codifica MP4 offline con WebCodecs H.264/AVC{detail}. Usa il registratore WebM live oppure l’esportazione GIF animata.",
   "exporter.gifContext": "Impossibile creare il contesto 2D per la generazione della GIF animata.",
   "exporter.webmStaging": "Impossibile inizializzare il canvas 2D di appoggio per l’esportazione WebM.",
+  "exporter.busy": "Un altro export è in corso (Export Center o API di automazione): attendi che finisca e riprova.",
   "exporter.webmFailed": "Errore durante la codifica WebM con alpha{detail}. Usa PNG Seq .ZIP oppure GIF con trasparenza.",
 
   // gallery

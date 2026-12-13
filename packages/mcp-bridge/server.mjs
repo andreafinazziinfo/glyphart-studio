@@ -7,7 +7,7 @@
  *   - initialize / notifications/initialized / ping
  *   - resources/list & resources/read (glyphart:// and legacy glyphforge:// URIs)
  *   - tools/list
- *   - tools/call (12 tools):
+ *   - tools/call (13 tools):
  *       1. list_scenes
  *       2. create_preset_url
  *       3. validate_glsl_shader
@@ -20,9 +20,14 @@
  *      10. get_ai_automation_guide
  *      11. live_studio_status
  *      12. live_studio_call
+ *      13. live_studio_export (API 5.7.0: MP4 / WebM alpha / PNG sequence written to a local file)
  */
 
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
 import { readRelayTokenSync } from './live-relay.mjs';
 import { DEFAULT_SHARE_URL } from './constants.mjs';
 
@@ -56,7 +61,28 @@ const ALLOWED_LIVE_METHODS = [
   'captureSvg',
   'captureTxt',
   'captureAnsi',
+  'exportMp4',
+  'exportWebmAlpha',
+  'exportPngSequence',
+  'getExportStatus',
+  'readExportChunk',
+  'cancelExport',
+  'releaseExport',
 ];
+
+/** Export methods get the relay's long timeout (API 5.7.0); every other call keeps the 30 s cap. */
+const LIVE_EXPORT_METHOD_SET = new Set(['exportMp4', 'exportWebmAlpha', 'exportPngSequence']);
+const MAX_CALL_TIMEOUT_MS = 30000;
+const MAX_EXPORT_CALL_TIMEOUT_MS = 180000;
+/** Same cap as the Studio (`AUTOMATION_EXPORT_LIMITS.maxBytes`): the tab is not trusted to respect it. */
+const MAX_EXPORT_FILE_BYTES = 32 * 1024 * 1024;
+const MAX_EXPORT_CHUNKS = 64;
+const EXPORT_FORMATS = Object.freeze({
+  mp4: { method: 'exportMp4', ext: '.mp4' },
+  'webm-alpha': { method: 'exportWebmAlpha', ext: '.webm' },
+  'png-sequence': { method: 'exportPngSequence', ext: '.zip' },
+});
+const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 
 const ALLOWED_LIVE_METHOD_SET = new Set(ALLOWED_LIVE_METHODS);
 
@@ -642,14 +668,14 @@ const TOOLS = [
   {
     name: 'live_studio_call',
     description:
-      'Forwards an allowlisted window.__GLYPHART__ method call (all 18 methods, also aliased on window.__GLYPHFORGE__) through the local Live WebSocket Relay (POST /rpc) to an open GlyphArt Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, or confirmation).',
+      `Forwards an allowlisted window.__GLYPHART__ method call (all ${ALLOWED_LIVE_METHODS.length} methods, also aliased on window.__GLYPHFORGE__) through the local Live WebSocket Relay (POST /rpc) to an open GlyphArt Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, export metadata, base64 export chunk, or confirmation). For video files prefer live_studio_export, which writes the file to disk.`,
     inputSchema: {
       type: 'object',
       properties: {
         method: {
           type: 'string',
           enum: ALLOWED_LIVE_METHODS,
-          description: 'One of the 18 allowlisted window.__GLYPHART__ methods.',
+          description: `One of the ${ALLOWED_LIVE_METHODS.length} allowlisted window.__GLYPHART__ methods.`,
         },
         args: {
           type: 'array',
@@ -664,11 +690,43 @@ const TOOLS = [
         timeoutMs: {
           type: 'integer',
           minimum: 500,
-          maximum: 30000,
-          description: 'Optional RPC timeout in milliseconds (default: 10000).',
+          maximum: MAX_EXPORT_CALL_TIMEOUT_MS,
+          description: 'Optional RPC timeout in milliseconds (default 10000, max 30000; export methods: default and max 180000).',
+        },
+        requestId: {
+          type: 'string',
+          pattern: REQUEST_ID_PATTERN.source,
+          description:
+            'Optional idempotency key (8-128 chars of [A-Za-z0-9._:-]): a mutating call (exports included) with the same id is dispatched at most once in 10 minutes; a timed-out non-idempotent call comes back as outcomeUnknown instead of being re-sent.',
         },
       },
       required: ['method'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'live_studio_export',
+    description:
+      'Renders the live scene of the connected GlyphArt Studio tab with the Export Center pipeline (timeline and audio baked) and writes the file to a local folder (env GLYPHART_EXPORT_DIR, default <tmp>/glyphart-exports). Formats: mp4 (H.264, opaque; needs a browser with an H.264 encoder), webm-alpha (VP9/VP8 with alpha), png-sequence (ZIP of PNG frames, optional transparent background). Limits: 0.5-20 s, 1-60 fps, at most 600 frames, 32 MB, about 170 s of rendering; one export at a time. Returns the file path and metadata, never the bytes.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        format: { type: 'string', enum: Object.keys(EXPORT_FORMATS), description: 'Output format.' },
+        durationSec: { type: 'number', minimum: 0.5, maximum: 20, description: 'Clip length in seconds (default 2).' },
+        fps: { type: 'integer', minimum: 1, maximum: 60, description: 'Frames per second (default 24).' },
+        transparent: {
+          type: 'boolean',
+          description: 'png-sequence only: background as alpha 0. webm-alpha is always transparent, mp4 never.',
+        },
+        port: { type: 'integer', minimum: 1, maximum: 65535, description: 'Local relay port on 127.0.0.1 (default: 4179).' },
+        timeoutMs: {
+          type: 'integer',
+          minimum: 5000,
+          maximum: MAX_EXPORT_CALL_TIMEOUT_MS,
+          description: 'Render timeout in milliseconds (default and max 180000).',
+        },
+      },
+      required: ['format'],
       additionalProperties: false,
     },
   },
@@ -1755,7 +1813,8 @@ function handleGetAiAutomationGuide(args = {}) {
 
   const browserApi = {
     globalObject: 'window.__GLYPHART__',
-    version: '5.6.0',
+    readyPromise: 'window.__GLYPHART_READY__ (resolves with the API; also a "glyphart:ready" DOM event)',
+    version: '5.7.0',
     methods: [
       { name: 'listCapabilities()', returns: 'Scenes (9), renderStyles (5), blendModes (5), sculptures (16), svgIcons (16), onlineModels (12), templates (60), methods' },
       { name: 'getState()', returns: '{ workspace, config, sceneObjects, keyframes, timelineDuration, gpuTelemetry }' },
@@ -1775,6 +1834,13 @@ function handleGetAiAutomationGuide(args = {}) {
       { name: 'captureSvg(options?)', returns: 'string | null — crisp vector SVG export of current ASCII frame; { transparent: true } omits the page background (API 5.6.0)' },
       { name: 'captureTxt()', returns: 'string | null — plain ASCII text frame' },
       { name: 'captureAnsi(cols?, rows?, includeBg?)', returns: 'string | null — 24-bit TrueColor ANSI terminal string' },
+      { name: 'exportMp4(options?)', returns: 'Promise<ExportResult> — offline H.264 MP4 { durationSec 0.5-20, fps 1-60, <= 600 frames } (API 5.7.0)' },
+      { name: 'exportWebmAlpha(options?)', returns: 'Promise<ExportResult> — WebM VP9/VP8 with alpha (API 5.7.0)' },
+      { name: 'exportPngSequence(options?)', returns: 'Promise<ExportResult> — ZIP of PNG frames; { transparent: true } for alpha (API 5.7.0)' },
+      { name: 'getExportStatus()', returns: '{ busy, running: { exportId, format, progress } | null, ready: ExportResult | null, limits }' },
+      { name: 'readExportChunk(exportId, index)', returns: 'Promise<{ exportId, index, chunkCount, bytes, base64 }> — 4 MiB raw per chunk' },
+      { name: 'cancelExport()', returns: 'boolean — aborts the running export' },
+      { name: 'releaseExport(exportId?)', returns: 'boolean — frees the finished export and its blob URL' },
     ],
   };
 
@@ -1791,7 +1857,9 @@ function handleGetAiAutomationGuide(args = {}) {
       ok: true,
       result: true,
     },
-    security: 'Strict explicit allowlist of the 18 public methods; no eval or dynamic prototype lookup.',
+    security: `Strict explicit allowlist of the ${ALLOWED_LIVE_METHODS.length} public methods; no eval or dynamic prototype lookup.`,
+    readySignal:
+      'The bridge installs a few ms after load (TD-051): wait for the { type: "glyphart:ready", version, methods } message (sent to the parent/opener for allowed origins only). Calls sent earlier are buffered (up to 32) and answered once ready.',
   };
 
   const glyphSchema = {
@@ -1854,7 +1922,7 @@ function handleGetAiAutomationGuide(args = {}) {
     wsUrl: `ws://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}`,
     httpStatusUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/status`,
     httpRpcUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/rpc`,
-    mcpTools: ['live_studio_status', 'live_studio_call'],
+    mcpTools: ['live_studio_status', 'live_studio_call', 'live_studio_export'],
     allowedMethods: ALLOWED_LIVE_METHODS,
     cliBatchRenderer: 'packages/mcp-bridge/cli-render.mjs',
   };
@@ -2011,14 +2079,21 @@ async function handleLiveStudioCall(args = {}) {
   const method = args.method;
   const callArgs = args.args === undefined ? [] : args.args;
   const port = normalizeRelayPort(args.port);
-  const timeoutMs = clamp(args.timeoutMs, 500, 30000, 10000);
+  const isExport = LIVE_EXPORT_METHOD_SET.has(method);
+  const timeoutMs = clamp(
+    args.timeoutMs,
+    500,
+    isExport ? MAX_EXPORT_CALL_TIMEOUT_MS : MAX_CALL_TIMEOUT_MS,
+    isExport ? MAX_EXPORT_CALL_TIMEOUT_MS : 10000
+  );
+  const requestId = args.requestId;
 
   if (typeof method !== 'string' || !ALLOWED_LIVE_METHOD_SET.has(method)) {
     return {
       ok: false,
       method: String(method ?? ''),
       port,
-      error: `Method "${String(method ?? '')}" is not in the 18 allowlisted __GLYPHART__ methods.`,
+      error: `Method "${String(method ?? '')}" is not in the ${ALLOWED_LIVE_METHODS.length} allowlisted __GLYPHART__ methods.`,
       allowedMethods: ALLOWED_LIVE_METHODS,
     };
   }
@@ -2032,12 +2107,16 @@ async function handleLiveStudioCall(args = {}) {
     };
   }
 
+  if (requestId !== undefined && (typeof requestId !== 'string' || !REQUEST_ID_PATTERN.test(requestId))) {
+    return { ok: false, method, port, error: 'Parameter "requestId" must be 8-128 chars of [A-Za-z0-9._:-].' };
+  }
+
   try {
     const res = await relayHttpRequest({
       method: 'POST',
       port,
       path: '/rpc',
-      body: { method, args: callArgs, timeoutMs },
+      body: { method, args: callArgs, timeoutMs, ...(requestId !== undefined ? { requestId } : {}) },
       timeoutMs: timeoutMs + 2000,
     });
 
@@ -2065,6 +2144,120 @@ async function handleLiveStudioCall(args = {}) {
       error: `Could not reach GlyphArt Live Relay at http://127.0.0.1:${port}/rpc (${err instanceof Error ? err.message : String(err)}).`,
       instructions: buildRelayInstructions(port),
     };
+  }
+}
+
+/** Folder of live_studio_export files: env GLYPHART_EXPORT_DIR, else <os tmp>/glyphart-exports. */
+function exportOutputDir() {
+  const fromEnv = (process.env.GLYPHART_EXPORT_DIR || '').trim();
+  return fromEnv ? path.resolve(fromEnv) : path.join(os.tmpdir(), 'glyphart-exports');
+}
+
+/** File name chosen by the server: the tab's suggestion reduced to [A-Za-z0-9._-], never a path. */
+function safeExportFileName(suggested, ext) {
+  const base = path
+    .basename(typeof suggested === 'string' ? suggested : '')
+    .replace(/[^A-Za-z0-9._-]/g, '_')
+    .replace(/^\.+/, '')
+    .slice(0, 96);
+  const stem = base.toLowerCase().endsWith(ext) ? base.slice(0, -ext.length) : base;
+  return `${Date.now()}_${stem || 'glyphart_export'}${ext}`;
+}
+
+async function relayRpcJson(port, body, timeoutMs) {
+  const res = await relayHttpRequest({ method: 'POST', port, path: '/rpc', body, timeoutMs: timeoutMs + 5000 });
+  if (res.json && typeof res.json === 'object') return res.json;
+  return { ok: false, error: `Relay returned HTTP ${res.statusCode}: ${res.raw || 'Empty response'}` };
+}
+
+async function handleLiveStudioExport(args = {}) {
+  const port = normalizeRelayPort(args.port);
+  const format = args.format;
+  const spec = typeof format === 'string' && Object.hasOwn(EXPORT_FORMATS, format) ? EXPORT_FORMATS[format] : null;
+  if (!spec) {
+    return { ok: false, port, error: `Parameter "format" must be one of: ${Object.keys(EXPORT_FORMATS).join(', ')}.` };
+  }
+  // Only known keys are forwarded; the Studio validates ranges and answers [EXPORT_INVALID_OPTIONS].
+  const options = {};
+  if (args.durationSec !== undefined) options.durationSec = args.durationSec;
+  if (args.fps !== undefined) options.fps = args.fps;
+  if (args.transparent !== undefined) options.transparent = args.transparent;
+  const timeoutMs = clamp(args.timeoutMs, 5000, MAX_EXPORT_CALL_TIMEOUT_MS, MAX_EXPORT_CALL_TIMEOUT_MS);
+  // At-most-once on the relay: a lost HTTP answer never starts a second render.
+  const requestId = `mcp-export-${crypto.randomUUID()}`;
+
+  let started;
+  try {
+    started = await relayRpcJson(port, { method: spec.method, args: [options], timeoutMs, requestId }, timeoutMs);
+  } catch (err) {
+    return {
+      ok: false,
+      running: false,
+      port,
+      format,
+      error: `Could not reach GlyphArt Live Relay at http://127.0.0.1:${port}/rpc (${err instanceof Error ? err.message : String(err)}).`,
+      instructions: buildRelayInstructions(port),
+    };
+  }
+  if (!started.ok) return { ...started, port, format, requestId };
+
+  const meta = started.result && typeof started.result === 'object' ? started.result : {};
+  const { exportId, bytes, chunkCount } = meta;
+  if (
+    typeof exportId !== 'string' ||
+    !Number.isInteger(bytes) ||
+    bytes < 0 ||
+    bytes > MAX_EXPORT_FILE_BYTES ||
+    !Number.isInteger(chunkCount) ||
+    chunkCount < 1 ||
+    chunkCount > MAX_EXPORT_CHUNKS
+  ) {
+    return { ok: false, port, format, error: 'The Studio returned invalid or oversized export metadata.', exportId };
+  }
+
+  try {
+    const parts = [];
+    let total = 0;
+    for (let index = 0; index < chunkCount; index++) {
+      const chunk = await relayRpcJson(port, { method: 'readExportChunk', args: [exportId, index], timeoutMs: 30000 }, 30000);
+      const b64 = chunk.ok && chunk.result && typeof chunk.result.base64 === 'string' ? chunk.result.base64 : null;
+      if (b64 === null) {
+        return { ok: false, port, format, exportId, error: `readExportChunk(${index}) failed: ${chunk.error ?? 'no data'}` };
+      }
+      const buf = Buffer.from(b64, 'base64');
+      total += buf.length;
+      if (total > bytes) {
+        return { ok: false, port, format, exportId, error: 'The Studio sent more bytes than announced.' };
+      }
+      parts.push(buf);
+    }
+    if (total !== bytes) {
+      return { ok: false, port, format, exportId, error: `Incomplete export: ${total} of ${bytes} bytes.` };
+    }
+    const data = Buffer.concat(parts, total);
+    const dir = exportOutputDir();
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const filePath = path.join(dir, safeExportFileName(meta.fileName, spec.ext));
+    fs.writeFileSync(filePath, data, { mode: 0o600, flag: 'wx' });
+    return {
+      ok: true,
+      port,
+      format,
+      path: filePath,
+      bytes,
+      sha256: crypto.createHash('sha256').update(data).digest('hex'),
+      mimeType: typeof meta.mimeType === 'string' ? meta.mimeType : null,
+      frames: meta.frames ?? null,
+      durationSec: meta.durationSec ?? null,
+      fps: meta.fps ?? null,
+      transparent: meta.transparent === true,
+      exportId,
+    };
+  } catch (err) {
+    return { ok: false, port, format, exportId, error: err instanceof Error ? err.message : String(err) };
+  } finally {
+    // Free the tab's copy (best effort; it also expires on its own after 10 minutes).
+    await relayRpcJson(port, { method: 'releaseExport', args: [exportId], timeoutMs: 5000 }, 5000).catch(() => {});
   }
 }
 
@@ -2147,6 +2340,8 @@ async function handleToolCall(name, args) {
       return { ok: true, data: await handleLiveStudioStatus(args) };
     case 'live_studio_call':
       return { ok: true, data: await handleLiveStudioCall(args) };
+    case 'live_studio_export':
+      return { ok: true, data: await handleLiveStudioExport(args) };
     default:
       return { ok: false, error: `Unknown tool: ${name}` };
   }

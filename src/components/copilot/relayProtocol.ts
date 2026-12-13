@@ -1,3 +1,4 @@
+import { waitForAutomationApi } from '../../app/automationReady';
 import type { GlyphArtPublicApi } from '../../utils/aiAutomationApi';
 import { executeAllowlistedAction, type ActionResult } from './actionExecutor';
 import { formatTimeNow, log, summarizeArgs, type LogEntry } from './shared';
@@ -71,10 +72,14 @@ async function resolveOutcome(call: RelayCall, api: GlyphArtPublicApi | undefine
   }
 }
 
+/** How long a relay call waits for the lazily installed API (TD-051) before failing as "not mounted". */
+export const RELAY_API_READY_TIMEOUT_MS = 10_000;
+
 /** Executes one relay call through the allowlist, answers on the socket and returns the log entry. */
 export async function answerRelayCall(call: RelayCall, ws: WebSocket): Promise<LogEntry> {
   const t0 = performance.now();
-  const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
+  // A call can arrive while the API chunk is still loading (auto-reconnect right after a reload).
+  const api = (await waitForAutomationApi(RELAY_API_READY_TIMEOUT_MS)) ?? undefined;
   const outcome = await resolveOutcome(call, api);
   const dt = Math.round(performance.now() - t0);
 

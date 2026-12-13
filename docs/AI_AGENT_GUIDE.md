@@ -6,7 +6,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 | Integration Path | Best For | Requirements |
 | :--- | :--- | :--- |
-| **Path 1 — Local MCP Server (12 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status` & `live_studio_call`** | Node.js `>= 20` (zero npm dependencies) |
+| **Path 1 — Local MCP Server (13 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status` & `live_studio_call`** | Node.js `>= 20` (zero npm dependencies) |
 | **Path 2 — Two-Way Live WebSocket Relay** (`npm run mcp:relay`) | Controlling the user's open browser tab live from Cursor, Claude Code, or Antigravity over `ws://127.0.0.1:4179` (connected with 1 click in the `AI Copilot` drawer) | `node packages/mcp-bridge/live-relay.mjs` |
 | **Path 3 — Direct Browser Control** (`window.__GLYPHART__` & `postMessage`) | Live WebGL rendering, compiling custom shaders in GPU, loading sculptures / extruding SVGs, setting N-Layers & Timeline, capturing PNG / SVG / TXT / ANSI (`window.__GLYPHFORGE__` alias retained) | Any browser or Playwright session |
 | **Path 4 — Headless CLI Batch Renderer** (`npm run cli:render`) | Rendering `.glyph` files in CI/scripts directly to `ansi`, `svg`, `html`, `url`, or `json` | `node packages/mcp-bridge/cli-render.mjs` |
@@ -81,7 +81,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 ---
 
-### Complete Reference of All 12 MCP Tools
+### Complete Reference of All 13 MCP tools
 
 | # | Tool Name | Key Arguments | Returns |
 | :-: | :--- | :--- | :--- |
@@ -94,9 +94,10 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | 7 | **`generate_embed_tag`** | Optional: `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `width`, `height`, `cdnUrl` — Generates a `<glyph-player>` HTML snippet + `@glyphart/player` ESM loader. | `{ tag, htmlSnippet }` |
 | 8 | **`generate_ansi_banner`** | Optional: `text`, `pattern`, `colors`, `paletteId`, `width`, `height`, `includeBg`, `ramp` — Renders a 24-bit TrueColor ANSI terminal banner + plain-text fallback. | `{ ansi, plainText, cols, rows, pattern, colors, includeBg, byteLength }` |
 | 9 | **`inspect_glyph_project`** | **Required:** `rawJson` — Parses and validates an existing `.glyph` (or legacy `StudioConfig`) JSON string with detailed structural summary. | `{ valid, format, version, name, errors, warnings, summary }` |
-| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 12 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
+| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 13 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
 | 11 | **`live_studio_status`** | Optional: `port` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
-| 12 | **`live_studio_call`** | **Required:** `method` (one of the 18 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures). | `{ ok, method, result, error }` |
+| 12 | **`live_studio_call`** | **Required:** `method` (one of the 25 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` (500-30000; export methods up to 180000), `requestId` (idempotency key: a mutating call with the same id is dispatched at most once) — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures, export metadata and base64 chunks). | `{ ok, method, result, error, semantics, outcomeUnknown? }` |
+| 13 | **`live_studio_export`** | **Required:** `format` (mp4, webm-alpha or png-sequence); Optional: `durationSec` (0.5-20, default 2), `fps` (1-60, default 24, at most 600 frames), `transparent` (PNG sequence only), `port`, `timeoutMs` (5000-180000) — API 5.7.0: renders the live scene with the Export Center pipeline, reads the file back in chunks and writes it to `GLYPHART_EXPORT_DIR` (default `<tmp>/glyphart-exports`, mode 0600). Returns the path, never the bytes. | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent }` |
 
 ---
 
@@ -110,7 +111,7 @@ To let external MCP clients (**Claude Desktop, Cursor, Windsurf, Antigravity**) 
 npm run mcp:relay
 
 # 2. In GlyphArt Studio, click "AI Copilot" -> "Live MCP", paste the Relay token and click "Connect".
-# 3. Your MCP client can now call `live_studio_status` and `live_studio_call` directly!
+# 3. Your MCP client can now call `live_studio_status`, `live_studio_call` and `live_studio_export` directly!
 #    server.mjs reads the token from env GLYPHART_RELAY_TOKEN or from the token file above.
 ```
 
@@ -126,7 +127,7 @@ If you configure the MCP server in a client where the relay token file is not re
 
 When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` installs:
 1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
-2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 18-method allowlist.
+2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 25-method allowlist.
 
 ### 3.1 Complete `window.__GLYPHART__` API Reference
 
@@ -138,8 +139,31 @@ export interface ExportFrameOptions {
   transparent?: boolean;
 }
 
+/** API 5.7.0. durationSec 0.5-20 (default 2), integer fps 1-60 (default 24), at most 600 frames. */
+export interface AutomationExportOptions {
+  durationSec?: number;
+  fps?: number;
+  transparent?: boolean; // exportPngSequence only
+}
+
+export interface AutomationExportResult {
+  exportId: string;
+  format: 'mp4' | 'webm-alpha' | 'png-sequence';
+  mimeType: string; // video/mp4 | video/webm | application/zip
+  fileName: string;
+  bytes: number; // at most 32 MiB
+  chunkBytes: number; // 4 MiB
+  chunkCount: number;
+  frames: number;
+  durationSec: number;
+  fps: number;
+  transparent: boolean;
+  blobUrl: string | null; // same-origin callers only; revoked on release / expiry
+  expiresAt: number; // the result is held 10 minutes, or until the next export / releaseExport
+}
+
 export interface GlyphArtPublicApi {
-  readonly version: '5.6.0';
+  readonly version: '5.7.0';
 
   // Discovery & State
   listCapabilities(): GlyphArtCapabilities;
@@ -177,6 +201,15 @@ export interface GlyphArtPublicApi {
   captureTxt(): MaybePromise<string | null>; // Plain-text ASCII frame
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>; // 24-bit ANSI string
 
+  // Video & sequence exports (API 5.7.0): the Export Center pipeline, one export at a time
+  exportMp4(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  exportWebmAlpha(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  exportPngSequence(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  getExportStatus(): { busy: boolean; running: { exportId: string; format: string; progress: number; startedAt: number } | null; ready: AutomationExportResult | null; limits: object };
+  readExportChunk(exportId: string, index: number): Promise<{ exportId: string; index: number; chunkCount: number; bytes: number; base64: string }>;
+  cancelExport(): boolean;
+  releaseExport(exportId?: string): boolean;
+
   // Diagnostics only (not an RPC method): last ~200 log entries, secrets redacted.
   getLogs?(): readonly LogEntry[];
 }
@@ -204,10 +237,21 @@ export interface GlyphArtPublicApi {
 | `captureSvg(options?)` | `{ transparent?: boolean }` | **Async: `await` it.** Captures the current frame as a multi-style vector `<svg>` document string. With `{ transparent: true }` (API 5.6.0) the root `<svg>` has no page background (per-cell ANSI background rectangles are kept). |
 | `captureTxt()` | — | **Async: `await` it.** Captures the current frame as plain-text ASCII art. |
 | `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | **Async: `await` it.** Captures a 24-bit TrueColor ANSI frame (`\x1b[38;2;R;G;Bm...`). |
+| `exportMp4(options?)` | `{ durationSec?, fps? }` | **Async (API 5.7.0).** Offline H.264 MP4 of the live scene with the timeline and the loaded audio baked in, exactly like the Export Center button. Needs a browser with an H.264 encoder; `{ transparent: true }` is refused (MP4 has no alpha). |
+| `exportWebmAlpha(options?)` | `{ durationSec?, fps? }` | **Async (API 5.7.0).** WebM VP9/VP8 with alpha (ADR-011), video only. |
+| `exportPngSequence(options?)` | `{ durationSec?, fps?, transparent? }` | **Async (API 5.7.0).** Stored ZIP of PNG frames (`frame_0001.png`...); `{ transparent: true }` gives alpha-0 backgrounds. |
+| `getExportStatus()` | — | `{ busy, running, ready, limits }`: progress of the running export (0-100), the finished one held in memory, and the hard limits. |
+| `readExportChunk(exportId, index)` | `string, integer` | **Async.** `{ exportId, index, chunkCount, bytes, base64 }`, 4 MiB raw per chunk: read `0 .. chunkCount-1` and concatenate. |
+| `cancelExport()` | — | Aborts the running export (`true` if one was running); the awaiting call rejects with `[EXPORT_CANCELLED]`. |
+| `releaseExport(exportId?)` | `string?` | Frees the held result and revokes its `blobUrl` (`true` if it existed). |
 
-**Transparent captures (API 5.6.0, ADR-011).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`; omitted, or any value other than the boolean `true`, returns exactly the previous opaque output. Over `postMessage` and the relay (`live_studio_call`) pass it as the first argument: `args: [{ "transparent": true }]`. `captureTxt` / `captureAnsi` have no background to remove. Transparent video and sequence exports (WebM with alpha, PNG sequence ZIP, GIF with 1-bit transparency) exist only in the Export Center UI, not in the API. Full details: [AUTOMATION_API.md](./AUTOMATION_API.md).
+**Transparent captures (API 5.6.0, ADR-011).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`; omitted, or any value other than the boolean `true`, returns exactly the previous opaque output. Over `postMessage` and the relay (`live_studio_call`) pass it as the first argument: `args: [{ "transparent": true }]`. `captureTxt` / `captureAnsi` have no background to remove. Transparent video and sequence exports are in the API since 5.7.0 (`exportWebmAlpha`, `exportPngSequence({ transparent: true })`, see below); GIF with 1-bit transparency is in the Export Center UI only. Full details: [AUTOMATION_API.md](./AUTOMATION_API.md).
 
 ---
+
+**Video and sequence exports (API 5.7.0, Piano v9 N4).** The three `export*` methods run the same code as the Export Center (timeline baked, offline audio bands, the deterministic `renderStep`), then hand the file back instead of downloading it. Limits, all enforced in the tab: `durationSec` 0.5-20 (default 2), integer `fps` 1-60 (default 24), at most **600 frames**, at most **32 MiB** (`[EXPORT_TOO_LARGE]` otherwise), about **170 s** of rendering (`[EXPORT_TIMEOUT]`), **one export at a time** (a second call, or an Export Center export, gets `[EXPORT_BUSY]`). Errors start with a code in brackets: `EXPORT_INVALID_OPTIONS`, `EXPORT_BUSY`, `EXPORT_UNAVAILABLE`, `EXPORT_TOO_LARGE`, `EXPORT_TIMEOUT`, `EXPORT_CANCELLED`, `EXPORT_NOT_FOUND`. Only one result is held (a new export, `releaseExport` or 10 minutes free it). Same-origin scripts can `fetch(result.blobUrl)`; postMessage and relay callers read `readExportChunk(exportId, i)` for `i < chunkCount` and decode the base64. Over the relay the export methods are `non-idempotent` (each call renders again): send a `requestId`, and after a timeout check `getExportStatus` instead of retrying blindly. From an MCP client, `live_studio_export` does all of this and writes the file to disk. Full details: [AUTOMATION_API.md](./AUTOMATION_API.md).
+
+**Ready signal (TD-051).** The API is installed a few ms after the page loads, when its on-demand chunk arrives. Wait for it with `await window.__GLYPHART_READY__` (a Promise resolved with the API), the `glyphart:ready` DOM event on `window`, or, from an embedding page, the `{ type: 'glyphart:ready', version, methods }` message (sent to `window.parent` / `window.opener`, only to origins allowed to call the bridge). `glyphart:call` messages sent before that are buffered (up to 32) and answered once the bridge is installed.
 
 ### 3.2 Structured `window.postMessage` RPC Protocol
 
@@ -243,7 +287,7 @@ When embedding GlyphArt inside an `<iframe>` or driving it from a parent orchest
 }
 ```
 
-Only the **18 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`) can be invoked over `postMessage`.
+Only the **25 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`) can be invoked over `postMessage`.
 
 #### Minimal Parent-Frame RPC Helper
 ```ts
@@ -270,6 +314,19 @@ function callGlyphArt(
     targetWin.postMessage({ type: 'glyphart:call', id, method, args }, studioOrigin);
   });
 }
+
+// Ready signal (TD-051): the Studio posts { type: 'glyphart:ready', version, methods } to its parent
+// once the bridge is installed. Calls sent earlier are buffered (up to 32), so this wait is optional.
+function whenGlyphArtReady(targetWin: Window, studioOrigin: string): Promise<{ version: string }> {
+  return new Promise((resolve) => {
+    const onReady = (e: MessageEvent) => {
+      if (e.origin !== studioOrigin || e.source !== targetWin || e.data?.type !== 'glyphart:ready') return;
+      window.removeEventListener('message', onReady);
+      resolve(e.data);
+    };
+    window.addEventListener('message', onReady);
+  });
+}
 ```
 
 ---
@@ -293,7 +350,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   await page.goto(HUB_URL, { waitUntil: 'networkidle' });
-  await page.waitForFunction(() => Boolean(window.__GLYPHART__));
+  await page.evaluate(() => window.__GLYPHART_READY__); // resolves once the lazily loaded API is installed
 
   // 1. Inspect available capabilities
   const caps = await page.evaluate(() => window.__GLYPHART__.listCapabilities());
@@ -381,6 +438,17 @@ try {
   if (outputs.svg) await fs.writeFile('wolf-ascii.svg', outputs.svg, 'utf8');
   if (outputs.ansi) await fs.writeFile('wolf-ascii.ans', outputs.ansi, 'utf8');
   await fs.writeFile('wolf-aurora.glyph', JSON.stringify(outputs.project, null, 2), 'utf8');
+
+  // 3b. API 5.7.0: a 2 s transparent WebM, read back in base64 chunks (4 MiB each)
+  const webm = await page.evaluate(async () => {
+    const gf = window.__GLYPHART__;
+    const meta = await gf.exportWebmAlpha({ durationSec: 2, fps: 24 });
+    const chunks = [];
+    for (let i = 0; i < meta.chunkCount; i++) chunks.push((await gf.readExportChunk(meta.exportId, i)).base64);
+    gf.releaseExport(meta.exportId);
+    return chunks;
+  });
+  await fs.writeFile('wolf-alpha.webm', Buffer.concat(webm.map((c) => Buffer.from(c, 'base64'))));
 
   // 4. Bonus: Extrude a custom SVG logo & test a custom WebGL1 GLSL shader
   const svgOk = await page.evaluate(() =>

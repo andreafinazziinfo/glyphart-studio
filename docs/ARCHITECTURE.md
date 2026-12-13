@@ -98,12 +98,12 @@ Consequences you will notice: a "loading 3D engine" badge on first 3D use, the e
 
 ## 6. Control plane
 
-One allowlist of 18 methods (`ALLOWED_RPC_METHODS`) is exposed as `window.__GLYPHART__`, as a `postMessage` RPC, and over a loopback relay for MCP clients. The Node packages have **no runtime dependencies** (ADR-004). Details and wire formats: [Automation API reference](./AUTOMATION_API.md).
+One allowlist of 25 methods (`ALLOWED_RPC_METHODS`) is exposed as `window.__GLYPHART__`, as a `postMessage` RPC, and over a loopback relay for MCP clients. The Node packages have **no runtime dependencies** (ADR-004). Details and wire formats: [Automation API reference](./AUTOMATION_API.md).
 
 ```text
 MCP client --stdio--> server.mjs --HTTP /rpc + token--> live-relay.mjs <--WebSocket (tab connects out)-- Studio tab
                                                                                                       |
-                                                              window.__GLYPHART__ (same 18 methods) --+--> engine / stores
+                                                              window.__GLYPHART__ (same 25 methods) --+--> engine / stores
 ```
 
 ## 7. Security model (summary)

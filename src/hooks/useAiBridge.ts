@@ -1,12 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { loadAutomationCatalog } from '../app/automationCatalog';
+import {
+  prepareAutomationReady,
+  resetAutomationReady,
+  signalAutomationReady,
+  takeBufferedRpcMessages,
+} from '../app/automationReady';
 import type { GlyphArtAutomationHooks } from '../utils/aiAutomationApi';
 import { logger } from '../utils/logger';
 
 /**
  * Installs `window.__GLYPHART__` and the allowlisted `postMessage` RPC bridge once on mount (after the
  * on-demand API chunk and the template/sculpture catalogs have loaded, so they stay out of the initial JS;
- * clients wait for `window.__GLYPHART__`, see docs/AI_AGENT_GUIDE.md), delegating every call through a ref-backed dispatcher that always reads fresh React state.
+ * clients await `window.__GLYPHART_READY__` or the `glyphart:ready` event, see src/app/automationReady.ts), delegating every call through a ref-backed dispatcher that always reads fresh React state.
  */
 export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
   const hooksRef = useRef<GlyphArtAutomationHooks | null>(null);
@@ -23,12 +29,13 @@ export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
       return hooksRef.current;
     };
 
+    prepareAutomationReady();
     let disposed = false;
     let uninstall: (() => void) | undefined;
     void Promise.all([import('../utils/aiAutomationApi'), loadAutomationCatalog()]).then(
-      ([{ installGlyphArtAiApi }]) => {
+      ([{ installGlyphArtAiApi, getPostMessageAllowedOrigins }]) => {
         if (disposed) return;
-        uninstall = installGlyphArtAiApi({
+        const removeApi = installGlyphArtAiApi({
           getState: () => requireHooks().getState(),
           setConfig: (patch) => requireHooks().setConfig(patch),
           setWorkspace: (mode) => requireHooks().setWorkspace(mode),
@@ -46,7 +53,18 @@ export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
           captureSvg: (options) => requireHooks().captureSvg(options),
           captureTxt: () => requireHooks().captureTxt(),
           captureAnsi: (cols, rows, includeBg) => requireHooks().captureAnsi(cols, rows, includeBg),
-        });
+          renderExport: (request, onProgress, signal) => {
+            const render = requireHooks().renderExport;
+            return render ? render(request, onProgress, signal) : Promise.resolve(null);
+          },
+        }, { pendingMessages: takeBufferedRpcMessages() });
+        uninstall = () => {
+          removeApi();
+          resetAutomationReady();
+        };
+        const api = window.__GLYPHART__;
+        // TD-051: Promise, DOM event and postMessage to the embedding page (allowed origins only).
+        if (api) signalAutomationReady(api, [window.location.origin, ...getPostMessageAllowedOrigins()]);
       }
     ).catch((err: unknown) => {
       logger.scope('api').warn('The automation API could not be loaded', err);

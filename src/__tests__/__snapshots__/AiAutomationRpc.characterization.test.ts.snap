@@ -146,6 +146,15 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "result": true,
     },
   ],
+  "cancelExport": [
+    {
+      "args": [],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+  ],
   "captureAnsi": [
     {
       "args": [],
@@ -477,6 +486,162 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       },
     },
   ],
+  "exportMp4": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "x",
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] options must be an object: { durationSec?, fps?, transparent? }.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        [
+          1,
+        ],
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] options must be an object: { durationSec?, fps?, transparent? }.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "durationSec": 999,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] durationSec must be a number between 0.5 and 20.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "fps": 0.5,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] fps must be an integer between 1 and 60.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "durationSec": 20,
+          "fps": 60,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] durationSec x fps = 1200 frames, the limit is 600.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "transparent": true,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] MP4 (H.264) has no alpha channel: use exportWebmAlpha or exportPngSequence({ transparent: true }).",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
+  "exportPngSequence": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "durationSec": 0.1,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] durationSec must be a number between 0.5 and 20.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "transparent": true,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
+  "exportWebmAlpha": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "durationSec": "2",
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] durationSec must be a number between 0.5 and 20.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "fps": 61,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] fps must be an integer between 1 and 60.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "transparent": false,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no export pipeline attached.",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
   "extrudeSvg": [
     {
       "args": [],
@@ -584,6 +749,32 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "result": true,
     },
   ],
+  "getExportStatus": [
+    {
+      "args": [],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": {
+        "busy": false,
+        "limits": {
+          "chunkBytes": 4194304,
+          "defaultDurationSec": 2,
+          "defaultFps": 24,
+          "maxBytes": 33554432,
+          "maxDurationSec": 20,
+          "maxFps": 60,
+          "maxFrames": 600,
+          "minDurationSec": 0.5,
+          "minFps": 1,
+          "resultTtlMs": 600000,
+          "timeoutMs": 170000,
+        },
+        "ready": null,
+        "running": null,
+      },
+    },
+  ],
   "getState": [
     {
       "args": [],
@@ -657,6 +848,72 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "result": {
         "ok": true,
       },
+    },
+  ],
+  "readExportChunk": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] readExportChunk requires (exportId: string, index: integer).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        5,
+        0,
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] readExportChunk requires (exportId: string, index: integer).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "exp_x",
+        0,
+      ],
+      "calls": [],
+      "error": "[EXPORT_NOT_FOUND] No finished export with id exp_x (released, expired or replaced).",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "exp_x",
+        -1,
+      ],
+      "calls": [],
+      "error": "[EXPORT_NOT_FOUND] No finished export with id exp_x (released, expired or replaced).",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
+  "releaseExport": [
+    {
+      "args": [],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+    {
+      "args": [
+        "exp_x",
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
+    },
+    {
+      "args": [
+        5,
+      ],
+      "calls": [],
+      "error": undefined,
+      "ok": true,
+      "result": false,
     },
   ],
   "selectSculpture": [

@@ -31,7 +31,7 @@
 </h3>
 
 <p>
-  <strong>GlyphArt Studio v6.0</strong> is a <strong>100% client-side, AI-native GPU 3D &amp; Textmode Animation Studio</strong> running at 60 FPS directly in the browser. Sculpt or import 3D animals, characters, logos &amp; <code>.vrm</code>/<code>.glb</code> models, composite up to <strong>5 GPU layers</strong>, patch modular <strong>LFO Node Graphs</strong>, animate frame-by-frame in <strong>ASCII Paint Pro</strong>, author Shadertoy <strong>GLSL</strong> with zero-recompile <code>@slider</code> uniforms, drive scenes with <strong>Audio FFT 2048, WebMIDI &amp; Webcam MoCap</strong>, control the live viewport via <strong>12 MCP Tools + Two-Way WebSocket Relay</strong>, and export <strong>MP4 H.264 (with Audio + Offline FFT)</strong>, <strong>GIF</strong>, <strong>24-bit ANSI</strong>, or a <strong>~10 KB Web Component</strong>.
+  <strong>GlyphArt Studio v6.0</strong> is a <strong>100% client-side, AI-native GPU 3D &amp; Textmode Animation Studio</strong> running at 60 FPS directly in the browser. Sculpt or import 3D animals, characters, logos &amp; <code>.vrm</code>/<code>.glb</code> models, composite up to <strong>5 GPU layers</strong>, patch modular <strong>LFO Node Graphs</strong>, animate frame-by-frame in <strong>ASCII Paint Pro</strong>, author Shadertoy <strong>GLSL</strong> with zero-recompile <code>@slider</code> uniforms, drive scenes with <strong>Audio FFT 2048, WebMIDI &amp; Webcam MoCap</strong>, control the live viewport via <strong>13 MCP tools + Two-Way WebSocket Relay</strong>, and export <strong>MP4 H.264 (with Audio + Offline FFT)</strong>, <strong>GIF</strong>, <strong>24-bit ANSI</strong>, or a <strong>~10 KB Web Component</strong>.
 </p>
 
 <br />
@@ -54,7 +54,7 @@
   - [5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 Sample GLBs (`A`)](#5-3d-asset-library--16-offline-sculptures-svg--3d--12-sample-glbs-a)
   - [6. 60 Remixable Templates Gallery (`T`)](#6-60-remixable-templates-gallery-t)
   - [7. Broadcast & Pro Export Center (`Cmd/Ctrl + E`)](#7-broadcast--pro-export-center-cmdctrl--e)
-  - [8. AI Copilot Drawer, 12-Tool MCP Bridge, Live WS Relay & CLI](#8-ai-copilot-drawer-12-tool-mcp-bridge-live-ws-relay--cli)
+  - [8. AI Copilot Drawer, 13-Tool MCP Bridge, Live WS Relay & CLI](#8-ai-copilot-drawer-13-tool-mcp-bridge-live-ws-relay--cli)
   - [9. Independent-Track Timeline, Cubic Bézier Editor, `Cmd+K` & Autosave](#9-independent-track-timeline-cubic-bézier-editor-cmdk--autosave)
   - [10. Real-Time Inputs — Audio FFT 2048, WebMIDI & Webcam MoCap](#10-real-time-inputs--audio-fft-2048-webmidi--webcam-mocap)
 - [GPU Pipeline & Architecture (Mermaid)](#gpu-pipeline--architecture)
@@ -192,7 +192,7 @@ Press **`Cmd/Ctrl + E`** (or click **Esporta**) to access all **6 professional e
 
 ---
 
-### 8. AI Copilot Drawer, 12-Tool MCP Bridge, Live WS Relay & CLI
+### 8. AI Copilot Drawer, 13-Tool MCP Bridge, Live WS Relay & CLI
 
 <a href="./docs/media/ai-copilot.png" alt="GlyphArt Studio — AI Copilot v6.0 Drawer with Offline Zero-Key Instant Engine, BYOK/Ollama, and Live MCP Bridge" width="100%" />
 
@@ -202,7 +202,7 @@ Click the **AI Copilot** sparkles button in the top bar (100% opt-in, zero backg
   1. **`Instant` (Offline Zero-API-Key NL Engine — IT / EN):** Built-in deterministic creative command parser with 1-click prompt chips (*"Lupo Cyber Braille"*, *"Drago 3D Oro Glitch"*, *"Testo 3D HELLO WORLD"*, *"Shader Plasma Arcobaleno"*, *"Matrix Rain 3 Layer"*, *"Cyber Skull Halftone"*).
   2. **`BYOK / Ollama`:** Connect your own OpenAI-compatible API key or local **Ollama** server directly from the browser for open-ended multi-step scene generation & GLSL shader authoring.
   3. **`Live MCP`:** Connect the open browser tab to the local **Two-Way RFC 6455 WebSocket Relay** (`ws://127.0.0.1:4179`) so external AI agents (**Antigravity, Claude Desktop, Cursor, Windsurf**) can inspect the live canvas, apply changes, author GLSL, and capture PNG/SVG/TXT frames directly from your active session!
-- **Full Agent Ecosystem:** Backed by [`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md) (**12 MCP tools + 4 resources**), [`window.__GLYPHART__`](./docs/AI_AGENT_GUIDE.md) (**18 allowlisted browser methods + `postMessage` RPC**), and the **Headless CLI Batch Renderer** (`npm run cli:render`).
+- **Full Agent Ecosystem:** Backed by [`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md) (**13 MCP tools + 4 resources**), [`window.__GLYPHART__`](./docs/AI_AGENT_GUIDE.md) (**25 allowlisted browser methods + `postMessage` RPC**), and the **Headless CLI Batch Renderer** (`npm run cli:render`).
 
 ---
 
@@ -308,11 +308,11 @@ flowchart TB
     end
 
     subgraph Browser["GlyphArt Studio Browser Runtime"]
-        API["window.__GLYPHART__\n18 Allowlisted Methods\n+ postMessage RPC Bridge"]
+        API["window.__GLYPHART__\n25 Allowlisted Methods\n+ postMessage RPC Bridge"]
         ENG["Live WebGL2 HDR Engine\n3D · 5x Layers · GLSL · Timeline\nPNG / SVG / TXT / ANSI Capture"]
     end
 
-    A1 <-->|"MCP Stdio (12 Tools)"| M1
+    A1 <-->|"MCP Stdio (13 Tools)"| M1
     M1 <-->|"live_studio_status /\nlive_studio_call"| R1
     R1 <-->|"Two-Way Live WS"| API
     A2 -->|"Direct Allowlisted Calls"| API
@@ -373,7 +373,7 @@ flowchart TB
 | **Audio FFT 2048 + Auto-BPM + WebMIDI + Webcam MoCap** | **Yes + Offline FFT Baking** | No | No | Manual | No |
 | **Independent-Track Timeline + Draggable Cubic Bézier** | **Yes (Baked in Exports)** | Partial | Frame-only | Yes | No |
 | **MP4+Audio, GIF, PNG ZIP, 24-bit ANSI & ~10 kB Player** | **All Included** | Embed/Video | GIF/ANSI | Web only | Static PNG/TXT |
-| **AI-Native Control (12 MCP Tools + Live WS Relay + Copilot + CLI)** | **Yes (First in Category)** | No | No | No | No |
+| **AI-Native Control (13 MCP tools + Live WS Relay + Copilot + CLI)** | **Yes (First in Category)** | No | No | No | No |
 
 ---
 
@@ -388,11 +388,11 @@ Everything public-facing is in English; owner/governance documents (handover, te
 | **[Architecture Overview](./docs/ARCHITECTURE.md)** | Contributors | Render pipeline, state slices, lazy chunks, project format, security model |
 | **[Embed in your site](./docs/EMBED.md)** | Web Developers & Site Builders | `<glyph-player>` in React / Next.js, Framer, Webflow, Wix, WordPress: from a Studio share link to attributes, the `encode` CLI, CSP notes |
 | **[Automation API Reference](./docs/AUTOMATION_API.md)** | Integrators | `window.__GLYPHART__`, `postMessage` RPC, MCP tools, live relay, CLI renderer |
-| **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
+| **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (13 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
 | **[Threat model](./docs/security/THREAT_MODEL.md)** · [SECURITY.md](./SECURITY.md) | Security reviewers | Relay, `postMessage` bridge, untrusted documents, exporters |
 | **[`public/llms.txt`](./public/llms.txt)** | LLMs & Crawlers | Machine-readable index of capabilities, APIs, MCP tools, CLI renderer, and project formats |
 | **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~11 kB` gzip) & `<glyph-player>` Web Component with a React wrapper, a Framer component and a classic `<script>` build for Webflow, Wix, WordPress and plain HTML (guide: [Embed GlyphArt in your site](./docs/EMBED.md)). *Not yet published to npm (pending owner action): build it from this repository for now.* |
-| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *Not yet published to npm (pending owner action): run it from this repository for now.* |
+| **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (13 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *Not yet published to npm (pending owner action): run it from this repository for now.* |
 
 ---
 
@@ -471,7 +471,7 @@ The interface is available in **English** and **Italian**. The language is picke
 
 - **Frontend & GPU:** React 19, TypeScript 5.9 (`strict`), Tailwind CSS v4, Vite 8 (Rolldown), WebGL2 HDR (`RGBA16F`) / WebGL1, Three.js (`RoomEnvironment`, `DRACOLoader`, `PCFShadowMap`, `SVGLoader`), `@pixiv/three-vrm`, `@xyflow/react`.
 - **Media & Encoding:** `mediabunny` (WebCodecs H.264 MP4 + AAC/Opus audio mux), `gifenc`, pure-TS PKZIP CRC-32 exporter, Web Audio API (2048-point FFT + offline deterministic baker), WebMIDI API, IndexedDB crash autosave.
-- **Automated CI (`.github/workflows/ci.yml`):** Node 22 & 24 matrix running strict TypeScript, ESLint (`--max-warnings=0`), **Vitest unit tests** (shaders, ZIP CRC-32, 60 templates, 16 sculptures, Independent Bezier Timeline, 5-layer CodeExporter, IndexedDB autosave, 12-tool MCP stdio, real RFC 6455 WebSocket Live Relay, CLI batch renderer), compiled `@glyphart/player` `< 30 kB` gzip budget, main chunk `< 750 kB` budget, single-file HTML artifact, Playwright Chromium WebGL E2E, and automated **GitHub Pages** deployment.
+- **Automated CI (`.github/workflows/ci.yml`):** Node 22 & 24 matrix running strict TypeScript, ESLint (`--max-warnings=0`), **Vitest unit tests** (shaders, ZIP CRC-32, 60 templates, 16 sculptures, Independent Bezier Timeline, 5-layer CodeExporter, IndexedDB autosave, 13-tool MCP stdio, real RFC 6455 WebSocket Live Relay, CLI batch renderer), compiled `@glyphart/player` `< 30 kB` gzip budget, main chunk `< 750 kB` budget, single-file HTML artifact, Playwright Chromium WebGL E2E, and automated **GitHub Pages** deployment.
 
 ---
 
