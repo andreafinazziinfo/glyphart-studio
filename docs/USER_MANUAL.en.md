@@ -113,6 +113,7 @@ A multi-frame, multi-layer ASCII/ANSI animation studio.
 - **9 tools**: `B` Brush, `X` Smart Box-Draw (joins neighbouring cells into single `┌─┐│└┘├┤┬┴┼` or double `╔═╗║╚╝╠╣╦╩╬` box characters), `L` Line, `R` Rect, `C` Circle, `G` Flood fill, `I` Picker, `T` Text (type straight onto the canvas), `E` Eraser.
 - **Animation**: add, duplicate, copy/paste and reorder frames; two-colour onion skin (previous/next); `Symmetry X`; playback at `4`, `8`, `12` or `24` FPS. Undo/redo is separate from the 3D Studio.
 - **Export**: animated GIF, horizontal PNG spritesheet (`glyphart_paint_spritesheet.png`), 24-bit ANSI (`glyphart_paint.ans`), self-playing terminal script (`glyphart_paint_anim.sh`), or plain `.txt`. Press **"Invia al Motore GPU"** (send to the GPU engine) to run your hand-drawn animation through bloom, trails, wave warp, CRT or halftone.
+- **Import** (the *Import* button or drop a file on the canvas): **`.ans`** (ANSI art, UTF-8 or CP437, 16/256/TrueColor, width from SAUCE), **`.xp`** (REXPaint, layers kept, magenta 255,0,255 background = transparent) and **`.txt`**. The art becomes a **new frame** after the active one and the grid grows if needed. Limits: file 2 MiB, max 120x60 cells, 9 layers, 1 MiB once decompressed. Oversized or corrupt files are rejected with a message. A `.ans` exported by Paint re-imports identically.
 
 ### 2.4 Live GLSL Lab (`4`)
 
@@ -372,6 +373,7 @@ GlyphArt Studio can be used **with the keyboard alone** and with a screen reader
 
 ### Known limits
 
-- Orbiting the 3D camera (dragging on the canvas) has no keyboard equivalent yet: poses and objects can still be adjusted with the sliders.
+- The per-axis 3D gizmo (move / rotate / scale an object) is still pointer-only: objects and poses can be adjusted with the sliders.
+- **Keyboard orbit**: `Tab` focuses the 3D canvas (visible sky-blue ring; the screen reader reads its name, description and instructions). **Arrow keys** orbit the camera (`Shift`: triple steps), **`+` / `-`** or **`Page Up` / `Page Down`** zoom (same value as the "Scale / 3D zoom" slider), **`Home`** resets view and zoom. Every action is announced (yaw, pitch, zoom). Keys only act while the canvas itself has focus, never in text fields, the command palette or with `Ctrl` / `Alt`. With reduced motion the view changes at once, without the animated easing.
 - The ASCII text of the frame is a raw description: for a screen reader the prose summary is more useful than the frame.
 - No tests with real screen readers have been run yet.

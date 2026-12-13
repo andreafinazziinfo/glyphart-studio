@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { waitForApi } from './helpers/studio';
 
 /**
  * Security hardening E2E (audit "Fase 0"): the built app must run under the strict CSP in
@@ -40,6 +41,7 @@ test.describe('security hardening', () => {
     expect(csp).not.toMatch(/script-src[^;]*unsafe-eval(?!')/);
 
     await expect(page.locator('main canvas').first()).toBeVisible();
+    await waitForApi(page);
 
     // exercise GLSL compile, 3D scene, wasm instantiate (Draco path) + blob worker under the CSP
     const runtime = await page.evaluate(async () => {
@@ -98,6 +100,7 @@ test.describe('security hardening', () => {
 
     const banner = page.getByTestId('pending-shader-banner');
     await expect(banner).toBeVisible();
+    await waitForApi(page);
     const state = await page.evaluate(() => {
       const s = window.__GLYPHART__!.getState();
       return {
@@ -126,6 +129,8 @@ test.describe('security hardening', () => {
 
   test('postMessage RPC: same-origin answered with an explicit target origin; opaque/foreign origin ignored', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
+    // The postMessage bridge installs with the automation API chunk (Piano v9 M6): wait for it.
+    await waitForApi(page);
     const result = await page.evaluate(async () => {
       const replies: Array<{ origin: string; data: { ok: boolean } }> = [];
       window.addEventListener('message', (e) => {

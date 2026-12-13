@@ -295,7 +295,8 @@ function lastEngineConfig(): StudioConfig | undefined {
 }
 
 function toastText(): string | null {
-  const el = document.querySelector('[role="status"][aria-live="polite"].top-14');
+  // Info toasts are role=status (polite), import errors role=alert (assertive, Piano v9 M9): same text, same snapshot.
+  const el = document.querySelector('[role="status"][aria-live="polite"].top-14, [role="alert"][aria-live="assertive"].top-14');
   return el?.textContent ?? null;
 }
 
