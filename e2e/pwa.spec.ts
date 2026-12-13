@@ -55,8 +55,13 @@ test.describe('PWA — manifest, service worker, offline', () => {
     await expect
       .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length))
       .toBe(0);
-    await expect
-      .poll(() => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('glyphart-')).length))
-      .toBe(0);
+    const glyphartCaches = () =>
+      page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('glyphart-')).length);
+    await expect.poll(glyphartCaches).toBe(0);
+    // The page stays controlled by the unregistered worker until it is closed: a later same-origin
+    // fetch (a lazy chunk on idle or on first use) must not re-create the precache it just dropped.
+    await page.evaluate(() => fetch(new URL('./index.html', location.href)).then((r) => r.text()));
+    await page.waitForTimeout(3500); // past the idle preload of the command palette chunk
+    expect(await glyphartCaches()).toBe(0);
   });
 });
