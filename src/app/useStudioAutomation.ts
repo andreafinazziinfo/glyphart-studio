@@ -1,11 +1,9 @@
 import { useMemo } from 'react';
-import { SCULPTURE_CATALOG } from '../data/assetLibrary';
-import { TEMPLATES } from '../data/templates';
 import { useAiBridge } from '../hooks/useAiBridge';
+import { getLoadedCatalog } from './automationCatalog';
 import { usePauseOnReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { SceneObject3D } from '../types/studio';
 import type { GlyphArtAutomationHooks } from '../utils/aiAutomationApi';
-import { frameToAnsi24Bit } from '../utils/ansiAndZipExporter';
 import { sanitizeStudioConfigPatch } from '../utils/configValidation';
 import { normalizeTimeline } from '../utils/projectCodec';
 import type { ProjectIO } from './useProjectIO';
@@ -83,13 +81,13 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       },
       setWorkspace: (mode) => stores.ui.actions.switchWorkspace(mode),
       applyTemplate: (templateId) => {
-        const tpl = TEMPLATES.find((item) => item.id === templateId);
+        const tpl = getLoadedCatalog()?.templates.find((item) => item.id === templateId);
         if (!tpl) return false;
         applyTemplate(tpl);
         return true;
       },
       selectSculpture: (sculptureId) => {
-        const sc = SCULPTURE_CATALOG.find((s) => s.id === sculptureId);
+        const sc = getLoadedCatalog()?.sculptures.find((s) => s.id === sculptureId);
         if (!sc) return false;
         onSelectSculpture(sc.id, sc.name);
         return true;
@@ -140,7 +138,9 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       captureAnsi: async (cols = 80, rows = 32, includeBg = true) => {
         await engineRef.current?.whenAssetsReady();
         const grid = engineRef.current?.captureAsciiGrid(cols, rows);
-        return grid ? frameToAnsi24Bit(grid, includeBg) : null;
+        if (!grid) return null;
+        const { frameToAnsi24Bit } = await import('../utils/ansiAndZipExporter');
+        return frameToAnsi24Bit(grid, includeBg);
       },
     }),
     [

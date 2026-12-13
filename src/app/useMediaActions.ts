@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { WebcamVisionEngine } from '../engine/WebcamVisionEngine';
 import { t } from '../i18n/i18n';
 import type { AudioState } from '../state/audioStore';
 import { useStore } from '../state/createStore';
@@ -184,42 +183,51 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
       return;
     }
 
-    if (!visionEngineRef.current) {
-      visionEngineRef.current = new WebcamVisionEngine();
-    }
-    const vision = visionEngineRef.current;
-    vision.setMode(webcamVisionMode);
-    vision.setSensitivity(webcamSensitivity);
-
-    if (webcamVisionMode === 'silhouette') {
-      const out = vision.getOutputCanvas();
-      engineRef.current?.setMediaElement(out, out.width, out.height);
-    }
-
+    let cancelled = false;
     let raf = 0;
-    let lastTs = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min((now - lastTs) * 0.001, 0.1);
-      lastTs = now;
-      const video = videoElRef.current;
-      if (video && video.readyState >= 2) {
-        const poseOut = vision.processFrame(video, dt);
-        if (webcamVisionMode === 'mocap' && poseOut && poseOut.confidence > 0.08) {
-          stores.config.actions.setConfig((prev) => ({
-            ...prev,
-            pose: {
-              ...prev.pose,
-              headYaw: poseOut.headYaw,
-              armsRaise: poseOut.armsRaise,
-              torsoTwist: poseOut.torsoTwist,
-            },
-          }));
-        }
+    void (async () => {
+      if (!visionEngineRef.current) {
+        // On-demand chunk (~15 kB): the vision engine is only needed once the webcam runs with a vision mode.
+        const { WebcamVisionEngine } = await import('../engine/WebcamVisionEngine');
+        if (cancelled) return;
+        visionEngineRef.current ??= new WebcamVisionEngine();
       }
+      const vision = visionEngineRef.current;
+      vision.setMode(webcamVisionMode);
+      vision.setSensitivity(webcamSensitivity);
+
+      if (webcamVisionMode === 'silhouette') {
+        const out = vision.getOutputCanvas();
+        engineRef.current?.setMediaElement(out, out.width, out.height);
+      }
+
+      let lastTs = performance.now();
+      const tick = (now: number) => {
+        const dt = Math.min((now - lastTs) * 0.001, 0.1);
+        lastTs = now;
+        const video = videoElRef.current;
+        if (video && video.readyState >= 2) {
+          const poseOut = vision.processFrame(video, dt);
+          if (webcamVisionMode === 'mocap' && poseOut && poseOut.confidence > 0.08) {
+            stores.config.actions.setConfig((prev) => ({
+              ...prev,
+              pose: {
+                ...prev.pose,
+                headYaw: poseOut.headYaw,
+                armsRaise: poseOut.armsRaise,
+                torsoTwist: poseOut.torsoTwist,
+              },
+            }));
+          }
+        }
+        raf = requestAnimationFrame(tick);
+      };
       raf = requestAnimationFrame(tick);
+    })();
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
   }, [webcamActive, webcamVisionMode, webcamSensitivity, stores, engineRef, videoElRef, visionEngineRef]);
 
   // Dispose the vision engine on unmount

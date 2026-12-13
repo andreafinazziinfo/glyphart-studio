@@ -5,7 +5,7 @@
  * polls and the small left-panel callbacks.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { createFakeEngine, createTestRuntime } from './helpers/studioRuntime';
 
 const vision = vi.hoisted(() => ({
@@ -206,12 +206,14 @@ describe('useMediaActions: webcam and vision', () => {
 
     act(() => actions().sidebar.onChangeWebcamVisionMode('silhouette'));
     expect(runtime.toast).toHaveBeenCalled();
-    expect(vision.instances).toHaveLength(1);
+    // The vision engine is an on-demand chunk (M6): it exists once its dynamic import settled.
+    await waitFor(() => expect(vision.instances).toHaveLength(1));
     expect(engine.setMediaElement).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), 64, 48);
 
     // mocap from media_upload switches to the humanoid scene
     act(() => actions().sidebar.onChangeWebcamVisionMode('mocap'));
     expect(runtime.latestConfig().scene).toBe('humanoid_3d');
+    await waitFor(() => expect(rafCallbacks.length).toBeGreaterThan(0));
     const historyBefore = runtime.stores.config.store.getState().historyPast.length;
     act(() => rafCallbacks.at(-1)!(performance.now() + 16));
     expect(runtime.latestConfig().pose).toMatchObject({ headYaw: 0.3, armsRaise: 0.4, torsoTwist: 0.5 });
