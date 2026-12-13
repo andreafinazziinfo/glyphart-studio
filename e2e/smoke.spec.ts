@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { waitForApi } from './helpers/studio';
 
 test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
   test('loads cleanly with 0 uncaught errors and renders a non-blank WebGL frame', async ({
@@ -146,6 +147,8 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     await page.goto('/', { waitUntil: 'networkidle' });
+    // The automation API installs from its own chunk shortly after mount (Piano v9 M6): wait for it.
+    await waitForApi(page);
 
     const apiReport = await page.evaluate(async () => {
       const api = window.__GLYPHART__;
