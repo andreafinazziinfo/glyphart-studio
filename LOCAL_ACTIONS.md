@@ -364,7 +364,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
-## N. Galleria della community: crea il repository e modera (Piano v9 N2, TD-YYY)
+## N. Galleria della community: crea il repository e modera (Piano v9 N2, TD-055)
 
 - [ ] Repository pubblico `andreafinazziinfo/glyphart-gallery` creato con `index.json` vuoto
 - [ ] Impostazioni: branch `main` protetto, Actions disattivate, **GitHub Pages NON attivo**

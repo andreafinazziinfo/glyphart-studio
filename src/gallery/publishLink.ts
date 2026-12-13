@@ -3,7 +3,7 @@ import { COMMUNITY_GALLERY } from './communityGallery';
 import { cleanWorkName } from './galleryService';
 
 /**
- * Publishing to the community gallery without a backend or a token (Piano v9 N2, ADR-XXX): the
+ * Publishing to the community gallery without a backend or a token (Piano v9 N2, ADR-015): the
  * Studio builds the `.glyph` and opens GitHub's own "new file" page of the gallery repository with
  * the file prefilled. GitHub then forks the repository for the user and turns the commit into a pull
  * request; the owner reviews and merges it (docs/GALLERY.md). The app never talks to the GitHub API.

@@ -1,6 +1,6 @@
 # Galleria della community — formato del repository e moderazione
 
-Guida per il proprietario del repository della galleria (Piano v9 N2, ADR-XXX). Lo Studio **legge** la galleria come file statici e **non scrive mai** nel repository: chi pubblica apre una pull request dal proprio account GitHub.
+Guida per il proprietario del repository della galleria (Piano v9 N2, ADR-015). Lo Studio **legge** la galleria come file statici e **non scrive mai** nel repository: chi pubblica apre una pull request dal proprio account GitHub.
 
 ## Dove
 

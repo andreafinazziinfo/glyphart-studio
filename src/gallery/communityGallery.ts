@@ -8,7 +8,7 @@ import { parseGlyphProject, sanitizeDisplayName } from '../utils/projectCodec';
 import { isSafeThumbnail } from './galleryStorage';
 
 /**
- * Community gallery (Piano v9 N2, ADR-XXX): a public GitHub repository owned by the project owner.
+ * Community gallery (Piano v9 N2, ADR-015): a public GitHub repository owned by the project owner.
  * The Studio only READS it, as static files served by raw.githubusercontent.com (already in the CSP,
  * see `GALLERY_ORIGINS`); publishing is a prefilled GitHub page opened in a new tab
  * (`src/gallery/publishLink.ts`). No backend, no token, no GitHub API call.

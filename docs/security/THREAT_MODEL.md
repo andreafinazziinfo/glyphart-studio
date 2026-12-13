@@ -90,7 +90,7 @@ New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata
 
 Residual: IndexedDB is not encrypted and is readable by anything running in the Studio origin; the browser may evict it under storage pressure (no `navigator.storage.persist()` request yet, see TD-038).
 
-#### 3.4.3 Community gallery (remote, read-only; `src/gallery/communityGallery.ts`, Piano v9 N2, ADR-XXX)
+#### 3.4.3 Community gallery (remote, read-only; `src/gallery/communityGallery.ts`, Piano v9 N2, ADR-015)
 
 New remote input: a public GitHub repository owned by the project owner, filled by third-party pull requests. The Studio only reads static files from one prefix of `https://raw.githubusercontent.com` (already in `connect-src` / `img-src` for the model catalogue; declared as `GALLERY_ORIGINS` in `src/security/cspPolicy.ts`, tested in `csp_policy.test.ts`). Publishing opens GitHub's own "new file" page in a new tab; the app holds no token and calls no GitHub API.
 
@@ -103,7 +103,7 @@ New remote input: a public GitHub repository owned by the project owner, filled 
 | Denial of service | GPU hang through a custom GLSL shader in a remote work | The shader is disabled before import (`DEFAULT_CONFIG.customShader`) and its code goes to the existing opt-in banner, as for `#preset=` links (`stripShaderActivation`) |
 | Denial of service | Oversized or slow responses, decompression of a huge body | Byte cap enforced while streaming (index 512 KB, work 2 MB; declared `Content-Length` checked first but not trusted), 10 s timeout with abort, strict UTF-8 decoding, content type limited to `text/plain` / `application/json` / `application/octet-stream`, pending request aborted when the modal closes |
 | Information disclosure | Requests leak cookies, referrer or follow redirects to another host | `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `redirect: 'error'`; the response URL must stay under the gallery prefix. Nothing is fetched until the user opens the Community tab |
-| Elevation | Contributor HTML running in the Studio origin | GitHub Pages of the gallery repo would be `andreafinazziinfo.github.io`, the Studio's own origin: rejected (ADR-XXX). raw.githubusercontent.com is a different origin and serves `text/plain` + `nosniff` + sandbox CSP. docs/GALLERY.md tells the owner not to enable Pages there |
+| Elevation | Contributor HTML running in the Studio origin | GitHub Pages of the gallery repo would be `andreafinazziinfo.github.io`, the Studio's own origin: rejected (ADR-015). raw.githubusercontent.com is a different origin and serves `text/plain` + `nosniff` + sandbox CSP. docs/GALLERY.md tells the owner not to enable Pages there |
 | Spoofing / Repudiation | Publishing on behalf of the user, token theft | No token in the app: the user commits on github.com with their own session, in a new tab opened with `noopener,noreferrer`; only `https://github.com/andreafinazziinfo/glyphart-gallery/...` URLs are opened (`openGalleryRepoPage`). Moderation by PR review (docs/GALLERY.md checklist) |
 | Information disclosure | A user publishes more than intended | The dialog says the whole project becomes public (scene, timeline, 3D, Paint, nodes, shader); nothing leaves the browser until the user confirms the commit on GitHub |
 

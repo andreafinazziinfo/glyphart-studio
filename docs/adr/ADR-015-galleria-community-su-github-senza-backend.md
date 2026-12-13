@@ -1,4 +1,4 @@
-# ADR-XXX: Galleria della community su GitHub, senza backend
+# ADR-015: Galleria della community su GitHub, senza backend
 
 **Stato**: Proposto (Piano v9 N2)
 **Data**: 2026-12-13
@@ -20,7 +20,7 @@
 - **GitHub Pages del repository della galleria** (`andreafinazziinfo.github.io/glyphart-gallery`): e la **stessa origine** dello Studio pubblicato (`andreafinazziinfo.github.io`). Un HTML arrivato da una PR di un contributore girerebbe nell'origine dello Studio e potrebbe leggere IndexedDB/localStorage (galleria locale, autosave, allowlist postMessage). raw.githubusercontent.com e un'origine diversa e serve tutto come `text/plain` con `nosniff` e CSP `sandbox`.
 - **API GitHub (REST/GraphQL) dal browser con token o OAuth**: richiede un segreto nel client o un backend per lo scambio OAuth; vietato dal vincolo "niente token nell'app".
 - **Issue precompilata con il `.glyph` nel corpo**: limite di lunghezza simile all'URL, e il proprietario dovrebbe copiare a mano il file nel repository; la PR "new file" produce gia il file nel posto giusto.
-- **`#preset` compresso** (`CompressionStream`): cambierebbe il formato del link e renderebbe asincrono il caricamento iniziale della configurazione (`loadInitialLoad`), con un nuovo rischio di decompression bomb. Rinviato (TD-XXX); qui si riusa il link esistente.
+- **`#preset` compresso** (`CompressionStream`): cambierebbe il formato del link e renderebbe asincrono il caricamento iniziale della configurazione (`loadInitialLoad`), con un nuovo rischio di decompression bomb. Rinviato (TD-054); qui si riusa il link esistente.
 
 ## Trade-off
 
