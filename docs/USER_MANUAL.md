@@ -36,7 +36,7 @@ L'interfaccia di **GlyphArt Studio** è organizzata in 5 aree ergonomiche:
   - Selezione delle **9 Scene GPU**, **3D Scene Builder** (pose, primitive, VRM/GLB), upload Media/Video/Webcam (Silhouette & 3D MoCap), **Audio FFT 2048 / Auto-BPM** e **WebMIDI Live VJ**.
 - **Viewport Centrale 60 FPS:**
   - Canvas GPU interattivo: trascina per orbitare la telecamera 3D a 360°, doppio clic per resettare l'orbita.
-  - HUD di telemetria in basso a sinistra (FPS, ms/frame, passaggi GPU, risoluzione, stima VRAM) e selettore **Gizmo 3D visuale per asse (X/Y/Z)** in alto quando sono presenti oggetti 3D personalizzati.
+  - HUD di telemetria in basso a sinistra (FPS, ms/frame, passaggi GPU, risoluzione, stima VRAM, **stima del costo per frame** con fascia LEGGERA / MEDIA / PESANTE e la voce che pesa di piu; se gli FPS reali scendono molto sotto la stima compare "piu lento della stima") e selettore **Gizmo 3D visuale per asse (X/Y/Z)** in alto quando sono presenti oggetti 3D personalizzati.
   - Modalità **Split-View Prima/Dopo** per confrontare in diretta la scena originale e il rendering ASCII/VFX.
 - **Right Inspector (Pannello Destro — 4 Schede):**
   - **Scene:** velocità, intensità, scala, testo cinetico, **Seamless Loop Armonico**, **N-Layer Stack 5×** e modificatori UV no-code.

@@ -354,7 +354,17 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
-## M. Galleria della community: crea il repository e modera (Piano v9 N2, TD-YYY)
+## M. Taratura dello stimatore di costo su GPU reale (Piano v9 N5, TD-053)
+
+- [ ] Facoltativo, serve un PC con GPU
+
+**Come**: apri lo Studio, attiva l'HUD di telemetria (in basso a sinistra) e per 4-5 template diversi (uno leggero, uno con 3D e bloom, uno con piu layer) annota la **fascia** (LEGGERA / MEDIA / PESANTE), la **stima** in ms e gli FPS reali. Per forzare un frame lento alza la risoluzione della finestra (4K) e porta bloom, scie e RGB split al massimo.
+
+**Verifica**: la fascia deve ordinare i casi come li senti (il leggero a 60 FPS, il pesante sotto i 40). Se un caso e fuori posto scrivi quale nella prossima sessione: i pesi sono in `src/perf/costEstimator.ts` (`WEIGHTS`, `SCENE_MS_PER_MP`).
+
+---
+
+## N. Galleria della community: crea il repository e modera (Piano v9 N2, TD-YYY)
 
 - [ ] Repository pubblico `andreafinazziinfo/glyphart-gallery` creato con `index.json` vuoto
 - [ ] Impostazioni: branch `main` protetto, Actions disattivate, **GitHub Pages NON attivo**

@@ -660,6 +660,9 @@ export function mountGlyphPlayer(
   let destroyed = false;
   let playing = true;
   let isVisible = true;
+  /** Tab hidden (`document.hidden`): with `autoPause` the loop stops even if the canvas is in view. */
+  let tabHidden = false;
+  const shouldPause = (): boolean => opts.autoPause && (!isVisible || tabHidden);
   let rafId = 0;
   let lastTime = performance.now();
   let simTime = 0;
@@ -855,7 +858,7 @@ export function mountGlyphPlayer(
 
   const renderFrame = (now: number): void => {
     rafId = 0;
-    if (destroyed || !playing || (!isVisible && opts.autoPause)) return;
+    if (destroyed || !playing || shouldPause()) return;
 
     const dt = Math.min((now - lastTime) * 0.001, 0.05);
     lastTime = now;
@@ -998,7 +1001,7 @@ export function mountGlyphPlayer(
 
   const startLoop = (): void => {
     if (destroyed || !playing || rafId) return;
-    if (!isVisible && opts.autoPause) return;
+    if (shouldPause()) return;
     lastTime = performance.now();
     rafId = requestAnimationFrame(renderFrame);
   };
@@ -1012,6 +1015,13 @@ export function mountGlyphPlayer(
 
   let io: IntersectionObserver | null = null;
   let scrollBound = false;
+  let visibilityBound = false;
+
+  const onVisibilityChange = (): void => {
+    tabHidden = document.hidden;
+    if (tabHidden) stopLoop();
+    else startLoop();
+  };
 
   const syncRuntimeBindings = (): void => {
     if (destroyed) return;
@@ -1025,6 +1035,16 @@ export function mountGlyphPlayer(
       window.removeEventListener('scroll', onScroll);
       scrollTarget = 0;
       scrollBound = false;
+    }
+
+    if (opts.autoPause && !visibilityBound && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      visibilityBound = true;
+      tabHidden = document.hidden;
+    } else if (!opts.autoPause && visibilityBound) {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      visibilityBound = false;
+      tabHidden = false;
     }
 
     if (io) {
@@ -1096,6 +1116,10 @@ export function mountGlyphPlayer(
       ro?.disconnect();
       io?.disconnect();
       io = null;
+      if (visibilityBound) {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        visibilityBound = false;
+      }
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointerenter', onPointerEnter);
       canvas.removeEventListener('pointerleave', onPointerLeave);
