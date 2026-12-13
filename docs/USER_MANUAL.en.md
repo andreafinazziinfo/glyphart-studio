@@ -220,6 +220,19 @@ Press **`G`** (the **Galleria** header button, or Command Palette -> "Apri Galle
 
 `.glyph` files saved before the gallery open as before: `remixOf` is an optional field.
 
+#### 5.1.1 Community gallery (publish, and remix other people's works)
+
+The **Community** tab lists the works published in the public gallery repository on GitHub (`andreafinazziinfo/glyphart-gallery`) and approved by its owner. There is no Studio server: the gallery is a set of static files on GitHub.
+
+- **No network until you open the tab**: the local gallery stays offline; the list is downloaded only when you click **Community** (**Riprova** / Retry on error). If the repository does not exist yet, "the community gallery is not available yet" is shown.
+- **Open / Remix**: the work is downloaded (max 2 MB, 10 seconds) and opened like any untrusted file: validated as a `.glyph`, with the same limits and cleanup. **A custom GLSL shader is never enabled**: the "GLSL shader from the link not enabled" banner appears and you enable it only if you trust it. **Remix** keeps the origin (`remixOf`) as for local works.
+- **Source**: opens the work's `.glyph` on GitHub, to see what it contains before opening it.
+- **Publish** (at the top, for the current project, or on the card of one of your works): pick a name and press **Open on GitHub**. GitHub's "new file" page of the gallery repository opens with the `.glyph` prefilled: with your GitHub account you confirm the commit and GitHub creates a fork and a **pull request**; the owner reviews and publishes it. If the work is too large for a link (more than ~8 KB) the `.glyph` is downloaded and the upload page opens: drop the file there. The Studio never asks for or stores tokens or passwords.
+- **Note**: what you publish becomes public (scene, timeline, 3D, Paint, nodes and shader). Publish only works you have the rights to.
+- **Copy #preset link** in the publish dialog: an alternative without GitHub, the look only (max 64 KB, like "Copy link").
+
+Repository format and moderation: [docs/GALLERY.md](./GALLERY.md).
+
 ---
 
 ## 6. Audio FFT, MIDI and webcam

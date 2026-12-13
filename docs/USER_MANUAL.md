@@ -252,6 +252,19 @@ Premi **`G`** (pulsante **Galleria** nella barra superiore, o Command Palette â†
 
 I file `.glyph` salvati prima della galleria si aprono come sempre: `remixOf` e un campo opzionale.
 
+#### 5.1.1 Galleria della community (pubblicare e remixare lavori altrui)
+
+La scheda **Community** mostra i lavori pubblicati nel repository pubblico della galleria su GitHub (`andreafinazziinfo/glyphart-gallery`) e approvati dal proprietario. Non c'e un server dello Studio: la galleria e un insieme di file statici su GitHub.
+
+- **Nessuna rete finche non apri la scheda**: la galleria locale resta offline; l'elenco viene scaricato solo quando clicchi **Community** (pulsante **Riprova** in caso di errore). Se il repository non esiste ancora compare "La galleria della community non e ancora disponibile".
+- **Apri / Remix**: il lavoro viene scaricato (max 2 MB, 10 secondi) e aperto come qualsiasi file non fidato: validato come un `.glyph`, con gli stessi limiti e la stessa pulizia. **Uno shader GLSL personalizzato non viene mai attivato**: compare il banner "Shader GLSL dal link non attivato" e lo attivi tu solo se ti fidi. **Remix** conserva l'origine (`remixOf`) come per i lavori locali.
+- **Sorgente**: apre su GitHub il file `.glyph` del lavoro, per vedere cosa contiene prima di aprirlo.
+- **Pubblica** (in alto, per il progetto corrente, o sulla card di un tuo lavoro): scegli il nome e premi **Apri su GitHub**. Si apre la pagina "nuovo file" del repository della galleria con il `.glyph` gia compilato: con il tuo account GitHub confermi il commit e GitHub crea un fork e una **pull request**; il proprietario la rivede e la pubblica. Se il lavoro e troppo grande per un link (piu di ~8 KB), il `.glyph` viene scaricato e si apre la pagina di caricamento: trascinaci il file. Lo Studio non chiede e non conserva token o password.
+- **Attenzione**: quello che pubblichi diventa pubblico (scena, timeline, 3D, Paint, nodi e shader). Pubblica solo lavori di cui hai i diritti.
+- **Copia link #preset** nel dialogo di pubblicazione: alternativa senza GitHub, solo l'aspetto (max 64 KB, come "Copia link").
+
+Formato del repository e moderazione: [docs/GALLERY.md](./GALLERY.md).
+
 ---
 
 ## 6. Audio FFT 2048, Auto-BPM, WebMIDI Live VJ & Webcam Silhouette / 3D MoCap
