@@ -73,6 +73,12 @@ jobs:
         run: |
           npx tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck packages/player/index.ts
           node packages/player/build.mjs
+          # the package must ship the React wrapper, the classic script, the CLI and the Framer file
+          (cd packages/player && npm pack --dry-run 2>&1 | tee /tmp/player-pack.txt)
+          for f in dist/index.mjs dist/react.mjs dist/react.d.ts dist/glyph-player.global.js bin/glyphart-player.mjs framer/GlyphPlayer.tsx; do
+            grep -q " $f" /tmp/player-pack.txt || { echo "::error::npm pack is missing $f"; exit 1; }
+          done
+          node packages/player/bin/glyphart-player.mjs encode '{"scene":"ribbons"}' | grep -q 'scene="ribbons"'
 
       - name: Verify MCP Bridge (12 tools), Live Relay & CLI Renderer syntax
         run: node --check packages/mcp-bridge/server.mjs packages/mcp-bridge/live-relay.mjs packages/mcp-bridge/cli-render.mjs

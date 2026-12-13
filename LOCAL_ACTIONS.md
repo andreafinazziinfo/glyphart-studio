@@ -337,6 +337,23 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
+## L. Embed per site builder: prova sulle piattaforme (Piano v9 N1, TD-050)
+
+- [ ] Dopo il primo publish di `@glyphart/player` (punto 4 della Parte 1): provate le piattaforme che usi
+
+**Perche**: il wrapper React sta *dentro* `@glyphart/player` (sottopercorso `@glyphart/player/react`), quindi non c'e un pacchetto nuovo da pubblicare ne da aggiungere ai workflow `release-npm.yml` / `npm-bootstrap.yml`: il primo publish del player (voce 4) lo include gia. Quello che da qui non si puo verificare e il comportamento nelle piattaforme reali (Webflow, Wix, WordPress, Framer): gli URL CDN in `docs/EMBED.md` e nel componente Framer funzionano solo dopo il publish.
+
+**Come** (browser, 10 minuti per piattaforma, con un account di prova):
+1. Dallo Studio: Export Center -> **Copy link**. Tieni il link.
+2. Webflow / Wix / WordPress: segui la sezione 4 di `docs/EMBED.md` con quel link nell'attributo `preset` e lo script `https://cdn.jsdelivr.net/npm/@glyphart/player@<versione>/dist/glyph-player.global.js`.
+3. Framer: Assets -> Code -> New Component, incolla `packages/player/framer/GlyphPlayer.tsx`, trascinalo sulla pagina, incolla il link in **Preset**, pubblica.
+4. Se un passo della guida non corrisponde alla piattaforma, dillo alla prossima sessione (aggiorna `docs/EMBED.md`).
+5. Dopo ogni nuova release del player aggiorna la versione `@6.0.0` negli URL del componente Framer e di `docs/EMBED.md`.
+
+**Verifica**: su ciascuna pagina pubblicata l'animazione si muove, sta ferma con "Riduci movimento" attivo nel sistema, e la console non mostra errori.
+
+---
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"

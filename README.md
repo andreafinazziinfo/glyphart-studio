@@ -386,11 +386,12 @@ Everything public-facing is in English; owner/governance documents (handover, te
 | **[Getting Started](./docs/GETTING_STARTED.md)** | New users | Open the studio, make a first animation, export it, install it as an offline app |
 | **[User Manual (English)](./docs/USER_MANUAL.en.md)** · [(Italiano)](./docs/USER_MANUAL.md) | Humans & Creators | Complete guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts. The app UI is in English and Italian (see [Getting Started](./docs/GETTING_STARTED.md#interface-language)) |
 | **[Architecture Overview](./docs/ARCHITECTURE.md)** | Contributors | Render pipeline, state slices, lazy chunks, project format, security model |
+| **[Embed in your site](./docs/EMBED.md)** | Web Developers & Site Builders | `<glyph-player>` in React / Next.js, Framer, Webflow, Wix, WordPress: from a Studio share link to attributes, the `encode` CLI, CSP notes |
 | **[Automation API Reference](./docs/AUTOMATION_API.md)** | Integrators | `window.__GLYPHART__`, `postMessage` RPC, MCP tools, live relay, CLI renderer |
 | **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
 | **[Threat model](./docs/security/THREAT_MODEL.md)** · [SECURITY.md](./SECURITY.md) | Security reviewers | Relay, `postMessage` bridge, untrusted documents, exporters |
 | **[`public/llms.txt`](./public/llms.txt)** | LLMs & Crawlers | Machine-readable index of capabilities, APIs, MCP tools, CLI renderer, and project formats |
-| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~10 kB` gzip) & `<glyph-player>` Web Component for React, Next.js, Framer, Webflow, and HTML. *Not yet published to npm (pending owner action): build it from this repository for now.* |
+| **[`@glyphart/player`](./packages/player/README.md)** | Web Developers | Compiled zero-dependency ESM/CJS/d.ts runtime (`~11 kB` gzip) & `<glyph-player>` Web Component with a React wrapper, a Framer component and a classic `<script>` build for Webflow, Wix, WordPress and plain HTML (guide: [Embed GlyphArt in your site](./docs/EMBED.md)). *Not yet published to npm (pending owner action): build it from this repository for now.* |
 | **[`@glyphart/mcp-bridge`](./packages/mcp-bridge/README.md)** | Claude / Cursor / Antigravity | Zero-dependency Node.js JSON-RPC 2.0 MCP stdio bridge (12 tools), Two-Way Live WebSocket Relay (`live-relay.mjs`), and Headless CLI Renderer (`cli-render.mjs`). *Not yet published to npm (pending owner action): run it from this repository for now.* |
 
 ---

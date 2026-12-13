@@ -2,12 +2,15 @@
 /**
  * Build script for @glyphart/player
  *
- * Compiles packages/player/index.ts into:
+ * Compiles packages/player/index.ts (core) and packages/player/react.tsx (React wrapper) into:
  *   - dist/index.mjs  (minified ESM)
  *   - dist/index.cjs  (minified CJS)
  *   - dist/index.d.ts (TypeScript declarations via tsc --emitDeclarationOnly)
+ *   - dist/glyph-player.global.js (IIFE that registers <glyph-player>, for <script src> in site builders)
+ *   - dist/react.mjs, dist/react.cjs, dist/react.d.ts (wrapper; imports the core, React is an external peer)
  *
- * Prints raw + gzip byte sizes and enforces the < 30 kB gzip size budget.
+ * Prints raw + gzip byte sizes and enforces the < 30 kB gzip size budget on the core (the wrapper
+ * has its own, much smaller, budget).
  */
 
 import { execFileSync } from 'node:child_process';
@@ -16,12 +19,17 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 
-const MAX_GZIP_BYTES = 30 * 1024; // 30 kB strict gzip budget
+const MAX_GZIP_BYTES = 30 * 1024; // 30 kB strict gzip budget (core)
+const MAX_REACT_GZIP_BYTES = 2 * 1024; // React wrapper only (the core is a shared import, not bundled)
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../..');
 const entryFile = path.join(__dirname, 'index.ts');
+// `./index` as written in react.tsx (the bundler may hand it over resolved relative to the root)
+const CORE_IMPORT = /(^|\/)index(\.ts)?$/;
+const globalEntryFile = path.join(__dirname, 'global.ts');
+const reactEntryFile = path.join(__dirname, 'react.tsx');
 const distDir = path.join(__dirname, 'dist');
 
 function formatKb(bytes) {
@@ -79,6 +87,55 @@ async function main() {
     },
   });
 
+  // 1b. React wrapper: a separate entry. `react` and the core (`./index`) stay external so React is never
+  // part of the core bundle and the core is not duplicated (emptyOutDir off: keep the core files).
+  for (const format of ['es', 'cjs']) {
+    const ext = format === 'es' ? 'mjs' : 'cjs';
+    await viteBuild({
+      root: __dirname,
+      configFile: false,
+      logLevel: 'warn',
+      build: {
+        outDir: distDir,
+        emptyOutDir: false,
+        minify: true,
+        sourcemap: false,
+        target: 'es2020',
+        lib: {
+          entry: reactEntryFile,
+          name: 'GlyphArtPlayerReact',
+          formats: [format],
+          fileName: () => `react.${ext}`,
+        },
+        rollupOptions: {
+          external: (id) => id === 'react' || id === 'react/jsx-runtime' || CORE_IMPORT.test(id),
+          // Next.js App Router: lets a Server Component import the wrapper directly (it uses hooks).
+          output: { banner: "'use client';", paths: (id) => (CORE_IMPORT.test(id) ? `./index.${ext}` : id) },
+        },
+      },
+    });
+  }
+
+  // 1c. Classic-script build (IIFE) for Webflow / Wix / WordPress `<script src>`: registers the element itself.
+  await viteBuild({
+    root: __dirname,
+    configFile: false,
+    logLevel: 'warn',
+    build: {
+      outDir: distDir,
+      emptyOutDir: false,
+      minify: true,
+      sourcemap: false,
+      target: 'es2020',
+      lib: {
+        entry: globalEntryFile,
+        name: 'GlyphArtPlayer',
+        formats: ['iife'],
+        fileName: () => 'glyph-player.global.js',
+      },
+    },
+  });
+
   // 2. Emit TypeScript declaration file (dist/index.d.ts)
   const tscBin = resolveTscBin();
   execFileSync(
@@ -86,6 +143,7 @@ async function main() {
     [
       tscBin,
       entryFile,
+      reactEntryFile,
       '--declaration',
       '--emitDeclarationOnly',
       '--outDir',
@@ -99,6 +157,8 @@ async function main() {
       '--lib',
       'ES2022,DOM,DOM.Iterable',
       '--strict',
+      '--jsx',
+      'react-jsx',
       '--skipLibCheck',
     ],
     {
@@ -112,6 +172,10 @@ async function main() {
     { file: 'index.mjs', enforceBudget: true },
     { file: 'index.cjs', enforceBudget: true },
     { file: 'index.d.ts', enforceBudget: false },
+    { file: 'glyph-player.global.js', enforceBudget: true },
+    { file: 'react.mjs', enforceBudget: false, ownBudget: MAX_REACT_GZIP_BYTES },
+    { file: 'react.cjs', enforceBudget: false, ownBudget: MAX_REACT_GZIP_BYTES },
+    { file: 'react.d.ts', enforceBudget: false },
   ];
 
   console.log('\n@glyphart/player build artifacts:');
@@ -126,17 +190,22 @@ async function main() {
     const gzipBuf = zlib.gzipSync(rawBuf, { level: 9 });
     const rawBytes = rawBuf.length;
     const gzipBytes = gzipBuf.length;
-    const status = item.enforceBudget
+    const limit = item.ownBudget ?? MAX_GZIP_BYTES;
+    const status = item.ownBudget
+      ? gzipBytes < limit
+        ? `PASS (< ${limit / 1024} kB gzip, wrapper budget)`
+        : `FAIL (>= ${limit / 1024} kB gzip, wrapper budget)`
+      : item.enforceBudget
       ? gzipBytes < MAX_GZIP_BYTES
         ? 'PASS (< 30 kB gzip)'
         : 'FAIL (>= 30 kB gzip)'
       : 'DTS';
 
     console.log(
-      `  dist/${item.file.padEnd(11)} raw: ${formatKb(rawBytes).padStart(9)} (${rawBytes} B) | gzip: ${formatKb(gzipBytes).padStart(8)} (${gzipBytes} B)  [${status}]`
+      `  dist/${item.file.padEnd(12)} raw: ${formatKb(rawBytes).padStart(9)} (${rawBytes} B) | gzip: ${formatKb(gzipBytes).padStart(8)} (${gzipBytes} B)  [${status}]`
     );
 
-    if (item.enforceBudget && gzipBytes >= MAX_GZIP_BYTES) {
+    if ((item.enforceBudget || item.ownBudget) && gzipBytes >= limit) {
       budgetFailed = true;
     }
   }
