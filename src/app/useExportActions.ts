@@ -4,13 +4,7 @@ import { extractOfflineAudioBands, type OfflineAudioBandFrame } from '../engine/
 import { sampleTimelineAt } from '../hooks/useTimeline';
 import { t } from '../i18n/i18n';
 import type { StudioConfig, TimelineKeyframe } from '../types/studio';
-import {
-  type AsciiGridFrame,
-  buildTerminalShellScript,
-  exportPngSequenceZip,
-  frameToAnsi24Bit,
-} from '../utils/ansiAndZipExporter';
-import { exportAnimatedGif, exportOfflineMp4, exportOfflineWebmAlpha } from '../utils/broadcastExporter';
+import type { AsciiGridFrame } from '../utils/ansiAndZipExporter';
 import { EncoderLoadError } from '../utils/exportCodecs';
 import { logger } from '../utils/logger';
 import type { ExportFrameOptions } from '../utils/transparentExport';
@@ -218,6 +212,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       if (!canvas || !engine) return;
       const scene = latestConfig().scene;
       await runBaked(engine, durationSec, fps, undefined, true, async (stepFrame) => {
+        const { exportOfflineMp4 } = await import('../utils/broadcastExporter');
         const blob = await exportOfflineMp4({
           canvas,
           stepFrame,
@@ -241,6 +236,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       const scene = latestConfig().scene;
       const transparent = options?.transparent === true;
       await runBaked(engine, durationSec, fps, options, true, async (stepFrame) => {
+        const { exportAnimatedGif } = await import('../utils/broadcastExporter');
         const blob = await exportAnimatedGif({
           // Transparent (ADR-011): frames come from the engine's straight-alpha export canvas.
           canvas: transparent ? engine.prepareTransparentExport() : canvas,
@@ -267,6 +263,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       const scene = latestConfig().scene;
       const transparent = options?.transparent === true;
       await runBaked(engine, durationSec, fps, options, false, async (stepFrame) => {
+        const { exportPngSequenceZip } = await import('../utils/ansiAndZipExporter');
         const blob = await exportPngSequenceZip({
           canvas: transparent ? engine.prepareTransparentExport() : canvas,
           stepFrame,
@@ -288,6 +285,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       if (!engine) return;
       const scene = latestConfig().scene;
       await runBaked(engine, durationSec, fps, { transparent: true }, true, async (stepFrame) => {
+        const { exportOfflineWebmAlpha } = await import('../utils/broadcastExporter');
         const blob = await exportOfflineWebmAlpha({
           canvas: engine.prepareTransparentExport(),
           stepFrame,
@@ -326,6 +324,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
             await new Promise<void>((resolve) => setTimeout(resolve, 0));
           }
         }
+        const { buildTerminalShellScript } = await import('../utils/ansiAndZipExporter');
         const sh = buildTerminalShellScript(frames, fps, includeBg);
         onProgress?.(100);
         downloadBlob(
@@ -346,6 +345,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           if (!engine) return;
           await engine.whenAssetsReady();
           const grid = engine.captureAsciiGrid(cols, rows);
+          const { frameToAnsi24Bit } = await import('../utils/ansiAndZipExporter');
           const ans = frameToAnsi24Bit(grid, includeBg);
           downloadBlob(
             new Blob([ans], { type: 'text/plain;charset=utf-8' }),

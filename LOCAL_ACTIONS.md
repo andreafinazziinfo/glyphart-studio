@@ -385,3 +385,10 @@ npm publish --access public
 `npm publish` chiede il codice 2FA; il publish dal PC non ha provenance. Poi continua dal punto 5 della Parte 1 (Trusted Publisher; niente token da eliminare).
 
 **Verifica**: `npm view @glyphart/player version` e `npm view @glyphart/mcp-bridge version` restituiscono `6.0.0`.
+
+## Lighthouse: soglie e check richiesto (Piano v9 M6)
+
+Il job CI `Lighthouse budget` ora e bloccante. Da fare dopo qualche run su `main`:
+1. Apri il job summary di una run CI (sezione "Lighthouse runs") e annota performance, LCP, TBT e byte misurati.
+2. Stringi le soglie in `.github/lighthouse/lighthouserc.json` (margine ~20-30% sul peggiore dei valori visti).
+3. In GitHub, Settings, Branches, aggiungi `Lighthouse budget` ai check richiesti (il vecchio nome `Lighthouse budget (non-blocking)` non esiste piu).
