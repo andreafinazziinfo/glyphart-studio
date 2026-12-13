@@ -6,6 +6,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — import `.ans` / `.xp` / `.txt` in Paint (Piano v9 N3)
+- **Import button and drag & drop** in Paint: `.ans` (ANSI art: UTF-8 or IBM CP437, SGR 16 / 256 / truecolor, cursor movement, SAUCE width), `.xp` (REXPaint: gzip, layers mapped 1:1, bg 255,0,255 transparent) and `.txt` (plain grid). The art becomes a new frame after the active one; the grid grows to fit, never shrinks.
+- Untrusted input with hard caps (file 2 MiB, 120x60 cells, 9 layers, 1 MiB inflated with streaming decompression-bomb guard via the browser `DecompressionStream`, no new dependency); every failure is a typed error shown as a toast (`paint.import.err.*`), nothing throws. Round trip `.ans` export -> import is cell-identical.
+- Pure modules in `src/components/paint/import/`; tests in `src/__tests__/paint_import.test.ts` and an E2E in `e2e/sections/paint.spec.ts`.
+
 ### Accessibility — keyboard orbit and assertive import errors (Piano v9 M9, TD-024)
 - The 3D canvas is now a keyboard control (`role="application"`, `tabIndex=0`, visible focus ring, accessible name, `aria-describedby` with the scene summary and a short key hint). Keys, only while the canvas itself has focus: arrows orbit (Right = +yaw, Down = +pitch, Shift = 3x step), `+` / `=` / PageUp and `-` / `_` / PageDown zoom (`config.scale`, 0.5-2.0, no undo entry), Home resets orbit and zoom. Ctrl/Meta/Alt chords, text inputs, dialogs and the command palette are untouched (the handler lives on the canvas and checks `target === currentTarget`). Each action is announced in a polite live region. With `prefers-reduced-motion` the orbit is applied at once (`setOrbit`) instead of the damped easing. New `src/components/viewportKeyboard.ts`; `ThreeModelRenderer`, `renderStep` and `mergeStudioConfig` untouched.
 - Error toasts of the import paths (`.glyph`/`.json` drop failure, unsupported dropped format) are now `kind: 'error'`, so they are `role="alert"` / `aria-live="assertive"`; informative toasts stay polite.
