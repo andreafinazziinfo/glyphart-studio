@@ -1,6 +1,12 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Copy, Download, FolderOpen, GitFork, Link2, Pencil, Save, Trash2, X } from 'lucide-react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
+import { Save, Share2, X } from 'lucide-react';
 import { TEMPLATES } from '../../data/templates';
+import {
+  CommunityGalleryError,
+  fetchCommunityWork,
+  type CommunityWork,
+  type FetchLike,
+} from '../../gallery/communityGallery';
 import { createGalleryService, buildShareLink, makeRemixProject, makeTemplateRemixProject, suggestWorkName, type GalleryService } from '../../gallery/galleryService';
 import {
   GALLERY_LIMITS,
@@ -9,7 +15,7 @@ import {
   type GalleryStorage,
   type GalleryWorkMeta,
 } from '../../gallery/galleryStorage';
-import { getFeaturedThumbnail, makeThumbnail } from '../../gallery/galleryThumbnail';
+import { makeThumbnail } from '../../gallery/galleryThumbnail';
 import { useAppStores } from '../../state/appStores';
 import { useStore } from '../../state/createStore';
 import type { GlyphProjectFile } from '../../types/project';
@@ -17,8 +23,15 @@ import type { TemplateItem } from '../../types/studio';
 import { downloadGlyphProject, mergeStudioConfig, serializeGlyphProject } from '../../utils/projectCodec';
 import { logger } from '../../utils/logger';
 import { Modal } from '../ui/Modal';
+import { CommunityPanel } from './CommunityPanel';
+import { FeaturedPanel } from './FeaturedPanel';
 import { ConfirmDialog, NameDialog } from './GalleryDialogs';
-import { formatDate as formatLocaleDate, t as translateNow, useI18n } from '../../i18n/i18n';
+import { ICON_BTN, PRIMARY_BTN } from './galleryUi';
+import { MyWorksPanel, type MyWorkActions } from './MyWorksPanel';
+import { PublishDialog } from './PublishDialog';
+import { useCommunityGallery } from './useCommunityGallery';
+import { useGalleryFeedback, useLocalWorks } from './useGalleryState';
+import { useI18n } from '../../i18n/i18n';
 import { dataText } from '../../i18n/dataText';
 
 const log = logger.scope('gallery');
@@ -36,194 +49,68 @@ export interface GalleryModalProps {
   onNotify: (message: string) => void;
   /** Injected in tests; defaults to IndexedDB. */
   storage?: GalleryStorage;
+  /** Injected in tests; defaults to `fetch` (community gallery, read-only). */
+  communityFetch?: FetchLike;
 }
 
-type Tab = 'mine' | 'featured';
+type Tab = 'mine' | 'featured' | 'community';
+const TABS: Tab[] = ['mine', 'featured', 'community'];
 type Dialog =
   | { kind: 'save' }
   | { kind: 'rename'; work: GalleryWorkMeta }
   | { kind: 'delete'; work: GalleryWorkMeta }
+  | { kind: 'publish'; project: GlyphProjectFile; name: string }
   | null;
 
-const ICON_BTN =
-  'inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] border border-white/15 text-white/85 hover:bg-white/10 hover:border-white/30 disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400';
-const PRIMARY_BTN =
-  'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-sky-500 text-black hover:bg-sky-400 border border-sky-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white';
+const describeAnyError = (err: unknown): string =>
+  err instanceof CommunityGalleryError ? err.message : describeGalleryError(err);
 
-function formatDate(ts: number): string {
-  try {
-    return formatLocaleDate(ts, { day: '2-digit', month: 'short', year: 'numeric' });
-  } catch {
-    return '';
-  }
+function matchesQuery(haystack: string, q: string): boolean {
+  return haystack.toLowerCase().includes(q);
 }
 
-function attributionLabel(meta: GalleryWorkMeta): string | null {
-  if (!meta.remixOf) return null;
-  return meta.remixOf.source === 'template'
-    ? translateNow('gallery.remixOfTemplate', { name: meta.remixOf.name })
-    : translateNow('gallery.remixOf', { name: meta.remixOf.name });
-}
-
-/** Arrow-key navigation between the primary action of each card (all buttons stay in the Tab order). */
-function onGridKeyDown(e: KeyboardEvent<HTMLUListElement>) {
-  const target = e.target as HTMLElement;
-  if (!target.hasAttribute('data-card-primary')) return;
-  const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
-  if (!keys.includes(e.key)) return;
-  const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>('[data-card-primary]'));
-  const index = items.indexOf(target);
-  if (index < 0) return;
-  const last = items.length - 1;
-  const rowTop = items[index].closest('li')?.offsetTop ?? 0;
-  const perRow = items.filter((el) => (el.closest('li')?.offsetTop ?? 0) === rowTop).length || 1;
-  const steps: Record<string, number> = {
-    ArrowRight: Math.min(last, index + 1),
-    ArrowLeft: Math.max(0, index - 1),
-    ArrowDown: Math.min(last, index + perRow),
-    ArrowUp: Math.max(0, index - perRow),
-    Home: 0,
-    End: last,
-  };
-  const next = steps[e.key];
-  e.preventDefault();
-  items[next]?.focus();
-}
-
-function Thumb({ src, alt }: { src: string | null; alt: string }) {
-  const { t } = useI18n();
-  return src ? (
-    <img src={src} alt={alt} width={320} height={180} loading="lazy" className="w-full aspect-video object-cover bg-black" />
-  ) : (
-    <div className="w-full aspect-video bg-black/70 flex items-center justify-center text-[11px] text-glyph-muted" role="img" aria-label={t('gallery.noPreviewLabel', { alt })}>
-      {t('gallery.noPreview')}
-    </div>
-  );
-}
-
-/** Featured thumbnail, painted only when its card scrolls into view and cached afterwards. */
-function FeaturedThumb({ template }: { template: TemplateItem }) {
+export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadProject, onApplyTemplate, onNotify, storage, communityFetch }: GalleryModalProps) {
   const { t, locale } = useI18n();
-  const ref = useRef<HTMLDivElement>(null);
-  const [src, setSrc] = useState<string | null>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const paint = () => setSrc(getFeaturedThumbnail(template));
-    if (typeof IntersectionObserver === 'undefined') {
-      paint();
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((en) => en.isIntersecting)) {
-        paint();
-        io.disconnect();
-      }
-    });
-    io.observe(node);
-    return () => io.disconnect();
-  }, [template]);
-  return (
-    <div ref={ref}>
-      <Thumb src={src} alt={t('gallery.previewOf', { name: dataText('template', template.id, 'name', template.name, locale) })} />
-    </div>
-  );
-}
-
-export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadProject, onApplyTemplate, onNotify, storage }: GalleryModalProps) {
-  const { t, locale } = useI18n();
-  const { gallery } = useAppStores();
+  const { gallery, config: configSlice } = useAppStores();
   const remixOf = useStore(gallery.store, (s) => s.remixOf);
   const headingId = useId();
   const searchId = useId();
   const service = useMemo<GalleryService>(() => createGalleryService(storage ?? createIndexedDbStorage()), [storage]);
+  const { error, setError, status, busy, announce, reportError, run } = useGalleryFeedback(onNotify, describeAnyError);
+  const { works, loading, refresh } = useLocalWorks(service, setError);
+  const community = useCommunityGallery(communityFetch);
 
-  const [tab, setTab] = useState<Tab>('mine');
-  const [works, setWorks] = useState<GalleryWorkMeta[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [tab, setTabState] = useState<Tab>('mine');
   const [dialog, setDialog] = useState<Dialog>(null);
   const [query, setQuery] = useState('');
+
+  const setTab = (next: Tab) => {
+    setTabState(next);
+    // The community index is fetched only when its tab is opened (the gallery itself stays offline).
+    if (next === 'community' && community.state.status === 'idle') void community.load();
+  };
 
   const openDialog = (next: Dialog) => {
     setError(null);
     setDialog(next);
   };
 
-  const announce = useCallback(
-    (message: string) => {
-      setStatus(message);
-      onNotify(message);
-    },
-    [onNotify]
-  );
-
-  const refresh = useCallback(async () => {
-    try {
-      setWorks(await service.list());
-      setError(null);
-    } catch (err) {
-      log.warn('Gallery list failed', err);
-      setError(describeGalleryError(err));
-    } finally {
-      setLoading(false);
-    }
-  }, [service]);
-
-  useEffect(() => {
-    let cancelled = false;
-    service
-      .list()
-      .then((list) => {
-        if (cancelled) return;
-        setWorks(list);
-        setLoading(false);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        log.warn('Gallery list failed', err);
-        setError(describeGalleryError(err));
-        setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [service]);
-
-  const run = useCallback(
-    async (fn: () => Promise<void>) => {
-      setBusy(true);
-      try {
-        await fn();
-      } catch (err) {
-        const message = describeGalleryError(err);
-        setError(message);
-        onNotify(message);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [onNotify]
-  );
-
-  const loadIntoStudio = (project: GlyphProjectFile, doneMessage: string) => {
+  /** Hands a validated project to the studio's import path; true when it was loaded. */
+  const loadIntoStudio = (project: GlyphProjectFile, doneMessage: string): boolean => {
     const err = onLoadProject(serializeGlyphProject(project));
     if (err) {
-      setError(err);
-      onNotify(err);
-      return;
+      reportError(err);
+      return false;
     }
     onClose();
     onNotify(doneMessage);
+    return true;
   };
 
   const copyLink = async (config: GlyphProjectFile['config'], label: string) => {
     const result = buildShareLink(config);
     if (!result.ok) {
-      setError(result.error);
-      onNotify(result.error);
+      reportError(result.error);
       return;
     }
     try {
@@ -232,9 +119,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       announce(t('gallery.linkCopied', { name: label }));
     } catch (err) {
       log.warn('Copying gallery share link failed', err);
-      const message = t('gallery.copyFailed');
-      setError(message);
-      onNotify(message);
+      reportError(t('gallery.copyFailed'));
     }
   };
 
@@ -243,7 +128,7 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       const thumbnail = await makeThumbnail(await captureFrame().catch(() => null));
       const saved = await service.save({ project: getProject(), name, thumbnail, remixOf });
       setDialog(null);
-      setTab('mine');
+      setTabState('mine');
       await refresh();
       announce(t('gallery.saved', { name: saved.name }));
     });
@@ -271,45 +156,63 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       });
     });
 
-  const handleDuplicate = (work: GalleryWorkMeta) =>
+  const mineActions: MyWorkActions = {
+    open: (work) => void run(async () => void loadIntoStudio(await service.load(work.id), t('gallery.opened', { name: work.name }))),
+    remix: (work) =>
+      void run(async () => {
+        const project = await service.load(work.id);
+        loadIntoStudio(makeRemixProject(project, { id: work.id, name: work.name, source: 'gallery' }), t('gallery.remixStarted', { name: work.name }));
+      }),
+    duplicate: (work) =>
+      void run(async () => {
+        const copy = await service.duplicate(work.id);
+        await refresh();
+        announce(t('gallery.created', { name: copy.name }));
+      }),
+    rename: (work) => openDialog({ kind: 'rename', work }),
+    exportGlyph: (work) =>
+      void run(async () => {
+        downloadGlyphProject(await service.load(work.id), work.name);
+        announce(t('gallery.exported', { name: work.name }));
+      }),
+    share: (work) => void run(async () => copyLink((await service.load(work.id)).config, work.name)),
+    publish: (work) => void run(async () => openDialog({ kind: 'publish', project: await service.load(work.id), name: work.name })),
+    remove: (work) => openDialog({ kind: 'delete', work }),
+  };
+
+  /** Remote work: size-capped download, `parseGlyphProject`, shader disarmed, then the regular import. */
+  const loadCommunityWork = (work: CommunityWork, remix: boolean) =>
     run(async () => {
-      const copy = await service.duplicate(work.id);
-      await refresh();
-      announce(t('gallery.created', { name: copy.name }));
+      const prepared = await fetchCommunityWork(work, { fetchImpl: communityFetch });
+      const project = remix ? makeRemixProject(prepared.project, { id: work.id, name: work.name, source: 'gallery' }) : prepared.project;
+      const message = remix ? t('gallery.remixStarted', { name: work.name }) : t('gallery.opened', { name: work.name });
+      if (loadIntoStudio(project, message) && prepared.pendingShaderCode) {
+        configSlice.actions.setPendingShaderCode(prepared.pendingShaderCode);
+      }
     });
 
-  const handleOpen = (work: GalleryWorkMeta) =>
-    run(async () => loadIntoStudio(await service.load(work.id), t('gallery.opened', { name: work.name })));
+  const q = query.trim().toLowerCase();
+  const featured = useMemo(
+    () =>
+      q
+        ? TEMPLATES.filter((tpl) => matchesQuery(`${tpl.name} ${dataText('template', tpl.id, 'name', tpl.name, locale)} ${tpl.category} ${tpl.badge}`, q))
+        : TEMPLATES,
+    [q, locale]
+  );
+  const communityWorks = useMemo(() => {
+    const all = community.state.status === 'ready' ? community.state.works : [];
+    return q ? all.filter((w) => matchesQuery(`${w.name} ${w.author ?? ''} ${w.tags.join(' ')} ${w.scene ?? ''}`, q)) : all;
+  }, [community.state, q]);
 
-  const handleRemix = (work: GalleryWorkMeta) =>
-    run(async () => {
-      const project = await service.load(work.id);
-      loadIntoStudio(
-        makeRemixProject(project, { id: work.id, name: work.name, source: 'gallery' }),
-        t('gallery.remixStarted', { name: work.name })
-      );
-    });
+  const tabLabels: Record<Tab, string> = {
+    mine: `${t('gallery.mine')} (${works.length})`,
+    featured: `${t('gallery.featured')} (${TEMPLATES.length})`,
+    community: t('community.tab'),
+  };
 
-  const handleExport = (work: GalleryWorkMeta) =>
-    run(async () => {
-      downloadGlyphProject(await service.load(work.id), work.name);
-      announce(t('gallery.exported', { name: work.name }));
-    });
-
-  const handleShare = (work: GalleryWorkMeta) =>
-    run(async () => copyLink((await service.load(work.id)).config, work.name));
-
-  const featured = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q
-      ? TEMPLATES.filter((tpl) =>
-          `${tpl.name} ${dataText('template', tpl.id, 'name', tpl.name, locale)} ${tpl.category} ${tpl.badge}`.toLowerCase().includes(q)
-        )
-      : TEMPLATES;
-  }, [query, locale]);
-
-  const tabButton = (id: Tab, label: string, count: number) => (
+  const tabButton = (id: Tab) => (
     <button
+      key={id}
       type="button"
       role="tab"
       id={`${headingId}-tab-${id}`}
@@ -318,20 +221,27 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       tabIndex={tab === id ? 0 : -1}
       onClick={() => setTab(id)}
       onKeyDown={(e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const nextTab: Tab = id === 'mine' ? 'featured' : 'mine';
-          setTab(nextTab);
-          document.getElementById(`${headingId}-tab-${nextTab}`)?.focus();
-        }
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const step = e.key === 'ArrowRight' ? 1 : TABS.length - 1;
+        const nextTab = TABS[(TABS.indexOf(id) + step) % TABS.length];
+        setTab(nextTab);
+        document.getElementById(`${headingId}-tab-${nextTab}`)?.focus();
       }}
       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
         tab === id ? 'bg-sky-500/20 border-sky-400/60 text-sky-100' : 'border-white/10 text-white/70 hover:bg-white/5'
       }`}
     >
-      {label} ({count})
+      {tabLabels[id]}
     </button>
   );
+
+  const panel = (id: Tab, content: ReactNode) =>
+    tab === id && (
+      <div role="tabpanel" id={`${headingId}-panel-${id}`} aria-labelledby={`${headingId}-tab-${id}`}>
+        {content}
+      </div>
+    );
 
   return (
     <Modal
@@ -347,14 +257,16 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
           <h2 id={headingId} className="text-sm font-semibold text-white">
             {t('gallery.title')}
           </h2>
-          <p className="text-[11px] text-glyph-muted">
-            {t('gallery.intro')}
-          </p>
+          <p className="text-[11px] text-glyph-muted">{t('gallery.intro')}</p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button type="button" data-gallery-focus-fallback="" disabled={busy} onClick={() => openDialog({ kind: 'save' })} className={PRIMARY_BTN}>
             <Save className="w-3.5 h-3.5" aria-hidden="true" />
             {t('gallery.saveToGallery')}
+          </button>
+          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'publish', project: getProject(), name: suggestWorkName(remixOf) })} className={ICON_BTN}>
+            <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
+            {t('community.publishCurrent')}
           </button>
           <button type="button" onClick={onClose} aria-label={t('gallery.close')} className={ICON_BTN}>
             <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -364,10 +276,9 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
 
       <div className="px-5 pt-3 flex items-center gap-2 flex-wrap">
         <div role="tablist" aria-label={t('gallery.sections')} className="flex gap-2">
-          {tabButton('mine', t('gallery.mine'), works.length)}
-          {tabButton('featured', t('gallery.featured'), TEMPLATES.length)}
+          {TABS.map(tabButton)}
         </div>
-        {tab === 'featured' && (
+        {tab !== 'mine' && (
           <div className="ml-auto flex items-center gap-2">
             <label htmlFor={searchId} className="text-[11px] text-white/80">
               {t('gallery.search')}
@@ -395,125 +306,32 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
       </div>
 
       <div className="flex-1 overflow-y-auto px-5 pb-5">
-        {tab === 'mine' && (
-          <div role="tabpanel" id={`${headingId}-panel-mine`} aria-labelledby={`${headingId}-tab-mine`}>
-            {loading ? (
-              <p className="text-xs text-glyph-muted py-8 text-center">{t('gallery.loading')}</p>
-            ) : works.length === 0 ? (
-              <p className="text-xs text-glyph-muted py-8 text-center">
-                {t('gallery.empty', { max: GALLERY_LIMITS.MAX_WORKS })}
-              </p>
-            ) : (
-              <ul aria-label={t('gallery.mine')} onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
-                {works.map((work) => {
-                  const attribution = attributionLabel(work);
-                  return (
-                    <li key={work.id} className="rounded-xl bg-[#0a0a0f] border border-white/10 overflow-hidden flex flex-col">
-                      <Thumb src={work.thumbnail} alt={t('gallery.previewOf', { name: work.name })} />
-                      <div className="p-3 flex-1 flex flex-col gap-2">
-                        <div>
-                          <h3 className="text-[13px] font-semibold text-white truncate" title={work.name}>
-                            {work.name}
-                          </h3>
-                          <p className="text-[11px] text-glyph-muted">
-                            {formatDate(work.updatedAt)} · {Math.max(1, Math.round(work.bytes / 1024))} kB
-                          </p>
-                          {attribution && <p className="text-[11px] text-fuchsia-200 truncate" title={attribution}>{attribution}</p>}
-                        </div>
-                        <div role="group" aria-label={t('gallery.actionsFor', { name: work.name })} className="flex flex-wrap gap-1.5 mt-auto">
-                          <button type="button" data-card-primary="" disabled={busy} onClick={() => void handleOpen(work)} aria-label={t('gallery.openNamed', { name: work.name })} className={PRIMARY_BTN}>
-                            <FolderOpen className="w-3 h-3" aria-hidden="true" />
-                            {t('gallery.open')}
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => void handleRemix(work)} aria-label={`Remix ${work.name}`} className={ICON_BTN}>
-                            <GitFork className="w-3 h-3" aria-hidden="true" />
-                            Remix
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => void handleDuplicate(work)} aria-label={t('gallery.duplicateNamed', { name: work.name })} className={ICON_BTN}>
-                            <Copy className="w-3 h-3" aria-hidden="true" />
-                            {t('gallery.duplicate')}
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'rename', work })} aria-label={t('gallery.renameNamed', { name: work.name })} className={ICON_BTN}>
-                            <Pencil className="w-3 h-3" aria-hidden="true" />
-                            {t('gallery.rename')}
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => void handleExport(work)} aria-label={t('gallery.exportNamed', { name: work.name })} className={ICON_BTN}>
-                            <Download className="w-3 h-3" aria-hidden="true" />
-                            .glyph
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => void handleShare(work)} aria-label={t('gallery.shareNamed', { name: work.name })} className={ICON_BTN}>
-                            <Link2 className="w-3 h-3" aria-hidden="true" />
-                            Link
-                          </button>
-                          <button type="button" disabled={busy} onClick={() => openDialog({ kind: 'delete', work })} aria-label={t('gallery.deleteNamed', { name: work.name })} className={`${ICON_BTN} hover:!border-red-400/60 hover:!text-red-200`}>
-                            <Trash2 className="w-3 h-3" aria-hidden="true" />
-                            {t('gallery.delete')}
-                          </button>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
+        {panel('mine', <MyWorksPanel works={works} loading={loading} busy={busy} actions={mineActions} />)}
+        {panel(
+          'featured',
+          <FeaturedPanel
+            templates={featured}
+            onOpen={(tpl) => {
+              onApplyTemplate(tpl);
+              onClose();
+            }}
+            onRemix={(tpl) => loadIntoStudio(makeTemplateRemixProject(tpl), t('gallery.remixStarted', { name: tpl.name }))}
+            onShare={(tpl) => void copyLink(mergeStudioConfig(tpl.config), tpl.name)}
+          />
         )}
-
-        {tab === 'featured' && (
-          <div role="tabpanel" id={`${headingId}-panel-featured`} aria-labelledby={`${headingId}-tab-featured`}>
-            {featured.length === 0 ? (
-              <p className="text-xs text-glyph-muted py-8 text-center">{t('gallery.noFeatured')}</p>
-            ) : (
-              <ul aria-label={t('gallery.featuredList')} onKeyDown={onGridKeyDown} className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
-                {featured.map((tpl) => (
-                  <li key={tpl.id} className="rounded-xl bg-[#0a0a0f] border border-white/10 overflow-hidden flex flex-col">
-                    <FeaturedThumb template={tpl} />
-                    <div className="p-3 flex-1 flex flex-col gap-2">
-                      <div>
-                        <h3 className="text-[13px] font-semibold text-white truncate" title={dataText('template', tpl.id, 'name', tpl.name, locale)}>
-                          {dataText('template', tpl.id, 'name', tpl.name, locale)}
-                        </h3>
-                        <p className="text-[11px] text-glyph-muted truncate">{dataText('templateCategory', tpl.category, 'name', tpl.category, locale)}</p>
-                      </div>
-                      <div role="group" aria-label={t('gallery.actionsFor', { name: tpl.name })} className="flex flex-wrap gap-1.5 mt-auto">
-                        <button
-                          type="button"
-                          data-card-primary=""
-                          onClick={() => {
-                            onApplyTemplate(tpl);
-                            onClose();
-                          }}
-                          aria-label={t('gallery.openNamed', { name: tpl.name })}
-                          className={PRIMARY_BTN}
-                        >
-                          <FolderOpen className="w-3 h-3" aria-hidden="true" />
-                          {t('gallery.open')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => loadIntoStudio(makeTemplateRemixProject(tpl), t('gallery.remixStarted', { name: tpl.name }))}
-                          aria-label={`Remix ${tpl.name}`}
-                          className={ICON_BTN}
-                        >
-                          <GitFork className="w-3 h-3" aria-hidden="true" />
-                          Remix
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => void copyLink(mergeStudioConfig(tpl.config), tpl.name)}
-                          aria-label={t('gallery.shareNamed', { name: tpl.name })}
-                          className={ICON_BTN}
-                        >
-                          <Link2 className="w-3 h-3" aria-hidden="true" />
-                          Link
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        {panel(
+          'community',
+          <>
+            <p className="text-[11px] text-glyph-muted pb-3">{t('community.intro')}</p>
+            <CommunityPanel
+              state={community.state}
+              works={communityWorks}
+              busy={busy}
+              onRetry={() => void community.load()}
+              onOpen={(work) => void loadCommunityWork(work, false)}
+              onRemix={(work) => void loadCommunityWork(work, true)}
+            />
+          </>
         )}
       </div>
 
@@ -555,6 +373,15 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
           onConfirm={() => void handleDelete(dialog.work)}
           onClose={() => setDialog(null)}
           fallbackFocusSelector="[data-gallery-focus-fallback]"
+        />
+      )}
+      {dialog?.kind === 'publish' && (
+        <PublishDialog
+          project={dialog.project}
+          initialName={dialog.name}
+          onCopyLink={(config, name) => void copyLink(config, name)}
+          onNotify={onNotify}
+          onClose={() => setDialog(null)}
         />
       )}
     </Modal>
