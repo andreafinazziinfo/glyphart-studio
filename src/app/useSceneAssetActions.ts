@@ -189,7 +189,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
       switch (kind) {
         case 'glyph': {
           const err = await loadGlyphFile(file);
-          if (err) showToast(t('app.projectError', { error: err }));
+          if (err) showToast(t('app.projectError', { error: err }), 6000, 'error');
           return;
         }
         case 'svg':
@@ -209,7 +209,7 @@ export function useSceneAssetActions(runtime: StudioRuntime, targets: FileDropTa
           showToast(t('app.mediaLoaded', { name: file.name }));
           return;
         default:
-          showToast(t('app.unsupportedFormat', { ext: ext || 'file' }));
+          showToast(t('app.unsupportedFormat', { ext: ext || 'file' }), undefined, 'error');
       }
     },
     [loadGlyphFile, uploadSvgFile, onUploadCustomFont, onModelFile, audioFile, mediaFile, showToast]

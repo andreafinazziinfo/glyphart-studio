@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { callApi, expectState, getState, openStudio, pauseRendering } from '../helpers/studio';
 
@@ -293,4 +294,48 @@ test('document tab order starts with the skip link and never traps focus on the 
   }
   expect(seen.size).toBeGreaterThan(30);
   await callApi(page, 'getState');
+});
+
+test.describe('Keyboard only: 3D viewport orbit (WCAG 2.1.1)', () => {
+  test('the canvas is a focusable, named control with instructions; arrows, zoom and Home work and axe stays clean', async ({ page }) => {
+    await startKeyboardSession(page);
+    const canvas = page.getByRole('application', { name: /Anteprima ASCII GPU live/ });
+    await expect(canvas).toHaveAttribute('tabindex', '0');
+    await expect(canvas).toHaveAccessibleDescription(/frecce per orbitare/);
+    await tabTo(page, canvas);
+    await expect(canvas).toBeFocused();
+    // Visible focus ring.
+    const outline = await canvas.evaluate((el) => getComputedStyle(el).outlineStyle);
+    expect(outline).not.toBe('none');
+
+    const status = page.getByRole('status').filter({ hasText: /Vista 3D/ });
+    await page.keyboard.press('ArrowRight');
+    await expect(status).toHaveText(/rotazione 7°, inclinazione 0°, zoom 100%/);
+    await page.keyboard.press('ArrowDown');
+    await expect(status).toHaveText(/inclinazione 5°/);
+    await page.keyboard.press('+');
+    await expect(status).toHaveText(/zoom 110%/);
+    expect((await getState(page)).config.scale).toBeCloseTo(1.1);
+    await page.keyboard.press('PageDown');
+    await page.keyboard.press('PageDown');
+    await expect(status).toHaveText(/zoom 90%/);
+
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice']).analyze();
+    expect(results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious')).toEqual([]);
+
+    await page.keyboard.press('Home');
+    await expect(page.getByRole('status').filter({ hasText: /Vista 3D ripristinata/ })).toBeVisible();
+    expect((await getState(page)).config.scale).toBe(1);
+  });
+
+  test('keys typed in a text field or the command palette do not orbit the camera', async ({ page }) => {
+    await startKeyboardSession(page);
+    await page.keyboard.press('Control+k');
+    const input = page.getByRole('dialog').getByRole('combobox').or(page.getByRole('dialog').getByRole('textbox')).first();
+    await expect(input).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.type('-+');
+    await expect(page.getByRole('status').filter({ hasText: /Vista 3D/ })).toHaveCount(0);
+    expect((await getState(page)).config.scale).toBe(1);
+  });
 });

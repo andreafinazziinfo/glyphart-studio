@@ -163,6 +163,18 @@ describe('useSceneAssetActions', () => {
     expect(runtime.toast.mock.calls.length).toBeGreaterThanOrEqual(7);
   });
 
+  it('import failures of a dropped file are error toasts (assertive), the success one is not', async () => {
+    const { runtime, targets, actions } = setup();
+    targets.loadGlyphFile.mockResolvedValueOnce('bad project');
+    await act(() => actions().globalFileDrop(new File(['{}'], 'p.glyph')));
+    expect(runtime.toast).toHaveBeenLastCalledWith(expect.stringContaining('bad project'), 6000, 'error');
+    await act(() => actions().globalFileDrop(new File(['x'], 'x.exe')));
+    expect(runtime.toast).toHaveBeenLastCalledWith(expect.any(String), undefined, 'error');
+    runtime.toast.mockClear();
+    await act(() => actions().globalFileDrop(new File(['{}'], 'ok.glyph')));
+    expect(runtime.toast).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), 'error');
+  });
+
   it('sculptures, SVG extrusion and CC0 URLs switch to model_3d with the shader off and close the library', async () => {
     const { runtime, engine, actions } = setup();
     runtime.updateConfig({ customShader: { code: 'x', enabled: true } });
