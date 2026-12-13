@@ -32,7 +32,7 @@ test.describe('Studio controls change pixels', () => {
     expect(await pngMeanDiff(page, before, afterPalette)).toBeGreaterThan(1);
 
     await page.getByRole('tab', { name: 'VFX' }).click();
-    const bloomLabel = page.getByText(/Bloom/i).first();
+    const bloomLabel = page.locator('aside').last().getByText(/Bloom/i).first(); // the HUD may also name the costliest effect (N5)
     await expect(bloomLabel).toBeVisible();
     const slider = bloomLabel.locator('xpath=ancestor::div[contains(@class,"group")][1]').locator('input[type="range"]').first();
     await slider.fill('1.8');
