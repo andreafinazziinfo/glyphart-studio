@@ -50,13 +50,9 @@ export default tseslint.config(
     },
   },
   {
-    // Temporary exemptions at the CURRENT max (TD-048): App.tsx is owned by M2 (App refactor); the four engines below
-    // got their characterization tests in M4 (PR #37) and are split in a follow-up (TD-048). Lower each to <= 25 and then delete
-    // the entry; never raise.
-    files: ['src/App.tsx'],
-    rules: { complexity: ['error', 46] },
-  },
-  {
+    // Temporary exemptions at the CURRENT max (TD-048): the four engines below got their characterization tests in M4
+    // (PR #37) and are split in a follow-up (TD-048). Lower each to <= 25 and then delete the entry; never raise.
+    // (The App.tsx exemption at 46 was removed by Piano v9 M2: App is now 1, under the App ratchet of 20 below.)
     files: ['src/engine/WebcamVisionEngine.ts'],
     rules: { complexity: ['error', 50] },
   },
@@ -78,6 +74,23 @@ export default tseslint.config(
     files: ['src/engine/AsciiWebGLEngine.ts', 'src/engine/asciiFrameCapture.ts'],
     rules: {
       complexity: ['error', 18],
+    },
+  },
+  {
+    // Complexity ratchet for the App composition root and its domain hooks (TD-001/TD-003, Piano v9
+    // M2): `App` was a 2,009-line function with complexity 46 before the extraction into src/app/.
+    // Set at the M2 acceptance limit (20); lower it, never raise it.
+    files: [
+      'src/App.tsx',
+      'src/app/**/*.{ts,tsx}',
+      'src/components/StudioShell.tsx',
+      'src/components/StudioWorkspace.tsx',
+      'src/components/StudioViewport.tsx',
+      'src/components/StudioModals.tsx',
+      'src/components/AppBanners.tsx',
+    ],
+    rules: {
+      complexity: ['error', 20],
     },
   },
   {

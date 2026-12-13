@@ -1,0 +1,123 @@
+import { useMemo } from 'react';
+import { useAutosave } from '../hooks/useAutosave';
+import { formatDate, t, useI18n } from '../i18n/i18n';
+import { useAppStores } from '../state/appStores';
+import type { ConfigState } from '../state/configStore';
+import { useStore } from '../state/createStore';
+import type { SceneState } from '../state/sceneStore';
+import type { TimelineState } from '../state/timelineStore';
+import type { UiState } from '../state/uiStore';
+import type { GlyphProjectFile } from '../types/project';
+import { buildAutosaveChangeKey } from '../utils/autosaveScope';
+
+const selectConfig = (s: ConfigState) => s.config;
+const selectPendingShaderCode = (s: ConfigState) => s.pendingShaderCode;
+const selectKeyframes = (s: TimelineState) => s.keyframes;
+const selectDuration = (s: TimelineState) => s.duration;
+const selectSceneObjects = (s: SceneState) => s.sceneObjects;
+const selectZenMode = (s: UiState) => s.zenMode;
+
+export interface PendingShaderBannerProps {
+  onEnable: () => void;
+  onIgnore: () => void;
+}
+
+/** Untrusted #preset= link carried a custom GLSL shader: opt-in only. */
+export function PendingShaderBanner({ onEnable, onIgnore }: PendingShaderBannerProps) {
+  const stores = useAppStores();
+  const pendingShaderCode = useStore(stores.config.store, selectPendingShaderCode);
+  if (!pendingShaderCode) return null;
+  return (
+    <div
+      role="alert"
+      data-testid="pending-shader-banner"
+      className="fixed bottom-20 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-amber-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3"
+    >
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-semibold text-amber-200">{t('app.pendingShaderTitle')}</div>
+        <div className="text-[10px] font-mono text-white/60">
+          {t('app.pendingShaderBody', { count: pendingShaderCode.length })}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onEnable}
+        className="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/45 text-[11px] font-mono text-amber-100"
+      >
+        {t('app.enable')}
+      </button>
+      <button
+        type="button"
+        onClick={onIgnore}
+        className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/60"
+      >
+        {t('app.ignore')}
+      </button>
+    </div>
+  );
+}
+
+export interface AutosaveRecoveryProps {
+  buildProject: () => GlyphProjectFile;
+  /** Paint and Node Graph own their data: their edits arrive as revision counters. */
+  paintRevision: number;
+  nodeGraphRevision: number;
+  onRestore: (project: GlyphProjectFile) => void;
+}
+
+/**
+ * Crash-recovery IndexedDB autosave and its banner (TD-001, Piano v9 M2). It subscribes to the
+ * slices that make up the change key, so a config edit re-renders this component, not `App`.
+ */
+export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevision, onRestore }: AutosaveRecoveryProps) {
+  const stores = useAppStores();
+  const { locale } = useI18n();
+  const config = useStore(stores.config.store, selectConfig);
+  const keyframes = useStore(stores.timeline.store, selectKeyframes);
+  const timelineDuration = useStore(stores.timeline.store, selectDuration);
+  const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
+  const zenMode = useStore(stores.ui.store, selectZenMode);
+  const changeKey = useMemo(
+    () =>
+      buildAutosaveChangeKey({
+        config,
+        keyframes,
+        timelineDuration,
+        sceneObjects,
+        paintRevision,
+        nodeGraphRevision,
+      }),
+    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision]
+  );
+  const { recoverableEntry, dismissRecovery, consumeRecovery } = useAutosave({ buildProject, changeKey });
+
+  if (!recoverableEntry || zenMode) return null;
+  const restore = () => {
+    const project = consumeRecovery();
+    if (project) onRestore(project);
+  };
+  return (
+    <div role="status" className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-purple-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3">
+      <div className="min-w-0 flex-1">
+        <div className="text-xs font-semibold text-purple-200">{t('app.previousSession')}</div>
+        <div className="text-[10px] font-mono text-white/60 truncate">
+          {t('app.autosaveAt', { time: formatDate(recoverableEntry.savedAt, { timeStyle: 'medium' }, locale) })}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={restore}
+        className="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/45 text-[11px] font-mono text-purple-100"
+      >
+        {t('app.restore')}
+      </button>
+      <button
+        type="button"
+        onClick={dismissRecovery}
+        className="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-white/60"
+      >
+        {t('app.ignore')}
+      </button>
+    </div>
+  );
+}
