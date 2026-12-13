@@ -62,7 +62,7 @@ The player runs the **7 procedural scenes** (`humanoid_3d`, `ribbons`, `sdf_toru
 | `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch` | see README | numbers, clamped |
 | `seamless-loop`, `loop-duration` | off, `6` | seamless loop of N seconds |
 | `kinetic-text` | `GLYPHART` | text of the `kinetic_text` scene |
-| `auto-pause` | **on** | pauses the GPU loop while the element is offscreen |
+| `auto-pause` | **on** | pauses the GPU loop while the element is offscreen or the tab is hidden |
 | `scroll-reactive` | **on** | page scroll drives phase and camera orbit |
 | `hover-boost` | **on** | pointer hover boosts speed, intensity and bloom |
 | `ignore-reduced-motion` | off | see accessibility |

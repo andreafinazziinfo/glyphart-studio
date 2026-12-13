@@ -6,6 +6,10 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — performance as a feature (Piano v9 N5)
+- **Frame-cost estimator** (`src/perf/costEstimator.ts`, pure module): turns the config plus canvas size into an estimated ms/frame from a documented weight table (scene, render style, glyph grid, trails, bloom, RGB split, glitch, edge detection, particles, warps, custom GLSL, extra layers, 3D lighting). The telemetry HUD shows a light / medium / heavy badge with the estimate, the factor that costs most, and "slower than estimated" when the real frame rate falls well below it (measured cost = engine `frameMs`, or the frame period under 58 FPS). Weights are heuristics, not calibrated on a real GPU (TD-053). Tests: monotonicity per setting, bands for known cases, all templates, garbage input, HUD component.
+- **`@glyphart/player`**: with `autoPause` (default) the loop now also stops while the tab is hidden (`visibilitychange`), in addition to the existing `IntersectionObserver` pause; it resumes only when the tab is visible and the canvas in view. The listener is bound only while `autoPause` is on and removed on `destroy()`.
+
 ### Added — import `.ans` / `.xp` / `.txt` in Paint (Piano v9 N3)
 - **Import button and drag & drop** in Paint: `.ans` (ANSI art: UTF-8 or IBM CP437, SGR 16 / 256 / truecolor, cursor movement, SAUCE width), `.xp` (REXPaint: gzip, layers mapped 1:1, bg 255,0,255 transparent) and `.txt` (plain grid). The art becomes a new frame after the active one; the grid grows to fit, never shrinks.
 - Untrusted input with hard caps (file 2 MiB, 120x60 cells, 9 layers, 1 MiB inflated with streaming decompression-bomb guard via the browser `DecompressionStream`, no new dependency); every failure is a typed error shown as a toast (`paint.import.err.*`), nothing throws. Round trip `.ans` export -> import is cell-identical.
