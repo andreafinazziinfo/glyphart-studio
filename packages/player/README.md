@@ -1,6 +1,6 @@
 # `@glyphart/player`
 
-Lightweight, zero-dependency WebGL1 runtime (`~34 kB` raw / `~10.3 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
+Lightweight, zero-dependency WebGL1 runtime (`~37 kB` raw / `~11.3 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
 
 ## Features
 
@@ -9,7 +9,12 @@ Lightweight, zero-dependency WebGL1 runtime (`~34 kB` raw / `~10.3 kB` gzip for 
 - **All 5 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`)
 - **Multi-pass VFX** — motion trails FBO, separable bloom, RGB chromatic split, ASCII glitch, seamless looping
 - **Embed Pro ergonomics** — `IntersectionObserver` auto-pause offscreen, scroll-reactive phase/orbit, pointer hover boost, and leak-free `destroy()`
-- **Native `<glyph-player>` Custom Element** for zero-build HTML, Webflow, and Framer embeds
+- **Native `<glyph-player>` Custom Element** for zero-build HTML, Webflow, Wix, WordPress and Framer embeds, with a `preset` attribute that takes a Studio share link
+- **React wrapper** (`@glyphart/player/react`, ~1 kB gzip, SSR-safe, typed, forwards a ref), a **Framer code component** and a **classic `<script src>` build**
+- **Accessible by default**: the element is a labelled image and shows one still frame for visitors who prefer reduced motion
+- **CLI** (`npx @glyphart/player encode project.glyph`) that turns a `.glyph` project or share link into attributes
+
+Full integration guide for site builders, including CSP notes: [docs/EMBED.md](../../docs/EMBED.md).
 
 ---
 
@@ -58,9 +63,45 @@ npm install @glyphart/player   # available after the first npm publish
 ></glyph-player>
 ```
 
-Attributes (all observed, so changing one at runtime updates the player): `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`.
+Attributes (all observed, so changing one at runtime updates the player): `preset`, `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`, `ignore-reduced-motion`.
 
 Boolean attributes are true when present with no value (or any value other than `false` / `0`). `auto-pause`, `scroll-reactive` and `hover-boost` default to **on**, so to turn one off write `auto-pause="false"`; removing the attribute does not disable it. `seamless-loop` defaults to off. The element also exposes `setOptions(patch)`, `play()` and `pause()`. If WebGL is unavailable the player does nothing (no error is thrown).
+
+### Studio preset (`preset` attribute and `parsePreset`)
+
+Copy a link from the Studio (Export Center, **Copy link**) and paste it into the element. It accepts the whole link, the `#preset=...` hash, the bare base64 or a JSON string; explicit attributes win over the preset, the preset wins over the defaults.
+
+```html
+<glyph-player preset="https://your-studio-url/#preset=eyJzY2VuZSI6InRvcG9fd2F2ZXMi..." cell-size="12"></glyph-player>
+```
+
+`parsePreset(input)` returns the sanitised `Partial<GlyphPlayerOptions>` (never throws; unknown keys, wrong types, custom GLSL and anything the player cannot render are dropped). It accepts a link, a string, a Studio config, a `.glyph` project or player options, so it also works with `mountGlyphPlayer(canvas, parsePreset(link))`.
+
+### Accessibility
+
+The element sets `role="img"` and `aria-label="Animated ASCII artwork"` (override both with your own attributes) and hides its canvas from assistive technology. With `prefers-reduced-motion: reduce` it draws one still frame and stops, and follows the setting live; add `ignore-reduced-motion` to opt out.
+
+### CLI
+
+```bash
+npx @glyphart/player encode project.glyph              # attributes, one per line
+npx @glyphart/player encode "<link>" --format html     # attrs | html | react | hash | json
+npx @glyphart/player encode project.glyph --compact    # a single preset="..." attribute
+npx @glyphart/player decode "<link>"                   # the options the player will use
+```
+
+Run `npx @glyphart/player --help` for all options. It prints a `note:` for everything the player cannot render.
+
+### Classic script (Webflow, Wix, WordPress, plain HTML)
+
+No module syntax needed; `dist/glyph-player.global.js` registers the element and exposes the API as `window.GlyphArtPlayer`:
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/@glyphart/player@6.0.0/dist/glyph-player.global.js" defer></script>
+<glyph-player preset="..." aria-label="Hero artwork" style="display:block;width:100%;height:420px"></glyph-player>
+```
+
+(The CDN URL works only after the first npm publish; until then host `dist/glyph-player.global.js` yourself.) Step-by-step recipes per builder and CSP notes: [docs/EMBED.md](../../docs/EMBED.md).
 
 ---
 
@@ -97,38 +138,36 @@ player.destroy();
 
 ## React
 
+`@glyphart/player/react` is a subpath of this package (optional peer dependency `react ^18 || ^19`; React is not part of the core bundle). SSR-safe: importing touches no `window`, and on the server it renders the labelled `<glyph-player>` tag.
+
 ```tsx
-import { useEffect, useRef } from 'react';
-import { mountGlyphPlayer, type GlyphPlayerHandle, type GlyphPlayerOptions } from '@glyphart/player';
+import { useRef } from 'react';
+import { GlyphPlayer, type GlyphPlayerHTMLElement } from '@glyphart/player/react';
 
-export function GlyphHero(props: Partial<GlyphPlayerOptions>) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const handleRef = useRef<GlyphPlayerHandle | null>(null);
-
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    handleRef.current = mountGlyphPlayer(canvasRef.current, props);
-    return () => {
-      handleRef.current?.destroy();
-      handleRef.current = null;
-    };
-    // Mount once; updates flow through setOptions below
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    handleRef.current?.setOptions(props);
-  }, [props]);
-
-  return <canvas ref={canvasRef} style={{ width: '100%', height: 520, display: 'block' }} />;
+export function Hero() {
+  const ref = useRef<GlyphPlayerHTMLElement>(null); // the element: play() / pause() / setOptions()
+  return (
+    <GlyphPlayer
+      ref={ref}
+      scene="curl_aurora"
+      renderStyle="halftone"
+      colors={['#1638b8', '#38bdf8', '#a855f7', '#ffffff']}
+      seamlessLoop
+      loopDuration={8}
+      label="Animated hero artwork"
+      style={{ height: 480 }}
+    />
+  );
 }
 ```
+
+Props mirror the attributes (`preset`, `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `ignoreReducedMotion`) plus `label`, `className`, `style` and any HTML attribute. `preset` also accepts an object. If you need full control of the canvas, `mountGlyphPlayer` in a `useEffect` still works.
 
 ---
 
 ## Next.js (App Router)
 
-Mark the wrapper component with `'use client'` so WebGL only initializes in the browser:
+The React wrapper above already starts with `'use client'`, so `<GlyphPlayer />` can be used from a Server Component. To drive the canvas yourself, mark your component with `'use client'` so WebGL only initializes in the browser:
 
 ```tsx
 'use client';
@@ -160,67 +199,21 @@ export default function HeroAsciiBackground() {
 
 ## Framer (Code Component)
 
-Create a new Code Component in Framer and paste:
-
-```tsx
-import { useEffect, useRef } from 'react';
-import { addPropertyControls, ControlType } from 'framer';
-import { mountGlyphPlayer, type GlyphPlayerOptions } from '@glyphart/player';
-
-export default function GlyphArtPlayer(props: Partial<GlyphPlayerOptions>) {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    const handle = mountGlyphPlayer(canvasRef.current, props);
-    return () => handle.destroy();
-  }, [props.scene, props.renderStyle, props.speed, props.bloom, props.cellSize]);
-
-  return <canvas ref={canvasRef} style={{ width: '100%', height: '100%', display: 'block' }} />;
-}
-
-addPropertyControls(GlyphArtPlayer, {
-  scene: {
-    type: ControlType.Enum,
-    defaultValue: 'humanoid_3d',
-    options: ['humanoid_3d', 'ribbons', 'sdf_torus', 'fluid_swirl', 'curl_aurora', 'topo_waves', 'kinetic_text'],
-  },
-  renderStyle: {
-    type: ControlType.Enum,
-    defaultValue: 'ascii',
-    options: ['ascii', 'halftone', 'pixel', 'atkinson', 'braille_dots'],
-  },
-  cellSize: { type: ControlType.Number, defaultValue: 8, min: 4, max: 20 },
-  speed: { type: ControlType.Number, defaultValue: 1, min: 0.1, max: 3, step: 0.1 },
-  bloom: { type: ControlType.Number, defaultValue: 0.55, min: 0, max: 1, step: 0.05 },
-});
-```
+Paste [`framer/GlyphPlayer.tsx`](./framer/GlyphPlayer.tsx) into a new Code Component (Assets -> Code -> + -> New Component). It exposes property controls for the preset link, scene, style, four colours, cell size, speed, intensity, bloom, trails, RGB split, glitch, the behaviour switches and alt text. Before the npm publish, host `dist/index.mjs` yourself and change the import URL at the top of the file. Details: [docs/EMBED.md](../../docs/EMBED.md#5-framer).
 
 ---
 
-## Webflow
+## Webflow, Wix, WordPress
 
-1. Open **Site Settings → Custom Code → Footer Code** (or a Page's **Before `</body>` tag**) and load the element module:
-   ```html
-   <script type="module">
-     // Works only after @glyphart/player is published to npm; until then host dist/index.mjs yourself
-     import { registerGlyphPlayerElement } from 'https://esm.sh/@glyphart/player@6.0.0';
-     registerGlyphPlayerElement();
-   </script>
-   ```
-2. Drop an **Embed** element anywhere on the canvas:
-   ```html
-   <glyph-player
-     scene="topo_waves"
-     render-style="ascii"
-     colors="#0f296b,#0284c7,#7dd3fc,#ffffff"
-     bloom="0.5"
-     auto-pause
-     scroll-reactive
-     hover-boost
-     style="display:block;width:100%;height:100%;min-height:420px;"
-   ></glyph-player>
-   ```
+Load the classic script once, then place the tag in an Embed / Custom HTML element (see [Classic script](#classic-script-webflow-wix-wordpress-plain-html) above):
+
+```html
+<script src="SCRIPT_URL" defer></script>
+<glyph-player scene="topo_waves" render-style="ascii" colors="#0f296b,#0284c7,#7dd3fc,#ffffff"
+  aria-label="Topographic waves" style="display:block;width:100%;height:420px"></glyph-player>
+```
+
+Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_script`) and the CSP table are in [docs/EMBED.md](../../docs/EMBED.md#4-webflow-wix-wordpress-and-plain-html).
 
 ---
 
@@ -252,7 +245,7 @@ addPropertyControls(GlyphArtPlayer, {
 | `scale` | `number` | `1.0` | Scene scale multiplier |
 | `edgeDetection` | `boolean` | `true` | Directional Sobel edge glyphs |
 
-`ramp`, `fontStack`, `interactive`, `scale` and `edgeDetection` are options of `mountGlyphPlayer` / `setOptions` only; they have no `<glyph-player>` attribute. Defaults are exported as `DEFAULT_GLYPH_PLAYER_OPTIONS`.
+`ramp`, `fontStack`, `interactive`, `scale` and `edgeDetection` are options of `mountGlyphPlayer` / `setOptions` only; they have no `<glyph-player>` attribute (`scale`, `interactive` and `edgeDetection` can still come from a `preset`). Defaults are exported as `DEFAULT_GLYPH_PLAYER_OPTIONS`.
 
 ### `GlyphPlayerHandle`
 
@@ -260,3 +253,14 @@ addPropertyControls(GlyphArtPlayer, {
 - `play(): void` — resumes the animation loop.
 - `pause(): void` — pauses the animation loop.
 - `destroy(): void` — releases all WebGL resources, observers, and DOM listeners.
+
+### Package exports
+
+| Import | What |
+| --- | --- |
+| `@glyphart/player` | core: `mountGlyphPlayer`, `registerGlyphPlayerElement`, `parsePreset`, types (ESM + CJS + `.d.ts`) |
+| `@glyphart/player/react` | `GlyphPlayer` React component and `glyphPlayerAttributes` (ESM + CJS + `.d.ts`) |
+| `@glyphart/player/global` | `dist/glyph-player.global.js`, classic script that registers `<glyph-player>` (also the `unpkg` / `jsdelivr` default) |
+| `glyphart-player` (bin) | the CLI above |
+
+Sizes (gzip): core ESM 11.3 kB, classic script 10.8 kB, React wrapper 0.9 kB (separate budget `< 2 kB`; the core budget stays `< 30 kB`).

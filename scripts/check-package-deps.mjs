@@ -6,7 +6,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('../packages/', import.meta.url).pathname;
-const fields = ['dependencies', 'optionalDependencies', 'peerDependencies', 'devDependencies'];
+// peerDependencies are not installed with the package (the host app provides them, e.g. the optional `react`
+// of @glyphart/player/react), so they add nothing to audit and are not counted here.
+const fields = ['dependencies', 'optionalDependencies', 'devDependencies'];
 let failed = false;
 
 for (const name of readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name)) {

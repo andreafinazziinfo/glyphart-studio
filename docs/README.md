@@ -18,6 +18,7 @@ Public-facing documentation is written in **English**. Owner and governance docu
 | [Automation API Reference](./AUTOMATION_API.md) | EN | `window.__GLYPHART__`, `postMessage` RPC, the 12 MCP tools and 4 resources, the live relay, the CLI renderer |
 | [AI Agent Guide](./AI_AGENT_GUIDE.md) | EN | Client setup, recipes and a runnable Playwright script |
 | [`public/llms.txt`](../public/llms.txt) | EN | Machine-readable capability index for LLMs |
+| [Embed in your site](./EMBED.md) | EN | `<glyph-player>` in React / Next.js, Framer, Webflow, Wix, WordPress: preset link to attributes, the CLI, CSP notes |
 | [`@glyphart/player`](../packages/player/README.md) | EN | Embeddable `<glyph-player>` Web Component and `mountGlyphPlayer()` API |
 | [`@glyphart/mcp-bridge`](../packages/mcp-bridge/README.md) | EN | MCP stdio server, live relay and CLI renderer |
 

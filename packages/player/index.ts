@@ -46,6 +46,13 @@ export interface GlyphPlayerOptions {
   edgeDetection?: boolean;
 }
 
+/** The `<glyph-player>` element as seen from TypeScript (what a React `ref` or `querySelector` gives you). */
+export interface GlyphPlayerHTMLElement extends HTMLElement {
+  setOptions(patch: Partial<GlyphPlayerOptions>): void;
+  play(): void;
+  pause(): void;
+}
+
 export interface GlyphPlayerHandle {
   setOptions(patch: Partial<GlyphPlayerOptions>): void;
   play(): void;
@@ -1118,6 +1125,88 @@ export function mountGlyphPlayer(
   };
 }
 
+/** Hard cap on the base64 part of a preset (same 64 KB limit as the Studio `#preset=` links). */
+const PRESET_MAX_CHARS = 64 * 1024;
+const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+const NUMERIC_PRESET_KEYS = [
+  'cellSize',
+  'speed',
+  'intensity',
+  'bloom',
+  'trails',
+  'rgbSplit',
+  'glitch',
+  'loopDuration',
+  'scale',
+] as const;
+const BOOLEAN_PRESET_KEYS = ['seamlessLoop', 'autoPause', 'scrollReactive', 'hoverBoost', 'interactive', 'edgeDetection'] as const;
+
+function decodePresetText(input: string): unknown {
+  let text = input.trim();
+  if (!text) return null;
+  const marker = text.indexOf('preset=');
+  if (marker >= 0) text = text.slice(marker + 'preset='.length);
+  if (text.startsWith('{')) return JSON.parse(text);
+  if (/%[0-9a-f]{2}/i.test(text)) text = decodeURIComponent(text);
+  // The Studio uses standard base64; accept the URL-safe alphabet and missing padding too.
+  text = text.replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/=]/g, '');
+  if (!text || text.length > PRESET_MAX_CHARS) return null;
+  const bin = atob(text);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/**
+ * Turns a Studio preset into player options. Accepts a `#preset=` link or hash, the bare base64, a JSON
+ * string, or an already-parsed object (a Studio config, a `.glyph` project with a `config` field, or
+ * player options). The input is untrusted: only known keys with the right type survive; custom GLSL,
+ * layers, 3D objects and everything else the standalone player cannot render are dropped.
+ * Never throws: an unusable input gives `{}`.
+ */
+export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
+  let data: unknown = input;
+  try {
+    if (typeof input === 'string') data = decodePresetText(input);
+  } catch {
+    return {};
+  }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
+  let src = data as Record<string, unknown>;
+  if (src.config && typeof src.config === 'object' && !Array.isArray(src.config)) {
+    src = src.config as Record<string, unknown>;
+  }
+  const out: Partial<GlyphPlayerOptions> = {};
+  const o = out as Record<string, unknown>;
+  if (typeof src.scene === 'string' && Object.prototype.hasOwnProperty.call(SCENE_INDEX, src.scene)) {
+    out.scene = src.scene as GlyphSceneId;
+  }
+  if (typeof src.renderStyle === 'string' && Object.prototype.hasOwnProperty.call(STYLE_INDEX, src.renderStyle)) {
+    out.renderStyle = src.renderStyle as GlyphRenderStyle;
+  }
+  if (
+    Array.isArray(src.colors) &&
+    src.colors.length === 4 &&
+    src.colors.every((c) => typeof c === 'string' && HEX_COLOR_RE.test(c.trim()))
+  ) {
+    out.colors = src.colors.map((c) => (c as string).trim()) as GlyphPlayerOptions['colors'];
+  }
+  for (const k of NUMERIC_PRESET_KEYS) {
+    const v = src[k];
+    if (typeof v === 'number' && Number.isFinite(v)) o[k] = v;
+  }
+  for (const k of BOOLEAN_PRESET_KEYS) {
+    if (typeof src[k] === 'boolean') o[k] = src[k];
+  }
+  // Studio configs name the three embed triggers `embed*`.
+  const embedKeys = { embedAutoPause: 'autoPause', embedScrollReactive: 'scrollReactive', embedHoverBoost: 'hoverBoost' } as const;
+  for (const [from, to] of Object.entries(embedKeys)) {
+    if (typeof src[from] === 'boolean' && typeof src[to] !== 'boolean') o[to] = src[from];
+  }
+  if (typeof src.kineticText === 'string') out.kineticText = src.kineticText.slice(0, 200);
+  return out;
+}
+
 function parseBoolAttr(el: HTMLElement, name: string, fallback: boolean): boolean {
   if (!el.hasAttribute(name)) return fallback;
   const raw = el.getAttribute(name);
@@ -1145,6 +1234,13 @@ function parseColorsAttr(el: HTMLElement): [string, string, string, string] | un
   return undefined;
 }
 
+/**
+ * The only inline style the element adds (inside its shadow root). Hosts with a strict CSP can allow it
+ * with `style-src 'sha256-...'` of exactly this text (hash in docs/EMBED.md, checked by a test).
+ */
+export const GLYPH_PLAYER_SHADOW_CSS =
+  ':host{display:block;position:relative;overflow:hidden;background:#000}canvas{width:100%;height:100%;display:block;cursor:grab}';
+
 const OBSERVED_ATTRIBUTES = [
   'scene',
   'render-style',
@@ -1162,6 +1258,8 @@ const OBSERVED_ATTRIBUTES = [
   'scroll-reactive',
   'hover-boost',
   'kinetic-text',
+  'preset',
+  'ignore-reduced-motion',
 ] as const;
 
 /**
@@ -1174,58 +1272,104 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
   class GlyphPlayerElement extends HTMLElement {
     private handle: GlyphPlayerHandle | null = null;
     private canvas: HTMLCanvasElement | null = null;
+    private motionQuery: MediaQueryList | null = null;
+    private frameTimer = 0;
+    private readonly onMotionChange = (): void => this.applyMotionPreference();
+
+    private reduceMotion(): boolean {
+      return Boolean(this.motionQuery?.matches) && !this.hasAttribute('ignore-reduced-motion');
+    }
+
+    /** Reduced motion: show one still frame and stop the loop; otherwise keep (or resume) playing. */
+    private applyMotionPreference(): void {
+      if (!this.handle) return;
+      cancelAnimationFrame(this.frameTimer);
+      this.frameTimer = 0;
+      const reduce = this.reduceMotion();
+      if (!reduce) {
+        this.handle.play();
+        return;
+      }
+      // Let two frames render so the canvas shows a real picture, then freeze it.
+      this.handle.play();
+      this.frameTimer = requestAnimationFrame(() => {
+        this.frameTimer = requestAnimationFrame(() => {
+          this.frameTimer = 0;
+          this.handle?.pause();
+        });
+      });
+    }
 
     static get observedAttributes(): readonly string[] {
       return OBSERVED_ATTRIBUTES;
     }
 
     private readOptions(): Partial<GlyphPlayerOptions> {
+      const preset = parsePreset(this.getAttribute('preset'));
+      // Explicit attributes win over the preset, the preset wins over the defaults.
+      const base = { ...DEFAULT_GLYPH_PLAYER_OPTIONS, ...preset };
       const sceneAttr = this.getAttribute('scene') as GlyphSceneId | null;
       const styleAttr = this.getAttribute('render-style') as GlyphRenderStyle | null;
-      const colors = parseColorsAttr(this);
+      const colors = parseColorsAttr(this) ?? preset.colors;
       return {
-        scene: sceneAttr && sceneAttr in SCENE_INDEX ? sceneAttr : DEFAULT_GLYPH_PLAYER_OPTIONS.scene,
-        renderStyle:
-          styleAttr && styleAttr in STYLE_INDEX
-            ? styleAttr
-            : DEFAULT_GLYPH_PLAYER_OPTIONS.renderStyle,
+        scene: sceneAttr && sceneAttr in SCENE_INDEX ? sceneAttr : base.scene,
+        renderStyle: styleAttr && styleAttr in STYLE_INDEX ? styleAttr : base.renderStyle,
         ...(colors ? { colors } : {}),
-        cellSize: parseNumAttr(this, 'cell-size', DEFAULT_GLYPH_PLAYER_OPTIONS.cellSize),
-        speed: parseNumAttr(this, 'speed', DEFAULT_GLYPH_PLAYER_OPTIONS.speed),
-        intensity: parseNumAttr(this, 'intensity', DEFAULT_GLYPH_PLAYER_OPTIONS.intensity),
-        bloom: parseNumAttr(this, 'bloom', DEFAULT_GLYPH_PLAYER_OPTIONS.bloom),
-        trails: parseNumAttr(this, 'trails', DEFAULT_GLYPH_PLAYER_OPTIONS.trails),
-        rgbSplit: parseNumAttr(this, 'rgb-split', DEFAULT_GLYPH_PLAYER_OPTIONS.rgbSplit),
-        glitch: parseNumAttr(this, 'glitch', DEFAULT_GLYPH_PLAYER_OPTIONS.glitch),
-        seamlessLoop: parseBoolAttr(this, 'seamless-loop', DEFAULT_GLYPH_PLAYER_OPTIONS.seamlessLoop),
-        loopDuration: parseNumAttr(this, 'loop-duration', DEFAULT_GLYPH_PLAYER_OPTIONS.loopDuration),
-        autoPause: parseBoolAttr(this, 'auto-pause', DEFAULT_GLYPH_PLAYER_OPTIONS.autoPause),
-        scrollReactive: parseBoolAttr(
-          this,
-          'scroll-reactive',
-          DEFAULT_GLYPH_PLAYER_OPTIONS.scrollReactive
-        ),
-        hoverBoost: parseBoolAttr(this, 'hover-boost', DEFAULT_GLYPH_PLAYER_OPTIONS.hoverBoost),
-        kineticText: this.getAttribute('kinetic-text') ?? DEFAULT_GLYPH_PLAYER_OPTIONS.kineticText,
+        cellSize: parseNumAttr(this, 'cell-size', base.cellSize),
+        speed: parseNumAttr(this, 'speed', base.speed),
+        intensity: parseNumAttr(this, 'intensity', base.intensity),
+        bloom: parseNumAttr(this, 'bloom', base.bloom),
+        trails: parseNumAttr(this, 'trails', base.trails),
+        rgbSplit: parseNumAttr(this, 'rgb-split', base.rgbSplit),
+        glitch: parseNumAttr(this, 'glitch', base.glitch),
+        seamlessLoop: parseBoolAttr(this, 'seamless-loop', base.seamlessLoop),
+        loopDuration: parseNumAttr(this, 'loop-duration', base.loopDuration),
+        autoPause: parseBoolAttr(this, 'auto-pause', base.autoPause),
+        scrollReactive: parseBoolAttr(this, 'scroll-reactive', base.scrollReactive),
+        hoverBoost: parseBoolAttr(this, 'hover-boost', base.hoverBoost),
+        kineticText: this.getAttribute('kinetic-text') ?? base.kineticText,
+        ...(preset.scale !== undefined ? { scale: preset.scale } : {}),
+        ...(preset.interactive !== undefined ? { interactive: preset.interactive } : {}),
+        ...(preset.edgeDetection !== undefined ? { edgeDetection: preset.edgeDetection } : {}),
       };
     }
 
     connectedCallback(): void {
       if (this.handle) return;
       const root = this.shadowRoot ?? this.attachShadow({ mode: 'open' });
-      root.innerHTML =
-        '<style>:host{display:block;position:relative;overflow:hidden;background:#000}canvas{width:100%;height:100%;display:block;cursor:grab}</style><canvas></canvas>';
-      this.canvas = root.querySelector('canvas');
+      // Built with DOM calls, not innerHTML: no Trusted Types sink, so hosts that enforce
+      // `require-trusted-types-for 'script'` can embed the element.
+      const style = document.createElement('style');
+      style.textContent = GLYPH_PLAYER_SHADOW_CSS;
+      this.canvas = document.createElement('canvas');
+      root.replaceChildren(style, this.canvas);
+      // Accessibility: the artwork is decorative-but-meaningful imagery, so expose it as one labelled image.
+      if (!this.hasAttribute('role')) this.setAttribute('role', 'img');
+      if (!this.hasAttribute('aria-label') && !this.hasAttribute('aria-labelledby')) {
+        this.setAttribute('aria-label', 'Animated ASCII artwork');
+      }
+      this.canvas?.setAttribute('aria-hidden', 'true');
       if (this.canvas) {
         this.handle = mountGlyphPlayer(this.canvas, this.readOptions());
+        if (typeof matchMedia === 'function') {
+          this.motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+          this.motionQuery.addEventListener?.('change', this.onMotionChange);
+          this.applyMotionPreference();
+        }
       }
     }
 
-    attributeChangedCallback(): void {
+    attributeChangedCallback(name: string): void {
       this.handle?.setOptions(this.readOptions());
+      // While frozen for reduced motion, redraw one still frame so attribute edits stay visible.
+      if (name === 'ignore-reduced-motion' || this.reduceMotion()) this.applyMotionPreference();
     }
 
     disconnectedCallback(): void {
+      cancelAnimationFrame(this.frameTimer);
+      this.frameTimer = 0;
+      this.motionQuery?.removeEventListener?.('change', this.onMotionChange);
+      this.motionQuery = null;
       this.handle?.destroy();
       this.handle = null;
       this.canvas = null;
