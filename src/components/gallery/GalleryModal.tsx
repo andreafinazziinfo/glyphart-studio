@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Save, Share2, X } from 'lucide-react';
 import { TEMPLATES } from '../../data/templates';
 import {
@@ -180,16 +180,32 @@ export function GalleryModal({ open, onClose, getProject, captureFrame, onLoadPr
     remove: (work) => openDialog({ kind: 'delete', work }),
   };
 
+  // One remote work download at a time; aborted when another starts or the gallery closes
+  // (unmount), so a late answer can never replace the project the user went back to.
+  const workDownloadRef = useRef<AbortController | null>(null);
+  useEffect(() => () => workDownloadRef.current?.abort(), []);
+
   /** Remote work: size-capped download, `parseGlyphProject`, shader disarmed, then the regular import. */
-  const loadCommunityWork = (work: CommunityWork, remix: boolean) =>
-    run(async () => {
-      const prepared = await fetchCommunityWork(work, { fetchImpl: communityFetch });
+  const loadCommunityWork = (work: CommunityWork, remix: boolean) => {
+    workDownloadRef.current?.abort();
+    const controller = new AbortController();
+    workDownloadRef.current = controller;
+    return run(async () => {
+      let prepared: Awaited<ReturnType<typeof fetchCommunityWork>>;
+      try {
+        prepared = await fetchCommunityWork(work, { fetchImpl: communityFetch, signal: controller.signal });
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        throw err;
+      }
+      if (controller.signal.aborted) return;
       const project = remix ? makeRemixProject(prepared.project, { id: work.id, name: work.name, source: 'gallery' }) : prepared.project;
       const message = remix ? t('gallery.remixStarted', { name: work.name }) : t('gallery.opened', { name: work.name });
       if (loadIntoStudio(project, message) && prepared.pendingShaderCode) {
         configSlice.actions.setPendingShaderCode(prepared.pendingShaderCode);
       }
     });
+  };
 
   const q = query.trim().toLowerCase();
   const featured = useMemo(

@@ -364,6 +364,7 @@ export const it = {
   "gallery.save": "Salva",
   "gallery.renameTitle": "Rinomina lavoro",
   "gallery.deleteMessage": "Il lavoro verrà rimosso da questo dispositivo e non potrà essere recuperato. Se l’hai già esportato come .glyph, il file resta intatto.",
+  "gallery.remixNamed": "Remix {name}",
   "community.tab": "Community",
   "community.intro": "Lavori pubblicati nel repository pubblico della galleria su GitHub e approvati dal proprietario. Si aprono come qualsiasi file non fidato: validati, con lo shader GLSL personalizzato disattivato.",
   "community.loading": "Caricamento della galleria della community...",

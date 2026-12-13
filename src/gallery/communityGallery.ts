@@ -89,6 +89,17 @@ const THUMB_PATH_RE = /^thumbs\/[a-z0-9][a-z0-9-]{0,63}\.(?:png|jpe?g|webp)$/;
 const TAG_RE = /^[a-z0-9][a-z0-9-]*$/;
 const SCENE_RE = /^[a-z0-9_]{1,48}$/;
 
+/**
+ * Bidi controls and zero-width characters (U+200B-200F, U+202A-202E, U+2066-2069, U+FEFF): invisible
+ * in a card title but able to reorder it ("gnp.exe" spoofing). Stripped from remote display text
+ * only; the shared `sanitizeDisplayName` of the other import paths is unchanged.
+ */
+const INVISIBLE_CHARS_RE = /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+export function stripInvisibleChars(value: string): string {
+  return value.replace(INVISIBLE_CHARS_RE, '');
+}
+
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Own string property only: inherited values (`__proto__`, `constructor`) are never read. */
@@ -131,7 +142,7 @@ export function parseCommunityItem(raw: unknown): CommunityWork | null {
   const scene = ownString(raw, 'scene');
   return {
     id,
-    name: sanitizeDisplayName(name, COMMUNITY_LIMITS.MAX_NAME_CHARS, id),
+    name: sanitizeDisplayName(stripInvisibleChars(name), COMMUNITY_LIMITS.MAX_NAME_CHARS, id),
     author: author && AUTHOR_RE.test(author) ? author : null,
     path,
     thumbnail: resolveCommunityThumbnail(ownString(raw, 'thumbnail')),
@@ -175,13 +186,11 @@ function checkResponse(res: Response, maxBytes: number): void {
   if (Number.isFinite(declared) && declared > maxBytes) fail('too_large', 'community.errTooLarge');
 }
 
-/** Reads a body as UTF-8, aborting as soon as it exceeds `maxBytes` (the declared length is not trusted). */
-async function readCapped(res: Response, maxBytes: number): Promise<string> {
-  const decoder = new TextDecoder('utf-8', { fatal: true });
+async function readBytes(res: Response, maxBytes: number): Promise<Uint8Array> {
   if (!res.body) {
     const buf = new Uint8Array(await res.arrayBuffer());
     if (buf.byteLength > maxBytes) fail('too_large', 'community.errTooLarge');
-    return decoder.decode(buf);
+    return buf;
   }
   const reader = res.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -202,8 +211,17 @@ async function readCapped(res: Response, maxBytes: number): Promise<string> {
     all.set(chunk, offset);
     offset += chunk.byteLength;
   }
+  return all;
+}
+
+/**
+ * Reads a body as UTF-8, aborting as soon as it exceeds `maxBytes` (the declared length is not
+ * trusted). Invalid UTF-8 is `invalid` on both paths (streamed body and `arrayBuffer()` fallback).
+ */
+async function readCapped(res: Response, maxBytes: number): Promise<string> {
+  const bytes = await readBytes(res, maxBytes);
   try {
-    return decoder.decode(all);
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
   } catch {
     return fail('invalid', 'community.errInvalid');
   }
@@ -229,7 +247,8 @@ async function fetchGalleryText(relativePath: string, maxBytes: number, opts: Co
     controller.abort();
   }, opts.timeoutMs ?? COMMUNITY_LIMITS.TIMEOUT_MS);
   const onOuterAbort = () => controller.abort();
-  opts.signal?.addEventListener('abort', onOuterAbort, { once: true });
+  if (opts.signal?.aborted) controller.abort();
+  else opts.signal?.addEventListener('abort', onOuterAbort, { once: true });
   try {
     const res = await (opts.fetchImpl ?? fetch)(communityRawBase() + relativePath, {
       method: 'GET',
@@ -279,8 +298,14 @@ export function prepareCommunityProject(json: string): PreparedCommunityProject 
   const parsed = parseGlyphProject(json);
   if (!parsed.ok || parsed.isLegacyConfig) return fail('invalid', 'community.errWorkInvalid');
   const { pendingShaderCode } = stripShaderActivation(parsed.project.config);
+  const { project } = parsed;
   return {
-    project: { ...parsed.project, config: { ...parsed.project.config, customShader: { ...DEFAULT_CONFIG.customShader } } },
+    project: {
+      ...project,
+      name: stripInvisibleChars(project.name) || 'glyphart-project',
+      ...(project.remixOf ? { remixOf: { ...project.remixOf, name: stripInvisibleChars(project.remixOf.name) || project.remixOf.id } } : {}),
+      config: { ...project.config, customShader: { ...DEFAULT_CONFIG.customShader } },
+    },
     pendingShaderCode,
   };
 }

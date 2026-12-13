@@ -18,6 +18,7 @@ import {
   parseCommunityItem,
   prepareCommunityProject,
   resolveCommunityThumbnail,
+  stripInvisibleChars,
   type FetchLike,
 } from '../gallery/communityGallery';
 import { buildPublishPlan, openGalleryRepoPage, PUBLISH_LIMITS, workSlug } from '../gallery/publishLink';
@@ -172,6 +173,33 @@ describe('community gallery: index schema', () => {
   });
 });
 
+describe('community gallery: invisible / bidi characters (review m1)', () => {
+  const INVISIBLE = ['​', '‌', '‍', '‎', '‏', '‪', '‫', '‬', '‭', '‮', '⁦', '⁧', '⁨', '⁩', '﻿'];
+
+  it('strips every bidi control and zero-width character from remote names', () => {
+    for (const ch of INVISIBLE) expect(stripInvisibleChars(`a${ch}b`)).toBe('ab');
+    const work = parseCommunityItem(item({ name: 'evil‮gnp.exe​﻿' }));
+    expect(work?.name).toBe('evilgnp.exe');
+  });
+
+  it('a name made only of invisible characters falls back to the id', () => {
+    expect(parseCommunityItem(item({ name: '‮​⁦' }))?.name).toBe('neon-rain');
+  });
+
+  it('authors and tags with invisible characters are rejected (ASCII-only)', () => {
+    const work = parseCommunityItem(item({ author: 'octo‮cat', tags: ['ne​on', 'ok'] }));
+    expect(work?.author).toBeNull();
+    expect(work?.tags).toEqual(['ok']);
+  });
+
+  it('the downloaded project name and remix attribution are stripped too', () => {
+    const json = JSON.stringify(project({ name: 'Work‮txt.exe', remixOf: { source: 'gallery', id: 'x', name: 'Orig⁦inal‏' } }));
+    const { project: out } = prepareCommunityProject(json);
+    expect(out.name).toBe('Worktxt.exe');
+    expect(out.remixOf?.name).toBe('Original');
+  });
+});
+
 describe('community gallery: thumbnails', () => {
   it.each([
     ['javascript:alert(1)', null],
@@ -218,6 +246,31 @@ describe('community gallery: fetch', () => {
     await expect(fetchCommunityIndex({ fetchImpl: fetchReturning(textResponse('{not json')) })).rejects.toMatchObject({ code: 'invalid' });
     const badUtf8 = new Response(new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]), { headers: { 'content-type': 'text/plain' } });
     await expect(fetchCommunityIndex({ fetchImpl: fetchReturning(badUtf8) })).rejects.toMatchObject({ code: 'invalid' });
+  });
+
+  it('classifies invalid UTF-8 as invalid also without a body stream (arrayBuffer fallback, review m2)', async () => {
+    const bytes = new Uint8Array([0x7b, 0xff, 0xfe, 0x7d]);
+    const noStream = {
+      ok: true,
+      status: 200,
+      url: '',
+      headers: new Headers({ 'content-type': 'text/plain' }),
+      body: null,
+      arrayBuffer: async () => bytes.buffer,
+    } as unknown as Response;
+    await expect(fetchCommunityIndex({ fetchImpl: fetchReturning(noStream) })).rejects.toMatchObject({ code: 'invalid' });
+    const tooBig = { ...noStream, arrayBuffer: async () => new Uint8Array(COMMUNITY_LIMITS.MAX_INDEX_BYTES + 1).buffer } as unknown as Response;
+    await expect(fetchCommunityIndex({ fetchImpl: fetchReturning(tooBig) })).rejects.toMatchObject({ code: 'too_large' });
+  });
+
+  it('an already aborted signal never lets the request through', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const fetchImpl = vi.fn<FetchLike>(async (_url, init) => {
+      expect(init?.signal?.aborted).toBe(true);
+      throw new DOMException('aborted', 'AbortError');
+    });
+    await expect(fetchCommunityWork({ path: 'works/a.glyph' }, { fetchImpl, signal: controller.signal })).rejects.toBeInstanceOf(CommunityGalleryError);
   });
 
   it('maps a network failure and a timeout to clear errors', async () => {

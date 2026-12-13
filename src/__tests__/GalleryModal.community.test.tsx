@@ -69,12 +69,12 @@ function setup(overrides: Partial<GalleryModalProps> = {}) {
     communityFetch: routes({ 'index.json': json(INDEX), 'works/neon-rain.glyph': json(REMOTE) }),
     ...overrides,
   };
-  render(
+  const view = render(
     <AppStoresContext.Provider value={stores}>
       <GalleryModal {...props} />
     </AppStoresContext.Provider>
   );
-  return { stores, props, user: userEvent.setup() };
+  return { stores, props, view, user: userEvent.setup() };
 }
 
 afterEach(() => vi.restoreAllMocks());
@@ -133,6 +133,38 @@ describe('GalleryModal community tab', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/non è un progetto .glyph valido/);
     expect(props.onLoadProject).not.toHaveBeenCalled();
     expect(props.onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('GalleryModal community downloads are cancelled (review M1)', () => {
+  /** Index answers at once; the work download waits until `release()` and honours the abort signal. */
+  function slowWork() {
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    const fetchImpl = vi.fn<FetchLike>(async (url, init) => {
+      if (url.endsWith('index.json')) return json(INDEX)();
+      await gate;
+      // Like a real fetch that ignores the abort: the guard must still drop the late answer.
+      void init;
+      return json(REMOTE)();
+    });
+    return { fetchImpl, release: () => release() };
+  }
+
+  it('closing the gallery (unmount) during a slow Remix never loads the work', async () => {
+    const slow = slowWork();
+    const { user, props, view, stores } = setup({ communityFetch: slow.fetchImpl });
+    await user.click(screen.getByRole('tab', { name: 'Community' }));
+    await user.click(await screen.findByRole('button', { name: 'Remix Neon rain' }));
+    await waitFor(() => expect(slow.fetchImpl).toHaveBeenCalledTimes(2));
+    const signal = slow.fetchImpl.mock.calls[1][1]?.signal;
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
+    slow.release();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(props.onLoadProject).not.toHaveBeenCalled();
+    expect(props.onNotify).not.toHaveBeenCalled();
+    expect(stores.config.store.getState().pendingShaderCode).toBeNull();
   });
 });
 

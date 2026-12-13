@@ -361,6 +361,7 @@ export const en: Catalogue = {
   "gallery.save": "Save",
   "gallery.renameTitle": "Rename work",
   "gallery.deleteMessage": "The work will be removed from this device and cannot be recovered. If you already exported it as .glyph, that file stays intact.",
+  "gallery.remixNamed": "Remix {name}",
   "community.tab": "Community",
   "community.intro": "Works published in the public gallery repository on GitHub and approved by its owner. They open like any untrusted file: validated, with the custom GLSL shader disabled.",
   "community.loading": "Loading the community gallery...",

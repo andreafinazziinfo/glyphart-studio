@@ -54,7 +54,7 @@ export function CommunityPanel({ state, works, busy, onRetry, onOpen, onRemix }:
             <FolderOpen className="w-3 h-3" aria-hidden="true" />
             {t('gallery.open')}
           </button>
-          <button type="button" disabled={busy} onClick={() => onRemix(work)} aria-label={`Remix ${work.name}`} className={ICON_BTN}>
+          <button type="button" disabled={busy} onClick={() => onRemix(work)} aria-label={t('gallery.remixNamed', { name: work.name })} className={ICON_BTN}>
             <GitFork className="w-3 h-3" aria-hidden="true" />
             Remix
           </button>
