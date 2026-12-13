@@ -183,7 +183,7 @@ Framer sites use code components. [`framer/GlyphPlayer.tsx`](../packages/player/
 3. If `@glyphart/player` is not published yet, host `dist/index.mjs` yourself (Framer: upload it in Assets and copy its URL) and replace the `https://cdn.jsdelivr.net/npm/@glyphart/player@6.0.0/dist/index.mjs` import at the top with that URL.
 4. Drag **GlyphPlayer** from Assets onto the canvas, resize it, and set the properties. With a **Preset** filled in the look properties hide (the preset wins).
 
-Notes: in the Framer editor canvas the component renders one still frame (so the editor stays fast) and animates in Preview and on the published site. Framer colour properties accept tokens (`var(--token, #hex)`) and rgba values; they are converted to `#rrggbb` (alpha is ignored). The file imports from a URL, which Framer supports for code components; pin the version in the URL. It has unit tests (`packages/player/test/framer.test.tsx`) but could not be tried inside Framer itself, see TD-XXX.
+Notes: in the Framer editor canvas the component renders one still frame (so the editor stays fast) and animates in Preview and on the published site. Framer colour properties accept tokens (`var(--token, #hex)`) and rgba values; they are converted to `#rrggbb` (alpha is ignored). The file imports from a URL, which Framer supports for code components; pin the version in the URL. It has unit tests (`packages/player/test/framer.test.tsx`) but could not be tried inside Framer itself, see TD-050.
 
 ## 6. Content Security Policy notes
 

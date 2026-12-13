@@ -337,7 +337,7 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
-## L. Embed per site builder: prova sulle piattaforme (Piano v9 N1, TD-XXX)
+## L. Embed per site builder: prova sulle piattaforme (Piano v9 N1, TD-050)
 
 - [ ] Dopo il primo publish di `@glyphart/player` (punto 4 della Parte 1): provate le piattaforme che usi
 
