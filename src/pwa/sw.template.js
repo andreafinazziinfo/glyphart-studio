@@ -39,20 +39,21 @@ self.addEventListener('message', (event) => {
 
 const SHELL_URL = () => new URL('./index.html', self.registration.scope).href;
 
+// Reads go through caches.match({ cacheName }), never caches.open(): opening a cache CREATES it, so a
+// page still controlled by an unregistered worker (`?sw=off`) would re-create the precache it just
+// deleted on its next same-origin fetch (e.g. a lazy chunk loaded on idle).
 async function networkFirstShell(request) {
-  const cache = await caches.open(PRECACHE);
   try {
     return await fetch(request);
   } catch (err) {
-    const shell = await cache.match(SHELL_URL(), { ignoreVary: true });
+    const shell = await caches.match(SHELL_URL(), { cacheName: PRECACHE, ignoreVary: true });
     if (shell) return shell;
     throw err;
   }
 }
 
 async function cacheFirst(request) {
-  const cache = await caches.open(PRECACHE);
-  const hit = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
+  const hit = await caches.match(request, { cacheName: PRECACHE, ignoreSearch: true, ignoreVary: true });
   return hit || fetch(request);
 }
 
