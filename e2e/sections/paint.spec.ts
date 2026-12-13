@@ -119,4 +119,27 @@ test.describe('Paint Pro', () => {
     await expect(canvas).toBeVisible();
     expect(await paintGrids(page)).toBe(drawn);
   });
+  test('imports .ans as a new frame and rejects a hostile file', async ({ page }) => {
+    await openStudio(page);
+    await callApi(page, 'setWorkspace', 'paint');
+    await expect(paintCanvas(page)).toBeVisible({ timeout: 15_000 });
+    const frameCount = () =>
+      page.evaluate(() => {
+        const api = (window as unknown as { __GLYPHART__: { exportGlyphProject(): { paint: { frames: unknown[] } | null } } }).__GLYPHART__;
+        return api.exportGlyphProject().paint?.frames.length ?? 0;
+      });
+    const before = await frameCount();
+    const input = page.getByTestId('paint-import-input');
+    await input.setInputFiles({
+      name: 'art.ans',
+      mimeType: 'text/plain',
+      buffer: Buffer.from('\x1b[38;2;255;0;0mHELLO\x1b[0m\n\x1b[44m  \x1b[0m'),
+    });
+    await expect.poll(frameCount).toBe(before + 1);
+    expect(await paintGrids(page)).toContain('HELLO'.charAt(0));
+
+    await input.setInputFiles({ name: 'bad.xp', mimeType: 'application/octet-stream', buffer: Buffer.from('not gzip') });
+    await page.waitForTimeout(300);
+    expect(await frameCount()).toBe(before + 1);
+  });
 });
