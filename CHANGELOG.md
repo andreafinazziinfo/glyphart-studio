@@ -6,6 +6,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — import `.ans` / `.xp` / `.txt` in Paint (Piano v9 N3)
+- **Import button and drag & drop** in Paint: `.ans` (ANSI art: UTF-8 or IBM CP437, SGR 16 / 256 / truecolor, cursor movement, SAUCE width), `.xp` (REXPaint: gzip, layers mapped 1:1, bg 255,0,255 transparent) and `.txt` (plain grid). The art becomes a new frame after the active one; the grid grows to fit, never shrinks.
+- Untrusted input with hard caps (file 2 MiB, 120x60 cells, 9 layers, 1 MiB inflated with streaming decompression-bomb guard via the browser `DecompressionStream`, no new dependency); every failure is a typed error shown as a toast (`paint.import.err.*`), nothing throws. Round trip `.ans` export -> import is cell-identical.
+- Pure modules in `src/components/paint/import/`; tests in `src/__tests__/paint_import.test.ts` and an E2E in `e2e/sections/paint.spec.ts`.
+
 ### Added — embed ready for site builders (Piano v9 N1)
 - **`@glyphart/player/react`**: `<GlyphPlayer />` React wrapper as a subpath of the player package (no new package to publish; `react ^18 || ^19` is an optional peer dependency, so React is never in the core bundle). Typed props mirroring the element attributes (+ `label`, `className`, `style` and any HTML attribute), forwards a ref to the element, SSR-safe (no `window` at import; the server renders the labelled tag), `'use client'` banner for the Next.js App Router. 0.9 kB gzip, own budget `< 2 kB`.
 - **`preset` attribute and `parsePreset()`** in the core: a Studio `#preset=` link (or hash, base64, JSON, `.glyph` project, config object) becomes player options. Untrusted input: only known keys with the right type survive, nothing throws, 64 KB cap. Explicit attributes win over the preset. Core +1.0 kB gzip (10.3 to 11.3 kB, budget 30 kB).

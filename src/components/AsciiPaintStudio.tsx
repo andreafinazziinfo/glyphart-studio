@@ -2,6 +2,7 @@ import React, { useMemo } from 'react';
 import { PaintCanvasView } from './paint/PaintCanvasView';
 import { PaintColorBar } from './paint/PaintColorBar';
 import { PaintExportBar } from './paint/PaintExportBar';
+import { PaintImportButton } from './paint/PaintImportButton';
 import { PaintLayersPanel } from './paint/PaintLayersPanel';
 import { PaintTimelineDock } from './paint/PaintTimelineDock';
 import { PaintToolbar } from './paint/PaintToolbar';
@@ -12,6 +13,7 @@ import { useFrameActions, useLayerActions } from './paint/usePaintActions';
 import { usePaintCanvas, usePaintInteraction, usePlaybackLoop } from './paint/usePaintCanvas';
 import { usePaintDocument } from './paint/usePaintDocument';
 import { usePaintExports } from './paint/usePaintExports';
+import { usePaintImport } from './paint/usePaintImport';
 import { usePaintKeyboard } from './paint/usePaintKeyboard';
 import { usePaintPointer } from './paint/usePaintPointer';
 import { useBrushSettings, useViewSettings } from './paint/usePaintSettings';
@@ -98,6 +100,7 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   const layerActions = useLayerActions(doc);
   const frameActions = useFrameActions(doc, pointer.setHoverCell);
   const exports = usePaintExports(doc, onSendToGpu ?? onSendToEngine, onNotify);
+  const importer = usePaintImport(doc, onNotify);
 
   const { activeFrame, effectiveSoloId, gridCols, gridRows } = doc;
   const filledCount = useMemo(
@@ -108,7 +111,11 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
   const displayH = Math.round(gridRows * CELL_H * (view.zoom / 100));
 
   return (
-    <div className="w-full h-full bg-black text-white flex flex-col overflow-hidden select-none">
+    <div
+      className="w-full h-full bg-black text-white flex flex-col overflow-hidden select-none"
+      onDragOver={importer.handleDragOver}
+      onDrop={importer.handleDrop}
+    >
       {/* Top Studio Header Bar */}
       <div className="shrink-0 px-3 py-2 border-b border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2">
         {/* Left: Brand & Tools */}
@@ -121,7 +128,10 @@ export const AsciiPaintStudio: React.FC<AsciiPaintStudioProps> = ({
         />
 
         {/* Right: Single-Frame + Multi-Frame Animation Exports & Send to GPU */}
-        <PaintExportBar exports={exports} frameCount={doc.frames.length} fps={doc.fps} />
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <PaintImportButton importer={importer} />
+          <PaintExportBar exports={exports} frameCount={doc.frames.length} fps={doc.fps} />
+        </div>
       </div>
 
       {/* Character Picker + Dual FG/BG Color Swatches Bar */}
