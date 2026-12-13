@@ -9,6 +9,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GalleryModal, type GalleryModalProps } from '../components/gallery/GalleryModal';
 import { DEFAULT_CONFIG } from '../data/presets';
+import { TEMPLATES } from '../data/templates';
 import { COMMUNITY_INDEX_FORMAT, communityRawBase, type FetchLike } from '../gallery/communityGallery';
 import { createMemoryStorage } from '../gallery/galleryStorage';
 import { AppStoresContext, createAppStores } from '../state/appStores';
@@ -153,5 +154,48 @@ describe('GalleryModal publish dialog', () => {
     expect(parsed.origin + parsed.pathname).toBe('https://github.com/andreafinazziinfo/glyphart-gallery/new/main/works');
     expect(parsed.searchParams.get('filename')).toMatch(/^onde-[0-9a-f]{6}\.glyph$/);
     expect(within(dialog).getByRole('status').textContent).toMatch(/GitHub aperto/);
+  });
+
+  it('falls back to download + GitHub upload page when the work is too large for a URL', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    const createObjectURL = vi.fn(() => 'blob:x');
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const big = project({ nodeGraph: { nodes: Array.from({ length: 300 }, (_, i) => ({ id: `n${i}`, data: 'x'.repeat(20) })), edges: [] } });
+    const { user } = setup({ getProject: () => big });
+    await user.click(screen.getByRole('button', { name: 'Pubblica' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Pubblica nella galleria della community' });
+    await user.click(within(dialog).getByRole('button', { name: 'Apri su GitHub' }));
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(open).toHaveBeenCalledWith('https://github.com/andreafinazziinfo/glyphart-gallery/upload/main/works', '_blank', 'noopener,noreferrer');
+    expect(within(dialog).getByRole('status').textContent).toMatch(/troppo grande per un link/);
+  });
+});
+
+describe('GalleryModal featured tab (after the split)', () => {
+  it('Open applies the template and closes; Link copies a #preset link', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const { user, props } = setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await user.click(screen.getByRole('tab', { name: /In evidenza/ }));
+    const list = screen.getByRole('list', { name: 'Lavori in evidenza' });
+    await user.click(within(list).getAllByRole('button', { name: /^Copia il link/ })[0]);
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(String(writeText.mock.calls[0][0])).toMatch(/#preset=/);
+    await user.click(within(list).getByRole('button', { name: `Apri ${TEMPLATES[0].name}` }));
+    expect(props.onApplyTemplate).toHaveBeenCalledWith(TEMPLATES[0]);
+    expect(props.onClose).toHaveBeenCalled();
+  });
+
+  it('arrow keys cycle through the three tabs and the search filters the community list', async () => {
+    const { user } = setup();
+    const mine = screen.getByRole('tab', { name: /I miei lavori/ });
+    mine.focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Community' }));
+    const list = await screen.findByRole('list', { name: 'Lavori della community' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1);
+    await user.type(screen.getByLabelText('Cerca'), 'zzz');
+    expect(screen.queryByRole('list', { name: 'Lavori della community' })).toBeNull();
   });
 });
