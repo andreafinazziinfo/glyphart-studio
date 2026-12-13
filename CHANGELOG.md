@@ -11,6 +11,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - Untrusted input with hard caps (file 2 MiB, 120x60 cells, 9 layers, 1 MiB inflated with streaming decompression-bomb guard via the browser `DecompressionStream`, no new dependency); every failure is a typed error shown as a toast (`paint.import.err.*`), nothing throws. Round trip `.ans` export -> import is cell-identical.
 - Pure modules in `src/components/paint/import/`; tests in `src/__tests__/paint_import.test.ts` and an E2E in `e2e/sections/paint.spec.ts`.
 
+### Performance — initial-load budget recovered (Piano v9 M6, TD-021, TD-028)
+- Initial JS 797.6 -> 689.3 kB (223.7 -> 191.3 kB gzip), entry chunk 543.7 -> 435.3 kB. Moved to lazy chunks: the template catalog (53.7 kB) and the sculpture/asset catalog (17.9 kB), the command palette actions (new `CommandPaletteContainer`, mounted only while the palette is open), `WebcamVisionEngine` (loaded when the webcam starts with a vision mode), `broadcastExporter` and `ansiAndZipExporter` (loaded by the export that needs them), and the `window.__GLYPHART__` automation API (`aiAutomationApi` + catalogs).
+- **Behaviour note**: `window.__GLYPHART__` and the `postMessage` RPC bridge are now installed a few ms after mount, once their chunk has loaded (clients already have to wait for `window.__GLYPHART__`, see `docs/AI_AGENT_GUIDE.md`).
+- Initial CSS 161.0 -> 129.4 kB: build plugin `build/colorMixSupportsPlugin.ts` drops the Tailwind `@supports (color-mix)` fallbacks (all supported browsers have `color-mix()`); unit-tested.
+- `check:bundle` budgets lowered to measured + ~5%: entry 460, initial JS 725 kB / 201 kB gzip, CSS 136 kB.
+- CI: the Lighthouse job is blocking (no `continue-on-error`) and prints the measured values in the job summary.
+
 ### Added — embed ready for site builders (Piano v9 N1)
 - **`@glyphart/player/react`**: `<GlyphPlayer />` React wrapper as a subpath of the player package (no new package to publish; `react ^18 || ^19` is an optional peer dependency, so React is never in the core bundle). Typed props mirroring the element attributes (+ `label`, `className`, `style` and any HTML attribute), forwards a ref to the element, SSR-safe (no `window` at import; the server renders the labelled tag), `'use client'` banner for the Next.js App Router. 0.9 kB gzip, own budget `< 2 kB`.
 - **`preset` attribute and `parsePreset()`** in the core: a Studio `#preset=` link (or hash, base64, JSON, `.glyph` project, config object) becomes player options. Untrusted input: only known keys with the right type survive, nothing throws, 64 KB cap. Explicit attributes win over the preset. Core +1.0 kB gzip (10.3 to 11.3 kB, budget 30 kB).
