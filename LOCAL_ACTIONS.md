@@ -354,6 +354,19 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
+## M. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
+
+- [ ] Provato
+
+**Perche**: in cloud gli E2E usano la Chromium di Playwright, che non ha l'encoder H.264: `exportMp4` dall'API e verificato solo nei test unitari (il percorso e quello del pulsante MP4 dell'Export Center, coperto dai golden in CI). Anche lo strumento MCP `live_studio_export` con un client reale (cartella di uscita su Windows) non si prova da qui.
+
+**Come** (15 minuti, dopo la voce A):
+1. Apri lo Studio in Chrome, connetti la tab al relay (AI Copilot -> Live MCP).
+2. In Claude Desktop chiedi: "usa live_studio_export con format mp4, durationSec 2" e poi "con format webm-alpha".
+3. Facoltativo: imposta `"GLYPHART_EXPORT_DIR": "C:\\Users\\<tu>\\Videos\\glyphart"` nell'`env` del server MCP.
+
+**Verifica**: lo strumento risponde con un `path`; il file si apre (MP4 in un player, WebM trasparente in un editor video o in Chrome); durante l'export la viewport della tab si ferma e poi riparte; una seconda richiesta mentre la prima gira risponde `[EXPORT_BUSY]`.
+
 ## E. (Facoltativo) Primo publish dal PC
 
 - [ ] Solo se non usi il workflow "npm bootstrap"
