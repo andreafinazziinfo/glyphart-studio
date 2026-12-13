@@ -168,12 +168,12 @@ jobs:
       - name: Scan the full git history (allowlist in .gitleaks.toml)
         run: ./gitleaks detect --source . --config .gitleaks.toml --redact --no-banner --verbose
 
-  # Non-blocking for now: Lighthouse timings are noisy on shared runners with software WebGL (SwiftShader).
-  # Promote to blocking (remove continue-on-error) after a few green runs on main (TD-021).
+  # Blocking (Piano v9 M6, TD-021): the `error` assertions in .github/lighthouse/lighthouserc.json passed on all
+  # 12 recent runs (performance >= 0.5, LCP <= 6 s, bytes <= 2.5 MB); TBT stays `warn` (SwiftShader timing noise).
+  # The step below prints the measured values of each run in the job summary, to tighten the thresholds later.
   lighthouse:
-    name: Lighthouse budget (non-blocking)
+    name: Lighthouse budget
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -197,6 +197,21 @@ jobs:
           configPath: .github/lighthouse/lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false
+
+      - name: Lighthouse measured values (job summary)
+        if: ${{ !cancelled() }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const dirs = [".lighthouseci", ".lighthouseci-report"].filter((d) => fs.existsSync(d));
+            const rows = [];
+            for (const d of dirs) for (const f of fs.readdirSync(d).filter((n) => /^lhr-.*\.json$/.test(n))) {
+              const j = JSON.parse(fs.readFileSync(d + "/" + f, "utf8")), a = j.audits;
+              rows.push(`| ${f} | ${j.categories.performance.score} | ${Math.round(a["largest-contentful-paint"].numericValue)} | ${Math.round(a["total-blocking-time"].numericValue)} | ${a["total-byte-weight"].numericValue} |`);
+            }
+            const out = ["### Lighthouse runs", "", "| report | performance | LCP ms | TBT ms | bytes |", "|---|---|---|---|---|", ...rows].join("\n");
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n");
+          '
 
   e2e-webgl:
     name: E2E WebGL Suite (Chromium SwiftShader, shard ${{ matrix.shard }}/2)

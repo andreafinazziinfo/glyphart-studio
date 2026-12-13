@@ -132,7 +132,7 @@ Residual: none specific; `localStorage` is readable by anything in the Studio or
 | Unknown composition of a released artifact | CycloneDX SBOM per release (`sbom-<tag>` artifact) and on `main` |
 | Tampered npm publish | OIDC trusted publishing with provenance (`release-npm.yml`), `npm` environment |
 
-Limits: `npm audit` only knows published advisories; the full-tree audit and the Lighthouse job are informational (non-blocking); making the new jobs required checks is a repository setting (LOCAL_ACTIONS).
+Limits: `npm audit` only knows published advisories; the full-tree audit is informational (non-blocking) and the Lighthouse job is blocking since Piano v9 M6; making the new jobs required checks is a repository setting (LOCAL_ACTIONS).
 
 ## 4. Residual risks
 
