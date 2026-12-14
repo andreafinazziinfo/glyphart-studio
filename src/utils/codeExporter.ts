@@ -642,7 +642,14 @@ export default function GlyphArtCanvas({
 
 export const generateReactComponent = generateReactExport;
 
-export function generateHtmlExport(cfg: StudioConfig): string {
+export interface HtmlExportOptions {
+  /** Custom sanitized page title (escaped via escapeHtml). */
+  title?: string;
+  /** Optional trusted runtime bridge JS injected inside the IIFE with access to CONFIG and wpAudio. */
+  wallpaperScript?: string;
+}
+
+export function generateHtmlExport(cfg: StudioConfig, options?: HtmlExportOptions): string {
   const ec = buildExportConfig(cfg);
   const customFragSrc = resolveCustomGlslSource(cfg);
   const activeLayerCount = getActiveCompositeLayerCount(ec);
@@ -653,6 +660,14 @@ export function generateHtmlExport(cfg: StudioConfig): string {
     activeLayerCount > 0
       ? `  const COMPOSITE_FRAG = ${safeScriptJson(LAYER_COMPOSITE_FRAG)};\n`
       : '  const COMPOSITE_FRAG = null;\n';
+  const pageTitle = options?.title
+    ? escapeHtml(options.title)
+    : `GlyphArt Studio Export — ${escapeHtml(safeLabel(cfg.scene))} (${escapeHtml(safeLabel(ec.renderStyle))})`;
+  const hasWallpaperBridge = Boolean(options?.wallpaperScript);
+  const wallpaperDecl = hasWallpaperBridge
+    ? `  const wpAudio = [0, 0, 0];\n${options!.wallpaperScript}\n`
+    : '';
+  const audioArgs = hasWallpaperBridge ? 'wpAudio[0], wpAudio[1], wpAudio[2]' : '0, 0, 0';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -660,7 +675,7 @@ export function generateHtmlExport(cfg: StudioConfig): string {
 <meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1.0" />
 <!-- GlyphArt Studio v6.0 (Web Embed Pro) | Scene: ${safeLabel(cfg.scene)} | Render Style: ${safeLabel(ec.renderStyle)} -->
 <!-- Pipeline: ${ec.customShaderEnabled ? 'Custom GLSL + ' : ''}${activeLayerCount > 0 ? `N-Layer Compositor (${activeLayerCount}x) + ` : ''}${ec.seamlessLoop ? `Seamless Loop (${ec.loopDuration}s) + ` : ''}Auto-Pause: ${ec.embedAutoPause ? 'ON' : 'OFF'} | Scroll Reactive: ${ec.embedScrollReactive ? 'ON' : 'OFF'} | Hover Boost: ${ec.embedHoverBoost ? 'ON' : 'OFF'} -->
-<title>GlyphArt Studio Export — ${escapeHtml(safeLabel(cfg.scene))} (${escapeHtml(safeLabel(ec.renderStyle))})</title>
+<title>${pageTitle}</title>
 <style>html,body,canvas{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;display:block;cursor:grab}</style>
 </head>
 <body>
@@ -668,7 +683,7 @@ export function generateHtmlExport(cfg: StudioConfig): string {
 <script>
 (() => {
   const CONFIG = ${safeScriptJson(ec)};
-  const VERT = ${safeScriptJson(VERT_SHADER)};
+${wallpaperDecl}  const VERT = ${safeScriptJson(VERT_SHADER)};
   const FLUID_FRAG = ${safeScriptJson(FLUID_STEP_FRAG)};
   const SCENE_FRAG = ${safeScriptJson(SCENE_FRAG)};
 ${customShaderDecl}${compositeShaderDecl}  const TRAILS_FRAG = ${safeScriptJson(TRAILS_BLEND_FRAG)};
@@ -813,7 +828,7 @@ ${customShaderDecl}${compositeShaderDecl}  const TRAILS_FRAG = ${safeScriptJson(
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, mediaTex); gl.uniform1i(sl.u_mediaTex, 1);
     gl.uniform2f(sl.u_resolution, targetFbo.w, targetFbo.h); gl.uniform1f(sl.u_time, timeVal);
     gl.uniform2f(sl.u_mouse, mouse.sx, mouse.sy); gl.uniform2f(sl.u_orbit, orbit.syaw + scrollYaw, orbit.spitch);
-    gl.uniform3f(sl.u_audio, 0, 0, 0); gl.uniform1i(sl.u_scene, sceneIdx);
+    gl.uniform3f(sl.u_audio, ${audioArgs}); gl.uniform1i(sl.u_scene, sceneIdx);
     gl.uniform1f(sl.u_intensity, intensityVal); gl.uniform1f(sl.u_scale, scaleVal);
     gl.uniform2f(sl.u_mediaSize, 1024, 512); gl.uniform1f(sl.u_hasMedia, 0);
     gl.uniform1f(sl.u_waveWarp, CONFIG.waveWarp); gl.uniform1f(sl.u_kaleidoscope, CONFIG.kaleidoscope);
@@ -854,7 +869,7 @@ ${customShaderDecl}${compositeShaderDecl}  const TRAILS_FRAG = ${safeScriptJson(
       gl.uniform1i(fl.u_prev, 0); gl.uniform2f(fl.u_resolution, wr.w, wr.h);
       gl.uniform1f(fl.u_time, effectiveTime); gl.uniform2f(fl.u_mouse, mouse.sx, mouse.sy);
       gl.uniform2f(fl.u_mouseVel, mouse.vx, mouse.vy); gl.uniform1f(fl.u_intensity, liveIntensity);
-      gl.uniform1f(fl.u_scale, CONFIG.scale); gl.uniform3f(fl.u_audio, 0, 0, 0);
+      gl.uniform1f(fl.u_scale, CONFIG.scale); gl.uniform3f(fl.u_audio, ${audioArgs});
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); ping = 1 - ping;
     }
 
@@ -864,7 +879,7 @@ ${customShaderDecl}${compositeShaderDecl}  const TRAILS_FRAG = ${safeScriptJson(
       gl.uniform1f(cl.iTime, effectiveTime);
       gl.uniform2f(cl.iResolution, sceneFbo.w, sceneFbo.h);
       gl.uniform4f(cl.iMouse, mouse.sx * sceneFbo.w, mouse.sy * sceneFbo.h, mouse.x * sceneFbo.w, mouse.y * sceneFbo.h);
-      gl.uniform3f(cl.u_audio, 0, 0, 0);
+      gl.uniform3f(cl.u_audio, ${audioArgs});
       gl.uniform1f(cl.iFrame, frameIdx);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     } else {

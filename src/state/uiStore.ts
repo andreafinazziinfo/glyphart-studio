@@ -13,6 +13,7 @@ export interface UiState {
   leftOpen: boolean;
   rightOpen: boolean;
   showTelemetry: boolean;
+  showLockscreenGuide: boolean;
   gizmoMode: GizmoMode;
   globalDragActive: boolean;
   templatesOpen: boolean;
@@ -37,6 +38,7 @@ export function initialUiState(): UiState {
     leftOpen: panelsOpen,
     rightOpen: panelsOpen,
     showTelemetry: true,
+    showLockscreenGuide: false,
     gizmoMode: 'off',
     globalDragActive: false,
     templatesOpen: false,
@@ -66,6 +68,7 @@ export function createUiActions(store: Store<UiState>) {
     setLeftOpen: fieldSetter(store, 'leftOpen'),
     setRightOpen: fieldSetter(store, 'rightOpen'),
     setShowTelemetry: fieldSetter(store, 'showTelemetry'),
+    setShowLockscreenGuide: fieldSetter(store, 'showLockscreenGuide'),
     setGizmoMode: fieldSetter(store, 'gizmoMode'),
     setGlobalDragActive: fieldSetter(store, 'globalDragActive'),
     setTemplatesOpen: fieldSetter(store, 'templatesOpen'),

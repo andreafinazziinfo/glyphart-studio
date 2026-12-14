@@ -17,6 +17,8 @@ interface RightInspectorProps {
   onUploadCustomFont?: (file: File) => void;
   onClearCustomFont?: () => void;
   onOpenGlslLab?: () => void;
+  showLockscreenGuide?: boolean;
+  onToggleLockscreenGuide?: () => void;
 }
 
 export const RightInspector: React.FC<RightInspectorProps> = ({
@@ -26,6 +28,8 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onUploadCustomFont,
   onClearCustomFont,
   onOpenGlslLab,
+  showLockscreenGuide,
+  onToggleLockscreenGuide,
 }) => {
   const { t } = useI18n();
   const [tab, setTab] = useState<InspectorTab>('ascii');
@@ -78,7 +82,14 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         className="flex-1 overflow-y-auto studio-scroll p-4 space-y-4"
       >
         {tab === 'scene' && (
-          <SceneTab config={config} onChange={onChange} onOpenGlslLab={onOpenGlslLab} stack={stack} />
+          <SceneTab
+            config={config}
+            onChange={onChange}
+            onOpenGlslLab={onOpenGlslLab}
+            stack={stack}
+            showLockscreenGuide={showLockscreenGuide}
+            onToggleLockscreenGuide={onToggleLockscreenGuide}
+          />
         )}
         {tab === 'ascii' && (
           <StyleTab

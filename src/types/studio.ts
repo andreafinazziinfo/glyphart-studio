@@ -39,7 +39,7 @@ export type RenderStyleId =
 
 export type BlendModeId = 'normal' | 'add' | 'screen' | 'difference' | 'mask';
 
-export type AspectRatioId = 'full' | '16:9' | '1:1' | '9:16';
+export type AspectRatioId = 'full' | '16:9' | '1:1' | '9:16' | '21:9' | '32:9' | '9:19.5';
 
 export type ColorMode = 'palette' | 'source';
 

@@ -8,6 +8,7 @@ import type { AsciiGridFrame } from '../utils/ansiAndZipExporter';
 import { EncoderLoadError } from '../utils/exportCodecs';
 import { logger } from '../utils/logger';
 import type { ExportFrameOptions } from '../utils/transparentExport';
+import { getWallpaperPreset, type WallpaperPresetId } from '../utils/wallpaperPresets';
 import type { StudioRuntime } from './useStudioRuntime';
 
 const log = logger.scope('app');
@@ -19,6 +20,29 @@ export function downloadBlob(blob: Blob, filename: string) {
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function decodeDataUrlToBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
+  const comma = dataUrl.indexOf(',');
+  if (comma < 0) return new Uint8Array(new ArrayBuffer(0));
+  const binary = atob(dataUrl.slice(comma + 1));
+  const buffer = new ArrayBuffer(binary.length);
+  const out = new Uint8Array(buffer);
+  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+  return out;
+}
+
+async function captureCanvasPngBytes(
+  canvas: HTMLCanvasElement,
+  engine: AsciiWebGLEngine
+): Promise<Uint8Array<ArrayBuffer>> {
+  const dataUrl = engine.capturePNG();
+  if (dataUrl) return decodeDataUrlToBytes(dataUrl);
+  if (typeof canvas.toBlob === 'function') {
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (blob && blob.size > 0) return new Uint8Array(await blob.arrayBuffer());
+  }
+  return new Uint8Array(new ArrayBuffer(0));
 }
 
 /** The engine methods the timeline baking needs (a real engine or a test double). */
@@ -149,6 +173,14 @@ export interface ExportActions {
   onDownloadPng: (options?: ExportFrameOptions) => void;
   onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
+  onExportWallpaperZip: (target: 'wallpaper-engine' | 'lively', title?: string) => Promise<void>;
+  onExportWallpaperPng4K: (presetId: WallpaperPresetId) => Promise<void>;
+  onExportMobileLoopMp4: (
+    durationSec: number,
+    fps: number,
+    onProgress: Progress,
+    signal: AbortSignal
+  ) => Promise<void>;
   /** Download-free renders for the automation API. */
   render: ExportRenderers;
 }
@@ -219,7 +251,8 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       fps: number,
       frameOptions: ExportFrameOptions | undefined,
       toastEncoderErrors: boolean,
-      body: (stepFrame: (dt: number) => void) => Promise<void>
+      body: (stepFrame: (dt: number) => void) => Promise<void>,
+      configOverride?: Partial<StudioConfig>
     ) => {
       // One baked export at a time: the Export Center and the automation API share the engine, and
       // two interleaved bakes would corrupt each other's frames and restore the wrong state.
@@ -229,9 +262,11 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
         await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
         engine.stop();
         const offlineAudio = await extractOfflineAudio(durationSec, fps);
+        const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
+        if (configOverride) engine.updateConfig(startCfg);
         const { stepFrame, restore } = createTimelineBakedStep(
           engine,
-          latestConfig(),
+          startCfg,
           stores.timeline.store.getState(),
           offlineAudio,
           frameOptions,
@@ -476,6 +511,100 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [engineRef, runFrameExport]
   );
 
+  // Wallpaper Studio exports (F10, ADR-019): 100% lazy wallpaperExporter + on-demand 4K FBOs.
+  const runLockedSingleFrame = useCallback(
+    async (job: (canvas: HTMLCanvasElement, engine: AsciiWebGLEngine) => Promise<void>) => {
+      const canvas = canvasRef.current;
+      const engine = engineRef.current;
+      if (!canvas || !engine) return;
+      if (bakingRef.current) throw new ExportBusyError();
+      bakingRef.current = true;
+      try {
+        await engine.whenAssetsReady();
+        engine.stop();
+        try {
+          await job(canvas, engine);
+        } finally {
+          engine.start();
+        }
+      } finally {
+        bakingRef.current = false;
+      }
+    },
+    [canvasRef, engineRef]
+  );
+
+  const onExportWallpaperZip = useCallback<ExportActions['onExportWallpaperZip']>(
+    async (target, title) => {
+      await runLockedSingleFrame(async (canvas, engine) => {
+        engine.renderDeterministicFrame(0);
+        const previewBytes = await captureCanvasPngBytes(canvas, engine);
+        const cfg = latestConfig();
+        const { buildWallpaperEngineZip, buildLivelyWallpaperZip } = await import('../utils/wallpaperExporter');
+        const zipBytes =
+          target === 'wallpaper-engine'
+            ? buildWallpaperEngineZip(cfg, { title, previewPngBytes: previewBytes })
+            : buildLivelyWallpaperZip(cfg, { title, thumbnailPngBytes: previewBytes });
+        const fileName =
+          target === 'wallpaper-engine' ? 'glyphart-wallpaper-engine.zip' : 'glyphart-lively-wallpaper.zip';
+        downloadBlob(new Blob([zipBytes], { type: 'application/zip' }), fileName);
+      });
+    },
+    [runLockedSingleFrame, latestConfig]
+  );
+
+  const onExportWallpaperPng4K = useCallback<ExportActions['onExportWallpaperPng4K']>(
+    async (presetId) => {
+      const preset = getWallpaperPreset(presetId);
+      const scene = latestConfig().scene;
+      await runLockedSingleFrame(async (canvas, engine) => {
+        await engine.withExportSize(preset.width, preset.height, async () => {
+          engine.renderDeterministicFrame(0);
+          const pngBytes = await captureCanvasPngBytes(canvas, engine);
+          downloadBlob(
+            new Blob([pngBytes], { type: 'image/png' }),
+            `glyphart_${scene}_${preset.id}_${preset.width}x${preset.height}.png`
+          );
+        });
+      });
+    },
+    [runLockedSingleFrame, latestConfig]
+  );
+
+  const onExportMobileLoopMp4 = useCallback<ExportActions['onExportMobileLoopMp4']>(
+    async (durationSec, fps, onProgress, signal) => {
+      const canvas = canvasRef.current;
+      const engine = engineRef.current;
+      if (!canvas || !engine) return;
+      const scene = latestConfig().scene;
+      const preset = getWallpaperPreset('mobile-fhd');
+      await runBaked(
+        engine,
+        durationSec,
+        fps,
+        undefined,
+        true,
+        async (stepFrame) => {
+          const { exportOfflineMp4 } = await import('../utils/broadcastExporter');
+          await engine.withExportSize(preset.width, preset.height, async () => {
+            const blob = await exportOfflineMp4({
+              canvas,
+              stepFrame,
+              durationSec,
+              fps,
+              audioFile: audioFileRef.current,
+              onProgress,
+              signal,
+            });
+            downloadBlob(blob, `glyphart_${scene}_mobile_loop_${preset.width}x${preset.height}_${fps}fps.mp4`);
+          });
+        },
+        { seamlessLoop: true, loopDuration: durationSec }
+      );
+    },
+    [canvasRef, engineRef, audioFileRef, latestConfig, runBaked]
+  );
+
   // API callers get the error in their reply: no global toast for a missing encoder chunk.
   const render = useMemo<ExportRenderers>(
     () => ({
@@ -495,6 +624,9 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     onExportPngZip,
     onExportWebmAlpha,
     onDownloadAnsiScript,
+    onExportWallpaperZip,
+    onExportWallpaperPng4K,
+    onExportMobileLoopMp4,
     ...frames,
   };
 }

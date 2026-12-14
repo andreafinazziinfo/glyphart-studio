@@ -5,7 +5,7 @@ export interface CodeDownload {
   mime: string;
 }
 
-type CodeTabId = Exclude<ExportTab, 'media' | 'terminal'>;
+type CodeTabId = Exclude<ExportTab, 'media' | 'wallpaper' | 'terminal'>;
 
 const HTML_MIME = 'text/html;charset=utf-8';
 
@@ -18,7 +18,7 @@ const CODE_DOWNLOADS: Record<CodeTabId, (scene: string) => CodeDownload> = {
 
 /** File name and mime type for the "Scarica" button of a code tab; null for non-code tabs. */
 export function describeCodeDownload(tab: ExportTab, scene: string): CodeDownload | null {
-  return tab === 'media' || tab === 'terminal' ? null : CODE_DOWNLOADS[tab](scene);
+  return tab === 'media' || tab === 'wallpaper' || tab === 'terminal' ? null : CODE_DOWNLOADS[tab](scene);
 }
 
 export function triggerDownload(content: string, filename: string, mime: string) {

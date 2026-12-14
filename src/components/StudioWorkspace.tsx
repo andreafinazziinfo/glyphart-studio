@@ -33,6 +33,7 @@ const selectPaintMounted = (s: UiState) => s.paintMounted;
 const selectZenMode = (s: UiState) => s.zenMode;
 const selectLeftOpen = (s: UiState) => s.leftOpen;
 const selectRightOpen = (s: UiState) => s.rightOpen;
+const selectShowLockscreenGuide = (s: UiState) => s.showLockscreenGuide;
 
 /** GLSL Lab callbacks and compile error (the code and the enabled flag come from the config). */
 export type GlslPanelProps = Pick<
@@ -186,6 +187,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
   const zenMode = useStore(stores.ui.store, selectZenMode);
   const leftOpen = useStore(stores.ui.store, selectLeftOpen);
   const rightOpen = useStore(stores.ui.store, selectRightOpen);
+  const showLockscreenGuide = useStore(stores.ui.store, selectShowLockscreenGuide);
   const update = stores.config.actions.update;
   const studio = !zenMode && workspaceMode === 'studio';
 
@@ -227,6 +229,8 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
               }
               onClearCustomFont={() => update({ customFontName: null })}
               onOpenGlslLab={() => stores.ui.actions.switchWorkspace('glsl')}
+              showLockscreenGuide={showLockscreenGuide}
+              onToggleLockscreenGuide={() => stores.ui.actions.setShowLockscreenGuide((v) => !v)}
             />
           </div>
         )}

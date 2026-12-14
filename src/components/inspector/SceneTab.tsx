@@ -1,6 +1,6 @@
 import React from 'react';
 import { DEFAULT_CONFIG } from '../../data/presets';
-import type { AudioTarget, StudioConfig } from '../../types/studio';
+import type { AspectRatioId, AudioTarget, StudioConfig } from '../../types/studio';
 import { useI18n } from '../../i18n/i18n';
 import { SliderRow, ToggleRow } from './controls';
 import { LayerStackPanel } from './LayerStackPanel';
@@ -15,10 +15,29 @@ export interface InspectorTabProps {
 interface SceneTabProps extends InspectorTabProps {
   onOpenGlslLab?: () => void;
   stack: LayerStack;
+  showLockscreenGuide?: boolean;
+  onToggleLockscreenGuide?: () => void;
 }
 
-/** "Scena" tab: motion sliders, compositor stack, geometry modifiers and the audio routing matrix. */
-export const SceneTab: React.FC<SceneTabProps> = ({ config, onChange, onOpenGlslLab, stack }) => {
+const WALLPAPER_FRAME_OPTIONS = [
+  { id: '16:9' as AspectRatioId, labelKey: 'inspector.aspect.16_9' as const },
+  { id: '21:9' as AspectRatioId, labelKey: 'inspector.aspect.21_9' as const },
+  { id: '32:9' as AspectRatioId, labelKey: 'inspector.aspect.32_9' as const },
+  { id: '9:16' as AspectRatioId, labelKey: 'inspector.aspect.9_16' as const },
+  { id: '9:19.5' as AspectRatioId, labelKey: 'inspector.aspect.9_19_5' as const },
+  { id: '1:1' as AspectRatioId, labelKey: 'inspector.aspect.1_1' as const },
+  { id: 'full' as AspectRatioId, labelKey: 'inspector.aspect.full' as const },
+] as const;
+
+/** "Scena" tab: motion sliders, wallpaper frame, compositor stack, geometry modifiers and the audio routing matrix. */
+export const SceneTab: React.FC<SceneTabProps> = ({
+  config,
+  onChange,
+  onOpenGlslLab,
+  stack,
+  showLockscreenGuide = false,
+  onToggleLockscreenGuide,
+}) => {
   const { t } = useI18n();
   return (
     <>
@@ -74,6 +93,32 @@ export const SceneTab: React.FC<SceneTabProps> = ({ config, onChange, onOpenGlsl
       onChange={(loopDuration) => onChange({ loopDuration })}
     />
   )}
+
+  {/* Wallpaper & Canvas Frame (visible on all viewport widths) */}
+  <div className="pt-3 border-t border-white/10 space-y-2.5">
+    <div className="font-mono text-[10px] uppercase tracking-wider text-sky-300">
+      {t('inspector.wallpaperFrame')}
+    </div>
+    <select
+      aria-label={t('inspector.aspectRatioLabel')}
+      value={config.aspectRatio}
+      onChange={(e) => onChange({ aspectRatio: e.target.value as AspectRatioId })}
+      className="w-full bg-black border border-white/15 rounded-lg px-2.5 py-1.5 text-[11px] font-mono text-sky-200 focus:outline-none focus:border-sky-400/60"
+    >
+      {WALLPAPER_FRAME_OPTIONS.map((opt) => (
+        <option key={opt.id} value={opt.id}>
+          {t(opt.labelKey)}
+        </option>
+      ))}
+    </select>
+    <ToggleRow
+      label={t('inspector.lockscreenGuide')}
+      hint={t('inspector.lockscreenGuideHint')}
+      checked={showLockscreenGuide}
+      onChange={() => onToggleLockscreenGuide?.()}
+    />
+  </div>
+
       <LayerStackPanel config={config} onChange={onChange} onOpenGlslLab={onOpenGlslLab} stack={stack} />
 
   {/* No-Code Geometry Modifiers */}
