@@ -30,6 +30,7 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 4. **Untrusted documents -> Studio**: `#preset=` links, `.glyph`/JSON files, autosave, drag and drop.
 5. **Studio config -> exported code** (strings end up in HTML, comments, JSX, inline `<script>`).
 6. **`.glyph` -> terminal** (`cli-render.mjs` ANSI output).
+7. **Community gallery repository -> Studio** (Piano v9 N2): `index.json`, `works/*.glyph` and `thumbs/*` fetched from `raw.githubusercontent.com/andreafinazziinfo/glyphart-gallery/main/`; contents come from third-party pull requests (section 3.4.3).
 
 ## 3. Threats (STRIDE) and mitigations
 
@@ -75,7 +76,7 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 
 #### 3.4.1 Local gallery storage (IndexedDB `glyphart_gallery_v1`, `src/gallery/`)
 
-New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata) persist on the device, same origin as the Studio. No network is involved; the surface is whatever can write to the origin's IndexedDB (devtools, an XSS in the Studio origin, a browser extension) and the user's own imports saved into it.
+New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata) persist on the device, same origin as the Studio. The local gallery itself involves no network (the community tab of the same modal does, see 3.4.3, and fetches nothing until it is opened); the surface is whatever can write to the origin's IndexedDB (devtools, an XSS in the Studio origin, a browser extension) and the user's own imports saved into it.
 
 | Threat | Mitigation |
 |---|---|
@@ -88,6 +89,25 @@ New storage surface: saved works (serialized `.glyph` + PNG thumbnail + metadata
 | Other tabs / origins reading the gallery | Same-origin policy; no `postMessage`/relay/automation API exposes the gallery (no `listGallery`/`saveToGallery` methods were added) |
 
 Residual: IndexedDB is not encrypted and is readable by anything running in the Studio origin; the browser may evict it under storage pressure (no `navigator.storage.persist()` request yet, see TD-038).
+
+#### 3.4.3 Community gallery (remote, read-only; `src/gallery/communityGallery.ts`, Piano v9 N2, ADR-015)
+
+New remote input: a public GitHub repository owned by the project owner, filled by third-party pull requests. The Studio only reads static files from one prefix of `https://raw.githubusercontent.com` (already in `connect-src` / `img-src` for the model catalogue; declared as `GALLERY_ORIGINS` in `src/security/cspPolicy.ts`, tested in `csp_policy.test.ts`). Publishing opens GitHub's own "new file" page in a new tab; the app holds no token and calls no GitHub API.
+
+| STRIDE | Threat | Mitigation |
+|---|---|---|
+| Tampering | Hostile `index.json` (wrong types, extra keys, `__proto__` / `constructor`, huge arrays, markup in names) | Strict envelope (`format`, `version: 1`, `items` array, max 200 entries, else the whole index is refused); each entry rebuilt into a fresh object from **own** properties only (`hasOwnProperty`), unknown keys never copied; `id` / `path` / `author` / `tags` / `scene` regex-checked, names through `sanitizeDisplayName` after stripping bidi controls and zero-width characters (U+200B-200F, U+202A-202E, U+2066-2069, U+FEFF: no "gnp.exe" spoofing in card titles; also applied to the downloaded project name and its `remixOf.name`, gallery path only); malformed entries and duplicate ids dropped. Rendered only as React text nodes |
+| Tampering / Elevation | A path or URL in the index points elsewhere (`https://evil`, `../`, `%2e`, `javascript:`) | Only `works/<slug>.glyph` and `thumbs/<slug>.(png\|jpe?g\|webp)` are accepted and resolved against the fixed repository prefix; nothing from the index is ever used as a navigation target or `href` (the "Source" link is built from the validated path) |
+| Tampering | Hostile thumbnail (`data:text/html`, SVG, remote host) | Only raster `data:image/(png\|jpeg\|webp);base64` up to 32 KB (`isSafeThumbnail`) or a `thumbs/` raster file of the same prefix; `<img referrerPolicy="no-referrer">` only, never HTML. CSP `img-src` would block any other host anyway |
+| Tampering | Hostile `.glyph` (bad values, XSS strings, oversized arrays) | Imported only through `parseGlyphProject` and then the regular loader (`loadGlyphRaw` -> `mergeStudioConfig`, `normalizeTimeline`, `normalizeSceneObjects`, Paint/Node caps): same pipeline and caps as a dropped file. Legacy plain-config JSON is refused |
+| Denial of service | GPU hang through a custom GLSL shader in a remote work | The shader is disabled before import (`DEFAULT_CONFIG.customShader`) and its code goes to the existing opt-in banner, as for `#preset=` links (`stripShaderActivation`) |
+| Denial of service | Oversized or slow responses, decompression of a huge body | Byte cap enforced while streaming (index 512 KB, work 2 MB; declared `Content-Length` checked first but not trusted), 10 s timeout with abort, strict UTF-8 decoding, content type limited to `text/plain` / `application/json` / `application/octet-stream`. Both the index request and a work download are aborted when the gallery closes (unmount) and a work download also when another one starts; an aborted or late work answer is never handed to the loader, so closing the gallery during a slow Open/Remix cannot replace the current project |
+| Information disclosure | Requests leak cookies, referrer or follow redirects to another host | `credentials: 'omit'`, `referrerPolicy: 'no-referrer'`, `redirect: 'error'`; the response URL must stay under the gallery prefix. Nothing is fetched until the user opens the Community tab |
+| Elevation | Contributor HTML running in the Studio origin | GitHub Pages of the gallery repo would be `andreafinazziinfo.github.io`, the Studio's own origin: rejected (ADR-015). raw.githubusercontent.com is a different origin and serves `text/plain` + `nosniff` + sandbox CSP. docs/GALLERY.md tells the owner not to enable Pages there |
+| Spoofing / Repudiation | Publishing on behalf of the user, token theft | No token in the app: the user commits on github.com with their own session, in a new tab opened with `noopener,noreferrer`; only `https://github.com/andreafinazziinfo/glyphart-gallery/...` URLs are opened (`openGalleryRepoPage`). Moderation by PR review (docs/GALLERY.md checklist) |
+| Information disclosure | A user publishes more than intended | The dialog says the whole project becomes public (scene, timeline, 3D, Paint, nodes, shader); nothing leaves the browser until the user confirms the commit on GitHub |
+
+Residual: the moderation is human (a malicious shader can still be enabled by a user who trusts it; the banner is the only guard); raw.githubusercontent.com caches for ~5 minutes, so a withdrawn work stays reachable that long; a compromise of the owner's GitHub account compromises the gallery content (not the Studio code, still validated as above).
 
 #### 3.4.2 UI language (i18n, ADR-014)
 
@@ -144,6 +164,7 @@ Limits: `npm audit` only knows published advisories; the full-tree audit is info
 - **CSP via `<meta>`** (GitHub Pages cannot send headers): no `frame-ancestors` (clickjacking protection needs a header), no `report-uri`/`report-to` and no report-only mode in production, no `sandbox`; the policy only applies after the parser reaches the `<meta>`. Trusted Types are therefore only verified in E2E (report-only header injected by the test), not enforced for users (TD-044).
 - **`style-src 'unsafe-inline'`**: the probe with `style-src 'self'` shows a single blocker, the inline `<style>` element rendered by `NodeGraphEditor.tsx`; React `style` props go through CSSOM and are not affected. Moving that CSS to a stylesheet would allow dropping it (TD-045, after the M5 split of that file).
 - **Fixed host list**: a user cannot load a GLB from another host by URL (download it and use the file import) nor use an LLM endpoint outside the listed providers and loopback (a LAN Ollama host included). Both the Asset Library and the Copilot refuse a non-listed host before fetching, with an explanation (TD-046). Adding a host means editing `index.html` + `cspPolicy.ts` (test enforced).
+- **Community gallery** (3.4.3): content moderated by hand through PR review; the Studio treats it as untrusted regardless.
 - **Allowed origins include `http://localhost:*`**: any local web app on any port can attempt a connection, but still needs the token.
 - **No TLS on loopback**; traffic is visible to local root/admin only.
 - **`<glyph-player>`** (`packages/player`) and the in-app Draco/GLB/SVG loaders parse untrusted remote assets; they were not part of this hardening pass.

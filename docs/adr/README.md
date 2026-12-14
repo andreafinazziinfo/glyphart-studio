@@ -20,3 +20,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-012](./ADR-012-accessibilita-tastiera-screen-reader-e-lingua.md) | Accessibilita: tastiera, screen reader, preferenze di sistema e lingua da un'unica fonte |
 | [ADR-013](./ADR-013-galleria-locale-con-remix.md) | Galleria locale con remix (IndexedDB) |
 | [ADR-014](./ADR-014-interfaccia-multilingua-catalogo-tipizzato.md) | Interfaccia in inglese e italiano con un catalogo di messaggi tipizzato fatto in casa |
+| [ADR-015](./ADR-015-galleria-community-su-github-senza-backend.md) | Galleria della community su GitHub, senza backend (Piano v9 N2; numero assegnato al merge) |

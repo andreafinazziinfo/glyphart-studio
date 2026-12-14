@@ -10,6 +10,17 @@
 export const REMOTE_MODEL_ORIGINS = Object.freeze(['https://raw.githubusercontent.com']);
 
 /**
+ * Host of the community gallery (Piano v9 N2, `src/gallery/communityGallery.ts`): its index, works
+ * and thumbnails are read as static files from raw.githubusercontent.com, which serves them as
+ * `text/plain` / images with `nosniff` and a sandbox CSP, on an origin that is NOT the Studio's.
+ * GitHub Pages of the gallery repo was rejected on purpose: it would be `<owner>.github.io`, the
+ * same origin as the deployed Studio, so contributor-supplied HTML there could read its storage.
+ * The code narrows this origin to one repository prefix; the CSP cannot (the model catalogue
+ * shares the host), so `connect-src` / `img-src` list the origin once.
+ */
+export const GALLERY_ORIGINS = Object.freeze(['https://raw.githubusercontent.com']);
+
+/**
  * Remote LLM providers the AI Copilot may call (Ollama runs on loopback). The Copilot sends an
  * OpenAI-style `POST <endpoint>` with `{ model, messages }` and `Authorization: Bearer <key>`, so a
  * provider works when the endpoint is its OpenAI-compatible chat completions URL (see

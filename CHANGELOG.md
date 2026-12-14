@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — community gallery on GitHub, without a backend (Piano v9 N2)
+- New **Community** tab in the gallery (`G`): works published in the public repository `andreafinazziinfo/glyphart-gallery`, read as static files from `raw.githubusercontent.com` (one repository prefix; the origin was already in the CSP, now declared as `GALLERY_ORIGINS` and tested). Nothing is fetched until the tab is opened. Open / Remix of a remote work goes through `parseGlyphProject` and the regular `.glyph` loader (`mergeStudioConfig` untouched, import snapshots unchanged); a custom GLSL shader is never enabled (opt-in banner, like `#preset=`).
+- Hardening of the remote input: work downloads aborted when the gallery closes (a late answer never replaces the current project), bidi/zero-width characters stripped from remote names; strict index schema (`format`/`version`, max 200 entries, own properties only, regex-checked ids/paths/authors/tags, sanitized names), byte caps enforced while streaming (index 512 KB, work 2 MB), 10 s timeout, no credentials/referrer/redirects, strict UTF-8, thumbnails only as raster data URLs (32 KB) or `thumbs/` files of the same prefix.
+- **Publish**: from the header or a saved work, opens GitHub's prefilled "new file" page of the gallery repository in a new tab (fork + pull request with the user's own account; download + upload page above ~8 KB of URL). No token, no GitHub API. The `#preset` link is offered as well.
+- Gallery cluster consolidated: `GalleryModal` 562 -> 389 lines, split into tab panels (`MyWorksPanel`, `FeaturedPanel`, `CommunityPanel`), shared card UI (`galleryUi.tsx`), hooks (`useGalleryState.ts`, `useCommunityGallery.ts`) and `PublishDialog`; still one lazy chunk.
+- Docs: `docs/GALLERY.md` (repository format, moderation checklist), threat model 3.4.3, user manuals 5.1.1, ADR-015, LOCAL_ACTIONS N. Tests: `community_gallery.test.ts` (schema, hostile fixtures, fetch caps, untrusted import, publish URL builder), `GalleryModal.community.test.tsx`, `csp_policy.test.ts`, E2E `e2e/community-gallery.spec.ts` (mocked gallery via route interception, remix from URL).
+
 ### CI — Lighthouse budget stable (follow-up Piano v9 M6)
 - `lighthouserc.json`: 3 runs instead of 2 (a real median) and `categories:performance` `minScore` 0.5 -> 0.4. On the shared SwiftShader runner the score is driven by Total Blocking Time (WebGL in software) and swung between passing and 0.48 on a PR that does not change the initial load (+0.4 kB). LCP and total bytes stay blocking errors; TBT stays a warning. Tighten again from the job-summary values (LOCAL_ACTIONS).
 
@@ -47,7 +54,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ### Docs and CI — maturity level 4 groundwork (Piano v9 M7, TD-043)
 - `docs/premortem/`: pre-mortems with 5 scenarios each for the engine/export pipeline, the import paths (`mergeStudioConfig`, `projectCodec`, autosave, gallery) and the MCP relay (likelihood, impact, detection, mitigation, owner, existing tests/runbooks, second-order effects).
 - `.github/workflows/slo-report.yml`: weekly, non-blocking report in the job summary (CI-green ratio on `main` over 30 days, bundle budget and margin from a fresh `main` build, one `curl` probe of the Pages URL, the only availability measurement possible from the cloud). No commits, read-only permissions, actions pinned by SHA.
-- `docs/OBSERVABILITY.md`: current logging (`logger.ts` ring buffer, redaction, `getLogs()`), what is missing, and a design-only proposal for an opt-in, privacy-respecting client error report (ADR-XXX draft placeholder, no code).
+- `docs/OBSERVABILITY.md`: current logging (`logger.ts` ring buffer, redaction, `getLogs()`), what is missing, and a design-only proposal for an opt-in, privacy-respecting client error report (ADR-015 draft placeholder, no code).
 - `docs/SLO.md` documents the automation; the v8 audit tracks level-4 status (what is in place vs the restore drill and external monitor that only the owner can do, LOCAL_ACTIONS I). TD-043 updated; new TD-049 for detection gaps found by the pre-mortems.
 
 ### Security — residual hardening (Piano v9 M8)
