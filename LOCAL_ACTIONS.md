@@ -459,7 +459,7 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 
 ---
 
-## V. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4, TD-051)
+## V. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
 
 *Dove*: PC · *Dopo*: M · *Richiede*: PR N4 (#53) unita
 
