@@ -4,6 +4,7 @@ import { formatDate, t, useI18n } from '../i18n/i18n';
 import { useAppStores } from '../state/appStores';
 import type { ConfigState } from '../state/configStore';
 import { useStore } from '../state/createStore';
+import type { ExportState } from '../state/exportStore';
 import type { SceneState } from '../state/sceneStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { UiState } from '../state/uiStore';
@@ -12,10 +13,59 @@ import { buildAutosaveChangeKey } from '../utils/autosaveScope';
 
 const selectConfig = (s: ConfigState) => s.config;
 const selectPendingShaderCode = (s: ConfigState) => s.pendingShaderCode;
+const selectApiExporting = (s: ExportState) => s.apiExporting;
 const selectKeyframes = (s: TimelineState) => s.keyframes;
 const selectDuration = (s: TimelineState) => s.duration;
 const selectSceneObjects = (s: SceneState) => s.sceneObjects;
 const selectZenMode = (s: UiState) => s.zenMode;
+
+/** Subtle, zero-overhead-when-idle status banner while an API/MCP export is running (TD-057). */
+export function ApiExportBanner() {
+  const stores = useAppStores();
+  const { t: tr } = useI18n();
+  const apiExporting = useStore(stores.exports.store, selectApiExporting);
+  if (!apiExporting?.active) return null;
+  const formatLabel = (apiExporting.format ?? 'export').toUpperCase();
+  const pct = Math.max(0, Math.min(100, Math.round(apiExporting.progress)));
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      data-testid="api-export-banner"
+      className="fixed top-14 right-4 z-40 max-w-xs rounded-xl bg-[#090d18]/95 backdrop-blur-md border border-sky-400/35 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3 py-2 flex items-center gap-3"
+    >
+      <div className="min-w-0 flex-1">
+        <div className="text-[11px] font-semibold text-sky-200 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0" aria-hidden="true" />
+          <span className="truncate">
+            {apiExporting.aborting
+              ? tr('app.apiExportAborting')
+              : tr('app.apiExportRunning', { format: formatLabel, pct })}
+          </span>
+        </div>
+        <div
+          className="mt-1 h-1 w-full rounded-full bg-white/10 overflow-hidden"
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={tr('app.apiExportProgress')}
+        >
+          <div className="h-full bg-sky-400 transition-[width] duration-150" style={{ width: `${pct}%` }} />
+        </div>
+      </div>
+      {!apiExporting.aborting && (
+        <button
+          type="button"
+          onClick={() => stores.exports.cancelApiExport()}
+          className="px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/25 border border-white/10 hover:border-rose-400/40 text-[10px] font-mono text-white/75 hover:text-rose-200 transition-colors shrink-0"
+        >
+          {tr('app.apiExportCancel')}
+        </button>
+      )}
+    </div>
+  );
+}
 
 export interface PendingShaderBannerProps {
   onEnable: () => void;

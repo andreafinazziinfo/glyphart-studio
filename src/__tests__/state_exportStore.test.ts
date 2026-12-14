@@ -62,8 +62,8 @@ describe('pickRecordingMimeType', () => {
 });
 
 describe('export slice: live WebM recording (TD-001 slice c)', () => {
-  it('starts with recording off', () => {
-    expect(createExportSlice().store.getState()).toEqual({ recording: false, recordSeconds: 0 });
+  it('starts with recording off and no active API export', () => {
+    expect(createExportSlice().store.getState()).toEqual({ recording: false, recordSeconds: 0, apiExporting: null });
   });
 
   it('start: 60 fps canvas capture, audio muxed, 8 Mbit/s, 100 ms timeslice, seconds counter', () => {
@@ -75,7 +75,7 @@ describe('export slice: live WebM recording (TD-001 slice c)', () => {
     expect(rec.stream.tracks).toEqual([{ kind: 'video' }, { kind: 'audio' }]);
     expect(rec.options).toEqual({ mimeType: 'video/webm;codecs=vp9,opus', videoBitsPerSecond: 8_000_000 });
     expect(rec.started).toBe(100);
-    expect(slice.store.getState()).toEqual({ recording: true, recordSeconds: 0 });
+    expect(slice.store.getState()).toEqual({ recording: true, recordSeconds: 0, apiExporting: null });
     vi.advanceTimersByTime(3000);
     expect(slice.store.getState().recordSeconds).toBe(3);
   });
@@ -91,7 +91,7 @@ describe('export slice: live WebM recording (TD-001 slice c)', () => {
     expect(name).toBe('glyphart_humanoid_3d.webm');
     expect((blob as Blob).type).toBe('video/webm;codecs=vp9,opus');
     expect((blob as Blob).size).toBe(3);
-    expect(slice.store.getState()).toEqual({ recording: false, recordSeconds: 0 });
+    expect(slice.store.getState()).toEqual({ recording: false, recordSeconds: 0, apiExporting: null });
     vi.advanceTimersByTime(5000);
     expect(slice.store.getState().recordSeconds).toBe(0);
   });
@@ -111,12 +111,31 @@ describe('export slice: live WebM recording (TD-001 slice c)', () => {
     expect(slice.store.getState().recordSeconds).toBe(0);
   });
 
-  it('dispose clears the counter timer', () => {
+  it('tracks API export indicator state and invokes/clears cancel callback (TD-057)', () => {
     const slice = createExportSlice();
+    const cancel = vi.fn();
+    slice.setApiExportCancel(cancel);
+    slice.setApiExporting({ active: true, format: 'mp4', progress: 42, exportId: 'exp_1' });
+    expect(slice.store.getState().apiExporting).toEqual({ active: true, format: 'mp4', progress: 42, exportId: 'exp_1' });
+    slice.cancelApiExport();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    slice.setApiExportCancel(null);
+    slice.setApiExporting(null);
+    slice.cancelApiExport();
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(slice.store.getState().apiExporting).toBeNull();
+  });
+
+  it('dispose clears the counter timer and any API cancel callback', () => {
+    const slice = createExportSlice();
+    const cancel = vi.fn();
+    slice.setApiExportCancel(cancel);
     slice.toggleRecording(options());
     vi.advanceTimersByTime(1000);
     slice.dispose();
     vi.advanceTimersByTime(5000);
     expect(slice.store.getState().recordSeconds).toBe(1);
+    slice.cancelApiExport();
+    expect(cancel).not.toHaveBeenCalled();
   });
 });

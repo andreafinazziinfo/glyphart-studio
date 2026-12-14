@@ -172,6 +172,35 @@ describe('config slice (TD-001 step 2)', () => {
     expect(store.getState().historyPast).toHaveLength(1);
   });
 
+  it('discrete edits on separate turns within HISTORY_MERGE_MS record separate undo steps (Q4 / TD-059)', async () => {
+    const { actions, state, advance } = setup();
+    actions.update({ scene: 'ribbons', renderStyle: 'ascii', playing: false });
+    await Promise.resolve(); // next turn (simulates a subsequent user click)
+    advance(120); // well inside HISTORY_MERGE_MS (350 ms)
+    actions.update({ scene: 'fluid_swirl' });
+    expect(state().historyPast).toHaveLength(2);
+    actions.undo();
+    expect(state().config.scene).toBe('ribbons');
+    expect(state().config.playing).toBe(false);
+  });
+
+  it('different numeric sliders on separate turns do not merge; undo/redo resets the merge window', async () => {
+    const { actions, state, advance } = setup();
+    actions.update({ bloom: 0.2 });
+    await Promise.resolve();
+    advance(100);
+    actions.update({ contrast: 1.5 });
+    expect(state().historyPast).toHaveLength(2);
+
+    // Undo resets the merge window so an immediate follow-up drag on the same key records history.
+    actions.undo();
+    expect(state().config.bloom).toBe(0.2);
+    advance(50);
+    actions.update({ bloom: 0.8 });
+    expect(state().historyPast).toHaveLength(2);
+    expect(state().historyPast[1].bloom).toBe(0.2);
+  });
+
   it('createAppStores wires per-instance config and telemetry slices', () => {
     const a = createAppStores();
     const b = createAppStores({ config: { ...DEFAULT_CONFIG, bloom: 0.2 }, pendingShaderCode: null });

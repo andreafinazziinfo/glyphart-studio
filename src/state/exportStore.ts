@@ -3,13 +3,22 @@ import { createStore, type Store } from './createStore';
 
 const log = logger.scope('app');
 
+export interface ApiExportProgress {
+  active: boolean;
+  format?: string;
+  progress: number;
+  exportId?: string;
+  aborting?: boolean;
+}
+
 /**
- * Live WebM recording of the GPU canvas (TD-001 slice c). The offline exports (MP4, GIF, PNG ZIP,
- * ANSI) keep their progress inside `ExportModal`, the only component that shows it.
+ * Live WebM recording of the GPU canvas (TD-001 slice c) and active API/MCP export indicator
+ * (TD-057). Export Center offline exports keep their progress inside `ExportModal`.
  */
 export interface ExportState {
   recording: boolean;
   recordSeconds: number;
+  apiExporting: ApiExportProgress | null;
 }
 
 export interface StartRecordingOptions {
@@ -36,14 +45,21 @@ export interface ExportSlice {
    * capture is unavailable: the error is logged and state is reset, the caller informs the user.
    */
   toggleRecording(options: StartRecordingOptions): ToggleRecordingResult;
-  /** Clears the seconds counter timer (the store stays usable). */
+  /** Updates the subtle UI progress indicator for an active API/MCP export (null when idle). */
+  setApiExporting(next: ApiExportProgress | null): void;
+  /** Registers or clears the cancel handler for the running API export (not reactive state). */
+  setApiExportCancel(cancel: (() => void) | null): void;
+  /** Cancels the currently running API export, if one is active and cancellable. */
+  cancelApiExport(): void;
+  /** Clears the seconds counter timer and any registered API cancel callback (store stays usable). */
   dispose(): void;
 }
 
 export function createExportSlice(): ExportSlice {
-  const store = createStore<ExportState>({ recording: false, recordSeconds: 0 });
+  const store = createStore<ExportState>({ recording: false, recordSeconds: 0, apiExporting: null });
   let recorder: MediaRecorder | null = null;
   let timer: ReturnType<typeof setInterval> | null = null;
+  let apiExportCancel: (() => void) | null = null;
 
   const clearTimer = () => {
     if (timer !== null) {
@@ -91,6 +107,18 @@ export function createExportSlice(): ExportSlice {
         return 'failed';
       }
     },
-    dispose: clearTimer,
+    setApiExporting(next) {
+      store.setState({ apiExporting: next });
+    },
+    setApiExportCancel(cancel) {
+      apiExportCancel = cancel;
+    },
+    cancelApiExport() {
+      apiExportCancel?.();
+    },
+    dispose() {
+      clearTimer();
+      apiExportCancel = null;
+    },
   };
 }

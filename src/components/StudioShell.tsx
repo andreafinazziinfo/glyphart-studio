@@ -4,7 +4,7 @@ import { useAppStores } from '../state/appStores';
 import type { ConfigState } from '../state/configStore';
 import { useStore } from '../state/createStore';
 import type { UiState } from '../state/uiStore';
-import { AutosaveRecovery, PendingShaderBanner, type AutosaveRecoveryProps } from './AppBanners';
+import { ApiExportBanner, AutosaveRecovery, PendingShaderBanner, type AutosaveRecoveryProps } from './AppBanners';
 import { StudioHeader } from './StudioHeader';
 import { ToastViewport } from './ToastViewport';
 import { GlobalDropOverlay } from './ViewportOverlays';
@@ -110,6 +110,9 @@ export function StudioShell({
 
       {/* Toast Notification Banner */}
       <ToastViewport />
+
+      {/* Subtle indicator while an API/MCP export is running (TD-057) */}
+      <ApiExportBanner />
 
       <PendingShaderBanner onEnable={onEnablePendingShader} onIgnore={onDismissPendingShader} />
 

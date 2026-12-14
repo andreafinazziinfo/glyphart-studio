@@ -206,6 +206,13 @@ export function bytesToBase64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
+export interface AutomationExportRunningSnapshot {
+  exportId: string;
+  format: AutomationExportFormat;
+  progress: number;
+  aborting: boolean;
+}
+
 export interface AutomationExportJobDeps {
   now?: () => number;
   createObjectURL?: (blob: Blob) => string;
@@ -218,6 +225,11 @@ export interface AutomationExportJobDeps {
    * `getExportStatus().busy` stays true.
    */
   isPipelineBusy?: () => boolean;
+  /** Called whenever a running API export starts, advances progress, begins aborting, or settles (TD-057). */
+  onRunningChange?: (
+    running: AutomationExportRunningSnapshot | null,
+    cancel: (() => void) | null,
+  ) => void;
 }
 
 export interface AutomationExportJobs {
@@ -281,8 +293,33 @@ export function createAutomationExportJobs(
   const newId = deps.newId ?? defaultId;
   const pipelineBusy = deps.isPipelineBusy ?? (() => false);
 
+  const onRunningChange = deps.onRunningChange;
+
   let running: RunningJob | null = null;
   let ready: ReadyJob | null = null;
+
+  const cancelRunning = (exportId?: string): boolean => {
+    if (!running || running.reason !== null) return false;
+    if (exportId !== undefined && exportId !== running.exportId) return false;
+    running.reason = 'cancel';
+    running.controller.abort();
+    notifyRunning();
+    return true;
+  };
+
+  const notifyRunning = (): void => {
+    if (!onRunningChange) return;
+    if (!running) {
+      onRunningChange(null, null);
+      return;
+    }
+    const id = running.exportId;
+    const aborting = running.reason !== null;
+    onRunningChange(
+      { exportId: id, format: running.format, progress: running.progress, aborting },
+      aborting ? null : () => void cancelRunning(id),
+    );
+  };
 
   const releaseReady = (): boolean => {
     if (!ready) return false;
@@ -329,20 +366,28 @@ export function createAutomationExportJobs(
       timeoutTimer = setTimeout(() => {
         job.reason = 'timeout';
         job.controller.abort();
+        if (running === job) notifyRunning();
         reject(exportError('EXPORT_TIMEOUT', `Export aborted after ${limits.timeoutMs} ms.`));
       }, limits.timeoutMs);
     });
     const rendering = renderFn(
       request,
       (pct) => {
-        job.progress = Math.max(0, Math.min(100, Math.round(pct)));
+        const next = Math.max(0, Math.min(100, Math.round(pct)));
+        if (next !== job.progress) {
+          job.progress = next;
+          if (running === job) notifyRunning();
+        }
       },
       job.controller.signal,
     );
     // `running` (busy) is cleared only when the pipeline really let go, even if the caller was
     // already answered by the deadline or a cancel: a new export must not race the unwinding one.
     const settle = () => {
-      if (running === job) running = null;
+      if (running === job) {
+        running = null;
+        notifyRunning();
+      }
     };
     void rendering.then(settle, settle);
     try {
@@ -398,6 +443,7 @@ export function createAutomationExportJobs(
         reason: null,
       };
       running = job;
+      notifyRunning();
       return run(job, request, render);
     },
     status() {
@@ -443,13 +489,7 @@ export function createAutomationExportJobs(
         };
       });
     },
-    cancel(exportId) {
-      if (!running || running.reason !== null) return false;
-      if (exportId !== undefined && exportId !== running.exportId) return false;
-      running.reason = 'cancel';
-      running.controller.abort();
-      return true;
-    },
+    cancel: cancelRunning,
     release(exportId) {
       if (exportId !== undefined && (typeof exportId !== 'string' || ready?.meta.exportId !== exportId)) return false;
       return releaseReady();
@@ -459,6 +499,7 @@ export function createAutomationExportJobs(
         running.reason = 'cancel';
         running.controller.abort();
       }
+      onRunningChange?.(null, null);
       releaseReady();
     },
   };

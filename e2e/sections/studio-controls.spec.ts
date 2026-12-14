@@ -53,7 +53,9 @@ test.describe('Studio controls change pixels', () => {
     const before = await snap(page);
     await page.locator('aside').first().getByRole('button', { name: /Fluid|Fluido/i }).first().click();
     await expectState(page, (s) => s.config.scene, 'fluid_swirl');
-    await page.getByTitle('Annulla (Ctrl+Z)').click();
+    const undoBtn = page.getByTitle('Annulla (Ctrl+Z)');
+    await expect(undoBtn).toBeEnabled();
+    await undoBtn.click();
     await expectState(page, (s) => s.config.scene, 'ribbons');
     await nextFrames(page, 6);
     expect(await pngMeanDiff(page, before, await snap(page))).toBeLessThan(8);
