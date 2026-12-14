@@ -707,7 +707,7 @@ const TOOLS = [
   {
     name: 'live_studio_export',
     description:
-      'Renders the live scene of the connected GlyphArt Studio tab with the Export Center pipeline (timeline and audio baked) and writes the file to a local folder (env GLYPHART_EXPORT_DIR, default <tmp>/glyphart-exports). Formats: mp4 (H.264, opaque; needs a browser with an H.264 encoder), webm-alpha (VP9/VP8 with alpha), png-sequence (ZIP of PNG frames, optional transparent background). Limits: 0.5-20 s, 1-60 fps, at most 600 frames, 32 MB, about 170 s of rendering; one export at a time. Returns the file path and metadata, never the bytes.',
+      'Renders the live scene of the connected GlyphArt Studio tab with the Export Center pipeline (timeline and audio baked) and writes the file to a local folder (env GLYPHART_EXPORT_DIR, default <tmp>/glyphart-exports-<uid>; the folder must belong to you and not be writable by others). Formats: mp4 (H.264, opaque; needs a browser with an H.264 encoder), webm-alpha (VP9/VP8 with alpha), png-sequence (ZIP of PNG frames, optional transparent background). Limits: 0.5-20 s, 1-60 fps, at most 600 frames, 32 MB, about 170 s of rendering; one export at a time. Returns the file path and metadata, never the bytes.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1839,7 +1839,7 @@ function handleGetAiAutomationGuide(args = {}) {
       { name: 'exportPngSequence(options?)', returns: 'Promise<ExportResult> — ZIP of PNG frames; { transparent: true } for alpha (API 5.7.0)' },
       { name: 'getExportStatus()', returns: '{ busy, running: { exportId, format, progress } | null, ready: ExportResult | null, limits }' },
       { name: 'readExportChunk(exportId, index)', returns: 'Promise<{ exportId, index, chunkCount, bytes, base64 }> — 4 MiB raw per chunk' },
-      { name: 'cancelExport()', returns: 'boolean — aborts the running export' },
+      { name: 'cancelExport(exportId?)', returns: 'boolean — aborts the running export (only that one when an id is given)' },
       { name: 'releaseExport(exportId?)', returns: 'boolean — frees the finished export and its blob URL' },
     ],
   };
@@ -2147,10 +2147,53 @@ async function handleLiveStudioCall(args = {}) {
   }
 }
 
-/** Folder of live_studio_export files: env GLYPHART_EXPORT_DIR, else <os tmp>/glyphart-exports. */
+/** Per-user suffix of the default export folder: the POSIX uid, else the sanitized user name. */
+function exportUserTag() {
+  if (typeof process.getuid === 'function') return String(process.getuid());
+  try {
+    return os.userInfo().username.replace(/[^A-Za-z0-9._-]/g, '_') || 'user';
+  } catch {
+    return 'user';
+  }
+}
+
+/**
+ * Folder of live_studio_export files: env GLYPHART_EXPORT_DIR, else a per-user folder
+ * <os tmp>/glyphart-exports-<uid> (never a name shared by every user of a multi-user /tmp).
+ */
 function exportOutputDir() {
   const fromEnv = (process.env.GLYPHART_EXPORT_DIR || '').trim();
-  return fromEnv ? path.resolve(fromEnv) : path.join(os.tmpdir(), 'glyphart-exports');
+  return fromEnv
+    ? { dir: path.resolve(fromEnv), fromEnv: true }
+    : { dir: path.join(os.tmpdir(), `glyphart-exports-${exportUserTag()}`), fromEnv: false };
+}
+
+/**
+ * Creates the export folder (0700) or checks the existing one, and refuses a folder another local
+ * user could tamper with: a symlink or a non-directory, (POSIX) one owned by another uid, one
+ * writable by group/others, and for the default temp folder any group/other permission at all.
+ * mkdirSync does not change the mode of an existing folder, so the check is on what is really there.
+ */
+function ensurePrivateExportDir({ dir, fromEnv }) {
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const st = fs.lstatSync(dir);
+  if (st.isSymbolicLink() || !st.isDirectory()) {
+    throw new Error(`Export folder ${dir} is a symbolic link or not a directory: refusing to write there.`);
+  }
+  if (typeof process.getuid === 'function') {
+    if (st.uid !== process.getuid()) {
+      throw new Error(`Export folder ${dir} belongs to another user (uid ${st.uid}): refusing to write there.`);
+    }
+    const forbidden = fromEnv ? 0o022 : 0o077;
+    if ((st.mode & forbidden) !== 0) {
+      throw new Error(
+        `Export folder ${dir} has permissions ${(st.mode & 0o777).toString(8)}: it must not be ${
+          fromEnv ? 'writable by group or others' : 'accessible to group or others'
+        } (chmod 700 it or set GLYPHART_EXPORT_DIR).`
+      );
+    }
+  }
+  return dir;
 }
 
 /** File name chosen by the server: the tab's suggestion reduced to [A-Za-z0-9._-], never a path. */
@@ -2235,8 +2278,7 @@ async function handleLiveStudioExport(args = {}) {
       return { ok: false, port, format, exportId, error: `Incomplete export: ${total} of ${bytes} bytes.` };
     }
     const data = Buffer.concat(parts, total);
-    const dir = exportOutputDir();
-    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+    const dir = ensurePrivateExportDir(exportOutputDir());
     const filePath = path.join(dir, safeExportFileName(meta.fileName, spec.ext));
     fs.writeFileSync(filePath, data, { mode: 0o600, flag: 'wx' });
     return {

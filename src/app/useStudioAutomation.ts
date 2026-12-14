@@ -147,6 +147,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
         return frameToAnsi24Bit(grid, includeBg);
       },
       // Same pipeline as the Export Center buttons; the API runner adds caps, timeout and cancel.
+      isExportPipelineBusy: () => exportRender.isBusy(),
       renderExport: (request, onProgress, signal) => {
         if (request.format === 'mp4') return exportRender.mp4(request.durationSec, request.fps, onProgress, signal);
         if (request.format === 'webm-alpha') {

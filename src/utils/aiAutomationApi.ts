@@ -178,6 +178,8 @@ export interface GlyphArtAutomationHooks {
    * the export methods fail with `[EXPORT_UNAVAILABLE]`.
    */
   renderExport?: RenderExportFn;
+  /** True while the Export Center (or an unwinding API render) holds the export pipeline. */
+  isExportPipelineBusy?: () => boolean;
 }
 
 /**
@@ -221,8 +223,11 @@ export interface GlyphArtPublicApi {
   getExportStatus(): AutomationExportStatus;
   /** API 5.7.0: base64 of chunk `index` (0-based, `chunkBytes` raw bytes each) of a finished export. */
   readExportChunk(exportId: string, index: number): Promise<AutomationExportChunk>;
-  /** API 5.7.0: aborts the running export; `true` if one was running. */
-  cancelExport(): boolean;
+  /**
+   * API 5.7.0: aborts the running export; `true` if one was running. With an `exportId`, only that
+   * export is cancelled (a different or finished one is left alone and `false` is returned).
+   */
+  cancelExport(exportId?: string): boolean;
   /** API 5.7.0: frees the finished export (and revokes its blob URL); `true` if it existed. */
   releaseExport(exportId?: string): boolean;
   /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
@@ -447,7 +452,9 @@ const RPC_HANDLERS: Record<GlyphArtRpcMethod, RpcHandler> = {
   exportPngSequence: (api, args) => api.exportPngSequence(args[0] as AutomationExportOptions | undefined),
   getExportStatus: (api) => api.getExportStatus(),
   readExportChunk: (api, args) => api.readExportChunk(args[0] as string, args[1] as number),
-  cancelExport: (api) => api.cancelExport(),
+  // A non-string target never cancels (untargeted cancels must be explicit: no argument).
+  cancelExport: (api, args) =>
+    args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
   releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
 };
 
@@ -476,7 +483,9 @@ function isPostMessageTarget(source: unknown): source is PostMessageTarget {
  * Creates a validated `GlyphArtPublicApi` facade backed by the given Studio hooks.
  */
 export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPublicApi {
-  const exportJobs = createAutomationExportJobs(hooks.renderExport);
+  const exportJobs = createAutomationExportJobs(hooks.renderExport, {
+    isPipelineBusy: () => hooks.isExportPipelineBusy?.() ?? false,
+  });
   const startExport = (format: AutomationExportFormat, options: unknown) => exportJobs.start(format, options);
   const api: GlyphArtPublicApi = {
     version: GLYPHART_API_VERSION,
@@ -580,8 +589,9 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
     readExportChunk(exportId: string, index: number): Promise<AutomationExportChunk> {
       return exportJobs.readChunk(exportId, index);
     },
-    cancelExport(): boolean {
-      return exportJobs.cancel();
+    cancelExport(exportId?: string): boolean {
+      if (exportId !== undefined && typeof exportId !== 'string') return false;
+      return exportJobs.cancel(exportId);
     },
     releaseExport(exportId?: string): boolean {
       return exportJobs.release(exportId);

@@ -77,6 +77,63 @@ describe('automation ready signal (TD-051)', () => {
     expect(takeBufferedRpcMessages()).toHaveLength(0);
   });
 
+  it('review #53: only allowed origins take a buffer slot; a call over the cap gets an explicit error', () => {
+    prepareAutomationReady();
+    const from = (origin: string, id: string, source?: MessageEventSource) =>
+      window.dispatchEvent(
+        new MessageEvent('message', { data: { type: 'glyphart:call', id, method: 'getState' }, origin, source: source ?? null })
+      );
+    from('https://evil.test', 'foreign');
+    from('null', 'opaque');
+    from('', 'empty');
+    localStorage.setItem('glyphart.rpcAllowedOrigins', JSON.stringify(['https://partner.test/path', 42]));
+    from('https://partner.test', 'opted-in');
+    expect(takeBufferedRpcMessages().map((e) => (e.data as { id: string }).id)).toEqual(['opted-in']);
+    localStorage.removeItem('glyphart.rpcAllowedOrigins');
+
+    __resetAutomationReadyForTests();
+    prepareAutomationReady();
+    const replies: Array<[unknown, string]> = [];
+    const source = { postMessage: (m: unknown, o: string) => void replies.push([m, o]) } as unknown as MessageEventSource;
+    for (let i = 0; i < MAX_BUFFERED_RPC_MESSAGES; i++) from(window.location.origin, `ok${i}`, source);
+    expect(replies).toHaveLength(0);
+    from(window.location.origin, 'overflow', source);
+    expect(replies).toHaveLength(1);
+    expect(replies[0][1]).toBe(window.location.origin);
+    expect(replies[0][0]).toMatchObject({ type: 'glyphart:result', id: 'overflow', ok: false, error: expect.stringMatching(/^\[RPC_NOT_READY\]/) });
+    expect(takeBufferedRpcMessages()).toHaveLength(MAX_BUFFERED_RPC_MESSAGES);
+  });
+
+  it('review #53: the relay timeout cancel targets only the export started by that relay call', async () => {
+    let running: string | null = null;
+    const cancelled: Array<string | undefined> = [];
+    const api = {
+      ...fakeApi(),
+      exportWebmAlpha: () => {
+        running = 'exp_first';
+        return new Promise(() => {});
+      },
+      getExportStatus: () => ({ busy: running !== null, running: running ? { exportId: running } : null }),
+      cancelExport: (id?: string) => {
+        cancelled.push(id);
+        return id === running;
+      },
+    } as unknown as GlyphArtPublicApi;
+    window.__GLYPHART__ = api;
+    const sent: string[] = [];
+    const ws = { send: (m: string) => void sent.push(m) } as unknown as WebSocket;
+    void answerRelayCall({ type: 'glyphart:call', id: 'ga_export_1', method: 'exportWebmAlpha', args: [{}] }, ws);
+    await Promise.resolve();
+    running = 'exp_second'; // the first export ended, someone else started a new one
+    await answerRelayCall({ type: 'glyphart:call', id: 'c1', method: 'cancelExport', args: [{ relayCallId: 'ga_export_1' }] }, ws);
+    await answerRelayCall({ type: 'glyphart:call', id: 'c2', method: 'cancelExport', args: [{ relayCallId: 'ga_unknown' }] }, ws);
+    expect(cancelled).toEqual(['exp_first', 'exp_unknown_relay_call']);
+    expect(sent.map((m) => JSON.parse(m) as { id: string; result: unknown }).map((m) => [m.id, m.result])).toEqual([
+      ['c1', false],
+      ['c2', false],
+    ]);
+  });
+
   it('after uninstall a fresh pending Promise is created; a never-resolved one is kept', async () => {
     prepareAutomationReady();
     const first = window.__GLYPHART_READY__;

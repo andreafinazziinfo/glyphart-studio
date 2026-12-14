@@ -726,7 +726,7 @@ export async function startLiveRelay(options = {}) {
 
       const timer = setTimeout(() => {
         pendingCalls.delete(id);
-        if (isExport) sendCancelExport(client);
+        if (isExport) sendCancelExport(client, id);
         const err = new Error(`Timed out after ${timeoutMs}ms waiting for Studio response to ${method}().`);
         err.statusCode = 504;
         reject(err);
@@ -757,13 +757,25 @@ export async function startLiveRelay(options = {}) {
     });
   }
 
-  /** Fire-and-forget `cancelExport` after an export timed out at the relay (no pending entry: the answer is ignored). */
-  function sendCancelExport(client) {
+  /**
+   * Fire-and-forget `cancelExport` after an export timed out at the relay (no pending entry: the
+   * answer is ignored). Targeted: `{ relayCallId }` names the timed-out call, and the tab cancels
+   * only the export that call started, never one started later by another caller.
+   */
+  function sendCancelExport(client, relayCallId) {
     if (!clients.has(client.id)) return;
     const cancelId = `ga_${Date.now()}_${++callCounter}_cancel`;
     try {
       client.socket.write(
-        encodeWsFrame(JSON.stringify({ type: `${client.protocolPrefix}:call`, id: cancelId, method: 'cancelExport', args: [] }), 0x1)
+        encodeWsFrame(
+          JSON.stringify({
+            type: `${client.protocolPrefix}:call`,
+            id: cancelId,
+            method: 'cancelExport',
+            args: [{ relayCallId }],
+          }),
+          0x1
+        )
       );
     } catch {}
   }

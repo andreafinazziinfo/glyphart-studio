@@ -571,13 +571,24 @@ describe('API 5.7.0 exports (Piano v9 N4): exportMp4 / exportWebmAlpha / exportP
 
   it('times out a render that ignores its signal, refuses results over the size cap, and expires results', async () => {
     vi.useFakeTimers();
-    const hang: RenderExportFn = () => new Promise(() => {});
-    const jobs = createAutomationExportJobs(hang, { limits: { timeoutMs: 1000 } });
+    // The render ignores its signal and only lets go later (review #53 point 2): the caller is
+    // answered at the deadline, but busy stays true (aborting) until the pipeline is really free.
+    let letGo: (() => void) | null = null;
+    const slow: RenderExportFn = () =>
+      new Promise((_, reject) => {
+        letGo = () => reject(Object.assign(new Error('aborted late'), { name: 'AbortError' }));
+      });
+    const jobs = createAutomationExportJobs(slow, { limits: { timeoutMs: 1000 } });
     const p = jobs.start('webm-alpha', {});
     const settled = expect(p).rejects.toThrow(/EXPORT_TIMEOUT/);
     await vi.advanceTimersByTimeAsync(1001);
     await settled;
-    expect(jobs.status().busy).toBe(false);
+    expect(jobs.status()).toMatchObject({ busy: true, running: { aborting: true } });
+    expect(() => jobs.start('mp4', {})).toThrow(/^\[EXPORT_BUSY\].*unwinding/);
+    expect(jobs.cancel()).toBe(false); // already aborting
+    letGo!();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(jobs.status()).toMatchObject({ busy: false, running: null });
 
     const big: RenderExportFn = async () => ({ blob: new Blob([bytesOf(20)]), fileName: 'f.zip' });
     const capped = createAutomationExportJobs(big, { limits: { maxBytes: 10 } });
@@ -596,6 +607,46 @@ describe('API 5.7.0 exports (Piano v9 N4): exportMp4 / exportWebmAlpha / exportP
     await vi.advanceTimersByTimeAsync(5001);
     expect(ttl.status().ready).toBeNull();
     expect(revoked).toEqual(['blob:test/1']);
+  });
+
+  it('review #53: the Export Center lock is reported as busy, its busy error becomes [EXPORT_BUSY], cancel can be targeted', async () => {
+    let centerBusy = true;
+    const ok: RenderExportFn = async () => ({ blob: new Blob([bytesOf(3)]), fileName: 'f.webm' });
+    const jobs = createAutomationExportJobs(ok, { isPipelineBusy: () => centerBusy });
+    expect(jobs.status().busy).toBe(true);
+    expect(() => jobs.start('webm-alpha', {})).toThrow(/^\[EXPORT_BUSY\] The Export Center/);
+    centerBusy = false;
+    await expect(jobs.start('webm-alpha', {})).resolves.toMatchObject({ bytes: 3 });
+
+    // The lock taken between the check and the bake (runBaked throws ExportBusyError).
+    const raced: RenderExportFn = async () => {
+      throw Object.assign(new Error('Un altro export è in corso'), { name: 'ExportBusyError' });
+    };
+    await expect(createAutomationExportJobs(raced).start('mp4', {})).rejects.toThrow(/^\[EXPORT_BUSY\]/);
+
+    const r = controllableRender();
+    const targeted = createAutomationExportJobs(r.render, { newId: () => 'exp_mine' });
+    const p = targeted.start('png-sequence', {});
+    expect(targeted.cancel('exp_other')).toBe(false);
+    expect(r.signal()?.aborted).toBe(false);
+    expect(targeted.cancel('exp_mine')).toBe(true);
+    await expect(p).rejects.toThrow(/EXPORT_CANCELLED/);
+  });
+
+  it('cancelExport over postMessage: no argument cancels, a string targets, anything else cancels nothing', () => {
+    const { hooks } = createStudioHarness();
+    const r = controllableRender();
+    hooks.renderExport = r.render;
+    const uninstall = installGlyphArtAiApi(hooks);
+    const replies: GlyphArtRpcResponse[] = [];
+    const src = { postMessage: (msg: unknown) => void replies.push(msg as GlyphArtRpcResponse) };
+    void mockWin.__GLYPHART__!.exportMp4().catch(() => {});
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'c1', method: 'cancelExport', args: [{ relayCallId: 'x' }] }, src);
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'c2', method: 'cancelExport', args: ['exp_nope'] }, src);
+    expect(r.signal()?.aborted).toBe(false);
+    mockWin.dispatchMessage({ type: 'glyphart:call', id: 'c3', method: 'cancelExport', args: [] }, src);
+    expect(replies.map((x) => x.result)).toEqual([false, false, true]);
+    uninstall();
   });
 
   it('an export without a mounted engine fails with EXPORT_UNAVAILABLE', async () => {

@@ -73,7 +73,8 @@ const ACTION_HANDLERS: Record<GlyphArtRpcMethod, ActionHandler> = {
   exportPngSequence: (api, args) => api.exportPngSequence(args[0] as AutomationExportOptions | undefined),
   getExportStatus: (api) => api.getExportStatus(),
   readExportChunk: (api, args) => api.readExportChunk(args[0] as string, args[1] as number),
-  cancelExport: (api) => api.cancelExport(),
+  cancelExport: (api, args) =>
+    args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
   releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
 };
 

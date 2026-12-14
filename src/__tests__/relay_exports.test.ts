@@ -108,6 +108,8 @@ describe('live relay: export methods (API 5.7.0)', () => {
     expect(exp.json.retrySafe).toBe(false);
     await sleep(50);
     expect(tab.calls.map((c) => c.method)).toEqual(['capturePng', 'exportWebmAlpha', 'cancelExport']);
+    // Targeted (review #53 point 3): the cancel names the timed-out relay call, never "whatever runs".
+    expect(tab.calls[2].args).toEqual([{ relayCallId: tab.calls[1].id }]);
   });
 
   it('a timed-out export with a requestId is outcomeUnknown (pointing to getExportStatus) and never re-sent', async () => {
@@ -158,6 +160,9 @@ interface ChildLike {
 }
 interface FsLike {
   mkdtempSync(prefix: string): string;
+  mkdirSync(p: string, o?: object): void;
+  chmodSync(p: string, mode: number): void;
+  symlinkSync(target: string, p: string): void;
   readFileSync(p: string): NodeBuf;
   statSync(p: string): { mode: number };
   readdirSync(p: string): string[];
@@ -234,5 +239,74 @@ describe('MCP tool live_studio_export', () => {
     const bad = await callMcpTool('live_studio_export', { format: 'avi', port: relay.port }, env);
     expect(bad).toMatchObject({ ok: false, error: expect.stringMatching(/format/) });
     expect(tab.calls.map((c) => c.method)).toEqual(['exportMp4']);
+  });
+});
+
+describe('MCP tool live_studio_export: export folder checks (review #53 point 1)', () => {
+  const isPosix = typeof (nodeProcess as unknown as { getuid?: () => number }).getuid === 'function';
+
+  async function exportWith(env: Record<string, string>) {
+    const { relay, tab } = await setup((c) =>
+      c.method === 'exportPngSequence'
+        ? { ok: true, result: { exportId: 'exp_d', bytes: 3, chunkCount: 1, fileName: 'f.zip' } }
+        : c.method === 'readExportChunk'
+          ? { ok: true, result: { exportId: 'exp_d', index: 0, chunkCount: 1, bytes: 3, base64: 'AQID' } }
+          : { ok: true, result: true }
+    );
+    const out = await callMcpTool(
+      'live_studio_export',
+      { format: 'png-sequence', port: relay.port },
+      { GLYPHART_RELAY_TOKEN: relay.token, ...env }
+    );
+    return { out, tab };
+  }
+
+  async function tmp() {
+    const fs = await dynamicImport<FsLike>('node:fs');
+    const os = await dynamicImport<{ tmpdir(): string }>('node:os');
+    const dir = fs.mkdtempSync(`${os.tmpdir()}/glyphart-dir-test-`);
+    cleanups.push(() => fs.rmSync(dir, { recursive: true, force: true }));
+    return { fs, dir };
+  }
+
+  it('default folder is per user under TMPDIR and created 0700', async () => {
+    const { fs, dir } = await tmp();
+    const { out } = await exportWith({ TMPDIR: dir, TMP: dir, TEMP: dir });
+    expect(out).toMatchObject({ ok: true });
+    const uid = isPosix ? String((nodeProcess as unknown as { getuid: () => number }).getuid()) : '';
+    expect(String(out.path)).toContain(`${dir}/glyphart-exports-${uid}`);
+    if (isPosix) expect(fs.statSync(`${dir}/glyphart-exports-${uid}`).mode & 0o777).toBe(0o700);
+  });
+
+  it('refuses a symlinked export folder and writes nothing there', async () => {
+    const { fs, dir } = await tmp();
+    fs.mkdirSync(`${dir}/target`, { mode: 0o700 });
+    fs.symlinkSync(`${dir}/target`, `${dir}/link`);
+    const { out, tab } = await exportWith({ GLYPHART_EXPORT_DIR: `${dir}/link` });
+    expect(out).toMatchObject({ ok: false, error: expect.stringMatching(/symbolic link/) });
+    expect(fs.readdirSync(`${dir}/target`)).toEqual([]);
+    expect(tab.calls.map((c) => c.method)).toContain('releaseExport');
+  });
+
+  it.skipIf(!isPosix)('refuses a pre-existing 0777 default folder (another user could swap the file)', async () => {
+    const { fs, dir } = await tmp();
+    const uid = String((nodeProcess as unknown as { getuid: () => number }).getuid());
+    fs.mkdirSync(`${dir}/glyphart-exports-${uid}`);
+    fs.chmodSync(`${dir}/glyphart-exports-${uid}`, 0o777);
+    const { out } = await exportWith({ TMPDIR: dir });
+    expect(out).toMatchObject({ ok: false, error: expect.stringMatching(/permissions 777/) });
+    expect(fs.readdirSync(`${dir}/glyphart-exports-${uid}`)).toEqual([]);
+  });
+
+  it.skipIf(!isPosix)('GLYPHART_EXPORT_DIR may be readable (0755) but not group/other-writable (0775)', async () => {
+    const { fs, dir } = await tmp();
+    fs.mkdirSync(`${dir}/videos`);
+    fs.chmodSync(`${dir}/videos`, 0o755);
+    expect((await exportWith({ GLYPHART_EXPORT_DIR: `${dir}/videos` })).out).toMatchObject({ ok: true });
+    fs.chmodSync(`${dir}/videos`, 0o775);
+    expect((await exportWith({ GLYPHART_EXPORT_DIR: `${dir}/videos` })).out).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/writable by group or others/),
+    });
   });
 });

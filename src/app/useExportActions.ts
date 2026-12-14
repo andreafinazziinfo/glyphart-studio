@@ -83,6 +83,14 @@ export function createTimelineBakedStep(
 
 type Progress = (p: number) => void;
 
+/** Thrown when an offline export is already holding the engine (Export Center or automation API). */
+export class ExportBusyError extends Error {
+  constructor() {
+    super(t('exporter.busy'));
+    this.name = 'ExportBusyError';
+  }
+}
+
 /** A rendered offline export: the file the Export Center downloads and the automation API returns. */
 export interface RenderedExport {
   blob: Blob;
@@ -104,6 +112,8 @@ export interface ExportRenderers {
     signal: AbortSignal,
     options?: ExportFrameOptions
   ) => Promise<RenderedExport | null>;
+  /** True while a baked export holds the engine (the lock of `runBaked`). */
+  isBusy: () => boolean;
 }
 
 export interface ExportActions {
@@ -211,7 +221,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     ) => {
       // One baked export at a time: the Export Center and the automation API share the engine, and
       // two interleaved bakes would corrupt each other's frames and restore the wrong state.
-      if (bakingRef.current) throw new Error(t('exporter.busy'));
+      if (bakingRef.current) throw new ExportBusyError();
       bakingRef.current = true;
       try {
         await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
@@ -469,6 +479,7 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       mp4: (d, fps, onProgress, signal) => renderMp4(d, fps, onProgress, signal, false),
       webmAlpha: (d, fps, onProgress, signal) => renderWebmAlpha(d, fps, onProgress, signal, false),
       pngZip: renderPngZip,
+      isBusy: () => bakingRef.current,
     }),
     [renderMp4, renderWebmAlpha, renderPngZip]
   );
