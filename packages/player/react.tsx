@@ -16,18 +16,23 @@ import {
   type ReactElement,
 } from 'react';
 import {
+  parseVars,
   registerGlyphPlayerElement,
   type GlyphPlayerHTMLElement,
   type GlyphPlayerOptions,
+  type GlyphPlayerVars,
   type GlyphRenderStyle,
   type GlyphSceneId,
 } from './index';
 
-export type { GlyphPlayerHTMLElement, GlyphPlayerOptions, GlyphRenderStyle, GlyphSceneId };
+export { parseVars };
+export type { GlyphPlayerHTMLElement, GlyphPlayerOptions, GlyphPlayerVars, GlyphRenderStyle, GlyphSceneId };
 
 export interface GlyphPlayerProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'color'> {
   /** A Studio `#preset=` link, its hash, the bare base64, a JSON string, or a config / `.glyph` / options object. */
   preset?: string | Record<string, unknown>;
+  /** Runtime preset variables override (object, JSON string, or `key=value;...` shorthand). */
+  vars?: GlyphPlayerVars | string;
   scene?: GlyphSceneId;
   renderStyle?: GlyphRenderStyle;
   /** Exactly 4 hex colours (dark to highlight), as an array or a comma-separated string. */
@@ -56,6 +61,7 @@ export interface GlyphPlayerProps extends Omit<HTMLAttributes<HTMLElement>, 'chi
 
 const PLAYER_PROPS: ReadonlySet<string> = new Set([
   'preset',
+  'vars',
   'scene',
   'renderStyle',
   'colors',
@@ -87,8 +93,9 @@ export function glyphPlayerAttributes(props: GlyphPlayerProps): Record<string, s
     if (value === undefined) return;
     out[name] = String(value);
   };
-  const { preset, colors } = props;
+  const { preset, vars, colors } = props;
   if (preset !== undefined) set('preset', typeof preset === 'string' ? preset : JSON.stringify(preset));
+  if (vars !== undefined) set('vars', typeof vars === 'string' ? vars : JSON.stringify(vars));
   set('scene', props.scene);
   set('render-style', props.renderStyle);
   if (colors !== undefined) set('colors', typeof colors === 'string' ? colors : colors.join(','));

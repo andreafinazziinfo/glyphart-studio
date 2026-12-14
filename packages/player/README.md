@@ -1,6 +1,6 @@
 # `@glyphart/player`
 
-Lightweight, zero-dependency WebGL1 runtime (`~37 kB` raw / `~11.3 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
+Lightweight, zero-dependency WebGL1 runtime (`~41.6 kB` raw / `~12.4 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
 
 ## Features
 
@@ -8,9 +8,10 @@ Lightweight, zero-dependency WebGL1 runtime (`~37 kB` raw / `~11.3 kB` gzip for 
 - **7 procedural scenes**: `humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`. The Studio scene ids `model_3d` and `media_upload` are accepted (so a Studio config can be passed through) but the player has no Three.js, model loader or media input: `model_3d` renders `humanoid_3d` and `media_upload` renders `ribbons`.
 - **All 5 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`)
 - **Multi-pass VFX** — motion trails FBO, separable bloom, RGB chromatic split, ASCII glitch, seamless looping
+- **Runtime preset variables (`vars` & `setVars()`)** — override uniforms, single palette stops (`c0`..`c3`), or kinetic `text` live with **0 WebGL re-init**
 - **Embed Pro ergonomics** — `IntersectionObserver` auto-pause offscreen, scroll-reactive phase/orbit, pointer hover boost, and leak-free `destroy()`
 - **Native `<glyph-player>` Custom Element** for zero-build HTML, Webflow, Wix, WordPress and Framer embeds, with a `preset` attribute that takes a Studio share link
-- **React wrapper** (`@glyphart/player/react`, ~1 kB gzip, SSR-safe, typed, forwards a ref), a **Framer code component** and a **classic `<script src>` build**
+- **First-class framework wrappers** — **React** (`@glyphart/player/react`, ~0.95 kB gzip), **Vue 3** (`@glyphart/player/vue`, ~1.74 kB gzip), **Svelte 4/5** (`@glyphart/player/svelte`, ~1.15 kB gzip), all SSR-safe and under `< 2 kB` gzip, plus a **Framer code component** and a **classic `<script src>` build**
 - **Accessible by default**: the element is a labelled image and shows one still frame for visitors who prefer reduced motion
 - **CLI** (`npx @glyphart/player encode project.glyph`) that turns a `.glyph` project or share link into attributes
 
@@ -24,7 +25,7 @@ Full integration guide for site builders, including CSP notes: [docs/EMBED.md](.
 >
 > ```bash
 > git clone https://github.com/andreafinazziinfo/glyphart-studio.git && cd glyphart-studio
-> npm ci && npm run build:player   # emits packages/player/dist/{index.mjs,index.cjs,index.d.ts}
+> npm ci && npm run build:player   # emits packages/player/dist/{index,react,vue,svelte}.{mjs,cjs,d.ts}
 > ```
 >
 > Requires Node.js `>= 18` to use the package; building from the repository requires Node.js `>= 22`.
@@ -63,9 +64,9 @@ npm install @glyphart/player   # available after the first npm publish
 ></glyph-player>
 ```
 
-Attributes (all observed, so changing one at runtime updates the player): `preset`, `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`, `ignore-reduced-motion`.
+Attributes (all observed, so changing one at runtime updates the player): `preset`, `vars`, `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`, `ignore-reduced-motion`.
 
-Boolean attributes are true when present with no value (or any value other than `false` / `0`). `auto-pause`, `scroll-reactive` and `hover-boost` default to **on**, so to turn one off write `auto-pause="false"`; removing the attribute does not disable it. `seamless-loop` defaults to off. The element also exposes `setOptions(patch)`, `play()` and `pause()`. If WebGL is unavailable the player does nothing (no error is thrown).
+Boolean attributes are true when present with no value (or any value other than `false` / `0`). `auto-pause`, `scroll-reactive` and `hover-boost` default to **on**, so to turn one off write `auto-pause="false"`; removing the attribute does not disable it. `seamless-loop` defaults to off. The element also exposes `setOptions(patch)`, `setVars(vars)`, `play()` and `pause()`. If WebGL is unavailable the player does nothing (no error is thrown).
 
 ### Studio preset (`preset` attribute and `parsePreset`)
 
@@ -76,6 +77,19 @@ Copy a link from the Studio (Export Center, **Copy link**) and paste it into the
 ```
 
 `parsePreset(input)` returns the sanitised `Partial<GlyphPlayerOptions>` (never throws; unknown keys, wrong types, custom GLSL and anything the player cannot render are dropped). It accepts a link, a string, a Studio config, a `.glyph` project or player options, so it also works with `mountGlyphPlayer(canvas, parsePreset(link))`.
+
+### Runtime preset variables (`vars` attribute, `parseVars`, and `setVars()`)
+
+Override uniforms, single palette stops (`c0`..`c3`), or kinetic `text` live with **0 WebGL re-init** (shader programs and FBOs are never recreated; text texture re-uploads only if text changes). Precedence: `defaults < preset < explicit attributes < vars attribute < imperative setVars()`.
+
+```html
+<glyph-player id="hero" preset="..." vars="speed=1.8;bloom=0.9;c1=#ff00aa;text=LIVE"></glyph-player>
+<script>
+  document.querySelector('#hero').setVars({ bloom: 1.2, c2: '#38bdf8' });
+</script>
+```
+
+`parseVars(input)` accepts a plain object, a JSON string (`{...}`), or concise `key=value;key2=value2` shorthand, enforces a 16 KB cap and an explicit key allowlist (`hasOwnProperty`, blocking `__proto__` / `constructor`), and never throws.
 
 ### Accessibility
 
@@ -145,13 +159,14 @@ import { useRef } from 'react';
 import { GlyphPlayer, type GlyphPlayerHTMLElement } from '@glyphart/player/react';
 
 export function Hero() {
-  const ref = useRef<GlyphPlayerHTMLElement>(null); // the element: play() / pause() / setOptions()
+  const ref = useRef<GlyphPlayerHTMLElement>(null); // the element: play() / pause() / setOptions() / setVars()
   return (
     <GlyphPlayer
       ref={ref}
       scene="curl_aurora"
       renderStyle="halftone"
       colors={['#1638b8', '#38bdf8', '#a855f7', '#ffffff']}
+      vars={{ speed: 1.5, c1: '#ff00aa' }}
       seamlessLoop
       loopDuration={8}
       label="Animated hero artwork"
@@ -161,7 +176,48 @@ export function Hero() {
 }
 ```
 
-Props mirror the attributes (`preset`, `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `ignoreReducedMotion`) plus `label`, `className`, `style` and any HTML attribute. `preset` also accepts an object. If you need full control of the canvas, `mountGlyphPlayer` in a `useEffect` still works.
+Props mirror the attributes (`preset`, `vars`, `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `ignoreReducedMotion`) plus `label`, `className`, `style` and any HTML attribute. `preset` and `vars` also accept objects. If you need full control of the canvas, `mountGlyphPlayer` in a `useEffect` still works.
+
+---
+
+## Vue 3
+
+`@glyphart/player/vue` is a subpath of this package (optional peer `vue ^3.3.0`, SSR-safe, `~1.74 kB` gzip).
+
+```vue
+<script setup lang="ts">
+import { reactive, ref } from 'vue';
+import { GlyphPlayer } from '@glyphart/player/vue';
+
+const playerRef = ref<InstanceType<typeof GlyphPlayer> | null>(null);
+const vars = reactive({ speed: 1.5, bloom: 0.9, c1: '#ff00aa' });
+</script>
+
+<template>
+  <GlyphPlayer ref="playerRef" scene="curl_aurora" :vars="vars" label="Animated hero artwork" />
+</template>
+```
+
+Also exports `vGlyphPlayer` (for `<canvas v-glyph-player="opts">` and `<glyph-player v-glyph-player="opts">`), `vGlyphVars`, `GlyphPlayerPlugin`, `glyphPlayerAttributes`, and core helpers/types. Watching `:vars` pushes updates via `setVars()` with **0 WebGL re-init**.
+
+---
+
+## Svelte (4 / 5 / SvelteKit)
+
+`@glyphart/player/svelte` has **zero external imports** (optional peer `svelte ^4 || ^5`, SSR-safe, `~1.15 kB` gzip).
+
+```svelte
+<script lang="ts">
+  import { glyphPlayer, glyphPlayerAttributes } from '@glyphart/player/svelte';
+
+  let bloom = $state(0.8);
+  const attrs = glyphPlayerAttributes({ scene: 'ribbons', label: 'Hero artwork' });
+</script>
+
+<glyph-player {...attrs} use:glyphPlayer={{ vars: { bloom, c1: '#ff00aa' } }}></glyph-player>
+<!-- or directly on a <canvas>: -->
+<canvas use:glyphPlayer={{ scene: 'ribbons', vars: { bloom } }} style="width:100%;height:420px;display:block"></canvas>
+```
 
 ---
 
@@ -242,14 +298,19 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 | `ramp` | `string` | 64-level default ramp | Characters ordered from dark to light |
 | `fontStack` | `string` | system monospace stack | CSS font stack used to build the glyph atlas |
 | `interactive` | `boolean` | `true` | Pointer drag orbits the camera / drives fluid scenes |
-| `scale` | `number` | `1.0` | Scene scale multiplier |
+| `scale` | `number` | `1.0` | Scene scale multiplier (clamped to `0.25..4`) |
 | `edgeDetection` | `boolean` | `true` | Directional Sobel edge glyphs |
 
-`ramp`, `fontStack`, `interactive`, `scale` and `edgeDetection` are options of `mountGlyphPlayer` / `setOptions` only; they have no `<glyph-player>` attribute (`scale`, `interactive` and `edgeDetection` can still come from a `preset`). Defaults are exported as `DEFAULT_GLYPH_PLAYER_OPTIONS`.
+`ramp`, `fontStack`, `interactive`, `scale` and `edgeDetection` are options of `mountGlyphPlayer` / `setOptions` (`scale` and `edgeDetection` can also be set via `preset` or `vars`). Defaults are exported as `DEFAULT_GLYPH_PLAYER_OPTIONS`.
+
+### `GlyphPlayerVars`
+
+Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `setVars()`: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale`, `loopDuration`, `colors` (4-stop array or comma string), `c0` / `c1` / `c2` / `c3` (single-stop hex overrides), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`.
 
 ### `GlyphPlayerHandle`
 
 - `setOptions(patch: Partial<GlyphPlayerOptions>): void` — applies partial updates live.
+- `setVars(vars: GlyphPlayerVars): void` — applies runtime variable overrides (including single-stop `c0..c3` and `text`) with 0 WebGL re-init.
 - `play(): void` — resumes the animation loop.
 - `pause(): void` — pauses the animation loop.
 - `destroy(): void` — releases all WebGL resources, observers, and DOM listeners.
@@ -258,9 +319,11 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 
 | Import | What |
 | --- | --- |
-| `@glyphart/player` | core: `mountGlyphPlayer`, `registerGlyphPlayerElement`, `parsePreset`, types (ESM + CJS + `.d.ts`) |
-| `@glyphart/player/react` | `GlyphPlayer` React component and `glyphPlayerAttributes` (ESM + CJS + `.d.ts`) |
+| `@glyphart/player` | core: `mountGlyphPlayer`, `registerGlyphPlayerElement`, `parsePreset`, `parseVars`, `varsToOptionsPatch`, types (ESM + CJS + `.d.ts`) |
+| `@glyphart/player/react` | `GlyphPlayer` React component, `glyphPlayerAttributes`, `parseVars` (ESM + CJS + `.d.ts`) |
+| `@glyphart/player/vue` | `GlyphPlayer` Vue 3 component, `vGlyphPlayer`, `vGlyphVars`, `GlyphPlayerPlugin`, `glyphPlayerAttributes` (ESM + CJS + `.d.ts`) |
+| `@glyphart/player/svelte` | `glyphPlayer` Svelte Action (`<canvas>` & `<glyph-player>`), `glyphPlayerAttributes` (ESM + CJS + `.d.ts`) |
 | `@glyphart/player/global` | `dist/glyph-player.global.js`, classic script that registers `<glyph-player>` (also the `unpkg` / `jsdelivr` default) |
 | `glyphart-player` (bin) | the CLI above |
 
-Sizes (gzip): core ESM 11.3 kB, classic script 10.8 kB, React wrapper 0.9 kB (separate budget `< 2 kB`; the core budget stays `< 30 kB`).
+Sizes (gzip): core ESM `12.38 kB`, core CJS `11.72 kB`, classic script `11.72 kB`, React wrapper `0.95 kB`, Vue 3 wrapper `1.74 kB`, Svelte wrapper `1.15 kB` (wrapper budget `< 2 kB` each; core budget `< 30 kB`).

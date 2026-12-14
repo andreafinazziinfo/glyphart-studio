@@ -83,23 +83,39 @@ describe('glyphPlayerAttributes', () => {
     });
   });
 
-  it('skips undefined props, accepts a colours string and serialises an object preset', () => {
+  it('skips undefined props, accepts a colours string and serialises object preset and vars', () => {
     expect(glyphPlayerAttributes({})).toEqual({});
     expect(glyphPlayerAttributes({ colors: '#000,#111,#222,#333' }).colors).toBe('#000,#111,#222,#333');
     expect(JSON.parse(glyphPlayerAttributes({ preset: { scene: 'ribbons' } }).preset)).toEqual({ scene: 'ribbons' });
+    expect(JSON.parse(glyphPlayerAttributes({ vars: { speed: 1.8, c1: '#ff00aa' } }).vars)).toEqual({
+      speed: 1.8,
+      c1: '#ff00aa',
+    });
+    expect(glyphPlayerAttributes({ vars: 'bloom=0.9;text=LIVE' }).vars).toBe('bloom=0.9;text=LIVE');
   });
 });
 
 describe('<GlyphPlayer>', () => {
   it('renders a labelled <glyph-player> with attributes, class, style and passthrough props', () => {
     const { container } = render(
-      <GlyphPlayer scene="topo_waves" renderStyle="atkinson" seamlessLoop={false} className="hero" style={{ height: 300 }} id="hero" data-x="1" label="Hero artwork" />
+      <GlyphPlayer
+        scene="topo_waves"
+        renderStyle="atkinson"
+        seamlessLoop={false}
+        vars={{ bloom: 0.9, c1: '#ff00aa' }}
+        className="hero"
+        style={{ height: 300 }}
+        id="hero"
+        data-x="1"
+        label="Hero artwork"
+      />
     );
     const el = container.querySelector('glyph-player') as HTMLElement;
     expect(el).not.toBeNull();
     expect(el.getAttribute('scene')).toBe('topo_waves');
     expect(el.getAttribute('render-style')).toBe('atkinson');
     expect(el.getAttribute('seamless-loop')).toBe('false');
+    expect(JSON.parse(el.getAttribute('vars')!)).toEqual({ bloom: 0.9, c1: '#ff00aa' });
     expect(el.getAttribute('class')).toBe('hero');
     expect(el.id).toBe('hero');
     expect(el.getAttribute('data-x')).toBe('1');
@@ -134,16 +150,23 @@ describe('<GlyphPlayer>', () => {
     expect(gl.calls.some(([m]) => m === 'drawArrays')).toBe(true);
   });
 
-  it('forwards the ref to the element (typed, with play / pause / setOptions)', () => {
+  it('forwards the ref to the element (typed, with play / pause / setOptions / setVars)', () => {
     const ref = createRef<GlyphPlayerHTMLElement>();
     render(<GlyphPlayer ref={ref} />);
     expect(ref.current).toBeInstanceOf(HTMLElement);
     expect(ref.current!.tagName).toBe('GLYPH-PLAYER');
+    gl.calls.length = 0;
     expect(() => {
       ref.current!.pause();
       ref.current!.play();
       ref.current!.setOptions({ speed: 2 });
+      ref.current!.setVars({ bloom: 1.1, c1: '#ff0000' });
     }).not.toThrow();
+    const pending = [...rafIds.values()];
+    rafIds.clear();
+    pending.forEach((cb) => cb(1016));
+    expect(gl.calls.filter(([m]) => m === 'createProgram').length).toBe(0);
+    expect(gl.calls.some(([m, loc, v]) => m === 'uniform1f' && loc === 'u_bloom' && Math.abs((v as number) - 1.1) < 1e-4)).toBe(true);
   });
 
   it('updates the element when props change and unmounts cleanly', () => {

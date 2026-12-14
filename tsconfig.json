@@ -16,5 +16,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "build", "packages/player/index.ts", "packages/player/react.tsx", "packages/player/test", "packages/player/framer"]
+  "include": ["src", "build", "packages/player/index.ts", "packages/player/react.tsx", "packages/player/vue.ts", "packages/player/svelte.ts", "packages/player/test", "packages/player/framer"]
 }
