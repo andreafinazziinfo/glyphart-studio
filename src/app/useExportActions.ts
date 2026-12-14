@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import type { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
 import { extractOfflineAudioBands, type OfflineAudioBandFrame } from '../engine/AudioReactiveEngine';
 import { sampleTimelineAt } from '../hooks/useTimeline';
@@ -83,6 +83,39 @@ export function createTimelineBakedStep(
 
 type Progress = (p: number) => void;
 
+/** Thrown when an offline export is already holding the engine (Export Center or automation API). */
+export class ExportBusyError extends Error {
+  constructor() {
+    super(t('exporter.busy'));
+    this.name = 'ExportBusyError';
+  }
+}
+
+/** A rendered offline export: the file the Export Center downloads and the automation API returns. */
+export interface RenderedExport {
+  blob: Blob;
+  fileName: string;
+}
+
+/**
+ * Offline renders without the download (API 5.7.0, Piano v9 N4): the same code path as the Export
+ * Center buttons, used by `window.__GLYPHART__.exportMp4` / `exportWebmAlpha` / `exportPngSequence`.
+ * Null when no canvas or engine is mounted.
+ */
+export interface ExportRenderers {
+  mp4: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<RenderedExport | null>;
+  webmAlpha: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<RenderedExport | null>;
+  pngZip: (
+    durationSec: number,
+    fps: number,
+    onProgress: Progress,
+    signal: AbortSignal,
+    options?: ExportFrameOptions
+  ) => Promise<RenderedExport | null>;
+  /** True while a baked export holds the engine (the lock of `runBaked`). */
+  isBusy: () => boolean;
+}
+
 export interface ExportActions {
   onToggleRecord: () => void;
   onExportMp4: (durationSec: number, fps: number, onProgress: Progress, signal: AbortSignal) => Promise<void>;
@@ -114,6 +147,8 @@ export interface ExportActions {
   onDownloadPng: (options?: ExportFrameOptions) => void;
   onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
+  /** Download-free renders for the automation API. */
+  render: ExportRenderers;
 }
 
 
@@ -169,6 +204,8 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [audioFileRef, latestConfig]
   );
 
+  const bakingRef = useRef(false);
+
   const runBaked = useCallback(
     /**
      * `toastEncoderErrors`: show a missing encoder chunk (ADR-009) as a global toast too (TD-029);
@@ -182,36 +219,52 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       toastEncoderErrors: boolean,
       body: (stepFrame: (dt: number) => void) => Promise<void>
     ) => {
-      await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
-      engine.stop();
-      const offlineAudio = await extractOfflineAudio(durationSec, fps);
-      const { stepFrame, restore } = createTimelineBakedStep(
-        engine,
-        latestConfig(),
-        stores.timeline.store.getState(),
-        offlineAudio,
-        frameOptions
-      );
+      // One baked export at a time: the Export Center and the automation API share the engine, and
+      // two interleaved bakes would corrupt each other's frames and restore the wrong state.
+      if (bakingRef.current) throw new ExportBusyError();
+      bakingRef.current = true;
       try {
-        await body(stepFrame);
-      } catch (err) {
-        if (toastEncoderErrors && err instanceof EncoderLoadError) showToast(err.message, 6000, 'error');
-        throw err;
+        await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
+        engine.stop();
+        const offlineAudio = await extractOfflineAudio(durationSec, fps);
+        const { stepFrame, restore } = createTimelineBakedStep(
+          engine,
+          latestConfig(),
+          stores.timeline.store.getState(),
+          offlineAudio,
+          frameOptions
+        );
+        try {
+          await body(stepFrame);
+        } catch (err) {
+          if (toastEncoderErrors && err instanceof EncoderLoadError) showToast(err.message, 6000, 'error');
+          throw err;
+        } finally {
+          restore();
+          engine.start();
+        }
       } finally {
-        restore();
-        engine.start();
+        bakingRef.current = false;
       }
     },
     [extractOfflineAudio, latestConfig, stores, showToast]
   );
 
-  const onExportMp4 = useCallback<ExportActions['onExportMp4']>(
-    async (durationSec, fps, onProgress, signal) => {
+  /** MP4 render shared by the Export Center button and `exportMp4` (API 5.7.0). */
+  const renderMp4 = useCallback(
+    async (
+      durationSec: number,
+      fps: number,
+      onProgress: Progress,
+      signal: AbortSignal,
+      toastEncoderErrors = true
+    ): Promise<RenderedExport | null> => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
-      if (!canvas || !engine) return;
+      if (!canvas || !engine) return null;
       const scene = latestConfig().scene;
-      await runBaked(engine, durationSec, fps, undefined, true, async (stepFrame) => {
+      let out: RenderedExport | null = null;
+      await runBaked(engine, durationSec, fps, undefined, toastEncoderErrors, async (stepFrame) => {
         const { exportOfflineMp4 } = await import('../utils/broadcastExporter');
         const blob = await exportOfflineMp4({
           canvas,
@@ -222,10 +275,19 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           onProgress,
           signal,
         });
-        downloadBlob(blob, `glyphart_${scene}_${fps}fps.mp4`);
+        out = { blob, fileName: `glyphart_${scene}_${fps}fps.mp4` };
       });
+      return out;
     },
     [canvasRef, engineRef, audioFileRef, latestConfig, runBaked]
+  );
+
+  const onExportMp4 = useCallback<ExportActions['onExportMp4']>(
+    async (durationSec, fps, onProgress, signal) => {
+      const out = await renderMp4(durationSec, fps, onProgress, signal);
+      if (out) downloadBlob(out.blob, out.fileName);
+    },
+    [renderMp4]
   );
 
   const onExportGif = useCallback<ExportActions['onExportGif']>(
@@ -255,13 +317,14 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   );
 
   // PNG Sequence ZIP Export (Timeline + Offline Audio FFT Baked!)
-  const onExportPngZip = useCallback<ExportActions['onExportPngZip']>(
+  const renderPngZip = useCallback<ExportRenderers['pngZip']>(
     async (durationSec, fps, onProgress, signal, options) => {
       const canvas = canvasRef.current;
       const engine = engineRef.current;
-      if (!canvas || !engine) return;
+      if (!canvas || !engine) return null;
       const scene = latestConfig().scene;
       const transparent = options?.transparent === true;
+      let out: RenderedExport | null = null;
       await runBaked(engine, durationSec, fps, options, false, async (stepFrame) => {
         const { exportPngSequenceZip } = await import('../utils/ansiAndZipExporter');
         const blob = await exportPngSequenceZip({
@@ -272,19 +335,35 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           onProgress,
           signal,
         });
-        downloadBlob(blob, `glyphart_${scene}_${fps}fps_${transparent ? 'alpha_' : ''}frames.zip`);
+        out = { blob, fileName: `glyphart_${scene}_${fps}fps_${transparent ? 'alpha_' : ''}frames.zip` };
       });
+      return out;
     },
     [canvasRef, engineRef, latestConfig, runBaked]
   );
 
+  const onExportPngZip = useCallback<ExportActions['onExportPngZip']>(
+    async (durationSec, fps, onProgress, signal, options) => {
+      const out = await renderPngZip(durationSec, fps, onProgress, signal, options);
+      if (out) downloadBlob(out.blob, out.fileName);
+    },
+    [renderPngZip]
+  );
+
   // WebM VP9/VP8 with alpha (ADR-011): always transparent, video only.
-  const onExportWebmAlpha = useCallback<ExportActions['onExportWebmAlpha']>(
-    async (durationSec, fps, onProgress, signal) => {
+  const renderWebmAlpha = useCallback(
+    async (
+      durationSec: number,
+      fps: number,
+      onProgress: Progress,
+      signal: AbortSignal,
+      toastEncoderErrors = true
+    ): Promise<RenderedExport | null> => {
       const engine = engineRef.current;
-      if (!engine) return;
+      if (!engine) return null;
       const scene = latestConfig().scene;
-      await runBaked(engine, durationSec, fps, { transparent: true }, true, async (stepFrame) => {
+      let out: RenderedExport | null = null;
+      await runBaked(engine, durationSec, fps, { transparent: true }, toastEncoderErrors, async (stepFrame) => {
         const { exportOfflineWebmAlpha } = await import('../utils/broadcastExporter');
         const blob = await exportOfflineWebmAlpha({
           canvas: engine.prepareTransparentExport(),
@@ -294,10 +373,19 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           onProgress,
           signal,
         });
-        downloadBlob(blob, `glyphart_${scene}_${fps}fps_alpha.webm`);
+        out = { blob, fileName: `glyphart_${scene}_${fps}fps_alpha.webm` };
       });
+      return out;
     },
     [engineRef, latestConfig, runBaked]
+  );
+
+  const onExportWebmAlpha = useCallback<ExportActions['onExportWebmAlpha']>(
+    async (durationSec, fps, onProgress, signal) => {
+      const out = await renderWebmAlpha(durationSec, fps, onProgress, signal);
+      if (out) downloadBlob(out.blob, out.fileName);
+    },
+    [renderWebmAlpha]
   );
 
   // ANSI 24-Bit TrueColor (.ans) & Non-Blocking Async Executable Terminal Animation (.sh)
@@ -385,7 +473,19 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [engineRef, runFrameExport]
   );
 
+  // API callers get the error in their reply: no global toast for a missing encoder chunk.
+  const render = useMemo<ExportRenderers>(
+    () => ({
+      mp4: (d, fps, onProgress, signal) => renderMp4(d, fps, onProgress, signal, false),
+      webmAlpha: (d, fps, onProgress, signal) => renderWebmAlpha(d, fps, onProgress, signal, false),
+      pngZip: renderPngZip,
+      isBusy: () => bakingRef.current,
+    }),
+    [renderMp4, renderWebmAlpha, renderPngZip]
+  );
+
   return {
+    render,
     onToggleRecord,
     onExportMp4,
     onExportGif,

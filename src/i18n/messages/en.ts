@@ -301,6 +301,7 @@ export const en: Catalogue = {
   "exporter.mp4Failed": "Error during offline MP4 encoding with WebCodecs H.264/AVC{detail}. Use the live WebM recorder or the animated GIF export.",
   "exporter.gifContext": "Could not create the 2D context to generate the animated GIF.",
   "exporter.webmStaging": "Could not initialise the 2D staging canvas for the WebM export.",
+  "exporter.busy": "Another export is running (Export Center or automation API): wait for it to finish and try again.",
   "exporter.webmFailed": "Error during WebM encoding with alpha{detail}. Use PNG Seq .ZIP or GIF with transparency.",
 
   // gallery

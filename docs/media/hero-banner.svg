@@ -155,7 +155,7 @@
       <text x="273" y="19" text-anchor="middle" class="pill-text" fill="#e9d5ff">16 3D Sculptures + VRM</text>
 
       <rect x="380" y="0" width="194" height="30" rx="15" fill="#092424" stroke="#34d399" stroke-opacity="0.45" />
-      <text x="477" y="19" text-anchor="middle" class="pill-text" fill="#a7f3d0">12 MCP Tools + Live WS</text>
+      <text x="477" y="19" text-anchor="middle" class="pill-text" fill="#a7f3d0">13 MCP Tools + Live WS</text>
 
       <rect x="588" y="0" width="186" height="30" rx="15" fill="#23132b" stroke="#f472b6" stroke-opacity="0.45" />
       <text x="681" y="19" text-anchor="middle" class="pill-text" fill="#fbcfe8">Nodes · Paint · GLSL</text>

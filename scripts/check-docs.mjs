@@ -143,8 +143,8 @@ for (const rel of files) {
   }
 }
 
-if (methods.length !== 18) errors.push(`expected 18 RPC methods, found ${methods.length}: update the docs that say 18`);
-if (tools.length !== 12) errors.push(`expected 12 MCP tools, found ${tools.length}: update the docs that say 12`);
+if (methods.length !== 25) errors.push(`expected 25 RPC methods, found ${methods.length}: update the docs that say 25`);
+if (tools.length !== 13) errors.push(`expected 13 MCP tools, found ${tools.length}: update the docs that say 13`);
 
 if (errors.length) {
   console.error(errors.join('\n'));

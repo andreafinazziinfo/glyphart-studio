@@ -40,6 +40,15 @@ const ARG_MATRIX: Record<string, unknown[][]> = {
   captureSvg: [[], [null], [{}], [{ transparent: true }]],
   captureTxt: [[]],
   captureAnsi: [[], [80], [80, 24], [80, 24, true], ['80', '24', 'true'], [80, 24, 1]],
+  // API 5.7.0 (Piano v9 N4), added after M5: every row here answers synchronously (validation errors,
+  // or [EXPORT_UNAVAILABLE] because these hooks have no renderExport). Successful renders: ai_and_mcp.
+  exportMp4: [[], ['x'], [[1]], [{ durationSec: 999 }], [{ fps: 0.5 }], [{ durationSec: 20, fps: 60 }], [{ transparent: true }]],
+  exportWebmAlpha: [[], [{ durationSec: '2' }], [{ fps: 61 }], [{ transparent: false }]],
+  exportPngSequence: [[], [null], [{ durationSec: 0.1 }], [{ transparent: true }]],
+  getExportStatus: [[]],
+  readExportChunk: [[], [5, 0], ['exp_x', 0], ['exp_x', -1]],
+  cancelExport: [[]],
+  releaseExport: [[], ['exp_x'], [5]],
 };
 
 describe('postMessage RPC argument validation (characterization)', () => {

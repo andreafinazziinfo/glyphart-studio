@@ -8,9 +8,9 @@
 
 - npm: `npm view @glyphart/player` e `@glyphart/mcp-bridge` rispondono **404**; **0 release** su GitHub; lo scope `glyphart` non e riservato (voci A-G aperte).
 - GitHub: `gh api repos/andreafinazziinfo/glyphart-studio/rulesets` risponde `[]` (nessun ruleset), `delete_branch_on_merge` e `false`, Discussions disattivate (voce H aperta). Il secret scanning non si legge dal cloud (403, TD-025): resta da guardare a mano.
-- Branch: 50 remoti, di cui 47 gia uniti e da cancellare (voce J; la sessione cloud non puo cancellarli).
+- Branch: 50 remoti: `main`, `debug/paint-undo-ci` (mai unito) e 48 gia uniti da cancellare (voce J; la sessione cloud non puo cancellarli).
 - Galleria: `https://raw.githubusercontent.com/andreafinazziinfo/glyphart-gallery/main/index.json` risponde 404 (voce K aperta).
-- Piano v9: PR #36-#52 in `main`; la PR #53 (N4, voce V) puo essere ancora aperta: l'unione la fa l'owner.
+- Piano v9: PR #36-#53 unite in `main` (N4, voce V, inclusa); questa PR di allineamento documentale e l'unica aperta.
 - Il PC non c'e sempre: le voci marcate *telefono* si fanno da Android (browser con **Sito desktop** + app GitHub); le voci *PC* aspettano.
 
 ## Priorità (cosa blocca cosa)
@@ -22,11 +22,11 @@
 | 3 | Alta | **F** Trusted Publisher, elimina token e secret; **G** prima release di prova | telefono | Dopo il primo publish; da qui si pubblica solo da `release-npm.yml` | aperta |
 | 4 | Alta | **H** Import ruleset `.github/rulesets/main.json` + "Automatically delete head branches" + secret scanning | PC consigliato | Senza ruleset `main` non e protetta; senza cancellazione automatica i branch tornano a crescere (J) | aperta (ruleset `[]`) |
 | 5 | Media | **I** Aggiungi `Lighthouse budget` ai check richiesti | telefono/PC | Dopo H e qualche run su `main` (soglie da tarare) | aperta |
-| 6 | Media | **J** Cancella i 47 branch gia uniti | telefono | Meglio dopo H | aperta |
+| 6 | Media | **J** Cancella i 48 branch gia uniti | telefono | Meglio dopo H | aperta |
 | 7 | Media | **K** Crea il repository `glyphart-gallery` | telefono/PC | Senza, la scheda **Community** dello Studio dice "non ancora disponibile" | aperta |
 | 8 | Media | **L** Revisione umana del relay MCP | PC | Chiude M8/TD-047; la PR #38 ha avuto solo la revisione di un agente | aperta |
 | 9 | Media | **N** Monitor Pages + drill di ripristino (rollback Pages, mirror) | PC | Maturita livello 4 (TD-043); il ripristino non e mai stato provato | aperta |
-| 10 | Bassa | **M** Test relay con Claude Desktop, poi **V** export video via MCP | PC | V richiede M e la PR #53 unita | aperta |
+| 10 | Bassa | **M** Test relay con Claude Desktop, poi **V** export video via MCP | PC | V richiede M | aperta |
 | 11 | Bassa | **O** NVDA / TalkBack, **P** GPU reale (+ **Q** stimatore), **R** webcam/mic/MIDI, **S** lingua, **T** golden in Docker | PC + telefono | Chiudono TD-024, TD-016, TD-053, TD-039, TD-022 | aperte |
 | 12 | Bassa | **U** Prova dell'embed su Webflow, Wix, WordPress, Framer | browser | Dopo D: gli URL CDN funzionano solo dopo il publish (TD-050) | aperta |
 | 13 | Facoltativa | **W** Dominio, **X** Installa la PWA | telefono/PC | Nessuno | aperte |
@@ -237,11 +237,11 @@ Il job CI `Lighthouse budget` ora e bloccante (3 run, mediana; `categories:perfo
 - [ ] Branch `debug/paint-undo-ci` cancellato (diagnostica temporanea, "do not merge", mai unito)
 - [ ] Impostazioni repo -> General -> **Automatically delete head branches** attivo (voce H: cosi i prossimi branch spariscono da soli dopo il merge)
 
-**Perche**: le PR #1-#52 sono chiuse (51 unite, la #4 di Dependabot chiusa senza merge) e i loro branch restano. La sessione cloud puo unire le PR ma non cancellare i branch (il proxy lo blocca).
+**Perche**: le PR #1-#53 sono chiuse (52 unite, la #4 di Dependabot chiusa senza merge) e i loro branch restano. La sessione cloud puo unire le PR ma non cancellare i branch (il proxy lo blocca).
 
-**Branch gia uniti da cancellare (47)**: `chore/governance-and-release`, `ci/lighthouse-stable-median`, `ci/supply-chain-hardening`, `dependabot/github_actions/treosh/lighthouse-ci-action-13.8.0`, `docs/audit-v7-confirm`, `docs/audit-v8-final`, `docs/english-docs`, `docs/handover-2026-12-07-evening`, `docs/handover-2026-12-07-night`, `docs/m3-m10-governance`, `docs/m7-maturity-l4`, `docs/plan-status-2026-12-07`, `docs/public-surfaces-td033`, `feat/a11y-and-responsive`, `feat/a11y-keyboard-sr`, `feat/alpha-exports`, `feat/distribution-pwa-npm-bootstrap`, `feat/gallery-remix`, `feat/i18n-en`, `feat/m9-a11y-orbit`, `feat/n1-embed-wrappers`, `feat/n2-shared-gallery`, `feat/n3-ans-xp-import`, `feat/n5-perf-estimator`, `feat/node-graph-fix-and-complete-readme`, `fix/api-same-tick-updates`, `fix/e2e-wait-automation-api`, `fix/logger-and-error-handling`, `fix/rename-and-functional-bugs`, `fix/three-context-loss`, `fix/timeline-untrusted-keyframes`, `perf/bundle-lazy-3d`, `perf/lazy-video-export`, `perf/m6-bundle-budget`, `refactor/app-remaining-slices`, `refactor/app-store-slices`, `refactor/config-slice`, `refactor/m2-app-phase4`, `refactor/m5-complexity`, `refactor/paint-studio-split`, `refactor/render-step-passes`, `security/fase-0-hardening`, `security/m8-csp-relay`, `test/coverage-and-golden-frames`, `test/engine-safety-net`, `test/golden-independent-scenes`, `test/m4-low-coverage`
+**Branch gia uniti da cancellare (48)**: `chore/governance-and-release`, `ci/lighthouse-stable-median`, `ci/supply-chain-hardening`, `dependabot/github_actions/treosh/lighthouse-ci-action-13.8.0`, `docs/audit-v7-confirm`, `docs/audit-v8-final`, `docs/english-docs`, `docs/handover-2026-12-07-evening`, `docs/handover-2026-12-07-night`, `docs/m3-m10-governance`, `docs/m7-maturity-l4`, `docs/plan-status-2026-12-07`, `docs/public-surfaces-td033`, `feat/a11y-and-responsive`, `feat/a11y-keyboard-sr`, `feat/alpha-exports`, `feat/distribution-pwa-npm-bootstrap`, `feat/gallery-remix`, `feat/i18n-en`, `feat/m9-a11y-orbit`, `feat/n1-embed-wrappers`, `feat/n2-shared-gallery`, `feat/n3-ans-xp-import`, `feat/n4-api-video-export`, `feat/n5-perf-estimator`, `feat/node-graph-fix-and-complete-readme`, `fix/api-same-tick-updates`, `fix/e2e-wait-automation-api`, `fix/logger-and-error-handling`, `fix/rename-and-functional-bugs`, `fix/three-context-loss`, `fix/timeline-untrusted-keyframes`, `perf/bundle-lazy-3d`, `perf/lazy-video-export`, `perf/m6-bundle-budget`, `refactor/app-remaining-slices`, `refactor/app-store-slices`, `refactor/config-slice`, `refactor/m2-app-phase4`, `refactor/m5-complexity`, `refactor/paint-studio-split`, `refactor/render-step-passes`, `security/fase-0-hardening`, `security/m8-csp-relay`, `test/coverage-and-golden-frames`, `test/engine-safety-net`, `test/golden-independent-scenes`, `test/m4-low-coverage`
 
-Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risultano "avanti" di 1-2 commit rispetto a `main`: sono solo i merge commit delle PR impilate #5-#9 (incidente del 2026-12-07, [post-mortem](./runbooks/post-mortem-2026-12-07-pr-impilate.md)); il contenuto e in `main` tramite la #11. Si possono cancellare. Dopo il merge delle PR ancora aperte (#53 `feat/n4-api-video-export` e questa PR `docs/v9-handover`) cancella anche i loro branch.
+Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risultano "avanti" di 1-2 commit rispetto a `main`: sono solo i merge commit delle PR impilate #5-#9 (incidente del 2026-12-07, [post-mortem](./runbooks/post-mortem-2026-12-07-pr-impilate.md)); il contenuto e in `main` tramite la #11. Si possono cancellare. Dopo il merge di questa PR cancella anche il suo branch `docs/v9-handover`.
 
 **Come** (app GitHub): repo -> **Branches** -> cestino accanto a ciascun branch elencato (non `main`). Da PC, in alternativa: `git push origin --delete <branch> <branch> ...` oppure `gh api -X DELETE repos/andreafinazziinfo/glyphart-studio/git/refs/heads/<branch>` (dal tuo PC, non dal cloud).
 
@@ -461,7 +461,7 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 
 ## V. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
 
-*Dove*: PC · *Dopo*: M · *Richiede*: PR N4 (#53) unita
+*Dove*: PC · *Dopo*: M
 
 - [ ] Provato
 

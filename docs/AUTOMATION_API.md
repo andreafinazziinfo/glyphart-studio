@@ -1,6 +1,6 @@
 # Automation API reference
 
-Everything an external program can do with GlyphArt Studio goes through **one allowlist of 18 methods**, reachable by four routes:
+Everything an external program can do with GlyphArt Studio goes through **one allowlist of 25 methods**, reachable by four routes:
 
 | Route | Who calls it | Needs |
 | :--- | :--- | :--- |
@@ -9,7 +9,7 @@ Everything an external program can do with GlyphArt Studio goes through **one al
 | Live relay + MCP tools `live_studio_status` / `live_studio_call` | Claude Desktop, Cursor, Windsurf, Antigravity | `npm run mcp:relay`, the tab connected from **AI Copilot -> Live MCP** |
 | `.glyph` files + the MCP catalog tools + the CLI renderer | CI, scripts, agents without a browser | Node.js `>= 20` |
 
-The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.6.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
+The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.7.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
 
 > `npm run check:docs` fails when a method or tool defined in the code is missing from this page.
 
@@ -17,10 +17,12 @@ The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomatio
 
 ## 1. `window.__GLYPHART__`
 
-Installed by the app on mount, removed on unmount. `window.__GLYPHFORGE__` is a **deprecated alias** (it logs a one-time warning and will be removed in the next major version, see ADR-006); do not use it in new code.
+Installed by the app a few ms after mount (when its on-demand chunk has loaded), removed on unmount. `window.__GLYPHFORGE__` is a **deprecated alias** (it logs a one-time warning and will be removed in the next major version, see ADR-006); do not use it in new code.
+
+**Ready signal (TD-051).** Wait for the API in any of three ways: `await window.__GLYPHART_READY__` (a Promise created before the first render and resolved with the API once installed; replaced by a new pending one if the bridge is uninstalled), the `glyphart:ready` DOM event on `window` (`detail: { version, methods }`), or, from an embedding page or an opener, the message `{ type: 'glyphart:ready', version, methods }`. That message is posted to `window.parent` / `window.opener` once per allowed origin (the Studio's own origin plus the opted-in postMessage origins) as `targetOrigin`, so other origins never receive it. `glyphart:call` messages that arrive before the bridge is installed are buffered and answered right after installation. Only callers the bridge would answer take a slot (own origin or an opted-in origin; empty and `null` origins are dropped at once), at most 32; a call over the cap is answered immediately with `ok: false` and an error starting with `[RPC_NOT_READY]` (send it again after `glyphart:ready`).
 
 ```js
-await page.waitForFunction(() => Boolean(window.__GLYPHART__));
+await page.evaluate(() => window.__GLYPHART_READY__); // or: page.waitForFunction(() => Boolean(window.__GLYPHART__))
 const caps = window.__GLYPHART__.listCapabilities();   // always call first: valid ids for everything below
 ```
 
@@ -46,12 +48,44 @@ const caps = window.__GLYPHART__.listCapabilities();   // always call first: val
 | `captureSvg(options?)` | `{ transparent?: boolean }` | `Promise<string \| null>` | Multi-style vector SVG document; `{ transparent: true }` (API 5.6.0) omits the page background |
 | `captureTxt()` | none | `Promise<string \| null>` | Plain-text frame |
 | `captureAnsi(cols?, rows?, includeBg?)` | `number?, number?, boolean?` | `Promise<string \| null>` | 24-bit ANSI string |
+| `exportMp4(options?)` | `{ durationSec?, fps? }` | `Promise<ExportResult>` | API 5.7.0. H.264 MP4 with the timeline and the loaded audio baked in (needs an H.264 encoder in the browser). `{ transparent: true }` is refused |
+| `exportWebmAlpha(options?)` | `{ durationSec?, fps? }` | `Promise<ExportResult>` | API 5.7.0. WebM VP9/VP8 with alpha (ADR-011), video only |
+| `exportPngSequence(options?)` | `{ durationSec?, fps?, transparent? }` | `Promise<ExportResult>` | API 5.7.0. Stored ZIP of `frame_0001.png`...; `transparent: true` = alpha-0 background |
+| `getExportStatus()` | none | `{ busy, running, ready, limits }` | `running`: `{ exportId, format, progress (0-100), startedAt }`; `ready`: the held `ExportResult` |
+| `readExportChunk(exportId, index)` | `string, integer` | `Promise<{ exportId, index, chunkCount, bytes, base64 }>` | Chunk `index` (0-based) of the held result, `chunkBytes` (4 MiB) raw bytes each |
+| `cancelExport(exportId?)` | `string?` | `boolean` | Aborts the running export (only that one if an id is given); its caller gets `[EXPORT_CANCELLED]` |
+| `releaseExport(exportId?)` | `string?` | `boolean` | Frees the held result and revokes its `blobUrl` |
 
 **Always `await` the four `capture*` methods.** They return a Promise whenever the frame has to wait for an on-demand asset (the 3D engine chunk, ADR-007) and a plain value otherwise; `await` handles both, and `null` means no frame could be produced. All other methods are synchronous.
 
-**Transparent background (API 5.6.0, [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md)).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`. Omitted, or anything other than the boolean `true`, gives exactly the previous opaque output, so existing callers are unaffected. PNG alpha: the background is alpha 0, glyph pixels carry their anti-aliased coverage, bloom and glow keep a partial alpha equal to their brightness; composited over black the PNG matches the opaque capture. SVG: the root `<svg>` has no `background` style; per-cell ANSI background rectangles (`ansiBg`) are kept. Over `postMessage` and the relay pass it as the first argument: `args: [{ transparent: true }]`. `captureTxt` and `captureAnsi` have no background to remove. Video and sequence exports with transparency (PNG sequence ZIP, WebM with alpha, GIF with 1-bit transparency) are in the Export Center UI only, not in the API.
+**Transparent background (API 5.6.0, [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md)).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`. Omitted, or anything other than the boolean `true`, gives exactly the previous opaque output, so existing callers are unaffected. PNG alpha: the background is alpha 0, glyph pixels carry their anti-aliased coverage, bloom and glow keep a partial alpha equal to their brightness; composited over black the PNG matches the opaque capture. SVG: the root `<svg>` has no `background` style; per-cell ANSI background rectangles (`ansiBg`) are kept. Over `postMessage` and the relay pass it as the first argument: `args: [{ transparent: true }]`. `captureTxt` and `captureAnsi` have no background to remove. Since API 5.7.0 the API also has transparent video and sequence exports (`exportWebmAlpha`, `exportPngSequence({ transparent: true })`, below); GIF with 1-bit transparency is in the Export Center UI only.
 
-Extra, not part of the allowlist: `version` (`'5.6.0'`) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
+**Video and sequence exports (API 5.7.0, Piano v9 N4).** The three `export*` methods call the code of the Export Center buttons (`src/app/useExportActions.ts`: on-demand assets, render loop stopped, timeline and offline audio bands baked, `renderDeterministicFrame` -> `renderStep`, state restored), but return the file instead of downloading it. A small runner in the API (`src/utils/automationExport.ts`) bounds what a remote caller can ask for:
+
+| Limit | Value | Error |
+| :--- | :--- | :--- |
+| `durationSec` | 0.5-20, default 2 | `[EXPORT_INVALID_OPTIONS]` |
+| `fps` | integer 1-60, default 24 | `[EXPORT_INVALID_OPTIONS]` |
+| frames (`durationSec x fps`) | at most 600 | `[EXPORT_INVALID_OPTIONS]` |
+| file size | at most 32 MiB (result discarded) | `[EXPORT_TOO_LARGE]` |
+| wall time | about 170 s, then aborted | `[EXPORT_TIMEOUT]` |
+| concurrency | one export at a time, shared with the Export Center | `[EXPORT_BUSY]` |
+| held results | one; freed by the next export, `releaseExport` or after 10 minutes | `[EXPORT_NOT_FOUND]` |
+
+Other codes: `[EXPORT_CANCELLED]` (`cancelExport`, or the bridge was uninstalled), `[EXPORT_UNAVAILABLE]` (no engine or canvas mounted).
+
+**Synchronous errors.** Invalid options and the busy case are **thrown synchronously** by `exportMp4` / `exportWebmAlpha` / `exportPngSequence` (and invalid arguments by `readExportChunk`): no Promise is returned then. Use `try { await api.exportWebmAlpha(o) } catch (e) { ... }`, which catches both; a bare `api.exportWebmAlpha(o).catch(...)` does not see the synchronous throw. Over postMessage and the relay this makes no difference: the error reply comes at once. The render itself settles the returned Promise.
+
+**Busy, cancel and unwinding.** `getExportStatus().busy` is true while an API export runs, while the Export Center is exporting (both share one engine lock) and while a timed-out or cancelled export is still unwinding (`running.aborting: true`: the caller already got its error, the pipeline has not let go yet); every new export in those states gets `[EXPORT_BUSY]`. `cancelExport()` cancels the running export; `cancelExport(exportId)` cancels it only if it is that export (the relay uses this form, through its own call id, when an export times out, so it never cancels an export started later by someone else). `ExportResult` is `{ exportId, format ('mp4' | 'webm-alpha' | 'png-sequence'), mimeType, fileName, bytes, chunkBytes, chunkCount, frames, durationSec, fps, transparent, blobUrl, expiresAt }`. Same-origin scripts can `fetch(result.blobUrl)`; postMessage and relay callers read `readExportChunk(exportId, i)` for `i = 0 .. chunkCount - 1` and concatenate the decoded base64 (a 4 MiB chunk is about 5.6 MB of base64, under the relay's 16 MB frame limit). The live view is frozen while an export renders.
+
+```js
+const meta = await gf.exportWebmAlpha({ durationSec: 2, fps: 24 });
+const parts = [];
+for (let i = 0; i < meta.chunkCount; i++) parts.push((await gf.readExportChunk(meta.exportId, i)).base64);
+gf.releaseExport(meta.exportId);
+```
+
+Extra, not part of the allowlist: `version` (`'5.7.0'`), `window.__GLYPHART_READY__` (see *Ready signal* below) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
 
 ### Example
 
@@ -79,10 +113,10 @@ response  { type: 'glyphart:result', id, ok: true,  result }
 ```
 
 - The legacy envelope `glyphforge:call` / `glyphforge:result` is still answered (the reply uses the same prefix as the request). It is deprecated.
-- A method outside the 18-method allowlist gets `ok: false, error: 'Method "<name>" is not allowed.'`; `args` must be an array if present.
+- A method outside the 25-method allowlist gets `ok: false, error: 'Method "<name>" is not allowed.'`; `args` must be an array if present.
 - **Who may call**: messages from the Studio's **own origin** and from origins you opted in (**AI Copilot -> Live MCP -> postMessage origins**, stored in `localStorage`). Opaque origins (`null`: sandboxed iframes, `file://`, `data:`) are never accepted. Everything else is silently ignored (no reply).
 - **Replies** are posted to the caller's origin, never to `*`. Do the same in your requests: pass the Studio's origin as `targetOrigin`.
-- Async methods (`capture*`) reply when the frame is ready.
+- Async methods (`capture*`, `export*`, `readExportChunk`) reply when they settle. Calls sent before the bridge is installed are buffered (up to 32) and answered afterwards; the `glyphart:ready` message tells an embedding page when the bridge is there (see section 1).
 
 ```js
 function callGlyphArt(studioWindow, studioOrigin, method, args = []) {
@@ -109,9 +143,9 @@ A zero-dependency JSON-RPC 2.0 server over stdio (newline-delimited JSON or `Con
 node packages/mcp-bridge/server.mjs        # from a clone of this repository (the package is not on npm yet)
 ```
 
-### Tools (12)
+### Tools (13)
 
-The first ten need no browser; the last two talk to a live tab through the relay.
+The first ten need no browser; the last three talk to a live tab through the relay.
 
 | Tool | Arguments (`*` = required) | Returns |
 | :--- | :--- | :--- |
@@ -126,7 +160,8 @@ The first ten need no browser; the last two talk to a live tab through the relay
 | `inspect_glyph_project` | `rawJson`* | `{ valid, format, version, name, errors, warnings, summary }` |
 | `get_ai_automation_guide` | `topic` (`all`, `browser_api`, `postmessage`, `glyph_schema`, `mcp_tools`, `live_relay`, `recipes`) | Machine-readable guide |
 | `live_studio_status` | `port` (1-65535, default `4179`) | `{ relayReachable, connectedClients, relayUrl, clients }` |
-| `live_studio_call` | `method`* (one of the 18), `args`, `port`, `timeoutMs` (500-30000, default 10000) | `{ ok, method, result, error }` |
+| `live_studio_call` | `method`* (one of the 25), `args`, `port`, `timeoutMs` (500-30000, default 10000; export methods 500-180000, default 180000), `requestId` (idempotency key, see section 4) | `{ ok, method, result, error, semantics }` |
+| `live_studio_export` | `format`* (`mp4`, `webm-alpha`, `png-sequence`), `durationSec`, `fps`, `transparent`, `port`, `timeoutMs` (5000-180000) | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent, exportId }`. API 5.7.0: starts the export with a random `requestId`, reads every chunk, checks the byte count (at most 32 MiB, 64 chunks), writes the file with mode `0600` into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`, per user; refused if it is a symlink, not a directory or, on POSIX, owned by another user, a default folder with any group/other permission, or a `GLYPHART_EXPORT_DIR` writable by group/others) under a server-chosen name (`<timestamp>_<sanitized name>.<ext>`, never a caller path), then `releaseExport`. The bytes never enter the model context |
 
 Enumerations accepted by the tools: scenes `humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`; render styles `ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`; blend modes `normal`, `add`, `screen`, `difference`, `mask`. Call `list_scenes`, `list_sculptures_and_assets` or `list_templates` for ids.
 
@@ -167,7 +202,7 @@ Every request needs the token (`Authorization: Bearer <token>`; for WebSocket th
 | `POST /rpc` | Body `{ "method": "...", "args": [...], "timeoutMs"?: number, "clientId"?: string, "requestId"?: string }` (`Content-Type: application/json` only; `requestId` may also come as the `Idempotency-Key` header). Returns `{ ok, method, semantics, result }` or `{ ok: false, error, semantics, retrySafe }` |
 | `WS /` | The Studio tab. It sends `{ type: 'glyphart:hello', clientInfo }`, receives `{ type: 'glyphart:welcome', clientId }`, then answers `{ type: 'glyphart:call', id, method, args }` frames with `{ type: 'glyphart:result', id, ok, result \| error }` |
 
-Status codes: `401` missing/wrong token, `403` origin or host not allowed, `400` bad method, `args` or `requestId`, `409` `requestId` reused with different arguments, `415` wrong content type, `503` no tab connected (or too many tabs), and a call that gets no answer in time fails with a "Timed out" error. Limits: 4 tabs, 64 KB per frame until the tab says hello then 16 MB, 60 messages/s per connection, 1 MB HTTP bodies, ping/pong heartbeat. A result is accepted only from the tab the call was sent to.
+Status codes: `401` missing/wrong token, `403` origin or host not allowed, `400` bad method, `args` or `requestId`, `409` `requestId` reused with different arguments, `415` wrong content type, `503` no tab connected (or too many tabs), and a call that gets no answer in time fails with a "Timed out" error. Limits: 4 tabs, 64 KB per frame until the tab says hello then 16 MB, 60 messages/s per connection, 1 MB HTTP bodies, ping/pong heartbeat. Call timeout: `timeoutMs` 500-30000 (default 10000); the export methods (`exportMp4`, `exportWebmAlpha`, `exportPngSequence`) accept up to 180000 (default 180000, `GET /status` -> `callTimeouts`), and when one of them times out at the relay the relay sends the tab a best-effort `cancelExport`. A result is accepted only from the tab the call was sent to.
 
 ```bash
 TOKEN=$(cat ~/.glyphart/relay-4179.token)
@@ -182,9 +217,9 @@ Every method has declared retry semantics, also listed in `GET /status` (`method
 
 | Semantics | Methods | Retry |
 | :--- | :--- | :--- |
-| `read` | `listCapabilities`, `getState`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi` | Always safe; never cached |
-| `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
-| `non-idempotent` | `add3DObject`, `extrudeSvg` | Each call appends an object: send a `requestId` |
+| `read` | `listCapabilities`, `getState`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `getExportStatus`, `readExportChunk` | Always safe; never cached |
+| `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `cancelExport`, `releaseExport` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
+| `non-idempotent` | `add3DObject`, `extrudeSvg`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence` | Each call appends an object or renders a new export (new `exportId`, the previous result freed): send a `requestId` |
 
 With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatched **at most once** per id:
 
@@ -192,7 +227,7 @@ With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatc
 - The same id with a different method, arguments or `clientId` is a `409`. Arguments are compared canonically: object key order does not matter.
 - An answer from the Studio is stored as is, including `ok: false` (for example a failed GLSL compile): to try again after such an error, use a new id.
 - `503` (no tab, never dispatched) is not remembered: a retry is really sent.
-- Any other failure (timeout `504`, tab disconnected mid-call `502`, socket error `500`): for `idempotent` methods nothing is remembered and a retry is sent again (repeating is safe); for `non-idempotent` methods the tab may already have applied the call, so the id stays remembered with `"outcomeUnknown": true` and is never re-sent. Check `getState` before sending it again under a new id. Every error answer carries `retrySafe`.
+- Any other failure (timeout `504`, tab disconnected mid-call `502`, socket error `500`): for `idempotent` methods nothing is remembered and a retry is sent again (repeating is safe); for `non-idempotent` methods the tab may already have applied the call, so the id stays remembered with `"outcomeUnknown": true` and is never re-sent. Check `getState` (for an export: `getExportStatus`, whose `running` / `ready` show whether it is still rendering or finished) before sending it again under a new id. The replayed answer of a finished export is its metadata: the chunks are still read with `readExportChunk` while the result is held. Every error answer carries `retrySafe`.
 - The window (default 10 minutes, `idempotencyWindowMs` option, 30 s to 1 h) starts when the call completes; an id whose call is still in flight is never expired or evicted. At most 256 completed ids are kept (oldest evicted first); `GET /status` shows `idempotency.entries`. The cache is in memory: restarting the relay clears it.
 
 Without `requestId` nothing changes (every call is dispatched).

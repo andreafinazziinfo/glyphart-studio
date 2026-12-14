@@ -68,8 +68,8 @@ The choice is saved in the browser and remembered on the next visits; it also se
 The AI Copilot drawer is optional, closed by default and makes no background network calls.
 
 - **Instant (offline, no key, Italian and English)**: natural-language commands such as "3D wolf in braille style with high bloom and 6 s loop" configure scenes, sculptures, palettes and VFX.
-- **BYOK / Ollama**: connect an OpenAI-compatible endpoint (a local Ollama or LM Studio, or your own API key, kept in memory only and never saved: re-enter it after a reload). Actions returned by the model are filtered through the 18-method allowlist of `window.__GLYPHART__`.
-- **Live MCP**: run `npm run mcp:relay`, paste the printed token and connect, so external agents (Claude Desktop, Cursor, Windsurf, Antigravity) can drive this tab through `@glyphart/mcp-bridge`. See the [Automation API reference](./AUTOMATION_API.md).
+- **BYOK / Ollama**: connect an OpenAI-compatible endpoint (a local Ollama or LM Studio, or your own API key, kept in memory only and never saved: re-enter it after a reload). Actions returned by the model are filtered through the 25-method allowlist of `window.__GLYPHART__`.
+- **Live MCP**: run `npm run mcp:relay`, paste the printed token and connect, so external agents (Claude Desktop, Cursor, Windsurf, Antigravity) can drive this tab through `@glyphart/mcp-bridge`. Agents can also request video exports (MP4, WebM with alpha, PNG sequence) with the `live_studio_export` tool: the viewport pauses while an export runs, one export at a time. See the [Automation API reference](./AUTOMATION_API.md).
 
 ### Autosave
 

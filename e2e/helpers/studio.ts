@@ -27,6 +27,8 @@ export interface StudioApi {
   captureSvg(options?: { transparent?: boolean }): Promise<string | null> | string | null;
   captureTxt(): Promise<string | null> | string | null;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): Promise<string | null> | string | null;
+  getExportStatus(): { busy: boolean; ready: { exportId: string } | null };
+  releaseExport(exportId?: string): boolean;
 }
 
 type ApiWindow = { __GLYPHART__?: StudioApi };

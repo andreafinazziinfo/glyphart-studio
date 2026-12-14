@@ -133,6 +133,13 @@ export const ALLOWED_LIVE_METHODS = Object.freeze([
   'captureSvg',
   'captureTxt',
   'captureAnsi',
+  'exportMp4',
+  'exportWebmAlpha',
+  'exportPngSequence',
+  'getExportStatus',
+  'readExportChunk',
+  'cancelExport',
+  'releaseExport',
 ]);
 
 const ALLOWED_LIVE_METHOD_SET = new Set(ALLOWED_LIVE_METHODS);
@@ -142,7 +149,8 @@ const ALLOWED_LIVE_METHOD_SET = new Set(ALLOWED_LIVE_METHODS);
  * - `read`: no state change; safe to retry, never cached by the relay.
  * - `idempotent`: replaces or merges state with the given arguments; calling it twice with the
  *   same arguments leaves the same state as calling it once (an extra no-op undo step may appear).
- * - `non-idempotent`: appends (a new 3D object per call); a blind retry duplicates the effect.
+ * - `non-idempotent`: appends (a new 3D object per call) or starts a new export (API 5.7.0: a new
+ *   `exportId`, the previous result is freed, minutes of rendering); a blind retry repeats the effect.
  * Callers that may retry a mutating call should send a `requestId` (see POST /rpc).
  */
 export const LIVE_METHOD_SEMANTICS = Object.freeze({
@@ -164,7 +172,23 @@ export const LIVE_METHOD_SEMANTICS = Object.freeze({
   loadGlyphProject: 'idempotent',
   add3DObject: 'non-idempotent',
   extrudeSvg: 'non-idempotent',
+  getExportStatus: 'read',
+  readExportChunk: 'read',
+  cancelExport: 'idempotent',
+  releaseExport: 'idempotent',
+  exportMp4: 'non-idempotent',
+  exportWebmAlpha: 'non-idempotent',
+  exportPngSequence: 'non-idempotent',
 });
+
+/**
+ * Export methods (API 5.7.0) render for up to ~170 s in the tab (its own hard limit), so they get a
+ * longer relay timeout than the 30 s of every other call. On a relay timeout the tab is asked to
+ * `cancelExport` (best effort), so an abandoned export does not keep the tab busy.
+ */
+export const LIVE_EXPORT_METHODS = Object.freeze(['exportMp4', 'exportWebmAlpha', 'exportPngSequence']);
+const LIVE_EXPORT_METHOD_SET = new Set(LIVE_EXPORT_METHODS);
+export const MAX_EXPORT_CALL_TIMEOUT_MS = 180000;
 
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 const DEFAULT_IDEMPOTENCY_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
@@ -607,7 +631,9 @@ export async function startLiveRelay(options = {}) {
         body: {
           ...result.body,
           outcomeUnknown: true,
-          error: `${result.body.error} The call may still have been applied: check getState before sending it again with a new requestId.`,
+          error: `${result.body.error} The call may still have been applied: check ${
+            LIVE_EXPORT_METHOD_SET.has(rpcMethod) ? 'getExportStatus' : 'getState'
+          } before sending it again with a new requestId.`,
         },
       };
     } else if (idempotencyCache.get(requestId) === entry) {
@@ -640,6 +666,13 @@ export async function startLiveRelay(options = {}) {
       clients: clientList,
       allowedMethods: ALLOWED_LIVE_METHODS,
       methodSemantics: LIVE_METHOD_SEMANTICS,
+      callTimeouts: {
+        defaultMs: 10000,
+        maxMs: MAX_CALL_TIMEOUT_MS,
+        exportMethods: LIVE_EXPORT_METHODS,
+        exportDefaultMs: MAX_EXPORT_CALL_TIMEOUT_MS,
+        exportMaxMs: MAX_EXPORT_CALL_TIMEOUT_MS,
+      },
       idempotency: {
         requestIdPattern: REQUEST_ID_PATTERN.source,
         windowMs: idempotencyWindowMs,
@@ -665,7 +698,9 @@ export async function startLiveRelay(options = {}) {
   function callLiveStudio(method, args = [], opts = {}) {
     return new Promise((resolve, reject) => {
       if (typeof method !== 'string' || !ALLOWED_LIVE_METHOD_SET.has(method)) {
-        reject(new Error(`Method "${String(method)}" is not in the 18-method __GLYPHART__ allowlist.`));
+        reject(
+          new Error(`Method "${String(method)}" is not in the ${ALLOWED_LIVE_METHODS.length}-method __GLYPHART__ allowlist.`)
+        );
         return;
       }
       if (!Array.isArray(args)) {
@@ -683,11 +718,15 @@ export async function startLiveRelay(options = {}) {
         return;
       }
 
-      const timeoutMs = Math.min(MAX_CALL_TIMEOUT_MS, Math.max(500, Number(opts.timeoutMs) || 10000));
+      const isExport = LIVE_EXPORT_METHOD_SET.has(method);
+      const maxTimeout = isExport ? MAX_EXPORT_CALL_TIMEOUT_MS : MAX_CALL_TIMEOUT_MS;
+      const defaultTimeout = isExport ? MAX_EXPORT_CALL_TIMEOUT_MS : 10000;
+      const timeoutMs = Math.min(maxTimeout, Math.max(500, Number(opts.timeoutMs) || defaultTimeout));
       const id = `ga_${Date.now()}_${++callCounter}_${crypto.randomBytes(3).toString('hex')}`;
 
       const timer = setTimeout(() => {
         pendingCalls.delete(id);
+        if (isExport) sendCancelExport(client, id);
         const err = new Error(`Timed out after ${timeoutMs}ms waiting for Studio response to ${method}().`);
         err.statusCode = 504;
         reject(err);
@@ -716,6 +755,29 @@ export async function startLiveRelay(options = {}) {
         reject(writeErr instanceof Error ? writeErr : new Error(String(writeErr)));
       }
     });
+  }
+
+  /**
+   * Fire-and-forget `cancelExport` after an export timed out at the relay (no pending entry: the
+   * answer is ignored). Targeted: `{ relayCallId }` names the timed-out call, and the tab cancels
+   * only the export that call started, never one started later by another caller.
+   */
+  function sendCancelExport(client, relayCallId) {
+    if (!clients.has(client.id)) return;
+    const cancelId = `ga_${Date.now()}_${++callCounter}_cancel`;
+    try {
+      client.socket.write(
+        encodeWsFrame(
+          JSON.stringify({
+            type: `${client.protocolPrefix}:call`,
+            id: cancelId,
+            method: 'cancelExport',
+            args: [{ relayCallId }],
+          }),
+          0x1
+        )
+      );
+    } catch {}
   }
 
   const server = http.createServer(async (req, res) => {
