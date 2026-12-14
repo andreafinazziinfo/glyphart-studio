@@ -39,6 +39,7 @@ import {
   buildAsciiFrameText,
 } from './asciiFrameCapture';
 import { premultipliedBottomUpToStraight } from './alphaReadback';
+import { parseGlslInfoLogLine, validateGlslSource } from './glslGuard';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 
 const log = logger.scope('engine');
@@ -455,15 +456,57 @@ export class AsciiWebGLEngine {
     return prog;
   }
 
-  private parseGlslErrorLine(log: string, lineOffset: number): number | null {
-    const match =
-      log.match(/ERROR:\s*\d+:(\d+)/i) ||
-      log.match(/\b\d+:(\d+)\s*[:(]/) ||
-      log.match(/\bline\s+(\d+)/i);
-    if (!match) return null;
-    const rawLine = parseInt(match[1], 10);
-    if (Number.isNaN(rawLine)) return null;
-    return Math.max(1, rawLine - lineOffset);
+  private linkCustomShaderProgram(
+    gl: WebGL2RenderingContext | WebGLRenderingContext,
+    source: string,
+    lineOffset: number
+  ): { prog: WebGLProgram | null; error: string | null; line: number | null } {
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    if (!vs || !fs) {
+      if (vs) gl.deleteShader(vs);
+      if (fs) gl.deleteShader(fs);
+      return { prog: null, error: 'Failed to allocate WebGL shader objects.', line: null };
+    }
+
+    gl.shaderSource(vs, VERT_SHADER);
+    gl.compileShader(vs);
+    if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
+      const vsLog = (gl.getShaderInfoLog(vs) || 'Vertex shader compile error').trim();
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return { prog: null, error: vsLog, line: null };
+    }
+
+    gl.shaderSource(fs, source);
+    gl.compileShader(fs);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+      const fsLog = (gl.getShaderInfoLog(fs) || 'Fragment shader compile error').trim();
+      const mappedLine = parseGlslInfoLogLine(fsLog, lineOffset);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return { prog: null, error: fsLog, line: mappedLine };
+    }
+
+    const prog = gl.createProgram();
+    if (!prog) {
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      return { prog: null, error: 'Failed to create WebGL program.', line: null };
+    }
+
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      const linkLog = (gl.getProgramInfoLog(prog) || 'GLSL program link error').trim();
+      gl.deleteProgram(prog);
+      return { prog: null, error: linkLog, line: null };
+    }
+    return { prog, error: null, line: null };
   }
 
   private transformCustomShaderSliders(userCode: string): {
@@ -507,7 +550,8 @@ export class AsciiWebGLEngine {
 
   /**
    * Compiles Shadertoy-style GLSL code (`void mainImage(out vec4 fragColor, in vec2 fragCoord)`)
-   * and hot-swaps the custom shader program while preserving the previous working program on error.
+   * after running the static safety guard (`validateGlslSource`), hot-swapping the custom shader
+   * program while preserving the previous working program on error.
    * `#define NAME VAL // @slider ...` lines are promoted to live `uniform float NAME;` declarations
    * (preserving exact line count for accurate error line mapping) for 60 FPS zero-recompile scrubbing.
    */
@@ -515,82 +559,50 @@ export class AsciiWebGLEngine {
     ok: boolean;
     error: string | null;
     line: number | null;
+    warnings?: string[];
   } {
     const gl = this.gl;
     if (!gl || this.contextLost) {
       return { ok: false, error: 'WebGL context is not initialized.', line: null };
     }
 
+    const guard = validateGlslSource(code);
+    if (!guard.ok) {
+      return {
+        ok: false,
+        error: guard.error,
+        line: guard.line,
+        ...(guard.warnings.length > 0 ? { warnings: guard.warnings } : {}),
+      };
+    }
+
     this.markDirty();
     const { transformedCode, defaults } = this.transformCustomShaderSliders(code);
+    const warningsExtra = guard.warnings.length > 0 ? { warnings: guard.warnings } : {};
 
     // Zero-recompile fast path when only @slider numeric defaults changed
     if (this.customShaderProg && transformedCode === this.compiledCustomSource) {
       this.compiledCustomCode = code;
       this.customUniformDefaults = defaults;
-      for (const [name, val] of Object.entries(defaults)) {
-        this.customUniformValues[name] = val;
-      }
-      return { ok: true, error: null, line: null };
+      Object.assign(this.customUniformValues, defaults);
+      return { ok: true, error: null, line: null, ...warningsExtra };
     }
 
     const { source, lineOffset } = buildCustomGlslFragmentShader(transformedCode);
-
-    const vs = gl.createShader(gl.VERTEX_SHADER);
-    const fs = gl.createShader(gl.FRAGMENT_SHADER);
-    if (!vs || !fs) {
-      if (vs) gl.deleteShader(vs);
-      if (fs) gl.deleteShader(fs);
-      return { ok: false, error: 'Failed to allocate WebGL shader objects.', line: null };
-    }
-
-    gl.shaderSource(vs, VERT_SHADER);
-    gl.compileShader(vs);
-    if (!gl.getShaderParameter(vs, gl.COMPILE_STATUS)) {
-      const vsLog = (gl.getShaderInfoLog(vs) || 'Vertex shader compile error').trim();
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      return { ok: false, error: vsLog, line: null };
-    }
-
-    gl.shaderSource(fs, source);
-    gl.compileShader(fs);
-    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
-      const fsLog = (gl.getShaderInfoLog(fs) || 'Fragment shader compile error').trim();
-      const mappedLine = this.parseGlslErrorLine(fsLog, lineOffset);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      return { ok: false, error: fsLog, line: mappedLine };
-    }
-
-    const prog = gl.createProgram();
-    if (!prog) {
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      return { ok: false, error: 'Failed to create WebGL program.', line: null };
-    }
-
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    gl.deleteShader(vs);
-    gl.deleteShader(fs);
-
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      const linkLog = (gl.getProgramInfoLog(prog) || 'GLSL program link error').trim();
-      gl.deleteProgram(prog);
-      return { ok: false, error: linkLog, line: null };
+    const linked = this.linkCustomShaderProgram(gl, source, lineOffset);
+    if (!linked.prog) {
+      return { ok: false, error: linked.error, line: linked.line, ...warningsExtra };
     }
 
     if (this.customShaderProg) {
       gl.deleteProgram(this.customShaderProg);
     }
-    this.customShaderProg = prog;
+    this.customShaderProg = linked.prog;
     this.compiledCustomCode = code;
     this.compiledCustomSource = transformedCode;
     this.customUniformDefaults = defaults;
     this.customUniformValues = { ...defaults };
-    return { ok: true, error: null, line: null };
+    return { ok: true, error: null, line: null, ...warningsExtra };
   }
 
   private createTexture(): WebGLTexture | null {

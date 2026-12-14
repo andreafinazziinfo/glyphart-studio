@@ -23,3 +23,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-015](./ADR-015-galleria-community-su-github-senza-backend.md) | Galleria della community su GitHub, senza backend (Piano v9 N2) |
 | [ADR-016](./ADR-016-export-video-dall-api-e-segnale-di-pronto.md) | Export video dall'API di automazione (chunk base64, un export alla volta) e segnale di pronto |
 | [ADR-017](./ADR-017-stili-gpu-oltre-ascii-e-fbo-4k-su-richiesta.md) | Stili GPU oltre ASCII e FBO 4K su richiesta |
+| [ADR-018](./ADR-018-guard-glsl-e-tool-mcp-live-shader.md) | Guard statico GLSL e tool MCP `live_studio_set_shader` con diagnostica di compilazione |

@@ -22,6 +22,7 @@
   "files": [
     "server.mjs",
     "constants.mjs",
+    "glsl-guard.mjs",
     "live-relay.mjs",
     "cli-render.mjs",
     "README.md",

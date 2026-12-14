@@ -39,7 +39,7 @@ const caps = window.__GLYPHART__.listCapabilities();   // always call first: val
 | `add3DObject(obj)` | `Partial<SceneObject3D>` (kinds: `sphere`, `capsule`, `torus`, `box`, `octahedron`, `ring`, `text3d`, `svg3d`) | the created `SceneObject3D` | Missing fields get defaults |
 | `clear3DObjects()` | none | `true` | Removes all custom 3D objects |
 | `extrudeSvg(name, svgMarkup, color?)` | `string, string, string?` | `boolean` | `false` if the markup is not valid `<svg>` |
-| `setGlslShader(code, enable?)` | `string, boolean?` | `{ ok, error, line }` | Compiles a Shadertoy-style `mainImage` (GLSL ES 1.00) on the GPU; `line` is the failing source line |
+| `setGlslShader(code, enable?)` | `string, boolean?` | `{ ok, compiled?, error, line, warnings? }` | Runs the static GLSL guard and compiles a Shadertoy-style `mainImage` (GLSL ES 1.00) on the GPU; `line` is the failing 1-based user source line |
 | `setLayers(layers)` | `CompositorLayer[]` | `true` | Capped at 5 layers |
 | `setKeyframes(keyframes, duration?)` | `TimelineKeyframe[], number?` | `true` | `duration` is applied only when a number |
 | `loadGlyphProject(rawJson)` | JSON string | `{ ok, error? }` | A `.glyph` project or a legacy `StudioConfig` JSON; untrusted-input validation applies |
@@ -143,9 +143,9 @@ A zero-dependency JSON-RPC 2.0 server over stdio (newline-delimited JSON or `Con
 node packages/mcp-bridge/server.mjs        # from a clone of this repository (the package is not on npm yet)
 ```
 
-### Tools (13)
+### Tools (14)
 
-The first ten need no browser; the last three talk to a live tab through the relay.
+The first ten need no browser; the last four talk to a live tab through the relay.
 
 | Tool | Arguments (`*` = required) | Returns |
 | :--- | :--- | :--- |
@@ -162,6 +162,7 @@ The first ten need no browser; the last three talk to a live tab through the rel
 | `live_studio_status` | `port` (1-65535, default `4179`) | `{ relayReachable, connectedClients, relayUrl, clients }` |
 | `live_studio_call` | `method`* (one of the 25), `args`, `port`, `timeoutMs` (500-30000, default 10000; export methods 500-180000, default 180000), `requestId` (idempotency key, see section 4) | `{ ok, method, result, error, semantics }` |
 | `live_studio_export` | `format`* (`mp4`, `webm-alpha`, `png-sequence`), `durationSec`, `fps`, `transparent`, `port`, `timeoutMs` (5000-180000) | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent, exportId }`. API 5.7.0: starts the export with a random `requestId`, reads every chunk, checks the byte count (at most 32 MiB, 64 chunks), writes the file with mode `0600` into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`, per user; refused if it is a symlink, not a directory or, on POSIX, owned by another user, a default folder with any group/other permission, or a `GLYPHART_EXPORT_DIR` writable by group/others) under a server-chosen name (`<timestamp>_<sanitized name>.<ext>`, never a caller path), then `releaseExport`. The bytes never enter the model context |
+| `live_studio_set_shader` | `code`*, `enable` (boolean, default `true`), `port` (1-65535, default `4179`), `timeoutMs` (500-30000, default `10000`) | `{ ok, compiled, enabled, stage ('guard' \| 'compile' \| 'ready'), error, line, warnings, raw? }` ([ADR-018](./adr/ADR-018-guard-glsl-e-tool-mcp-live-shader.md)). Runs the static GLSL guard locally before contacting the relay (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) and short-circuits with `stage: 'guard'` on violations; otherwise forwards `setGlslShader` to the connected Studio tab and returns mapped 1-based compile line diagnostics and non-fatal warnings |
 
 Enumerations accepted by the tools: scenes `humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`; render styles `ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`; blend modes `normal`, `add`, `screen`, `difference`, `mask`. Call `list_scenes`, `list_sculptures_and_assets` or `list_templates` for ids.
 

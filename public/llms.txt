@@ -24,11 +24,12 @@
 
 ### 1. Local MCP Server (`@glyphart/mcp-bridge` v6.0)
 - Entrypoint: `node packages/mcp-bridge/server.mjs` (zero dependencies, Node.js >= 20, JSON-RPC 2.0 stdio).
-- **13 MCP tools** (`live_studio_status` and `live_studio_call` take an optional `port`, default `4179`):
+- **14 MCP tools** (`live_studio_status`, `live_studio_call`, `live_studio_export`, and `live_studio_set_shader` take an optional `port`, default `4179`):
   - `list_scenes`, `list_sculptures_and_assets`, `list_templates`, `compose_glyph_project`, `create_preset_url`, `validate_glsl_shader`, `generate_embed_tag`, `generate_ansi_banner`, `inspect_glyph_project`, `get_ai_automation_guide`
   - `live_studio_status` — Inspect live browser Studio connection on the local WebSocket relay (`ws://127.0.0.1:4179`).
   - `live_studio_call` — Execute any of the 25 allowlisted `window.__GLYPHART__` methods directly inside an open browser tab and receive live results/screenshots!
   - `live_studio_export` — Render the live scene to MP4, transparent WebM or a PNG-sequence ZIP and write it to a local file (`GLYPHART_EXPORT_DIR`); returns the path.
+  - `live_studio_set_shader` — Validate a custom WebGL1 GLSL shader locally with the static safety guard (32 KB, banned directives, bounded loops <= 256, anti-recursion) and compile/apply it live in the Studio tab with structured 1-based line diagnostics and warnings.
 
 ### 2. Two-Way Live WebSocket Relay & Optional In-App AI Copilot
 - Relay: `npm run mcp:relay` (`node packages/mcp-bridge/live-relay.mjs`, zero dependencies, RFC 6455 WebSocket + HTTP `/rpc` & `/status` on `127.0.0.1:4179`).

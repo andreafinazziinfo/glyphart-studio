@@ -182,7 +182,7 @@ export function runDocsCheck() {
   errors.push(...checkAuditIndexSync(auditFiles, auditIndex));
 
   if (methods.length !== 25) errors.push(`expected 25 RPC methods, found ${methods.length}: update the docs that say 25`);
-  if (tools.length !== 13) errors.push(`expected 13 MCP tools, found ${tools.length}: update the docs that say 13`);
+  if (tools.length !== 14) errors.push(`expected 14 MCP tools, found ${tools.length}: update the docs that say 14`);
 
   return { files, methods, tools, uris, errors };
 }

@@ -10,8 +10,10 @@ export interface ShaderErrorState {
 /** Result of `AsciiWebGLEngine.compileCustomShader`. */
 export interface ShaderCompileResult {
   ok: boolean;
+  compiled?: boolean;
   error: string | null;
   line: number | null;
+  warnings?: string[];
 }
 
 export interface ShaderActions {
@@ -96,12 +98,17 @@ export function useShaderActions(runtime: StudioRuntime): ShaderActions {
   const setGlslShader = useCallback(
     (code: string, enable = true): ShaderCompileResult => {
       const engine = engineRef.current;
-      const res = engine ? engine.compileCustomShader(code) : { ok: true, error: null, line: null };
+      const res: ShaderCompileResult = engine
+        ? engine.compileCustomShader(code)
+        : { ok: true, compiled: false, error: null, line: null };
       if (res.ok) {
         setGlslError(null);
         updateConfig({ customShader: { ...latestConfig().customShader, code, enabled: enable } });
       } else {
         setGlslError({ error: res.error ?? t('app.glslError'), line: res.line });
+      }
+      if (!res.ok && res.compiled === undefined) {
+        return { ...res, compiled: false };
       }
       return res;
     },

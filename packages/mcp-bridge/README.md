@@ -9,7 +9,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
 ---
 
-## Exposed MCP Tools (13 Tools)
+## Exposed MCP Tools (14 Tools)
 
 | # | Tool | Description |
 | --- | --- | --- |
@@ -26,6 +26,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 | 11 | `live_studio_status` | Queries the local Live WebSocket Relay (`http://127.0.0.1:<port>/status`, default `4179`), returning connected browser tab count & setup instructions if offline |
 | 12 | `live_studio_call` | Forwards any of the **25 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, export metadata / base64 chunk, or confirmation). Optional `requestId` (idempotency key) and `timeoutMs` (up to 30000, export methods up to 180000) |
 | 13 | `live_studio_export` | API 5.7.0: renders the live scene to `mp4`, `webm-alpha` or `png-sequence` (`durationSec` 0.5-20, `fps` 1-60, max 600 frames, `transparent` for PNG sequences) with the Export Center pipeline, reads the file back in 4 MiB base64 chunks and writes it (mode `0600`, server-chosen name) into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`; the folder must be yours, not a symlink and not writable by others, or the tool refuses). Returns `{ path, bytes, sha256, mimeType, frames, ... }`, never the bytes |
+| 14 | `live_studio_set_shader` | Validates custom WebGL1 GLSL ES 1.00 code locally with the static safety guard (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) before forwarding `setGlslShader` to the live Studio tab via the relay, returning structured compile diagnostics `{ ok, compiled, enabled, stage, error, line, warnings, raw? }` |
 
 ---
 
