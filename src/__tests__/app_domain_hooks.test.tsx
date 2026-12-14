@@ -319,6 +319,43 @@ describe('keyboard shortcuts', () => {
     expect(resolveShortcut(key({ key: 'h' }), stores, handlers)).not.toBeNull();
   });
 
+  it('Escape closes commandPaletteOpen immediately even before the lazy chunk resolves or Modal attaches (Q4 / TD-059)', () => {
+    const runtime = createTestRuntime();
+    const { stores } = runtime;
+    const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };
+    renderHook(() => useKeyboardShortcuts(stores, handlers));
+
+    // When closed, Escape is not intercepted.
+    const idleEsc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(idleEsc);
+    expect(idleEsc.defaultPrevented).toBe(false);
+
+    // Open palette (simulating Suspense pending: no Modal or CommandPaletteContainer mounted).
+    stores.ui.actions.setCommandPaletteOpen(true);
+    const pendingEsc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(pendingEsc);
+    expect(pendingEsc.defaultPrevented).toBe(true);
+    expect(stores.ui.store.getState().commandPaletteOpen).toBe(false);
+
+    // Even when an <input> inside a dialog already has DOM focus before Modal's passive effect attaches:
+    stores.ui.actions.setCommandPaletteOpen(true);
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const input = document.createElement('input');
+    dialog.appendChild(input);
+    document.body.appendChild(dialog);
+    const inputEsc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    input.dispatchEvent(inputEsc);
+    expect(inputEsc.defaultPrevented).toBe(true);
+    expect(stores.ui.store.getState().commandPaletteOpen).toBe(false);
+    dialog.remove();
+
+    // Modified Escape (Ctrl+Escape) is ignored.
+    stores.ui.actions.setCommandPaletteOpen(true);
+    expect(resolveShortcut(key({ key: 'Escape', ctrlKey: true }), stores, handlers)).toBeNull();
+    expect(stores.ui.store.getState().commandPaletteOpen).toBe(true);
+  });
+
   it('ignores typing targets and dialogs; prevents the browser default only for handled keys', () => {
     const runtime = createTestRuntime();
     const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };

@@ -54,6 +54,7 @@ export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
           captureTxt: () => requireHooks().captureTxt(),
           captureAnsi: (cols, rows, includeBg) => requireHooks().captureAnsi(cols, rows, includeBg),
           isExportPipelineBusy: () => requireHooks().isExportPipelineBusy?.() ?? false,
+          onExportStatusChange: (running, cancel) => requireHooks().onExportStatusChange?.(running, cancel),
           renderExport: (request, onProgress, signal) => {
             const render = requireHooks().renderExport;
             return render ? render(request, onProgress, signal) : Promise.resolve(null);

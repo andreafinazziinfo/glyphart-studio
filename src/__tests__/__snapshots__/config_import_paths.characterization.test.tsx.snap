@@ -1731,7 +1731,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
   "toast": null,
   "undo": {
     "canRedo": true,
-    "restoresPrevious": true,
+    "restoresPrevious": false,
     "undoAvailable": true,
   },
   "workspace": "studio",
@@ -1955,7 +1955,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
   "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
   "undo": {
     "canRedo": true,
-    "restoresPrevious": true,
+    "restoresPrevious": false,
     "undoAvailable": true,
   },
   "workspace": "studio",

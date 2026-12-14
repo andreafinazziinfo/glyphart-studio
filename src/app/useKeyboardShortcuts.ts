@@ -15,6 +15,20 @@ function isTypingTarget(target: HTMLElement | null): boolean {
   return Boolean(target?.closest('[role="dialog"], [role="menu"]'));
 }
 
+/** True when plain Escape is pressed while the Command Palette is open (even while its lazy chunk or Modal effect is still pending). */
+function isPaletteEscape(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>,
+  stores: AppStores
+): boolean {
+  return (
+    e.key === 'Escape' &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    stores.ui.store.getState().commandPaletteOpen
+  );
+}
+
 /**
  * Returns the action of a global shortcut, or null. Pure (reads the stores only through `stores`)
  * so the whole table is unit-testable without mounting `App`.
@@ -32,6 +46,10 @@ export function resolveShortcut(
   if (mod && keyLower === 'k') return () => ui.setCommandPaletteOpen((v) => !v);
   if (mod && keyLower === 's') return handlers.save;
   if (mod && keyLower === 'e') return () => ui.setExportOpen(true);
+
+  // Close the Command Palette on Escape immediately, even before its lazy chunk resolves or
+  // Modal's passive useEffect attaches its capture-phase listener (Q4 / TD-059).
+  if (isPaletteEscape(e, stores)) return () => ui.setCommandPaletteOpen(false);
 
   if (isTypingTarget(e.target as HTMLElement | null)) return null;
   // While the palette is open (including the moment its lazy chunk is still loading and its input
@@ -80,7 +98,7 @@ function resolveSingleKey(
 function preventsDefault(e: Pick<KeyboardEvent, 'key' | 'code' | 'metaKey' | 'ctrlKey'>): boolean {
   const mod = e.metaKey || e.ctrlKey;
   const keyLower = e.key.toLowerCase();
-  return (mod && ['k', 's', 'e', 'z', 'y'].includes(keyLower)) || e.code === 'Space';
+  return (mod && ['k', 's', 'e', 'z', 'y'].includes(keyLower)) || e.code === 'Space' || e.key === 'Escape';
 }
 
 /**

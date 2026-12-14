@@ -61,6 +61,10 @@ export const en: Catalogue = {
   "app.model3dLabelError": "3D load error",
   "app.updateAvailable": "New version available",
   "app.updateReload": "Reload",
+  "app.apiExportRunning": "API export ({format}) in progress · {pct}%",
+  "app.apiExportAborting": "Cancelling API export...",
+  "app.apiExportProgress": "API export progress",
+  "app.apiExportCancel": "Cancel",
 
   // assets
   "assets.remoteModel": "Remote model",

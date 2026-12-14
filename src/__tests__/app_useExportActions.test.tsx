@@ -112,6 +112,24 @@ describe('createTimelineBakedStep', () => {
     expect(engine.setOfflineAudioOverride).not.toHaveBeenCalled();
     expect(engine.renderDeterministicFrame).toHaveBeenCalledWith(0.1, { transparent: true });
   });
+
+  it('TD-058: restore() resyncs the engine from getRestoreConfig() instead of a stale base snapshot', () => {
+    const engine = createFakeEngine();
+    const initial: typeof DEFAULT_CONFIG = { ...DEFAULT_CONFIG, scene: 'ribbons', bloom: 0.2 };
+    let current = initial;
+    const { stepFrame, restore } = createTimelineBakedStep(
+      engine,
+      initial,
+      { keyframes: KEYFRAMES, duration: 2 },
+      null,
+      undefined,
+      () => current
+    );
+    stepFrame(0.5);
+    current = { ...initial, scene: 'sdf_torus', bloom: 1.4 };
+    restore();
+    expect(engine.updateConfig).toHaveBeenLastCalledWith(current);
+  });
 });
 
 describe('useExportActions: offline exports', () => {
@@ -205,6 +223,19 @@ describe('useExportActions: offline exports', () => {
       name: 'AbortError',
     });
     expect(engine!.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('TD-058: runBaked restore() resyncs engine from the live config store when export finishes', async () => {
+    const { runtime, engine, actions } = setup();
+    runtime.updateConfig({ scene: 'ribbons', bloom: 0.3 });
+    exporters.mp4.mockImplementationOnce(async () => {
+      // Simulate a store change mid-export (e.g. from UI) — restore() must push the live store config, not the old snapshot.
+      runtime.updateConfig({ scene: 'curl_aurora', bloom: 1.1 });
+      return new Blob(['mp4']);
+    });
+    await act(() => actions().onExportMp4(1, 12, vi.fn(), new AbortController().signal));
+    expect(engine!.updateConfig).toHaveBeenLastCalledWith(runtime.stores.config.store.getState().config);
+    expect((engine!.updateConfig.mock.calls.at(-1)![0] as typeof DEFAULT_CONFIG).scene).toBe('curl_aurora');
   });
 });
 

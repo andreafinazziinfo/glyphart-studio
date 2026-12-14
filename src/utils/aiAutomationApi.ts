@@ -14,10 +14,12 @@ import { getLogEntries, logger, type LogEntry } from './logger';
 import { parseExportFrameOptions, type ExportFrameOptions } from './transparentExport';
 import {
   createAutomationExportJobs,
+  exportError,
   type AutomationExportChunk,
   type AutomationExportFormat,
   type AutomationExportOptions,
   type AutomationExportResult,
+  type AutomationExportRunningSnapshot,
   type AutomationExportStatus,
   type RenderExportFn,
 } from './automationExport';
@@ -180,6 +182,11 @@ export interface GlyphArtAutomationHooks {
   renderExport?: RenderExportFn;
   /** True while the Export Center (or an unwinding API render) holds the export pipeline. */
   isExportPipelineBusy?: () => boolean;
+  /** Notifies the Studio UI when an API export starts, advances, begins aborting, or settles (TD-057). */
+  onExportStatusChange?: (
+    running: AutomationExportRunningSnapshot | null,
+    cancel: (() => void) | null
+  ) => void;
 }
 
 /**
@@ -485,8 +492,19 @@ function isPostMessageTarget(source: unknown): source is PostMessageTarget {
 export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPublicApi {
   const exportJobs = createAutomationExportJobs(hooks.renderExport, {
     isPipelineBusy: () => hooks.isExportPipelineBusy?.() ?? false,
+    onRunningChange: hooks.onExportStatusChange,
   });
   const startExport = (format: AutomationExportFormat, options: unknown) => exportJobs.start(format, options);
+  // TD-058: refuse state-mutating calls while an API or Export Center baked render holds the engine,
+  // so mid-export config writes cannot corrupt frames or desync the store from the restored engine.
+  const assertNotExporting = (method: string): void => {
+    if (exportJobs.status().busy) {
+      throw exportError(
+        'EXPORT_BUSY',
+        `Cannot call ${method}() while an export is in progress: wait for it to finish or call cancelExport().`
+      );
+    }
+  };
   const api: GlyphArtPublicApi = {
     version: GLYPHART_API_VERSION,
     listCapabilities(): GlyphArtCapabilities {
@@ -496,16 +514,19 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
       return hooks.getState();
     },
     setConfig(patch: Partial<StudioConfig>): void {
+      assertNotExporting('setConfig');
       if (!isRecord(patch)) return;
       hooks.setConfig(patch);
     },
     setWorkspace(mode: WorkspaceMode): void {
+      assertNotExporting('setWorkspace');
       if (!VALID_WORKSPACES.has(mode)) {
         throw new Error(`Invalid workspace mode: ${String(mode)}`);
       }
       hooks.setWorkspace(mode);
     },
     applyTemplate(rawTemplateId: string): boolean {
+      assertNotExporting('applyTemplate');
       // Legacy template id kept as an alias after the rename.
       const templateId = rawTemplateId === 'saas_plety_flagship' ? 'saas_glyphart_flagship' : rawTemplateId;
       if (typeof templateId !== 'string' || !VALID_TEMPLATE_IDS.has(templateId)) {
@@ -514,18 +535,22 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
       return hooks.applyTemplate(templateId);
     },
     selectSculpture(sculptureId: BuiltInSculptureId): boolean {
+      assertNotExporting('selectSculpture');
       if (typeof sculptureId !== 'string' || !VALID_SCULPTURE_IDS.has(sculptureId)) {
         return false;
       }
       return hooks.selectSculpture(sculptureId);
     },
     add3DObject(obj: Partial<SceneObject3D>): SceneObject3D {
+      assertNotExporting('add3DObject');
       return hooks.add3DObject(isRecord(obj) ? obj : {});
     },
     clear3DObjects(): void {
+      assertNotExporting('clear3DObjects');
       hooks.setSceneObjects([]);
     },
     extrudeSvg(name: string, svgMarkup: string, color?: string): boolean {
+      assertNotExporting('extrudeSvg');
       if (typeof svgMarkup !== 'string' || !/<svg[\s>]/i.test(svgMarkup)) {
         return false;
       }
@@ -533,16 +558,19 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
       return hooks.extrudeSvg(cleanName, svgMarkup, color);
     },
     setGlslShader(code: string, enable?: boolean): GlyphArtGlslResult {
+      assertNotExporting('setGlslShader');
       if (typeof code !== 'string' || code.trim().length === 0) {
         return { ok: false, error: 'GLSL shader source cannot be empty.', line: 1 };
       }
       return hooks.setGlslShader(code, enable);
     },
     setLayers(layers: CompositorLayer[]): void {
+      assertNotExporting('setLayers');
       if (!Array.isArray(layers)) return;
       hooks.setLayers(layers.slice(0, MAX_COMPOSITOR_LAYERS));
     },
     setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void {
+      assertNotExporting('setKeyframes');
       if (!Array.isArray(keyframes)) return;
       const safeDuration =
         typeof duration === 'number' && Number.isFinite(duration) && duration > 0
@@ -551,6 +579,7 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
       hooks.setKeyframes(keyframes, safeDuration);
     },
     loadGlyphProject(rawJson: string): { ok: boolean; error?: string } {
+      assertNotExporting('loadGlyphProject');
       if (typeof rawJson !== 'string' || rawJson.trim().length === 0) {
         return { ok: false, error: 'Project JSON must be a non-empty string.' };
       }
