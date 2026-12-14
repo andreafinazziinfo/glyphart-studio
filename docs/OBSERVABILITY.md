@@ -21,7 +21,7 @@ GlyphArt Studio e un'app statica, local-first, senza backend e senza account: no
 
 - **Nessuna telemetria**, nessun analytics, nessun Sentry: nessun dato lascia il browser per nostra iniziativa. La CSP `connect-src` non ammette un endpoint di raccolta ([THREAT_MODEL](./security/THREAT_MODEL.md)).
 - **Nessun alert**: le soglie del framework (error rate > 1% per 5 minuti, TTD <= 5 minuti per P1) non sono applicabili a un'app statica senza un luogo dove contare gli errori; il TTD reale dipende da un utente che segnala o da un monitor di uptime.
-- **Nessun monitor continuo di Pages**: serve un servizio esterno attivato dall'owner (LOCAL_ACTIONS sezione I, [LOCAL_ACTIONS](../LOCAL_ACTIONS.md)).
+- **Nessun monitor continuo di Pages**: serve un servizio esterno attivato dall'owner ([LOCAL_ACTIONS](../LOCAL_ACTIONS.md) voce N).
 
 ### Cosa si puo misurare dal cloud (e solo quello)
 
@@ -30,7 +30,7 @@ Un job GitHub Actions gira su un runner nel cloud di GitHub, non nella rete dell
 2. rifare la build di `main` e leggere il margine sul budget del bundle (SLO 3);
 3. fare **una** richiesta `curl` all'URL di Pages e verificare HTTP 200 e il riferimento a `./assets/` (SLO 1).
 
-Il punto 3 e l'unica misura di raggiungibilita possibile dal cloud: una sonda a settimana dice che il sito risponde ora, non che sia stato su il 99,5% del mese. Per la percentuale serve un monitor esterno con controlli ogni pochi minuti (LOCAL_ACTIONS I). Il workflow [`.github/workflows/slo-report.yml`](../.github/workflows/slo-report.yml) e settimanale (lunedi), **non bloccante** (ogni passo ha `continue-on-error`), scrive solo nel *job summary* e non fa commit su `main`; si avvia anche a mano da Actions, *Run workflow*.
+Il punto 3 e l'unica misura di raggiungibilita possibile dal cloud: una sonda a settimana dice che il sito risponde ora, non che sia stato su il 99,5% del mese. Per la percentuale serve un monitor esterno con controlli ogni pochi minuti (LOCAL_ACTIONS N). Il workflow [`.github/workflows/slo-report.yml`](../.github/workflows/slo-report.yml) e settimanale (lunedi), **non bloccante** (ogni passo ha `continue-on-error`), scrive solo nel *job summary* e non fa commit su `main`; si avvia anche a mano da Actions, *Run workflow*.
 
 ## 2. Proposta: report errori lato client, a consenso (solo progetto)
 
@@ -90,4 +90,4 @@ Two-way door per le opzioni A e B (si rimuove un pulsante e una funzione, nessun
 
 ## 3. Stato del pilastro 7
 
-Da **Aperto** a **Ok con riserva** per l'app: logging documentato con redazione e buffer, tre SLO dichiarati con una misura settimanale automatica per due e una sonda per il terzo, proposta di report a consenso. **Riserve**: nessun monitor continuo (azione owner, LOCAL_ACTIONS I), nessun gestore globale degli errori fuori da React, report non implementato.
+Da **Aperto** a **Ok con riserva** per l'app: logging documentato con redazione e buffer, tre SLO dichiarati con una misura settimanale automatica per due e una sonda per il terzo, proposta di report a consenso. **Riserve**: nessun monitor continuo (azione owner, LOCAL_ACTIONS N), nessun gestore globale degli errori fuori da React, report non implementato.

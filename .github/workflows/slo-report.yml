@@ -5,7 +5,7 @@ name: SLO report
 # repository checks (every measurement step is allowed to fail; the summary says so).
 # Only SLO 2 and SLO 3 are measured from the data GitHub holds. SLO 1 (Pages up) is a single
 # reachability probe from a GitHub runner: it is the only measurement possible from the cloud.
-# A continuous availability percentage needs an external monitor (LOCAL_ACTIONS I).
+# A continuous availability percentage needs an external monitor (LOCAL_ACTIONS N).
 
 on:
   schedule:

@@ -115,7 +115,7 @@ Un editor a nodi visuale basato su `@xyflow/react` affiancato all'anteprima live
 ### 2.3 ASCII Paint Pro Animator (`[3]`)
 Un vero studio di animazione ASCII multi-frame e **multi-layer** con anteprima in tempo reale:
 
-- **Preset Griglia & Zoom:** Scegli tra `40×20`, `60×30` (default), `80×24` e `100×40`; zoom viewport da `75%` a `150%`.
+- **Preset Griglia & Zoom:** Scegli tra `40×20`, `60×30` (default), `80×24` e `100×40` (i progetti possono arrivare a `120×60`); zoom viewport da `75%` a `150%`.
 - **Multi-Layer per ogni Frame:** Crea, riordina, rinomina, nascondi/mostra e regola l'opacità dei livelli di disegno all'interno di ciascun fotogramma.
 - **Colore Doppio FG + BG:** Dipingi sia il colore del carattere (**Foreground**) sia il colore di sfondo della singola cella (**Background**, oppure trasparente) usando la palette dello studio o colori liberi.
 - **9 Strumenti con Scorciatoie Dedicate:**
@@ -335,7 +335,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 - **`Auto-Pause Offscreen`:** sospende il loop WebGL tramite `IntersectionObserver` quando il componente esce dallo schermo (zero consumo CPU/batteria).
 - **`Scroll-Reactive`:** accoppia lo scorrimento della pagina alla fase e all'orbita 3D della scena.
 - **`Hover Boost`:** amplifica velocità, intensità e bloom al passaggio del mouse.
-- Per siti React, Next.js, Framer o Webflow puoi anche installare il pacchetto compilato leggero **`@glyphart/player`** (`~10 kB` gzip, ESM + CJS + `.d.ts`) — vedi [`packages/player/README.md`](../packages/player/README.md).
+- Per siti React, Next.js, Framer, Webflow, Wix o WordPress puoi anche usare il pacchetto compilato leggero **`@glyphart/player`** (`~11 kB` gzip, ESM + CJS + `.d.ts`): web component `<glyph-player>`, wrapper React (`@glyphart/player/react`), componente Framer e build `<script>` classico. Il link `#preset=` copiato dall'Export Center si incolla nell'attributo `preset` del player. Guida passo per passo: [Embed in your site](./EMBED.md); riferimento del pacchetto: [`packages/player/README.md`](../packages/player/README.md). Il pacchetto non e ancora pubblicato su npm: finche non lo e, segui la strada "subito" della guida.
 
 ### 8.4 Progetto Completo `.glyph` & Link Condivisibile (`JSON / .glyph`)
 - **Salva `.glyph` (`Cmd/Ctrl + S`):** Esporta un singolo file JSON strutturato (`format: "glyphart-project"`, `version: "5.0"` — schema retrocompatibile letto da `projectCodec.ts`) contenente:

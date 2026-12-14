@@ -76,9 +76,9 @@ Causa di sistema: **processo di merge senza regole e senza guardie**, non errore
 | CI e CodeQL su ogni PR, qualunque base (#24) | Andrea / agente | 2026-12-07 | Fatto (23:06 UTC) |
 | Template PR con DoD per tier, test strategy, pre-mortem, rollback, review registrata (Piano v9 M3) | agente | 2026-12-08 | Fatto in questa PR |
 | `docs/GOVERNANCE.md`: regola "una PR = base `main`; PR impilate: unire dal basso, ricontrollare la base" | agente | 2026-12-08 | Fatto in questa PR |
-| Ruleset su `main` con check richiesti, niente force push ne cancellazione (`.github/rulesets/main.json`) | Andrea | prima del prossimo ciclo di PR | Da fare: [LOCAL_ACTIONS.md](../LOCAL_ACTIONS.md) voce 7/F |
-| Cancellazione automatica dei branch alla merge (cosi GitHub sposta le basi delle PR impilate) | Andrea | idem | Da fare: LOCAL_ACTIONS 7/F |
-| Cancellare i 33 branch gia uniti | Andrea | idem | Da fare: LOCAL_ACTIONS |
+| Ruleset su `main` con check richiesti, niente force push ne cancellazione (`.github/rulesets/main.json`) | Andrea | prima del prossimo ciclo di PR | Da fare: [LOCAL_ACTIONS.md](../LOCAL_ACTIONS.md) voce H |
+| Cancellazione automatica dei branch alla merge (cosi GitHub sposta le basi delle PR impilate) | Andrea | idem | Da fare: LOCAL_ACTIONS H |
+| Cancellare i 33 branch gia uniti | Andrea | idem | Da fare: LOCAL_ACTIONS J (47 branch uniti, elenco aggiornato) |
 
 ## Verifica (`7_COLLABORATION` Area D)
 

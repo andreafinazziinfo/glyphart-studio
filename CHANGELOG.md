@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Docs — Piano v9 handover (M10 leftovers)
+- `LOCAL_ACTIONS.md` reorganized into one owner checklist: a "Priorita" table (what blocks what), then sections with stable letters A-Y in a consistent order (npm, repository protection, security/community/restore, real-device checks, optional), a status block verified against the GitHub API and `npm view`, the list of 47 stale merged branches, and a conversion table from the old numbering (1-9, A-O). No step was removed. References in ledger, DR plan, SLO, observability, governance, premortem, ADRs, runbooks and the weekly SLO report text now use the new letters.
+- `README.md`: community gallery, `.ans`/`.xp`/`.txt` import, performance badge, keyboard 3D orbit, React/Framer/script embed and player size (~11 kB) added; counts aligned with `npm run check:docs`.
+- User manuals (IT/EN): embed paragraph points to `docs/EMBED.md`, Paint grid limit aligned.
+- `docs/README.md` index now lists every document (GALLERY, GOVERNANCE, OBSERVABILITY, SLO, DR_BACKUP_PLAN, premortem, audits, ADR-001..016, relay review checklist, runbooks); audits 01-05 carry a "historical" banner in their headers; ADR index tidy-up. All ADRs have the "Reversibilita" section (checked by `check:docs`).
+
 ### Added — community gallery on GitHub, without a backend (Piano v9 N2)
 - New **Community** tab in the gallery (`G`): works published in the public repository `andreafinazziinfo/glyphart-gallery`, read as static files from `raw.githubusercontent.com` (one repository prefix; the origin was already in the CSP, now declared as `GALLERY_ORIGINS` and tested). Nothing is fetched until the tab is opened. Open / Remix of a remote work goes through `parseGlyphProject` and the regular `.glyph` loader (`mergeStudioConfig` untouched, import snapshots unchanged); a custom GLSL shader is never enabled (opt-in banner, like `#preset=`).
 - Hardening of the remote input: work downloads aborted when the gallery closes (a late answer never replaces the current project), bidi/zero-width characters stripped from remote names; strict index schema (`format`/`version`, max 200 entries, own properties only, regex-checked ids/paths/authors/tags, sanitized names), byte caps enforced while streaming (index 512 KB, work 2 MB), 10 s timeout, no credentials/referrer/redirects, strict UTF-8, thumbnails only as raster data URLs (32 KB) or `thumbs/` files of the same prefix.

@@ -8,7 +8,7 @@ Public-facing documentation is written in **English**. Owner and governance docu
 | :--- | :---: | :--- |
 | [Project README](../README.md) | EN | What GlyphArt Studio is, feature tour, quick start, keyboard shortcuts |
 | [Getting Started](./GETTING_STARTED.md) | EN | Open the studio, first animation, export, offline install, where your data lives |
-| [User Manual](./USER_MANUAL.en.md) | EN | Complete guide to the four workspaces, assets, audio/MIDI/webcam, timeline, exports, shortcuts, troubleshooting |
+| [User Manual](./USER_MANUAL.en.md) | EN | Complete guide to the four workspaces, assets, templates and galleries (local and community), audio/MIDI/webcam, timeline, exports, shortcuts, accessibility, troubleshooting |
 | [Manuale Utente](./USER_MANUAL.md) | IT | Italian original of the User Manual |
 
 ## For integrators and AI agents
@@ -40,11 +40,18 @@ The npm packages are **not published yet** (pending an owner action tracked in [
 | :--- | :--- |
 | [AGENTS.md](../AGENTS.md) / [CLAUDE.md](../CLAUDE.md) | Rules for AI agents working on the repository, hot spots, workflow |
 | [NEXT_SESSION.md](../NEXT_SESSION.md) | Handover: current state and next steps (overwritten every session) |
-| [LOCAL_ACTIONS.md](../LOCAL_ACTIONS.md) | Actions only the owner can perform (GitHub settings, npm, hardware) |
+| [LOCAL_ACTIONS.md](../LOCAL_ACTIONS.md) | Owner checklist: priority table, then actions only the owner can perform (npm, GitHub settings, real devices), lettered A-Y |
 | [TECHNICAL_DEBT_LEDGER.md](../TECHNICAL_DEBT_LEDGER.md) | Known debt, with owner and trigger for each item |
-| [docs/adr/](./adr/README.md) | Architecture Decision Records (ADR-001 to ADR-009) |
-| [docs/audits/](./audits/README.md) | Historical audits |
-| [runbooks/](../runbooks) | Incident runbooks (for example a compromised MCP relay) |
+| [GOVERNANCE](./GOVERNANCE.md) | How PRs are reviewed and merged: roles, rules, required checks, ruleset |
+| [docs/adr/](./adr/README.md) | Architecture Decision Records (ADR-001 to ADR-016), each with a "Reversibilita" section |
+| [docs/audits/](./audits/README.md) | Audits 01-05 (historical self-assessments) and the executed-evidence audits 06 (v7) and 07 (v8, with the Piano v9) |
+| [docs/premortem/](./premortem/README.md) | Pre-mortems for the engine/export pipeline, the import paths and the MCP relay |
+| [Community gallery](./GALLERY.md) | Format of the public gallery repository `glyphart-gallery`, how works are published and remixed, moderation checklist (owner guide) |
+| [Observability](./OBSERVABILITY.md) | Logging, redaction, what is not measured, opt-in error report proposal |
+| [SLO](./SLO.md) | Three service level objectives, how each is measured, the weekly report |
+| [DR and backup plan](./DR_BACKUP_PLAN.md) | RTO/RPO, backups, restore and rollback procedures, drill log |
+| [Relay review checklist](./security/RELAY_REVIEW.md) | Checklist for the independent human review of the live MCP relay |
+| [runbooks/](../runbooks/README.md) | Incident runbooks (compromised MCP relay, Pages rollback, WebGL regression after a bump) and the post-mortem of the stacked PRs |
 
 ## Keeping the docs honest
 

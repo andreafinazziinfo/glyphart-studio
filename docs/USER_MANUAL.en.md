@@ -302,7 +302,7 @@ Choose the grid (`Cols × Rows`, default `100×40`), background colour, duration
 
 ### 8.3 `<glyph-embed>`, `React (.jsx)`, `HTML`
 
-All three generate dependency-free production code with full 5-layer support and three **Web Embed Pro** switches: **Auto-Pause Offscreen** (`IntersectionObserver`), **Scroll-Reactive** (scroll drives phase and orbit) and **Hover Boost** (speed, intensity and bloom on pointer hover). For React, Next.js, Framer or Webflow you can also use the compiled [`@glyphart/player`](../packages/player/README.md) (about 10 kB gzip; not yet published to npm).
+All three generate dependency-free production code with full 5-layer support and three **Web Embed Pro** switches: **Auto-Pause Offscreen** (`IntersectionObserver`), **Scroll-Reactive** (scroll drives phase and orbit) and **Hover Boost** (speed, intensity and bloom on pointer hover). For React, Next.js, Framer, Webflow, Wix or WordPress you can also use the compiled [`@glyphart/player`](../packages/player/README.md) (about 11 kB gzip; not yet published to npm): the `<glyph-player>` web component, a React wrapper (`@glyphart/player/react`), a Framer component and a classic `<script>` build. Paste the `#preset=` link copied from the Export Center into the player's `preset` attribute. Step-by-step guide: [Embed in your site](./EMBED.md) (until the package is on npm, follow the "now" path in that guide).
 
 ### 8.4 `Progetto .glyph / JSON` and share link
 

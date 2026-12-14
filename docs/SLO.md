@@ -19,7 +19,7 @@ Tutte le misure si ricavano con strumenti gia disponibili (nessun servizio a pag
 ### SLO 1: Pages
 
 - **Controllo puntuale** (da PC o telefono): `curl -fsS -o /dev/null -w '%{http_code}\n' https://andreafinazziinfo.github.io/glyphart-studio/` deve stampare `200`; `curl -fsS https://andreafinazziinfo.github.io/glyphart-studio/ | grep -c './assets/'` deve essere >= 1.
-- **Misura continua** (da attivare, voce LOCAL_ACTIONS I): un monitor esterno gratuito (es. UptimeRobot, controllo ogni 5 minuti, avviso e-mail) sullo stesso URL; la percentuale a 30 giorni e la misura dello SLO. Finche non e attivo lo SLO 1 e **dichiarato ma non misurato**.
+- **Misura continua** (da attivare, voce LOCAL_ACTIONS N): un monitor esterno gratuito (es. UptimeRobot, controllo ogni 5 minuti, avviso e-mail) sullo stesso URL; la percentuale a 30 giorni e la misura dello SLO. Finche non e attivo lo SLO 1 e **dichiarato ma non misurato**.
 - **Segnale in CI**: l'ultimo run di `Deploy to GitHub Pages` verde (`gh run list --workflow deploy-pages.yml --branch main --limit 1`) dice che il deploy e andato, non che il sito risponda.
 
 ### SLO 2: CI su `main`
@@ -44,7 +44,7 @@ Il workflow [`slo-report.yml`](../.github/workflows/slo-report.yml) gira ogni lu
 |-----|--------------------------|--------|
 | 2 | Rapporto verdi/(verdi+rossi) dei run di `ci.yml` su push a `main` negli ultimi 30 giorni (API di Actions, stesso criterio del comando sopra) | Nessuno: e la misura completa |
 | 3 | Build di `main` e lettura di JS iniziale (raw e gzip) e CSS rispetto ai budget di `scripts/check-bundle-budget.mjs`, con il margine in percentuale e il confronto con il 5% richiesto | Misura il build del lunedi, non ogni merge (quello lo fa la CI) |
-| 1 | **Una sola** richiesta `curl` all'URL di Pages: HTTP 200 e `index.html` che referenzia `./assets/` | **E l'unica misura possibile dal cloud**: dice che il sito risponde ora, non il 99,5% a 30 giorni. La percentuale continua richiede il monitor esterno (LOCAL_ACTIONS I, [LOCAL_ACTIONS](../LOCAL_ACTIONS.md)); fino ad allora lo SLO 1 resta dichiarato ma non misurato |
+| 1 | **Una sola** richiesta `curl` all'URL di Pages: HTTP 200 e `index.html` che referenzia `./assets/` | **E l'unica misura possibile dal cloud**: dice che il sito risponde ora, non il 99,5% a 30 giorni. La percentuale continua richiede il monitor esterno (LOCAL_ACTIONS N, [LOCAL_ACTIONS](../LOCAL_ACTIONS.md)); fino ad allora lo SLO 1 resta dichiarato ma non misurato |
 
 Il workflow non e bloccante (ogni passo ha `continue-on-error`), non fa commit e non tocca `main`: il risultato si copia a mano nel Registro qui sotto. Il pilastro osservabilita e in [OBSERVABILITY](./OBSERVABILITY.md).
 

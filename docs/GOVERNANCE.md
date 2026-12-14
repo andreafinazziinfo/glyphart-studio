@@ -28,10 +28,10 @@ Documento per l'owner e per gli agenti. Applica il [Definition of Done](https://
 
 | Regola | Imposta da | Note |
 |--------|-----------|------|
-| Niente force push su `main`, niente cancellazione | Ruleset [`.github/rulesets/main.json`](../.github/rulesets/main.json) | Dopo l'import (LOCAL_ACTIONS 7/F) |
+| Niente force push su `main`, niente cancellazione | Ruleset [`.github/rulesets/main.json`](../.github/rulesets/main.json) | Dopo l'import (LOCAL_ACTIONS H) |
 | PR obbligatoria, 0 approvazioni | Ruleset | Owner unico sviluppatore |
 | Check richiesti: `Quality & Build (Node 22)`, `Quality & Build (Node 24)`, `E2E WebGL Suite ... shard 1/2` e `shard 2/2`, `Supply chain (audit, SBOM)`, `Secret scan (gitleaks)`, `Analyze (javascript-typescript)` | Ruleset | I nomi sono quelli dei job in `.github/workflows/` (verificati su `78509b4` con `gh api .../check-runs`); se un job viene rinominato, il ruleset va aggiornato nello stesso PR |
-| Cancellazione automatica dei branch uniti | Impostazione repo "Automatically delete head branches" | LOCAL_ACTIONS 7/F |
+| Cancellazione automatica dei branch uniti | Impostazione repo "Automatically delete head branches" | LOCAL_ACTIONS H |
 | Cronologia lineare | **Non richiesta**: la repo usa merge commit ("Merge pull request #N"). Per attivarla aggiungi `{ "type": "required_linear_history" }` alle `rules` e vieta `merge` in `allowed_merge_methods` | Scelta dell'owner |
 | Review registrata per CRITICO, tier dichiarato, pre-mortem, rollback | Processo + template PR | Verifica dell'owner prima del merge |
 | `main` aggiornato prima del merge (`strict` checks) | **Non attivo** (`strict_required_status_checks_policy: false`) | Con piu agenti in parallelo costringerebbe ad aggiornare ogni PR a ogni merge; in cambio ogni agente fa `git merge origin/main` e rilancia `npm run check` prima del push |

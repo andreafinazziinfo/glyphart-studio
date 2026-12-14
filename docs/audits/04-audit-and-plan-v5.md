@@ -1,5 +1,8 @@
 # Audit Professionale v4.0 & Master Plan v5.0 ("Ultimate Studio — Road to 9.6+")
 
+> [!WARNING]
+> **Documento storico.** Scritto prima degli audit con evidenza eseguita ([v7](./06-audit-confirm-v7.md), [v8](./07-audit-finale-v8.md)): i voti sono auto-valutazioni non confrontabili, il prodotto si chiama ancora "GlyphForge" / "Plety" (legacy, ADR-006) e i numeri (tool MCP, test, righe) non sono quelli attuali. Si legge per la storia delle idee; lo stato attuale e in [`07-audit-finale-v8.md`](./07-audit-finale-v8.md), nel [ledger](../../TECHNICAL_DEBT_LEDGER.md) e in [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md). Indice: [README](./README.md).
+
 > [!IMPORTANT]
 > Questo audit è stato eseguito **ispezionando riga per riga tutti i ~14.000 LOC** dell'Hub v4.0 (Engine WebGL, 3D Three.js/VRM, Audio FFT, Exporters, Node Graph, Paint Pro, GLSL Lab, Timeline, 3D Builder, Template Gallery, CI & Test). I voti sotto sono **volutamente severi** rispetto a standard commerciali top di gamma (*After Effects, Blender, Unicorn Studio, TouchDesigner, ASCII Motion*).
 

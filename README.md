@@ -31,7 +31,7 @@
 </h3>
 
 <p>
-  <strong>GlyphArt Studio v6.0</strong> is a <strong>100% client-side, AI-native GPU 3D &amp; Textmode Animation Studio</strong> running at 60 FPS directly in the browser. Sculpt or import 3D animals, characters, logos &amp; <code>.vrm</code>/<code>.glb</code> models, composite up to <strong>5 GPU layers</strong>, patch modular <strong>LFO Node Graphs</strong>, animate frame-by-frame in <strong>ASCII Paint Pro</strong>, author Shadertoy <strong>GLSL</strong> with zero-recompile <code>@slider</code> uniforms, drive scenes with <strong>Audio FFT 2048, WebMIDI &amp; Webcam MoCap</strong>, control the live viewport via <strong>12 MCP Tools + Two-Way WebSocket Relay</strong>, and export <strong>MP4 H.264 (with Audio + Offline FFT)</strong>, <strong>GIF</strong>, <strong>24-bit ANSI</strong>, or a <strong>~10 KB Web Component</strong>.
+  <strong>GlyphArt Studio v6.0</strong> is a <strong>100% client-side, AI-native GPU 3D &amp; Textmode Animation Studio</strong> running at 60 FPS directly in the browser. Sculpt or import 3D animals, characters, logos &amp; <code>.vrm</code>/<code>.glb</code> models, composite up to <strong>5 GPU layers</strong>, patch modular <strong>LFO Node Graphs</strong>, animate frame-by-frame in <strong>ASCII Paint Pro</strong>, author Shadertoy <strong>GLSL</strong> with zero-recompile <code>@slider</code> uniforms, drive scenes with <strong>Audio FFT 2048, WebMIDI &amp; Webcam MoCap</strong>, control the live viewport via <strong>12 MCP Tools + Two-Way WebSocket Relay</strong>, and export <strong>MP4 H.264 (with Audio + Offline FFT)</strong>, <strong>GIF</strong>, <strong>24-bit ANSI</strong>, or a <strong>~11 KB Web Component</strong>.
 </p>
 
 <br />
@@ -52,7 +52,7 @@
   - [3. ASCII Paint Pro — Multi-Layer Frame-by-Frame Animator (`3`)](#3-ascii-paint-pro--multi-layer-frame-by-frame-animator-3)
   - [4. Live GLSL / Shadertoy Lab & 0ms `@slider` Uniforms (`4`)](#4-live-glsl--shadertoy-lab--0ms-slider-uniforms-4)
   - [5. 3D Asset Library — 16 Offline Sculptures, `SVG → 3D` & 12 Sample GLBs (`A`)](#5-3d-asset-library--16-offline-sculptures-svg--3d--12-sample-glbs-a)
-  - [6. 60 Remixable Templates Gallery (`T`)](#6-60-remixable-templates-gallery-t)
+  - [6. 60 Remixable Templates Gallery (`T`), Local Gallery & Community Gallery (`G`)](#6-60-remixable-templates-gallery-t)
   - [7. Broadcast & Pro Export Center (`Cmd/Ctrl + E`)](#7-broadcast--pro-export-center-cmdctrl--e)
   - [8. AI Copilot Drawer, 12-Tool MCP Bridge, Live WS Relay & CLI](#8-ai-copilot-drawer-12-tool-mcp-bridge-live-ws-relay--cli)
   - [9. Independent-Track Timeline, Cubic Bézier Editor, `Cmd+K` & Autosave](#9-independent-track-timeline-cubic-bézier-editor-cmdk--autosave)
@@ -94,7 +94,8 @@ The primary workspace (`[1]`) combines a **left Scene & 3D Sources sidebar**, a 
   - `Atkinson Dither` (classic 1984 Macintosh error-diffusion look)
   - `Braille Matrix` (ultra-dense `2×4` Unicode Braille dot grid)
 - **N-Layer 5× GPU Compositor (`Scena` tab):** Stack up to **5 simultaneous GPU layers** with per-layer opacity, scale, solo isolation (`S`), mute/visibility, and 5 blend modes (`Normal`, `Add`, `Screen`, `Difference`, `Mask`).
-- **Color Grading & Post-FX (`Colori` & `VFX` tabs):** 6 curated 4-stop palettes plus custom colour pickers, true-color `Source RGB` mode, dual-pass 9-tap **Unreal Bloom**, **Motion Trails**, **Temporal Anti-Flicker**, **RGB Chromatic Split**, **ASCII Glitch**, **3D Particles**, **CRT Scanlines**, **Bayer Dither**, **Before/After Split-View**, **Zen Mode (`H`)**, and a live **GPU Telemetry HUD** (FPS, frame time ms, active GPU passes, canvas resolution, estimated VRAM MB, and automatic 0% GPU idle pause when paused or covered by fullscreen modals).
+- **Color Grading & Post-FX (`Colori` & `VFX` tabs):** 6 curated 4-stop palettes plus custom colour pickers, true-color `Source RGB` mode, dual-pass 9-tap **Unreal Bloom**, **Motion Trails**, **Temporal Anti-Flicker**, **RGB Chromatic Split**, **ASCII Glitch**, **3D Particles**, **CRT Scanlines**, **Bayer Dither**, **Before/After Split-View**, **Zen Mode (`H`)**, and a live **GPU Telemetry HUD** (FPS, frame time ms, active GPU passes, canvas resolution, estimated VRAM MB, a **light / medium / heavy cost badge** from a pure frame-cost estimator (estimated ms per frame, the most expensive factor, and a "slower than estimated" flag when the measured frame time disagrees), and automatic 0% GPU idle pause when paused or covered by fullscreen modals).
+- **Keyboard 3D orbit:** the viewport is a focusable control (`role="application"`): arrows orbit, `+` / `-` zoom, `Home` resets, with a visible focus ring and a screen-reader scene description (reduced motion respected).
 
 ---
 
@@ -125,6 +126,7 @@ Switch to **Paint Pro (`[3]`)** for a full standalone frame-by-frame ASCII & ANS
 - **Multi-Layer, Multi-Frame Canvas:** Grid presets (`40×20`, `60×30`, `80×24`, `100×40`; projects may use up to `120×60`), `75%–150%` canvas zoom, `4 / 8 / 12 / 24 FPS` playback, independent layers (add, rename, toggle visibility, reorder, merge), and isolated Undo/Redo history (`Cmd/Ctrl + Z`) that never collides with 3D Studio.
 - **9 Drawing Tools + Smart Box-Draw (`X`):** Brush (`B`), Eraser (`E`), Flood Fill (`G`), Line (`L`), Rectangle (`R`), Circle (`C`), Text (`T`), Eyedropper (`I`), and **Smart Box-Draw (`X`)** that automatically joins single (`┌─┐│└─┘`) and double (`╔═╗║╚═╝`) Unicode box corners and T-junctions as you drag.
 - **Dual FG + BG Color Cells & Symmetry:** Independent foreground + background 24-bit color palettes, horizontal `Symmetry X` mirror drawing, and **colored Previous/Next Onion-Skinning** (`Red` previous frame / `Cyan` next frame) with Frame Copy/Paste (`Copy` / `Paste` / `Duplicate`).
+- **Import `.ans` / `.xp` / `.txt`:** the **Import** button or drag & drop brings ANSI art (UTF-8 or IBM CP437, 16/256/TrueColor, SAUCE width), REXPaint `.xp` files (layers kept, magenta = transparent) and plain text into Paint as a new frame, with hard size limits and typed errors (round trip with the `.ans` export is cell-identical).
 - **Direct Exports & GPU Bridge:** Export directly to **Animated GIF**, **PNG Spritesheet**, **24-bit TrueColor ANSI (`.ans`)**, **Self-Playing Bash Script (`.sh`)**, or plain `.txt` — or click **"Invia al Motore GPU"** to send your hand-drawn animation straight into the 3D WebGL2 Bloom/Glitch/CRT compositor!
 
 ---
@@ -171,6 +173,10 @@ Press **`T`** (or click the **Templates** grid icon) to browse **60 curated, liv
 
 Press **`G`** (or **Galleria** in the header) to open a **local-first gallery**: save the current project with a thumbnail into the browser's IndexedDB ("Salva nella galleria"), then open, **remix** (loads a copy as a new untitled project that records `remixOf` attribution in the `.glyph`), duplicate, rename, delete, export `.glyph` or copy a `#preset=` share link. The 60 templates appear as *featured* works with lazily generated thumbnails. Nothing leaves your device; all stored data is re-validated on load.
 
+### 6c. Community Gallery (`G` → *Community*)
+
+The **Community** tab reads works published in the public repository `andreafinazziinfo/glyphart-gallery` as static files from `raw.githubusercontent.com` (nothing is fetched until the tab is opened; a strict index schema, byte caps and a timeout apply, and every work goes through the same untrusted `.glyph` import as a dropped file). **Remix** opens a copy with attribution. **Publish** opens GitHub's prefilled "new file" page of the gallery repository (fork + pull request with your own account, no token and no backend). Repository format and moderation checklist: [docs/GALLERY.md](./docs/GALLERY.md) (owner guide, Italian). Until the owner creates the repository the tab says "not yet available".
+
 ---
 
 ### 7. Broadcast & Pro Export Center (`Cmd/Ctrl + E`)
@@ -185,7 +191,7 @@ Press **`Cmd/Ctrl + E`** (or click **Esporta**) to access all **6 professional e
    - **Live 60 FPS WebM REC:** Record real-time camera orbits, mouse interactions, and live audio/MIDI performances.
    - **Instant Stills:** High-res **PNG Snapshot**, scalable **Vector SVG** (custom font, Sobel edges, SVG glow filter), and pure **ASCII `.txt`**.
 2. **`ANSI 24-Bit (.ans / .sh)`:** Export TrueColor 24-bit ANSI art for terminals (`cat art.ans`) or a **self-playing executable Bash animation script (`.sh`)**.
-3. **`<glyph-embed>` / `@glyphart/player`:** Copy a drop-in HTML snippet powered by the compiled **`~10.3 kB` gzip zero-dependency Web Component** for Framer, Webflow, Astro, or any static site.
+3. **`<glyph-embed>` / `@glyphart/player`:** Copy a drop-in HTML snippet powered by the compiled **`~11 kB` gzip zero-dependency Web Component** (`<glyph-player>`, with a **React wrapper** `@glyphart/player/react`, a **Framer** component, a classic `<script>` build for Webflow / Wix / WordPress, and a `preset` attribute that takes the Studio share link; guide: [Embed in your site](./docs/EMBED.md)).
 4. **`React (.jsx)`:** Generates a clean, uniform-cached 5-layer `<GlyphArtCanvas />` React component ready for Next.js / Vite.
 5. **`HTML`:** Generates a standalone single-file HTML bundle with embedded WebGL runtime.
 6. **`Progetto .glyph / JSON` & Shareable URL:** Save or share complete `.glyph` v5.0 projects (including scenes, 5× layers, 3D objects, Paint Pro frames, Node Graph, Timeline, and custom GLSL) or copy a compressed `#preset=...` deep link.
@@ -272,7 +278,7 @@ flowchart LR
     subgraph Output["4. Live Viewport & Exporters"]
         O1["60 FPS Canvas\nSplit-View · Zen · Telemetry HUD\n0% GPU Idle Pause"]
         O2["Offline Broadcast\nMP4+Audio+FFT · GIF · PNG ZIP"]
-        O3["Terminal & Code\n24-bit .ans/.sh · SVG · React · HTML\n@glyphart/player (~10 kB)"]
+        O3["Terminal & Code\n24-bit .ans/.sh · SVG · React · HTML\n@glyphart/player (~11 kB)"]
     end
 
     S1 --> C1
@@ -357,7 +363,7 @@ flowchart TB
 
     PROJ --> V1["Broadcast Video & Frames\n• Frame-Accurate H.264 MP4 (Audio Mux + Baked Offline FFT)\n• Animated GIF (gifenc) & Live 60 FPS WebM\n• Lossless PNG Sequence .zip (Pure TS PKZIP + CRC-32)"]
     PROJ --> V2["Terminal & Vector Art\n• 24-bit TrueColor ANSI (.ans)\n• Self-Playing Executable Terminal Script (.sh)\n• Multi-Style Vector SVG (Custom Font + Glow Filter + Sobel)"]
-    PROJ --> V3["Zero-Dependency Web Embeds\n• @glyphart/player Compiled ESM/CJS/d.ts (~10 kB gzip)\n• Drop-in <glyph-player> / <glyph-embed> Web Component\n• 5-Layer Uniform-Cached React .jsx (GlyphArtCanvas) & HTML"]
+    PROJ --> V3["Zero-Dependency Web Embeds\n• @glyphart/player Compiled ESM/CJS/d.ts (~11 kB gzip)\n• React wrapper · Framer · <script> build\n• Drop-in <glyph-player> / <glyph-embed> Web Component\n• 5-Layer Uniform-Cached React .jsx (GlyphArtCanvas) & HTML"]
 ```
 
 ---
@@ -372,7 +378,7 @@ flowchart TB
 | **4 Integrated Workspaces (Studio + Nodes + Paint + GLSL Lab)** | **All 4 Unified** | 1 | 1 (Paint) | 1 (Nodes) | 1 (Paint) |
 | **Audio FFT 2048 + Auto-BPM + WebMIDI + Webcam MoCap** | **Yes + Offline FFT Baking** | No | No | Manual | No |
 | **Independent-Track Timeline + Draggable Cubic Bézier** | **Yes (Baked in Exports)** | Partial | Frame-only | Yes | No |
-| **MP4+Audio, GIF, PNG ZIP, 24-bit ANSI & ~10 kB Player** | **All Included** | Embed/Video | GIF/ANSI | Web only | Static PNG/TXT |
+| **MP4+Audio, GIF, PNG ZIP, 24-bit ANSI & ~11 kB Player** | **All Included** | Embed/Video | GIF/ANSI | Web only | Static PNG/TXT |
 | **AI-Native Control (12 MCP Tools + Live WS Relay + Copilot + CLI)** | **Yes (First in Category)** | No | No | No | No |
 
 ---
@@ -387,6 +393,7 @@ Everything public-facing is in English; owner/governance documents (handover, te
 | **[User Manual (English)](./docs/USER_MANUAL.en.md)** · [(Italiano)](./docs/USER_MANUAL.md) | Humans & Creators | Complete guide to all 4 workspaces, 3D Asset Library, Audio/MIDI/Webcam, Timeline, Export Center, AI Copilot, and shortcuts. The app UI is in English and Italian (see [Getting Started](./docs/GETTING_STARTED.md#interface-language)) |
 | **[Architecture Overview](./docs/ARCHITECTURE.md)** | Contributors | Render pipeline, state slices, lazy chunks, project format, security model |
 | **[Embed in your site](./docs/EMBED.md)** | Web Developers & Site Builders | `<glyph-player>` in React / Next.js, Framer, Webflow, Wix, WordPress: from a Studio share link to attributes, the `encode` CLI, CSP notes |
+| **[Community gallery](./docs/GALLERY.md)** | Gallery maintainers | Public gallery repository format, publishing and remix flow, moderation checklist (Italian) |
 | **[Automation API Reference](./docs/AUTOMATION_API.md)** | Integrators | `window.__GLYPHART__`, `postMessage` RPC, MCP tools, live relay, CLI renderer |
 | **[AI Agent Guide](./docs/AI_AGENT_GUIDE.md)** | AI Agents & Automations | MCP server setup (12 tools + Live WebSocket Relay + CLI batch renderer), `window.__GLYPHART__` browser API, `postMessage` RPC, `.glyph` JSON schema & recipes |
 | **[Threat model](./docs/security/THREAT_MODEL.md)** · [SECURITY.md](./SECURITY.md) | Security reviewers | Relay, `postMessage` bridge, untrusted documents, exporters |
@@ -456,6 +463,7 @@ npm run test:e2e
 | `Space` / `H` | Play/Pause animation (3D Studio workspace only) / Toggle **Zen Mode** (fullscreen clean viewport) |
 | `Cmd/Ctrl + Z` / `Cmd/Ctrl + Shift + Z` (or `Ctrl + Y`) | Undo / Redo (isolated per workspace so Paint Pro never collides with Studio) |
 | `Double-Click Canvas` | Reset 3D Orbit Camera |
+| Arrows / `+` `-` / `Home` (canvas focused) | Orbit / zoom / reset the 3D view from the keyboard |
 | `B` `X` `L` `R` `C` `G` `I` `T` `E` | Paint Pro tools: Brush, Smart Box-Draw, Line, Rect, Circle, Fill, Picker, Text, Eraser |
 | `Ctrl/Cmd + Enter` | GLSL Lab: compile now |
 
