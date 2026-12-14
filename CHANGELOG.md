@@ -6,6 +6,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Performance & Docs — lazy ExportModal (`-96.5 kB` initial JS) & `check:docs` anti-drift guards (Piano v10 Q10, Q11)
+- `src/components/StudioModals.tsx`: `ExportModal` (and its static `codeExporter.ts` dependency, `99.82 kB` raw / `19.47 kB` gzip) is now loaded lazily on demand via `preloadExportModal()` + `<Suspense>`, cutting the entry chunk from `435.3 kB` to **`338.44 kB`** (`< 400 kB`) and total initial JS from `689.3 kB / 191.3 kB gzip` to **`592.77 kB / 173.48 kB gzip`** (`+27.5 kB` gzip headroom).
+- `scripts/check-bundle-budget.mjs`: added `/^ExportModal-/` to `LAZY_ONLY` with unit test coverage in `src/__tests__/bundle_budget.test.ts`.
+- `scripts/check-docs.mjs`: added `checkSloBundleSync` (verifies `docs/SLO.md` ceilings against `BUDGETS` in `check-bundle-budget.mjs`) and `checkAuditIndexSync` (verifies every numbered audit report appears in `docs/audits/README.md`), with positive and negative unit tests in `src/__tests__/check_docs.test.ts`.
+
 ### Docs — final audit v9
 - `docs/audits/08-audit-finale-v9.md`: evidence-based audit after the Piano v9 (PRs #36-#54), same 12 weighted sections as v7/v8: **8.42 / 10** (v8 7.75), maturity level still 3, residual risks, owner items (LOCAL_ACTIONS A-Y) and the Piano v10.
 
