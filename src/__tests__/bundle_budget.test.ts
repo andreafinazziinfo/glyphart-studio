@@ -61,9 +61,16 @@ describe('bundle budget guard', () => {
     expect(analyze(dir).failures).toEqual([]);
   });
 
-  it('fails when vendor-3d is modulepreloaded', () => {
-    const dir = fakeDist(HTML(['vendor-3d-C.js']), { 'index-A.js': 10, 'vendor-3d-C.js': 10, 'index-A.css': 10 });
-    expect(analyze(dir).failures.join('\n')).toMatch(/vendor-3d-C\.js is in the initial load/);
+  it('fails when vendor-3d or ExportModal is modulepreloaded', () => {
+    const dir = fakeDist(HTML(['vendor-3d-C.js', 'ExportModal-E.js']), {
+      'index-A.js': 10,
+      'vendor-3d-C.js': 10,
+      'ExportModal-E.js': 10,
+      'index-A.css': 10,
+    });
+    const text = analyze(dir).failures.join('\n');
+    expect(text).toMatch(/vendor-3d-C\.js is in the initial load/);
+    expect(text).toMatch(/ExportModal-E\.js is in the initial load/);
   });
 
   it('fails on a duplicated Draco decoder and on the unused draco_decoder.js', () => {

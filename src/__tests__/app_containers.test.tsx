@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { createFakeEngine, createTestRuntime } from './helpers/studioRuntime';
 import { StudioViewport } from '../components/StudioViewport';
 import { StudioShell } from '../components/StudioShell';
-import { preloadCommandPalette, whenIdle } from '../components/StudioModals';
+import { preloadCommandPalette, preloadExportModal, whenIdle } from '../components/StudioModals';
 import { StudioWorkspace, type StudioWorkspaceProps } from '../components/StudioWorkspace';
 import { useCommandPaletteActions } from '../app/useCommandPaletteActions';
 import { AppStoresContext } from '../state/appStores';
@@ -306,5 +306,12 @@ describe('command palette preload (lazy chunk)', () => {
     expect(preloadCommandPalette()).toBe(first);
     const mod = await first;
     expect(typeof mod.CommandPaletteContainer).toBe('function');
+  });
+
+  it('preloadExportModal fetches the ExportModal chunk once and shares the promise', async () => {
+    const first = preloadExportModal();
+    expect(preloadExportModal()).toBe(first);
+    const mod = await first;
+    expect(typeof mod.ExportModal).toBe('function');
   });
 });

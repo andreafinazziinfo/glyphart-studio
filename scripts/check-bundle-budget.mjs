@@ -27,7 +27,7 @@ export const BUDGETS = {
 };
 
 /** Chunks that must only be loaded on demand. */
-export const LAZY_ONLY = [/^vendor-3d-/, /^ThreeModelRenderer-/, /^draco_/, /^vendor-media-/, /^vendor-gif-/];
+export const LAZY_ONLY = [/^vendor-3d-/, /^ThreeModelRenderer-/, /^draco_/, /^vendor-media-/, /^vendor-gif-/, /^ExportModal-/];
 
 const gzipSize = (buf) => zlib.gzipSync(buf, { level: 9 }).length;
 

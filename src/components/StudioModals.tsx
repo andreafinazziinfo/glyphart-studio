@@ -6,7 +6,7 @@ import { useStore } from '../state/createStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { GlyphProjectFile } from '../types/project';
 import type { AssetLibraryModalProps } from './AssetLibraryModal';
-import { ExportModal } from './ExportModal';
+import type { ExportModal as ExportModalComponent } from './ExportModal';
 
 // Lazy like the other overlays (Piano v9 M2): the palette renders nothing until opened, and the
 // chunk keeps the initial JS within its budget after the App split.
@@ -22,6 +22,19 @@ export function preloadCommandPalette() {
 }
 const CommandPaletteContainer = lazy(() =>
   preloadCommandPalette().then((m) => ({ default: m.CommandPaletteContainer }))
+);
+
+let exportModalChunk: Promise<typeof import('./ExportModal')> | null = null;
+/** Loads ExportModal (and codeExporter) on demand when the export center opens (Piano v10 Q11). */
+export function preloadExportModal() {
+  exportModalChunk ??= import('./ExportModal').catch((err: unknown) => {
+    exportModalChunk = null;
+    throw err;
+  });
+  return exportModalChunk;
+}
+const ExportModal = lazy(() =>
+  preloadExportModal().then((m) => ({ default: m.ExportModal }))
 );
 
 /** Runs `job` when the browser is idle (fallback: a short timeout); returns a canceller. */
@@ -50,7 +63,7 @@ const selectConfig = (s: ConfigState) => s.config;
 const selectKeyframeCount = (s: TimelineState) => s.keyframes.length;
 const selectDuration = (s: TimelineState) => s.duration;
 
-type ExportModalProps = ComponentProps<typeof ExportModal>;
+type ExportModalProps = ComponentProps<typeof ExportModalComponent>;
 
 /** Export handlers `App` passes through (open state, config, timeline and recording come from the stores). */
 export type ExportModalHandlers = Pick<
@@ -158,18 +171,22 @@ export function StudioModals({ palette, project, assets, exports }: StudioModals
         </Suspense>
       )}
 
-      {/* BROADCAST & PRO EXPORT CENTER */}
-      <ExportModal
-        open={exportOpen}
-        onClose={() => ui.setExportOpen(false)}
-        config={config}
-        timelineKeyframesCount={keyframeCount}
-        timelineDuration={timelineDuration}
-        onUpdateConfig={stores.config.actions.update}
-        recording={recording}
-        recordSeconds={recordSeconds}
-        {...exports}
-      />
+      {/* BROADCAST & PRO EXPORT CENTER (lazy chunk, Piano v10 Q11) */}
+      {exportOpen && (
+        <Suspense fallback={null}>
+          <ExportModal
+            open={exportOpen}
+            onClose={() => ui.setExportOpen(false)}
+            config={config}
+            timelineKeyframesCount={keyframeCount}
+            timelineDuration={timelineDuration}
+            onUpdateConfig={stores.config.actions.update}
+            recording={recording}
+            recordSeconds={recordSeconds}
+            {...exports}
+          />
+        </Suspense>
+      )}
     </>
   );
 }
