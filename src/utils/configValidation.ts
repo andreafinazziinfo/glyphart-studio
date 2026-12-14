@@ -56,6 +56,12 @@ export const RENDER_STYLE_IDS = enumOf<RenderStyleId>()([
   'pixel',
   'atkinson',
   'braille_dots',
+  'native',
+  'crt_vhs',
+  'liquid_glass',
+  'contour_ink',
+  'risograph',
+  'stipple_dither',
 ]);
 export const BLEND_MODE_IDS = enumOf<BlendModeId>()(['normal', 'add', 'screen', 'difference', 'mask']);
 export const ASPECT_RATIO_IDS = enumOf<AspectRatioId>()(['full', '16:9', '1:1', '9:16']);

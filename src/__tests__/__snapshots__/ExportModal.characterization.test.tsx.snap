@@ -2113,7 +2113,7 @@ exports[`ExportModal characterization: DOM per state > code tab /<glyph-embed>/ 
 </button>
 </div>
 </div>
-<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;60023 chars&gt;&gt;</pre>
+<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;66340 chars&gt;&gt;</pre>
 </div>
 </div>
 </div>
@@ -2301,7 +2301,7 @@ exports[`ExportModal characterization: DOM per state > code tab /^HTML$/ 1`] = `
 </button>
 </div>
 </div>
-<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;55492 chars&gt;&gt;</pre>
+<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;61809 chars&gt;&gt;</pre>
 </div>
 </div>
 </div>
@@ -2697,7 +2697,7 @@ exports[`ExportModal characterization: DOM per state > code tab /React \\(\\.jsx
 </button>
 </div>
 </div>
-<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;57898 chars&gt;&gt;</pre>
+<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;64155 chars&gt;&gt;</pre>
 </div>
 </div>
 </div>
@@ -2857,7 +2857,7 @@ exports[`ExportModal characterization: DOM per state > code tab without onUpdate
 </button>
 </div>
 </div>
-<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;60027 chars&gt;&gt;</pre>
+<pre tabindex="0" aria-label="Codice generato" class="p-4 rounded-xl bg-black border border-white/10 font-mono text-[11px] text-sky-100/85 overflow-x-auto max-h-64 studio-scroll">&lt;&lt;66344 chars&gt;&gt;</pre>
 </div>
 </div>
 </div>

@@ -14,6 +14,8 @@
  *  - buildCustomGlslFragmentShader: Shadertoy-compatible Live GLSL wrapper with exact lineOffset
  */
 
+import { STYLIZE_STYLE_BRANCHES, STYLIZE_STYLE_HELPERS } from './shaders/stylizeStyles';
+
 export const VERT_SHADER = `
   attribute vec2 a_pos;
   varying vec2 v_uv;
@@ -641,7 +643,7 @@ export const ASCII_POST_FRAG = `
     float b = texture2D(u_sceneTex, clamp(uv - shift, 0.0, 1.0)).b;
     return vec3(r, g, b);
   }
-
+${STYLIZE_STYLE_HELPERS}
   void main() {
     if (u_splitOn > 0.5) {
       float dividerDist = abs(v_uv.x - u_splitPos) * u_resolution.x;
@@ -708,7 +710,7 @@ export const ASCII_POST_FRAG = `
       ? mapPalette(clamp(bloomLum * 1.4, 0.0, 1.0), bloomRgb) * bloomLum * u_bloom * 1.35
       : bloomRgb * u_bloom * 1.15;
 
-    if (uRenderStyle != 4 && u_invert < 0.5 && rawLum < 0.014) {
+    if (uRenderStyle <= 3 && u_invert < 0.5 && rawLum < 0.014) {
       gl_FragColor = vec4(clamp(tintedBloom, 0.0, 1.0), 1.0);
       return;
     }
@@ -730,6 +732,8 @@ export const ASCII_POST_FRAG = `
     vec3 cellBg = (u_ansiBg > 0.5) ? baseColor * shapedLum * 0.28 : vec3(0.0);
     vec3 charColor = baseColor * (0.32 + 0.92 * shapedLum);
     vec3 bgGlow = baseColor * shapedLum * u_glow * 0.36;
+    vec3 finalCol = vec3(0.0);
+    bool useDirectFinal = false;
 
     if (uRenderStyle == 1) {
       // Style 1: Halftone Dots (anti-aliased circular dot proportional to luminance)
@@ -795,7 +799,7 @@ export const ASCII_POST_FRAG = `
         ? mapPalette(subShaped, subRgb)
         : mix(subRgb / max(subRawLum, 0.08), vec3(1.0), smoothstep(0.75, 1.0, subShaped) * 0.45);
       charColor = subColor * (0.38 + 0.92 * subShaped);
-      bgGlow = subColor * subShaped * u_glow * 0.30;
+      bgGlow = subColor * subShaped * u_glow * 0.30;${STYLIZE_STYLE_BRANCHES}
     } else {
       // Style 0: ASCII HD 64 (Directional Sobel Edge Detection + 8x8 64-glyph Atlas)
       bool usedEdge = false;
@@ -832,7 +836,9 @@ export const ASCII_POST_FRAG = `
       }
     }
 
-    vec3 finalCol = clamp(cellBg + bgGlow + tintedBloom + charColor * glyphMask * 1.15, 0.0, 1.0);
+    if (!useDirectFinal) {
+      finalCol = clamp(cellBg + bgGlow + tintedBloom + charColor * glyphMask * 1.15, 0.0, 1.0);
+    }
 
     if (u_scanlines > 0.005) {
       finalCol *= 1.0 - u_scanlines * (1.0 - (0.5 + 0.5 * sin(px.y * 1.6)));

@@ -75,6 +75,12 @@ const RENDER_STYLE_INDEX: Record<RenderStyleId, number> = {
   pixel: 2,
   atkinson: 3,
   braille_dots: 4,
+  native: 5,
+  crt_vhs: 6,
+  liquid_glass: 7,
+  contour_ink: 8,
+  risograph: 9,
+  stipple_dither: 10,
 };
 
 const BLEND_MODE_INDEX: Record<BlendModeId, number> = {
@@ -127,6 +133,8 @@ export class AsciiWebGLEngine {
   private isWebGL2 = false;
   private floatFboSupported = false;
   private floatLinearSupported = false;
+  private maxTextureSize = 4096;
+  private exportSizeActive = false;
   private contextLost = false;
   private wasRunningBeforeLoss = false;
   private quadBuf: WebGLBuffer | null = null;
@@ -377,7 +385,15 @@ export class AsciiWebGLEngine {
   private detectCapabilities() {
     this.floatFboSupported = false;
     this.floatLinearSupported = false;
-    if (!this.gl || !this.isWebGL2) return;
+    this.maxTextureSize = 4096;
+    if (!this.gl) return;
+    if (typeof this.gl.getParameter === 'function') {
+      const maxTex = Number(this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE));
+      if (Number.isFinite(maxTex) && maxTex >= 256) {
+        this.maxTextureSize = Math.min(4096, Math.floor(maxTex));
+      }
+    }
+    if (!this.isWebGL2) return;
     const gl2 = this.gl as WebGL2RenderingContext;
     this.floatFboSupported = Boolean(gl2.getExtension('EXT_color_buffer_float'));
     this.floatLinearSupported = Boolean(gl2.getExtension('OES_texture_float_linear'));
@@ -1016,9 +1032,11 @@ export class AsciiWebGLEngine {
 
   public updateConfig(next: StudioConfig) {
     const prevSculpture = this.config.builtInSculpture;
+    const prevStyle = this.config.renderStyle;
     this.config = { ...next };
     this.markDirty();
     this.syncAtlases();
+    this.syncSceneFboForStyle(prevStyle, next.renderStyle);
 
     const activeLayers = this.getActiveOverlayLayers(next);
 
@@ -1054,6 +1072,19 @@ export class AsciiWebGLEngine {
     }
   }
 
+  private syncSceneFboForStyle(prevStyle: RenderStyleId, nextStyle: RenderStyleId): void {
+    if ((prevStyle === 'native') === (nextStyle === 'native')) return;
+    if (!this.gl || this.contextLost || !this.sceneFBO || this.exportSizeActive) return;
+    const [fboW, fboH] = this.computeSceneFboSize(
+      this.canvas.width,
+      this.canvas.height,
+      nextStyle === 'native'
+    );
+    if (this.sceneFBO.width !== fboW || this.sceneFBO.height !== fboH) {
+      this.allocateSceneFBOs(fboW, fboH);
+    }
+  }
+
   public setPointer(normX: number, normY: number) {
     this.mouse.x = Math.min(1, Math.max(0, normX));
     this.mouse.y = Math.min(1, Math.max(0, normY));
@@ -1084,6 +1115,35 @@ export class AsciiWebGLEngine {
     this.markDirty();
   }
 
+  private computeSceneFboSize(canvasW: number, canvasH: number, fullRes: boolean): [number, number] {
+    if (fullRes) {
+      const cap = Math.max(64, this.maxTextureSize);
+      return [
+        Math.max(64, Math.min(cap, Math.floor(canvasW))),
+        Math.max(64, Math.min(cap, Math.floor(canvasH))),
+      ];
+    }
+    return [
+      Math.max(256, Math.min(1280, Math.floor(canvasW * 0.75))),
+      Math.max(256, Math.min(1280, Math.floor(canvasH * 0.75))),
+    ];
+  }
+
+  private allocateSceneFBOs(fboW: number, fboH: number): void {
+    this.destroyFBO(this.sceneFBO);
+    this.destroyFBO(this.overlayFBO);
+    this.destroyFBO(this.compositeFBOs[0]);
+    this.destroyFBO(this.compositeFBOs[1]);
+    this.destroyFBO(this.trailFBOs[0]);
+    this.destroyFBO(this.trailFBOs[1]);
+    this.lastCompositedFBO = null;
+
+    this.sceneFBO = this.createFBO(fboW, fboH);
+    this.overlayFBO = this.createFBO(fboW, fboH);
+    this.compositeFBOs = [this.createFBO(fboW, fboH), this.createFBO(fboW, fboH)];
+    this.trailFBOs = [this.createFBO(fboW, fboH), this.createFBO(fboW, fboH)];
+  }
+
   public resize() {
     if (!this.gl || this.contextLost) return;
     const rect = this.canvas.getBoundingClientRect();
@@ -1097,21 +1157,9 @@ export class AsciiWebGLEngine {
     this.canvas.width = w;
     this.canvas.height = h;
 
-    const fboW = Math.max(256, Math.min(1280, Math.floor(w * 0.75)));
-    const fboH = Math.max(256, Math.min(1280, Math.floor(h * 0.75)));
-
-    this.destroyFBO(this.sceneFBO);
-    this.destroyFBO(this.overlayFBO);
-    this.destroyFBO(this.compositeFBOs[0]);
-    this.destroyFBO(this.compositeFBOs[1]);
-    this.destroyFBO(this.trailFBOs[0]);
-    this.destroyFBO(this.trailFBOs[1]);
-    this.lastCompositedFBO = null;
-
-    this.sceneFBO = this.createFBO(fboW, fboH);
-    this.overlayFBO = this.createFBO(fboW, fboH);
-    this.compositeFBOs = [this.createFBO(fboW, fboH), this.createFBO(fboW, fboH)];
-    this.trailFBOs = [this.createFBO(fboW, fboH), this.createFBO(fboW, fboH)];
+    const fullRes = this.exportSizeActive || this.config.renderStyle === 'native';
+    const [fboW, fboH] = this.computeSceneFboSize(w, h, fullRes);
+    this.allocateSceneFBOs(fboW, fboH);
 
     if (!this.bloomFBOs[0]) {
       this.bloomFBOs = [this.createFBO(320, 320), this.createFBO(320, 320)];
@@ -1119,6 +1167,62 @@ export class AsciiWebGLEngine {
     if (!this.fluidFBOs[0]) {
       this.fluidFBOs = [this.createFBO(512, 512), this.createFBO(512, 512)];
     }
+  }
+
+  /**
+   * Temporarily resizes the canvas and scene FBOs to `targetW x targetH` (clamped to
+   * `[64, maxTextureSize]`, scaling `dpr` proportionally so ASCII cell density stays identical)
+   * while `fn` runs (sync or async), always restoring prior dimensions and FBOs in `finally`
+   * (ADR-017).
+   */
+  public withExportSize<T>(targetW: number, targetH: number, fn: () => T): T {
+    if (!this.gl || this.contextLost) {
+      return fn();
+    }
+    const cap = Math.max(64, this.maxTextureSize);
+    const safeW = Number.isFinite(targetW) ? targetW : this.canvas.width;
+    const safeH = Number.isFinite(targetH) ? targetH : this.canvas.height;
+    const w = Math.max(64, Math.min(cap, Math.floor(safeW)));
+    const h = Math.max(64, Math.min(cap, Math.floor(safeH)));
+
+    const prevW = this.canvas.width;
+    const prevH = this.canvas.height;
+    const prevDpr = this.dpr;
+    const prevExportActive = this.exportSizeActive;
+
+    const restore = () => {
+      this.exportSizeActive = prevExportActive;
+      this.dpr = prevDpr;
+      this.canvas.width = prevW;
+      this.canvas.height = prevH;
+      if (this.gl && !this.contextLost) {
+        const fullRes = prevExportActive || this.config.renderStyle === 'native';
+        const [rfW, rfH] = this.computeSceneFboSize(prevW, prevH, fullRes);
+        this.allocateSceneFBOs(rfW, rfH);
+      }
+      this.markDirty();
+    };
+
+    this.exportSizeActive = true;
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.dpr = prevDpr * (w / Math.max(1, prevW));
+    const [fboW, fboH] = this.computeSceneFboSize(w, h, true);
+    this.allocateSceneFBOs(fboW, fboH);
+    this.markDirty();
+
+    let result: T;
+    try {
+      result = fn();
+    } catch (err) {
+      restore();
+      throw err;
+    }
+    if (result && typeof (result as unknown as PromiseLike<unknown>).then === 'function') {
+      return (result as unknown as Promise<unknown>).finally(restore) as unknown as T;
+    }
+    restore();
+    return result;
   }
 
   public start() {
