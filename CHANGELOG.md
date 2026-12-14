@@ -6,6 +6,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — Native 4K pass-through, 5 GPU render styles beyond ASCII and on-demand 4K FBOs (F9, ADR-017)
+- **6 new GPU render styles** (5 -> 11) in `src/engine/shaders/stylizeStyles.ts` (strict WebGL1 GLSL ES 1.00, reusing existing uniforms, zero new WebGL programs or permanent FBOs): `native` (full-resolution GPU pass-through), `crt_vhs` (barrel distortion, RGB aperture-grille phosphors, VHS tracking/chroma bleed), `liquid_glass` (lenticular refraction, RGB chromatic dispersion, frosted bloom and specular rim), `contour_ink` (Sobel outlines + quantized luminance isolines), `risograph` (stochastic grain + misregistered 2-ink duotone print), and `stipple_dither` (organic jittered blue-noise-like stipple + Bayer ordered dots). All 6 route cleanly through `ASCII_POST_ALPHA_FRAG` (ADR-011) for transparent exports.
+- **Dynamic full-resolution & 4K export FBOs (`AsciiWebGLEngine`)**: live ASCII/grid styles keep the existing `0.75x` (`256..1280`) scene FBO budget unchanged (`600x337` on `800x450`); switching to `native` upscales scene FBOs to full canvas resolution (capped by `GL_MAX_TEXTURE_SIZE` up to `4096`) and downscales back when switching away. New `engine.withExportSize(targetW, targetH, fn)` scales canvas, proportional `dpr` (preserving ASCII grid density at 4K) and scene FBOs for sync or async export callbacks, always restoring prior state in `finally`.
+- **UI, schema, cost model, exporter & docs**: updated `RenderStyleId`, `configValidation.ts`, `RENDER_STYLES`, `STYLE_MS_PER_MP`, `codeExporter.ts`, `StyleTab` (dynamic `{count}` badge), `AsciiEngineNode`, `TemplateGalleryModal`, `it`/`en`/`data.en` catalogues, `ADR-017`, unit tests (`AsciiWebGLEngine.stylize.test.ts`, `shaders.test.ts`), and `e2e/golden/engine-frames.spec.ts` (preserving the 9×5 baselines plus smoke coverage for the 6 new styles).
+
 ### Docs — final audit v9
 - `docs/audits/08-audit-finale-v9.md`: evidence-based audit after the Piano v9 (PRs #36-#54), same 12 weighted sections as v7/v8: **8.42 / 10** (v8 7.75), maturity level still 3, residual risks, owner items (LOCAL_ACTIONS A-Y) and the Piano v10.
 

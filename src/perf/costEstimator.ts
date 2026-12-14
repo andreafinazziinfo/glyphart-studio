@@ -30,8 +30,14 @@ export const STYLE_MS_PER_MP: Record<RenderStyleId, number> = {
   pixel: 0.4,
   ascii: 0.6,
   halftone: 0.7,
+  native: 0.75,
   atkinson: 0.8,
+  stipple_dither: 0.85,
   braille_dots: 0.9,
+  risograph: 0.95,
+  crt_vhs: 1.0,
+  contour_ink: 1.15,
+  liquid_glass: 1.25,
 };
 
 export const WEIGHTS = {

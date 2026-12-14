@@ -52,6 +52,16 @@ async function captureFrame(page: Page) {
 const LOCAL_TOLERANT = process.env.GOLDEN_LOCAL_TOLERANT === '1' && !process.env.CI;
 test.setTimeout(240_000);
 
+const BASELINED_STYLES = ['ascii', 'halftone', 'pixel', 'atkinson', 'braille_dots'] as const;
+const NEW_GPU_STYLES = [
+  'native',
+  'crt_vhs',
+  'liquid_glass',
+  'contour_ink',
+  'risograph',
+  'stipple_dither',
+] as const;
+
 let sceneIds: string[] = [];
 let styleIds: string[] = [];
 
@@ -65,9 +75,12 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
 });
 
-test('catalog is exactly 9 scenes x 5 render styles (golden coverage guard)', () => {
+test('catalog is exactly 9 scenes x 11 render styles (golden coverage guard)', () => {
   expect(sceneIds).toHaveLength(9);
-  expect(styleIds).toHaveLength(5);
+  expect(styleIds).toHaveLength(11);
+  for (const s of [...BASELINED_STYLES, ...NEW_GPU_STYLES]) {
+    expect(styleIds).toContain(s);
+  }
 });
 
 for (const scene of [
@@ -81,7 +94,7 @@ for (const scene of [
   'kinetic_text',
   'media_upload',
 ]) {
-  test(`golden frames: ${scene} x 5 render styles`, async ({ page }) => {
+  test(`golden frames: ${scene} x 5 baselined render styles`, async ({ page }) => {
     await page.clock.install({ time: 0 });
     // Seeded Math.random (mulberry32): glitch / particles / 3D jitter must be reproducible.
     await page.addInitScript(() => {
@@ -111,7 +124,7 @@ for (const scene of [
     const produced: Record<string, BaselineRecord> = {};
     const failures: string[] = [];
 
-    for (const style of styleIds) {
+    for (const style of BASELINED_STYLES) {
       // Frames are captured PAUSED (simTime stays at 0): the picture depends only on the config, never on
       // how many real-time frames the loaded machine managed to run. Animated output is covered by the
       // export suites (frames of a moving scene must differ). React applies config asynchronously, so keep
@@ -178,13 +191,58 @@ for (const scene of [
       expect(failures, failures.join('\n')).toEqual([]);
     }
 
-    // Sanity: every non-media scene must actually draw something in every style.
+    // Sanity: every non-media scene must actually draw something in every baselined style.
     if (scene !== 'media_upload') {
-      for (const style of styleIds) {
+      for (const style of BASELINED_STYLES) {
         const inked = produced[style].grid.join('').replace(/ /g, '').length;
         expect(inked, `${scene}/${style} rendered an empty ASCII grid`).toBeGreaterThan(20);
       }
     }
   });
 }
+
+test('smoke: 6 new GPU render styles (ADR-017) render cleanly with non-empty pixels', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => pageErrors.push(String(err)));
+
+  await page.goto('/');
+  await waitForApi(page);
+  await callApi(page, 'setConfig', { scene: 'ribbons', playing: false });
+  await expectState(page, (s) => `${s.config.scene}|${s.config.playing}`, 'ribbons|false');
+
+  for (const style of NEW_GPU_STYLES) {
+    await callApi(page, 'setConfig', { scene: 'ribbons', renderStyle: style, playing: false });
+    await expectState(page, (s) => s.config.renderStyle, style);
+    await page.waitForTimeout(120);
+    const frame = await captureFrame(page);
+    expect(frame.png, `${style}: capturePng returned null`).not.toBeNull();
+    const nonBlackPixels = await page.evaluate(async (png) => {
+      const img = new Image();
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = rej;
+        img.src = png;
+      });
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const data = ctx.getImageData(0, 0, 64, 64).data;
+      let lit = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] + data[i + 1] + data[i + 2] > 18) lit++;
+      }
+      return lit;
+    }, frame.png!);
+    expect(nonBlackPixels, `${style} rendered an empty frame`).toBeGreaterThan(30);
+  }
+
+  expect(consoleErrors, `console errors: ${consoleErrors.join('; ')}`).toEqual([]);
+  expect(pageErrors, `page errors: ${pageErrors.join('; ')}`).toEqual([]);
+});
 

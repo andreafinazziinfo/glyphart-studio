@@ -542,7 +542,7 @@ export const en: Catalogue = {
   "inspector.mirrorY": "Mirror Y",
   "inspector.audioSensitivity": "Audio sensitivity",
   "inspector.styleEngine": "GPU style engine",
-  "inspector.fiveStyles": "5 STYLES",
+  "inspector.styleCount": "{count} STYLES",
   "inspector.cellSize": "Cell / glyph size",
   "inspector.font": "ASCII typeface",
   "inspector.asciiOnly": "ASCII only",

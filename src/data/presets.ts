@@ -189,6 +189,12 @@ export const RENDER_STYLES: { id: import('../types/studio').RenderStyleId; name:
   { id: 'pixel', name: 'Pixel / Mosaic', tag: '8-BIT', desc: 'Tassellatura pixel-art con micro-bevel' },
   { id: 'atkinson', name: 'Atkinson Dither', tag: 'MAC', desc: 'Dithering storico stile Macintosh 1984' },
   { id: 'braille_dots', name: 'Braille Matrix', tag: 'DOTS', desc: 'Matrice 2×4 punti Braille ad alta densità' },
+  { id: 'native', name: 'Native 4K', tag: '4K', desc: 'Pass-through GPU a piena risoluzione senza celle' },
+  { id: 'crt_vhs', name: 'CRT / VHS', tag: 'TUBE', desc: 'Fosfori RGB a griglia, curvatura barilotto e tracking VHS' },
+  { id: 'liquid_glass', name: 'Liquid Glass', tag: 'REFR', desc: 'Rifrazione lenticolare con dispersione cromatica e riflessi' },
+  { id: 'contour_ink', name: 'Contour Ink', tag: 'INK', desc: 'Contorni Sobel e curve di livello a inchiostro' },
+  { id: 'risograph', name: 'Risograph', tag: 'RISO', desc: 'Stampa duotone a grana stocastica con fuori registro' },
+  { id: 'stipple_dither', name: 'Stipple Dither', tag: 'STIP', desc: 'Punteggiatura organica blue-noise e retino Bayer' },
 ];
 
 export const BLEND_MODES: { id: import('../types/studio').BlendModeId; name: string }[] = [

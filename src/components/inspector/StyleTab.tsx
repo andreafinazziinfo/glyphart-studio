@@ -25,7 +25,9 @@ export const StyleTab: React.FC<StyleTabProps> = ({ config, onChange, onUploadCu
   <div className="space-y-1.5">
     <div className="flex items-center justify-between text-[11px]">
       <span className="text-white/75 font-medium">{t('inspector.styleEngine')}</span>
-      <span className="font-mono text-[9px] text-sky-300">{t('inspector.fiveStyles')}</span>
+      <span className="font-mono text-[9px] text-sky-300">
+        {t('inspector.styleCount', { count: RENDER_STYLES.length })}
+      </span>
     </div>
     <div className="grid grid-cols-1 gap-1.5">
       {RENDER_STYLES.map((st) => {

@@ -545,7 +545,7 @@ export const it = {
   "inspector.mirrorY": "Specchio Y",
   "inspector.audioSensitivity": "Sensibilità Audio",
   "inspector.styleEngine": "Motore Stile GPU",
-  "inspector.fiveStyles": "5 STILI",
+  "inspector.styleCount": "{count} STILI",
   "inspector.cellSize": "Dimensione Cella / Glifo",
   "inspector.font": "Font Tipografico ASCII",
   "inspector.asciiOnly": "Solo ASCII",

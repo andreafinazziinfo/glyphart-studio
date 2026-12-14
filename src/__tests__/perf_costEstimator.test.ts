@@ -137,7 +137,7 @@ describe('estimateFrameCost', () => {
 
   it('keeps the weight tables complete and the band thresholds ordered', () => {
     expect(Object.keys(SCENE_MS_PER_MP)).toHaveLength(9);
-    expect(Object.keys(STYLE_MS_PER_MP)).toHaveLength(5);
+    expect(Object.keys(STYLE_MS_PER_MP)).toHaveLength(11);
     expect(BAND_LIGHT_MAX_MS).toBeLessThan(BAND_MEDIUM_MAX_MS);
     expect(bandFor(BAND_LIGHT_MAX_MS)).toBe('light');
     expect(bandFor(BAND_MEDIUM_MAX_MS)).toBe('medium');
