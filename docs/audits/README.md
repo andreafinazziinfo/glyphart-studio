@@ -5,7 +5,7 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 ---
 
 > [!IMPORTANT]
-> **I report 01-05 sono storici.** Sono stati scritti prima dell'audit con evidenza eseguita (v7, v8): i voti sono **auto-valutazioni** (fino a 9,47 / 10 nella tabella sotto, contro 5,84 nell'audit reale del 2026-12-06), parlano di "GlyphForge" e non vanno usati per decidere. Si leggono per la storia delle idee; lo stato attuale e solo in [`07-audit-finale-v8.md`](./07-audit-finale-v8.md) (e nel [ledger](../../TECHNICAL_DEBT_LEDGER.md)).
+> **I report 01-05 sono storici.** Sono stati scritti prima dell'audit con evidenza eseguita (v7, v8): i voti sono **auto-valutazioni** (fino a 9,47 / 10 nella tabella sotto, contro 5,84 nell'audit reale del 2026-12-06), parlano di "GlyphForge" e non vanno usati per decidere. Si leggono per la storia delle idee; lo stato attuale e solo in [`08-audit-finale-v9.md`](./08-audit-finale-v9.md) (e nel [ledger](../../TECHNICAL_DEBT_LEDGER.md)).
 
 ---
 
@@ -20,6 +20,7 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | **05** *(storico)* | **[`05-audit-and-plan-v6.md`](./05-audit-and-plan-v6.md)** | **v5.5 → v6.0 (AI-Native)** | Audit su 11 settori (incluso controllo autonomo AI/MCP: media **8.77 / 10** → target **9.73 / 10**) e piano 4 Sprint v6.0 |
 | **06** | **[`06-audit-confirm-v7.md`](./06-audit-confirm-v7.md)** | **Dopo PR #1–#11 (2026-12-07)** | Audit di conferma basato su comandi eseguiti, 12 settori pesati: **6,9 / 10** (precedente reale 5,8; stima 7,7 non confermata), Engineering Gate, maturity, top 10 gap |
 | **07** | **[`07-audit-finale-v8.md`](./07-audit-finale-v8.md)** | **Dopo PR #12–#34 (2026-12-08)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **7,75 / 10** (v7 6,90; iniziale 5,84), Engineering Gate, maturity (livello 3), DoD delle ultime PR, posizione competitiva, **Piano v9** (miglioramenti M1-M10 e nuove implementazioni N1-N5) |
+| **08** | **[`08-audit-finale-v9.md`](./08-audit-finale-v9.md)** | **Dopo PR #36–#54 (2026-12-14)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **8,42 / 10** (v8 7,75), mappa del Piano v9, maturita (livello 3), rischi residui, lettere owner A-Y, **Piano v10** (Q1-Q12 qualita, F1-F8 prodotto) |
 
 ---
 
@@ -50,21 +51,21 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 
 ## Audit reali a 12 settori pesati (confrontabili)
 
-| Settore | Peso | 2026-12-06 | v7 (2026-12-07) | **v8 (2026-12-08)** |
-| :--- | :---: | :---: | :---: | :---: |
-| Sicurezza | 15% | 6,0 | 7,8 | **8,2** |
-| Funzionalita | 14% | 8,5 | 8,7 | **9,0** |
-| Test | 12% | 4,0 | 6,0 | **7,5** |
-| Architettura | 10% | 4,0 | 3,8 | **6,0** |
-| Qualita del codice | 8% | 7,5 | 8,0 | **8,3** |
-| Accessibilita | 7% | 3,5 | 6,5 | **7,8** |
-| Performance | 7% | 7,0 | 7,0 | **7,8** |
-| CI/CD e supply chain | 6% | 7,0 | 7,5 | **8,4** |
-| Documentazione | 6% | 6,5 | 7,0 | **8,0** |
-| Distribuzione | 6% | 4,0 | 5,0 | **5,5** |
-| Affidabilita | 5% | 8,5 | 8,7 | **9,0** |
-| Governance | 4% | 1,5 | 5,5 | **6,0** |
-| **Totale pesato** | 100% | **5,84** | **6,90** | **7,75** |
+| Settore | Peso | 2026-12-06 | v7 (2026-12-07) | v8 (2026-12-08) | **v9 (2026-12-14)** |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Sicurezza | 15% | 6,0 | 7,8 | **8,2** | **8,6** |
+| Funzionalita | 14% | 8,5 | 8,7 | **9,0** | **9,3** |
+| Test | 12% | 4,0 | 6,0 | **7,5** | **8,7** |
+| Architettura | 10% | 4,0 | 3,8 | **6,0** | **8,0** |
+| Qualita del codice | 8% | 7,5 | 8,0 | **8,3** | **8,8** |
+| Accessibilita | 7% | 3,5 | 6,5 | **7,8** | **8,1** |
+| Performance | 7% | 7,0 | 7,0 | **7,8** | **8,5** |
+| CI/CD e supply chain | 6% | 7,0 | 7,5 | **8,4** | **8,7** |
+| Documentazione | 6% | 6,5 | 7,0 | **8,0** | **8,7** |
+| Distribuzione | 6% | 4,0 | 5,0 | **5,5** | **5,8** |
+| Affidabilita | 5% | 8,5 | 8,7 | **9,0** | **9,0** |
+| Governance | 4% | 1,5 | 5,5 | **6,0** | **7,0** |
+| **Totale pesato** | 100% | **5,84** | **6,90** | **7,75** | **8,42** |
 
 ---
 

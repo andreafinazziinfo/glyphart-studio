@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Docs — final audit v9
+- `docs/audits/08-audit-finale-v9.md`: evidence-based audit after the Piano v9 (PRs #36-#54), same 12 weighted sections as v7/v8: **8.42 / 10** (v8 7.75), maturity level still 3, residual risks, owner items (LOCAL_ACTIONS A-Y) and the Piano v10.
+
 ### Docs — Piano v9 handover (M10 leftovers)
 - `LOCAL_ACTIONS.md` reorganized into one owner checklist: a "Priorita" table (what blocks what), then sections with stable letters A-Y in a consistent order (npm, repository protection, security/community/restore, real-device checks, optional), a status block verified against the GitHub API and `npm view`, the list of 48 stale merged branches, and a conversion table from the old numbering (1-9, A-O). No step was removed. References in ledger, DR plan, SLO, observability, governance, premortem, ADRs, runbooks and the weekly SLO report text now use the new letters.
 - `README.md`: community gallery, `.ans`/`.xp`/`.txt` import, performance badge, keyboard 3D orbit, React/Framer/script embed and player size (~11 kB) added; counts aligned with `npm run check:docs`.
