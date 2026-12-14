@@ -55,6 +55,12 @@ const RENDER_STYLE_LABEL: Record<RenderStyleId, string> = {
   pixel: 'Pixel',
   atkinson: 'Atkinson',
   braille_dots: 'Braille',
+  native: 'Native 4K',
+  crt_vhs: 'CRT / VHS',
+  liquid_glass: 'Liquid Glass',
+  contour_ink: 'Contour Ink',
+  risograph: 'Risograph',
+  stipple_dither: 'Stipple',
 };
 
 interface TemplateCardProps {

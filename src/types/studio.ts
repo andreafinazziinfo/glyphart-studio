@@ -24,7 +24,18 @@ export type AsciiRampId =
 
 export type AsciiFontId = 'mono' | 'condensed' | 'slab' | 'retro';
 
-export type RenderStyleId = 'ascii' | 'halftone' | 'pixel' | 'atkinson' | 'braille_dots';
+export type RenderStyleId =
+  | 'ascii'
+  | 'halftone'
+  | 'pixel'
+  | 'atkinson'
+  | 'braille_dots'
+  | 'native'
+  | 'crt_vhs'
+  | 'liquid_glass'
+  | 'contour_ink'
+  | 'risograph'
+  | 'stipple_dither';
 
 export type BlendModeId = 'normal' | 'add' | 'screen' | 'difference' | 'mask';
 

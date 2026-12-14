@@ -30,6 +30,12 @@ const RENDER_STYLE_NUM: Record<RenderStyleId, number> = {
   pixel: 2,
   atkinson: 3,
   braille_dots: 4,
+  native: 5,
+  crt_vhs: 6,
+  liquid_glass: 7,
+  contour_ink: 8,
+  risograph: 9,
+  stipple_dither: 10,
 };
 
 const BLEND_MODE_NUM: Record<BlendModeId, number> = {

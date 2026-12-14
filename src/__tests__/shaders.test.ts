@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { GLSL_STARTER_PRESETS } from '../data/templates';
 import {
+  ASCII_POST_ALPHA_FRAG,
   ASCII_POST_FRAG,
   BLOOM_BLUR_FRAG,
   FLUID_STEP_FRAG,
@@ -9,6 +10,7 @@ import {
   TRAILS_BLEND_FRAG,
   VERT_SHADER,
   buildCustomGlslFragmentShader,
+  deriveTransparentMasterShader,
 } from '../engine/shaders';
 
 const FRAGMENT_SHADERS: Record<string, string> = {
@@ -18,6 +20,7 @@ const FRAGMENT_SHADERS: Record<string, string> = {
   TRAILS_BLEND_FRAG,
   BLOOM_BLUR_FRAG,
   ASCII_POST_FRAG,
+  ASCII_POST_ALPHA_FRAG,
 };
 
 function countChar(str: string, ch: string): number {
@@ -109,5 +112,16 @@ describe('GLSL ES 1.00 (WebGL1) Shader Safety & Contract Suite', () => {
       const rawPowMatches = source.match(/pow\s*\([^;]*?,\s*2\.0\s*\)/g) ?? [];
       expect(rawPowMatches, `${preset.id} contains unsafe pow(x, 2.0)`).toEqual([]);
     }
+  });
+
+  it('implements GPU styles 5..10 in GLSL ES 1.00 and derives ASCII_POST_ALPHA_FRAG cleanly', () => {
+    for (let idx = 5; idx <= 10; idx++) {
+      expect(ASCII_POST_FRAG).toContain(`uRenderStyle == ${idx}`);
+      expect(ASCII_POST_ALPHA_FRAG).toContain(`uRenderStyle == ${idx}`);
+    }
+    expect(ASCII_POST_FRAG).toContain('uRenderStyle <= 3');
+    expect(ASCII_POST_FRAG).not.toMatch(/#version|\bout vec4\b|\btexture\(|\bin vec2\b/);
+    expect(ASCII_POST_FRAG).not.toMatch(/pow\(\s*glyph/);
+    expect(deriveTransparentMasterShader(ASCII_POST_FRAG)).toBe(ASCII_POST_ALPHA_FRAG);
   });
 });

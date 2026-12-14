@@ -15,6 +15,12 @@ export const RENDER_STYLE_OPTIONS: { id: RenderStyleId; label: string }[] = [
   { id: 'pixel', label: 'Pixel' },
   { id: 'atkinson', label: 'Atkinson' },
   { id: 'braille_dots', label: 'Braille' },
+  { id: 'native', label: '4K Native' },
+  { id: 'crt_vhs', label: 'CRT/VHS' },
+  { id: 'liquid_glass', label: 'Glass' },
+  { id: 'contour_ink', label: 'Contour' },
+  { id: 'risograph', label: 'Riso' },
+  { id: 'stipple_dither', label: 'Stipple' },
 ];
 
 export const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {
@@ -63,7 +69,7 @@ export const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ sele
             {RENDER_STYLE_OPTIONS.find((s) => s.id === config.renderStyle)?.label ?? 'ASCII'}
           </span>
         </div>
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-4 gap-1">
           {RENDER_STYLE_OPTIONS.map((style) => {
             const active = config.renderStyle === style.id;
             return (

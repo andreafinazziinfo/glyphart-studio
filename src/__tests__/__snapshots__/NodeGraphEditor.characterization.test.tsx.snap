@@ -500,12 +500,18 @@ exports[`Node Graph editing characterization > LFO node controls update the node
 <span class="text-white/60">Motore Stile GPU</span>
 <span class="font-mono text-[9px] text-sky-300 uppercase">ASCII</span>
 </div>
-<div class="grid grid-cols-5 gap-1">
+<div class="grid grid-cols-4 gap-1">
 <button type="button" aria-pressed="true" title="Stile GPU: ASCII" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_10px_rgba(56,189,248,0.25)]">ASCII</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Halftone" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Halftone</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Pixel" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Pixel</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Atkinson" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Atkinson</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Braille" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Braille</button>
+<button type="button" aria-pressed="false" title="Stile GPU: 4K Native" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">4K Native</button>
+<button type="button" aria-pressed="false" title="Stile GPU: CRT/VHS" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">CRT/VHS</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Glass" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Glass</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -1797,12 +1803,18 @@ exports[`Node Graph editing characterization > LFO spawner: adds up to three, fi
 <span class="text-white/60">Motore Stile GPU</span>
 <span class="font-mono text-[9px] text-sky-300 uppercase">ASCII</span>
 </div>
-<div class="grid grid-cols-5 gap-1">
+<div class="grid grid-cols-4 gap-1">
 <button type="button" aria-pressed="true" title="Stile GPU: ASCII" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_10px_rgba(56,189,248,0.25)]">ASCII</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Halftone" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Halftone</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Pixel" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Pixel</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Atkinson" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Atkinson</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Braille" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Braille</button>
+<button type="button" aria-pressed="false" title="Stile GPU: 4K Native" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">4K Native</button>
+<button type="button" aria-pressed="false" title="Stile GPU: CRT/VHS" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">CRT/VHS</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Glass" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Glass</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -2471,6 +2483,24 @@ exports[`Node Graph editing characterization > every button in the six stage nod
   },
   {
     "renderStyle": "braille_dots",
+  },
+  {
+    "renderStyle": "native",
+  },
+  {
+    "renderStyle": "crt_vhs",
+  },
+  {
+    "renderStyle": "liquid_glass",
+  },
+  {
+    "renderStyle": "contour_ink",
+  },
+  {
+    "renderStyle": "risograph",
+  },
+  {
+    "renderStyle": "stipple_dither",
   },
   {
     "edgeDetection": false,
@@ -3222,12 +3252,18 @@ exports[`Node Graph editing characterization > initial DOM 1`] = `
 <span class="text-white/60">Motore Stile GPU</span>
 <span class="font-mono text-[9px] text-sky-300 uppercase">ASCII</span>
 </div>
-<div class="grid grid-cols-5 gap-1">
+<div class="grid grid-cols-4 gap-1">
 <button type="button" aria-pressed="true" title="Stile GPU: ASCII" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_10px_rgba(56,189,248,0.25)]">ASCII</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Halftone" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Halftone</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Pixel" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Pixel</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Atkinson" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Atkinson</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Braille" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Braille</button>
+<button type="button" aria-pressed="false" title="Stile GPU: 4K Native" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">4K Native</button>
+<button type="button" aria-pressed="false" title="Stile GPU: CRT/VHS" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">CRT/VHS</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Glass" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Glass</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -4300,12 +4336,18 @@ exports[`Node Graph editing characterization > stage toggles rewire the graph an
 <span class="text-white/60">Motore Stile GPU</span>
 <span class="font-mono text-[9px] text-sky-300 uppercase">ASCII</span>
 </div>
-<div class="grid grid-cols-5 gap-1">
+<div class="grid grid-cols-4 gap-1">
 <button type="button" aria-pressed="true" title="Stile GPU: ASCII" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_10px_rgba(56,189,248,0.25)]">ASCII</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Halftone" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Halftone</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Pixel" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Pixel</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Atkinson" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Atkinson</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Braille" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Braille</button>
+<button type="button" aria-pressed="false" title="Stile GPU: 4K Native" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">4K Native</button>
+<button type="button" aria-pressed="false" title="Stile GPU: CRT/VHS" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">CRT/VHS</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Glass" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Glass</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
 </div>
 </div>
 <div class="space-y-1 ">

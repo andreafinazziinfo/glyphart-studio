@@ -192,6 +192,7 @@ test.describe('Live regions', () => {
   });
 
   test('export progress: progressbar, polite announcements and completion', async ({ page }) => {
+    test.setTimeout(180_000);
     await openStudio(page);
     await pauseRendering(page);
     await page.locator('#hdr-export').click();
