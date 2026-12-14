@@ -369,10 +369,10 @@ Stima: con Q3-Q12 lato cloud circa **8,8**; con le voci owner (A-J, L, N, O, T) 
 
 ## 9. Debito nuovo registrato
 
-Aggiunte a `TECHNICAL_DEBT_LEDGER.md` (numeri definitivi assegnati al merge: i placeholder sono `TD-XXX` e `TD-YYY`):
+Aggiunte a `TECHNICAL_DEBT_LEDGER.md` (numerati al merge: TD-059 e TD-060):
 
-- **TD-XXX** (Collaborazione/Tooling): **flake E2E** `studio-controls.spec.ts:52` (undo, fallisce solo sotto carico, 3/3 in isolamento) e `templates-palette-copilot.spec.ts:41` (Escape sulla palette comandi, **1 su 3 anche in isolamento**, ipotesi: corsa con il caricamento lazy di M6). Piano Q4.
-- **TD-YYY** (Collaborazione/Tooling): **drift e ratchet lasco**: `docs/SLO.md` con budget 800/226 contro 725/201 reali; soglie vitest 8-10 punti sotto il misurato; `packages/player/react.tsx` e `src/pwa` a 0% di copertura unitaria; `check:i18n` non in CI. Piano Q8 e Q10.
+- **TD-059** (Collaborazione/Tooling): **flake E2E** `studio-controls.spec.ts:52` (undo, fallisce solo sotto carico, 3/3 in isolamento) e `templates-palette-copilot.spec.ts:41` (Escape sulla palette comandi, **1 su 3 anche in isolamento**, ipotesi: corsa con il caricamento lazy di M6). Piano Q4.
+- **TD-060** (Collaborazione/Tooling): **drift e ratchet lasco**: `docs/SLO.md` con budget 800/226 contro 725/201 reali; soglie vitest 8-10 punti sotto il misurato; `packages/player/react.tsx` e `src/pwa` a 0% di copertura unitaria; `check:i18n` non in CI. Piano Q8 e Q10.
 
 Aggiornati con le misure di oggi: **TD-001** (`App.tsx` 124 righe, fan-out 16), **TD-005** (copertura 90,6%), **TD-022** (flake riprodotto), **TD-025** (rulesets ancora `[]`), **TD-043** (livello resta 3: drill mancante).
 

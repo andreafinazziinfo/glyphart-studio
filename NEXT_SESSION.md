@@ -23,7 +23,7 @@ Il Piano v9 e **completato per tutto cio che si puo fare dal cloud** (PR #36-#54
 ## Lezioni
 
 - Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree; mai `pkill -f playwright`; ricostruire (`npm run build`) prima dell'E2E.
-- Numeri di ADR e TD: usare placeholder (`ADR-XXX`, `TD-XXX`) e assegnarli al merge dopo aver controllato `origin/main`. In questa PR: **TD-XXX** (flake E2E) e **TD-YYY** (drift/ratchet lasco) da numerare.
+- Numeri di ADR e TD: usare placeholder (`ADR-XXX`, `TD-XXX`) e assegnarli al merge dopo aver controllato `origin/main`. Ultimi numeri usati: ADR-016, TD-060 (TD-059 flake E2E, TD-060 drift/ratchet lasco).
 - Golden frame: fa fede la CI (TD-022); in locale `GOLDEN_LOCAL_TOLERANT=1`.
 - Le PR CRITICO hanno ora una review di un secondo agente registrata (stato `COMMENTED`); l'approvazione umana la imposta il ruleset (H).
 - Il proxy cloud blocca GitHub Pages e alcune API (branch protection, Dependabot, secret scanning): i controlli di questi punti restano all'owner.
@@ -58,6 +58,6 @@ Come lavorare (mie preferenze):
   mai push su main.
 - Documentazione per me in italiano, codice e commit in inglese.
 Cosa fare: il Piano v10 nell'ordine della sezione 8.4 (Q4, Q10, Q8, poi Q3, Q5, Q6, Q7, Q9, Q11, Q12, poi F1-F6),
-numerando TD-XXX e TD-YYY aperti dall'audit v9; poi un nuovo audit con lo stesso metodo (12 settori, stessi pesi)
+partendo da TD-059 e TD-060 aperti dall'audit v9; poi un nuovo audit con lo stesso metodo (12 settori, stessi pesi)
 e aggiorna NEXT_SESSION.md, ledger e LOCAL_ACTIONS.md.
 ```
