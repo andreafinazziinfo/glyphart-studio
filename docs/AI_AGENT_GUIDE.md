@@ -6,7 +6,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 | Integration Path | Best For | Requirements |
 | :--- | :--- | :--- |
-| **Path 1 — Local MCP Server (13 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status` & `live_studio_call`** | Node.js `>= 20` (zero npm dependencies) |
+| **Path 1 — Local MCP Server (14 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status`, `live_studio_call`, `live_studio_export` & `live_studio_set_shader`** | Node.js `>= 20` (zero npm dependencies) |
 | **Path 2 — Two-Way Live WebSocket Relay** (`npm run mcp:relay`) | Controlling the user's open browser tab live from Cursor, Claude Code, or Antigravity over `ws://127.0.0.1:4179` (connected with 1 click in the `AI Copilot` drawer) | `node packages/mcp-bridge/live-relay.mjs` |
 | **Path 3 — Direct Browser Control** (`window.__GLYPHART__` & `postMessage`) | Live WebGL rendering, compiling custom shaders in GPU, loading sculptures / extruding SVGs, setting N-Layers & Timeline, capturing PNG / SVG / TXT / ANSI (`window.__GLYPHFORGE__` alias retained) | Any browser or Playwright session |
 | **Path 4 — Headless CLI Batch Renderer** (`npm run cli:render`) | Rendering `.glyph` files in CI/scripts directly to `ansi`, `svg`, `html`, `url`, or `json` | `node packages/mcp-bridge/cli-render.mjs` |
@@ -81,7 +81,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 ---
 
-### Complete Reference of All 13 MCP tools
+### Complete Reference of All 14 MCP tools
 
 | # | Tool Name | Key Arguments | Returns |
 | :-: | :--- | :--- | :--- |
@@ -94,10 +94,11 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | 7 | **`generate_embed_tag`** | Optional: `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `width`, `height`, `cdnUrl` — Generates a `<glyph-player>` HTML snippet + `@glyphart/player` ESM loader. | `{ tag, htmlSnippet }` |
 | 8 | **`generate_ansi_banner`** | Optional: `text`, `pattern`, `colors`, `paletteId`, `width`, `height`, `includeBg`, `ramp` — Renders a 24-bit TrueColor ANSI terminal banner + plain-text fallback. | `{ ansi, plainText, cols, rows, pattern, colors, includeBg, byteLength }` |
 | 9 | **`inspect_glyph_project`** | **Required:** `rawJson` — Parses and validates an existing `.glyph` (or legacy `StudioConfig`) JSON string with detailed structural summary. | `{ valid, format, version, name, errors, warnings, summary }` |
-| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 13 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
+| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 14 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
 | 11 | **`live_studio_status`** | Optional: `port` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
 | 12 | **`live_studio_call`** | **Required:** `method` (one of the 25 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` (500-30000; export methods up to 180000), `requestId` (idempotency key: a mutating call with the same id is dispatched at most once) — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures, export metadata and base64 chunks). | `{ ok, method, result, error, semantics, outcomeUnknown? }` |
 | 13 | **`live_studio_export`** | **Required:** `format` (mp4, webm-alpha or png-sequence); Optional: `durationSec` (0.5-20, default 2), `fps` (1-60, default 24, at most 600 frames), `transparent` (PNG sequence only), `port`, `timeoutMs` (5000-180000) — API 5.7.0: renders the live scene with the Export Center pipeline, reads the file back in chunks and writes it to `GLYPHART_EXPORT_DIR` (default `<tmp>/glyphart-exports-<uid>`, mode 0600). Returns the path, never the bytes. | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent }` |
+| 14 | **`live_studio_set_shader`** | **Required:** `code`; Optional: `enable` (default true), `port` (default 4179), `timeoutMs` (500-30000) — Runs the static GLSL safety guard locally (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) and compiles/applies the shader in the connected Studio tab via the relay with structured 1-based line diagnostics and warnings (ADR-018). | `{ ok, compiled, enabled, stage, error, line, warnings, raw? }` |
 
 ---
 
@@ -111,7 +112,7 @@ To let external MCP clients (**Claude Desktop, Cursor, Windsurf, Antigravity**) 
 npm run mcp:relay
 
 # 2. In GlyphArt Studio, click "AI Copilot" -> "Live MCP", paste the Relay token and click "Connect".
-# 3. Your MCP client can now call `live_studio_status`, `live_studio_call` and `live_studio_export` directly!
+# 3. Your MCP client can now call `live_studio_status`, `live_studio_call`, `live_studio_export` and `live_studio_set_shader` directly!
 #    server.mjs reads the token from env GLYPHART_RELAY_TOKEN or from the token file above.
 ```
 
@@ -183,8 +184,10 @@ export interface GlyphArtPublicApi {
   // Live GLSL Lab, N-Layer Stack & Timeline
   setGlslShader(code: string, enable?: boolean): {
     ok: boolean;
+    compiled?: boolean;
     error: string | null;
     line: number | null;
+    warnings?: string[];
   };
   setLayers(layers: CompositorLayer[]): void; // max 5 layers
   setKeyframes(keyframes: TimelineKeyframe[], duration?: number): void;
@@ -228,7 +231,7 @@ export interface GlyphArtPublicApi {
 | `add3DObject(obj)` | `Partial<SceneObject3D>` | Spawns a primitive (`sphere`, `capsule`, `torus`, `box`, `octahedron`, `ring`, `text3d`, `svg3d`) and returns the created `SceneObject3D`. |
 | `clear3DObjects()` | — | Removes all custom 3D scene objects. |
 | `extrudeSvg(name, svgMarkup, color?)` | `string, string, string?` | Validates `<svg...>` markup and extrudes it into a 3D mesh; returns `false` if markup is invalid. |
-| `setGlslShader(code, enable?)` | `string, boolean?` | Compiles Shadertoy `mainImage` GLSL ES 1.00 code on the GPU and returns `{ ok, error, line }`. |
+| `setGlslShader(code, enable?)` | `string, boolean?` | Runs the static GLSL guard, compiles Shadertoy `mainImage` GLSL ES 1.00 code on the GPU, and returns `{ ok, compiled?, error, line, warnings? }`. |
 | `setLayers(layers)` | `CompositorLayer[]` | Sets the N-Layer stack (automatically capped at 5 layers). |
 | `setKeyframes(kfs, duration?)` | `TimelineKeyframe[], number?` | Replaces timeline keyframes and optionally updates timeline duration (`> 0`). |
 | `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` v5.0 JSON (or legacy `StudioConfig` JSON). |

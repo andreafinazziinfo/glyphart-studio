@@ -60,6 +60,19 @@ Updated for Piano v9 N4 (2026-12-13): 7 export methods in the allowlist (API 5.7
 | Unbounded stdin buffering | 8 MB per-message cap (Content-Length and line mode), oversize -> JSON-RPC error and buffer reset |
 | Stray exception kills the transport | `uncaughtException` / `unhandledRejection` -> JSON-RPC `-32603`, process stays up |
 
+#### 3.2.1 Custom GLSL static guard & MCP `live_studio_set_shader` (Piano v10 F2, ADR-018)
+
+New surface: the 14th MCP tool `live_studio_set_shader` (`packages/mcp-bridge/server.mjs`) and the static GLSL safety guard enforced both in the MCP server (`packages/mcp-bridge/glsl-guard.mjs`) and directly inside `AsciiWebGLEngine.compileCustomShader` (`src/engine/glslGuard.ts`, parity-tested in `src/__tests__/glslGuard.test.ts`). The RPC allowlist stays at 25 methods (`setGlslShader` is reused; no new browser RPC entry point).
+
+| STRIDE | Threat | Mitigation |
+|---|---|---|
+| Denial of service | Oversized GLSL source triggers slow shader compiler / memory exhaustion | Hard UTF-8 byte cap `<= 32768` bytes (`32 KB`) enforced before relay dispatch and before `gl.shaderSource` / `gl.compileShader` |
+| Tampering / Elevation | Shader enables non-standard driver extensions or overrides compiler version/pragmas (`#extension`, `#version`, `#pragma`) | Comment-stripped line-preserving scan rejects `#extension`, `#version`, and `#pragma` directives with exact 1-based line diagnostics |
+| Denial of service | Hostile shader hangs the GPU / triggers TDR via `while`, `do ... while`, unbounded or non-converging `for` loops, or excessive iteration counts | Rejects `while` and `do ... while`; every `for (init; cond; step)` must have constant numeric init/bound/step, converge toward its bound, and run `<= 256` estimated iterations (loops `> 64` emit non-fatal warnings); hostile shaders fail locally in `live_studio_set_shader` (`stage: 'guard'`) with zero relay round-trip and are also blocked in `AsciiWebGLEngine.compileCustomShader` before touching WebGL |
+| Denial of service | Direct or mutual function recursion crashes or hangs WebGL1 shader compilers | Static call-graph DFS across all user-defined GLSL functions rejects both direct (`f -> f`) and mutual (`a -> b -> a`) recursion with cycle diagnostics and 1-based line number |
+
+Residual: nested `for` loops that each stay `<= 256` iterations (e.g., `256 x 256`) can still produce a heavy frame cost; `#preset=` and Community Gallery shaders still require an explicit user click before enabling.
+
 ### 3.3 postMessage bridge
 
 | Threat | Mitigation |

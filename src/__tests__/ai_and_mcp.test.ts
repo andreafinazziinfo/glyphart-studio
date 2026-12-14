@@ -54,7 +54,7 @@ interface ChildProcessModule {
   spawn(
     command: string,
     args: string[],
-    options: { stdio?: ['pipe', 'pipe', 'pipe'] }
+    options: { stdio?: ['pipe', 'pipe', 'pipe']; env?: Record<string, string | undefined> }
   ): MinimalChildProcess;
 }
 
@@ -700,8 +700,8 @@ describe('API 5.7.0 exports (Piano v9 N4): exportMp4 / exportWebmAlpha / exportP
   });
 });
 
-describe('@glyphart/mcp-bridge (13 Tools + Resources) Stdio Integration', () => {
-  it('exposes all 13 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
+describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => {
+  it('exposes all 14 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
     const cpSpecifier = 'node:child_process';
     const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
     const serverPath = decodeURIComponent(
@@ -796,10 +796,13 @@ describe('@glyphart/mcp-bridge (13 Tools + Resources) Stdio Integration', () => 
         (initRes.result?.capabilities as { resources?: unknown } | undefined)?.resources
       ).toBeDefined();
 
-      // 2. tools/list -> all 13 tools (v6.0 live_studio_status & live_studio_call, API 5.7.0 live_studio_export)
+      // 2. tools/list -> all 14 tools (v6.0 live_studio_status & live_studio_call, API 5.7.0 live_studio_export, F2 live_studio_set_shader)
       const toolsRes = await rpcCall('tools/list');
-      const tools = (toolsRes.result?.tools as { name: string }[] | undefined) ?? [];
-      expect(tools).toHaveLength(13);
+      const tools =
+        (toolsRes.result?.tools as
+          | Array<{ name: string; inputSchema?: { properties?: Record<string, unknown>; required?: string[] } }>
+          | undefined) ?? [];
+      expect(tools).toHaveLength(14);
       const toolNames = tools.map((t) => t.name);
       expect(toolNames).toEqual(
         expect.arrayContaining([
@@ -816,8 +819,17 @@ describe('@glyphart/mcp-bridge (13 Tools + Resources) Stdio Integration', () => 
           'live_studio_status',
           'live_studio_call',
           'live_studio_export',
+          'live_studio_set_shader',
         ])
       );
+      const setShaderTool = tools.find((t) => t.name === 'live_studio_set_shader');
+      expect(setShaderTool?.inputSchema?.required).toEqual(['code']);
+      expect(Object.keys(setShaderTool?.inputSchema?.properties ?? {}).sort()).toEqual([
+        'code',
+        'enable',
+        'port',
+        'timeoutMs',
+      ]);
 
       // 3. resources/list & resources/read
       const resList = await rpcCall('resources/list');
@@ -1001,13 +1013,210 @@ describe('@glyphart/mcp-bridge (13 Tools + Resources) Stdio Integration', () => 
       expect(guide.browserApi.methods.length).toBe(25);
       expect(guide.postMessageRpc.requestFormat.type).toBe('glyphart:call');
       expect(guide.glyphSchema.format).toBe('glyphart-project');
-      expect(guide.mcpTools).toHaveLength(13);
+      expect(guide.mcpTools).toHaveLength(14);
       expect(guide.recipes.length).toBeGreaterThanOrEqual(3);
+
+      // 10. live_studio_set_shader local guard short-circuit (no relay needed)
+      const guardBlocked = await callToolJson<{
+        ok: boolean;
+        compiled: boolean;
+        stage: string;
+        enabled: boolean;
+        error: string;
+        line: number;
+        warnings: string[];
+      }>('live_studio_set_shader', {
+        code: 'void mainImage(out vec4 c, in vec2 p) {\n  while (true) { c = vec4(1.0); }\n}',
+      });
+      expect(guardBlocked).toMatchObject({
+        ok: false,
+        compiled: false,
+        stage: 'guard',
+        enabled: false,
+        line: 2,
+      });
+      expect(guardBlocked.error).toContain('while');
 
       expect(stderrText).toBe('');
     } finally {
       child.stdin?.end();
       child.kill();
+    }
+  });
+
+  it('live_studio_set_shader short-circuits hostile GLSL before relay and returns structured compile/ready diagnostics over live relay', async () => {
+    const cpSpecifier = 'node:child_process';
+    const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
+    const relaySpecifier = '../../packages/mcp-bridge/live-relay.mjs';
+    const relayMod = (await import(/* @vite-ignore */ relaySpecifier)) as {
+      startLiveRelay: (opts?: Record<string, unknown>) => Promise<{
+        port: number;
+        token: string;
+        close: () => Promise<void>;
+      }>;
+    };
+
+    const relay = await relayMod.startLiveRelay({ port: 0 });
+    const ws = new WebSocket(`ws://127.0.0.1:${relay.port}`, [`glyphart-token.${relay.token}`]);
+    const receivedCalls: Array<{ method: string; args: unknown[] }> = [];
+
+    await new Promise<void>((resolve, reject) => {
+      ws.addEventListener('open', () => resolve());
+      ws.addEventListener('error', () => reject(new Error('ws open failed')));
+    });
+
+    ws.addEventListener('message', (ev) => {
+      const msg = JSON.parse(String(ev.data)) as {
+        type: string;
+        id: string;
+        method: string;
+        args: unknown[];
+      };
+      if (msg.type !== 'glyphart:call') return;
+      receivedCalls.push({ method: msg.method, args: msg.args });
+      const code = String(msg.args[0] ?? '');
+      if (code.includes('SYNTAX_BOOM')) {
+        ws.send(
+          JSON.stringify({
+            type: 'glyphart:result',
+            id: msg.id,
+            ok: true,
+            result: {
+              ok: false,
+              compiled: false,
+              error: 'ERROR: 0:11: undeclared identifier "SYNTAX_BOOM"',
+              line: 3,
+            },
+          })
+        );
+        return;
+      }
+      ws.send(
+        JSON.stringify({
+          type: 'glyphart:result',
+          id: msg.id,
+          ok: true,
+          result: { ok: true, error: null, line: null },
+        })
+      );
+    });
+
+    ws.send(JSON.stringify({ type: 'glyphart:hello', clientInfo: { app: 'vitest-shader' } }));
+    await new Promise((r) => setTimeout(r, 50));
+
+    const serverPath = decodeURIComponent(
+      new URL('../../packages/mcp-bridge/server.mjs', import.meta.url).pathname
+    );
+    const nodeProcess = (globalThis as unknown as { process: { env: Record<string, string | undefined> } })
+      .process;
+    const child = spawn('node', [serverPath], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...nodeProcess.env, GLYPHART_RELAY_TOKEN: relay.token },
+    });
+
+    const waiters = new Map<number, (resp: JsonRpcResponse) => void>();
+    const decoder = new TextDecoder();
+    let stdoutBuf = '';
+    child.stdout?.on('data', (chunk) => {
+      stdoutBuf += typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true });
+      let nlIdx = stdoutBuf.indexOf('\n');
+      while (nlIdx !== -1) {
+        const line = stdoutBuf.slice(0, nlIdx).trim();
+        stdoutBuf = stdoutBuf.slice(nlIdx + 1);
+        if (line) {
+          const parsed = JSON.parse(line) as JsonRpcResponse;
+          if (typeof parsed.id === 'number') {
+            const resolver = waiters.get(parsed.id);
+            if (resolver) {
+              waiters.delete(parsed.id);
+              resolver(parsed);
+            }
+          }
+        }
+        nlIdx = stdoutBuf.indexOf('\n');
+      }
+    });
+
+    let nextId = 1;
+    const callSetShader = async (args: Record<string, unknown>) => {
+      const id = nextId++;
+      const res = await new Promise<JsonRpcResponse>((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('MCP timeout')), 5000);
+        waiters.set(id, (resp) => {
+          clearTimeout(timer);
+          resolve(resp);
+        });
+        child.stdin?.write(
+          `${JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name: 'live_studio_set_shader', arguments: args } })}\n`
+        );
+      });
+      const text = (res.result?.content as { type: string; text: string }[] | undefined)?.[0]?.text;
+      return JSON.parse(text ?? '{}') as Record<string, unknown>;
+    };
+
+    try {
+      // 1. Guard short-circuit: never sends a relay call to the connected tab
+      const guardRes = await callSetShader({
+        code: '#version 300 es\nvoid mainImage(out vec4 c, in vec2 p) { c = vec4(1.0); }',
+        port: relay.port,
+      });
+      expect(guardRes).toMatchObject({
+        ok: false,
+        compiled: false,
+        stage: 'guard',
+        enabled: false,
+        line: 1,
+      });
+      expect(receivedCalls).toHaveLength(0);
+
+      // 2. Non-string code rejected at guard stage
+      const badType = await callSetShader({ code: 123, port: relay.port });
+      expect(badType).toMatchObject({ ok: false, compiled: false, stage: 'guard', enabled: false, line: 1 });
+      expect(receivedCalls).toHaveLength(0);
+
+      // 3. Valid shader compiles and applies over live relay (with non-fatal warning preserved)
+      const okCode = [
+        'void mainImage(out vec4 fragColor, in vec2 fragCoord) {',
+        '  float a = 0.0;',
+        '  for (int i = 0; i < 80; i++) { a += 0.01; }',
+        '  fragColor = vec4(a, 0.5, 1.0, 1.0);',
+        '}',
+      ].join('\n');
+      const okRes = await callSetShader({ code: okCode, enable: true, port: relay.port });
+      expect(okRes).toMatchObject({
+        ok: true,
+        compiled: true,
+        enabled: true,
+        stage: 'ready',
+        error: null,
+        line: null,
+      });
+      expect(Array.isArray(okRes.warnings) && (okRes.warnings as string[]).length).toBe(1);
+      expect(receivedCalls).toHaveLength(1);
+      expect(receivedCalls[0]).toEqual({ method: 'setGlslShader', args: [okCode, true] });
+
+      // 4. WebGL compile error from the tab returns stage='compile' and exact mapped line
+      const errCode = [
+        'void mainImage(out vec4 fragColor, in vec2 fragCoord) {',
+        '  vec2 uv = fragCoord / iResolution.xy;',
+        '  fragColor = vec4(SYNTAX_BOOM, 1.0);',
+        '}',
+      ].join('\n');
+      const errRes = await callSetShader({ code: errCode, enable: true, port: relay.port });
+      expect(errRes).toMatchObject({
+        ok: false,
+        compiled: false,
+        enabled: false,
+        stage: 'compile',
+        line: 3,
+      });
+      expect(String(errRes.error)).toContain('SYNTAX_BOOM');
+      expect(receivedCalls).toHaveLength(2);
+    } finally {
+      child.stdin?.end();
+      child.kill();
+      ws.close();
+      await relay.close();
     }
   });
 });

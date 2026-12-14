@@ -94,8 +94,10 @@ export interface GlyphArtAutomationState {
 
 export interface GlyphArtGlslResult {
   ok: boolean;
+  compiled?: boolean;
   error: string | null;
   line: number | null;
+  warnings?: string[];
 }
 
 export interface GlyphArtCapabilities {

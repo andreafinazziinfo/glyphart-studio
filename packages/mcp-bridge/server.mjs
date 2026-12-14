@@ -7,7 +7,7 @@
  *   - initialize / notifications/initialized / ping
  *   - resources/list & resources/read (glyphart:// and legacy glyphforge:// URIs)
  *   - tools/list
- *   - tools/call (13 tools):
+ *   - tools/call (14 tools):
  *       1. list_scenes
  *       2. create_preset_url
  *       3. validate_glsl_shader
@@ -21,6 +21,7 @@
  *      11. live_studio_status
  *      12. live_studio_call
  *      13. live_studio_export (API 5.7.0: MP4 / WebM alpha / PNG sequence written to a local file)
+ *      14. live_studio_set_shader (static GLSL guard + live GPU compile diagnostics)
  */
 
 import crypto from 'node:crypto';
@@ -30,6 +31,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { readRelayTokenSync } from './live-relay.mjs';
 import { DEFAULT_SHARE_URL } from './constants.mjs';
+import { validateGlslSource } from './glsl-guard.mjs';
 
 const SERVER_NAME = '@glyphart/mcp-bridge';
 
@@ -727,6 +729,38 @@ const TOOLS = [
         },
       },
       required: ['format'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'live_studio_set_shader',
+    description:
+      'Validates a WebGL1 GLSL ES 1.00 Shadertoy shader with the static safety guard (32 KB cap, banned #extension/#version/#pragma directives, bounded for loops <= 256, anti-recursion) and compiles/applies it in the connected GlyphArt Studio tab via the live relay, returning structured diagnostics (stage, compiled, enabled, error, 1-based line, warnings).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        code: {
+          type: 'string',
+          description: 'GLSL Shadertoy fragment source containing void mainImage(out vec4 fragColor, in vec2 fragCoord).',
+        },
+        enable: {
+          type: 'boolean',
+          description: 'Enable the custom shader immediately after successful compilation (default: true).',
+        },
+        port: {
+          type: 'integer',
+          minimum: 1,
+          maximum: 65535,
+          description: 'Local relay port on 127.0.0.1 (default: 4179).',
+        },
+        timeoutMs: {
+          type: 'integer',
+          minimum: 500,
+          maximum: MAX_CALL_TIMEOUT_MS,
+          description: 'Optional RPC timeout in milliseconds (default: 10000, max: 30000).',
+        },
+      },
+      required: ['code'],
       additionalProperties: false,
     },
   },
@@ -1825,7 +1859,7 @@ function handleGetAiAutomationGuide(args = {}) {
       { name: 'add3DObject(obj)', returns: 'SceneObject3D — adds primitive, text3d, or svg3d to 3D Builder' },
       { name: 'clear3DObjects()', description: 'Clears all user-created 3D scene objects' },
       { name: 'extrudeSvg(name, svgMarkup, color?)', returns: 'boolean — extrudes any <svg> string into 3D mesh' },
-      { name: 'setGlslShader(code, enable?)', returns: '{ ok, error, line } — compiles & toggles Shadertoy GLSL' },
+      { name: 'setGlslShader(code, enable?)', returns: '{ ok, compiled?, error, line, warnings? } — validates with static GLSL guard, compiles & toggles Shadertoy GLSL' },
       { name: 'setLayers(layers)', description: 'Replaces the v5.5 N-Layer compositor stack (up to 5 layers)' },
       { name: 'setKeyframes(keyframes, duration?)', description: 'Sets multi-track timeline keyframes and duration' },
       { name: 'loadGlyphProject(rawJson)', returns: '{ ok, error? } — imports a .glyph v5.0 or legacy JSON project' },
@@ -1922,7 +1956,7 @@ function handleGetAiAutomationGuide(args = {}) {
     wsUrl: `ws://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}`,
     httpStatusUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/status`,
     httpRpcUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/rpc`,
-    mcpTools: ['live_studio_status', 'live_studio_call', 'live_studio_export'],
+    mcpTools: ['live_studio_status', 'live_studio_call', 'live_studio_export', 'live_studio_set_shader'],
     allowedMethods: ALLOWED_LIVE_METHODS,
     cliBatchRenderer: 'packages/mcp-bridge/cli-render.mjs',
   };
@@ -2303,6 +2337,83 @@ async function handleLiveStudioExport(args = {}) {
   }
 }
 
+async function handleLiveStudioSetShader(args = {}) {
+  const code = args.code;
+  const enable = args.enable === undefined ? true : Boolean(args.enable);
+  const port = normalizeRelayPort(args.port);
+  const timeoutMs = clamp(args.timeoutMs, 500, MAX_CALL_TIMEOUT_MS, 10000);
+
+  if (typeof code !== 'string') {
+    return {
+      ok: false,
+      compiled: false,
+      stage: 'guard',
+      enabled: false,
+      error: 'Parameter "code" must be a GLSL source string.',
+      line: 1,
+      warnings: [],
+    };
+  }
+
+  const guard = validateGlslSource(code);
+  if (!guard.ok) {
+    return {
+      ok: false,
+      compiled: false,
+      stage: 'guard',
+      enabled: false,
+      error: guard.error,
+      line: guard.line,
+      warnings: guard.warnings,
+    };
+  }
+
+  const relayRes = await handleLiveStudioCall({
+    method: 'setGlslShader',
+    args: [code, enable],
+    port,
+    timeoutMs,
+  });
+
+  if (!relayRes.ok) {
+    return {
+      ok: false,
+      compiled: false,
+      enabled: false,
+      stage: 'compile',
+      error: relayRes.error ?? 'Failed to reach GlyphArt Studio live relay.',
+      line: null,
+      warnings: guard.warnings,
+      raw: relayRes,
+    };
+  }
+
+  const tabRes = relayRes.result && typeof relayRes.result === 'object' ? relayRes.result : {};
+  const ok = tabRes.ok === true;
+  const compiled = ok && tabRes.compiled !== false;
+  const tabWarnings = Array.isArray(tabRes.warnings)
+    ? tabRes.warnings.filter((w) => typeof w === 'string')
+    : [];
+  const mergedWarnings = Array.from(new Set([...guard.warnings, ...tabWarnings]));
+  const line = typeof tabRes.line === 'number' && Number.isFinite(tabRes.line) ? tabRes.line : null;
+  const error = ok
+    ? null
+    : typeof tabRes.error === 'string' && tabRes.error.length > 0
+      ? tabRes.error
+      : 'GLSL shader compilation failed.';
+
+  return {
+    ok,
+    compiled,
+    enabled: ok ? enable : false,
+    stage: ok ? 'ready' : 'compile',
+    error,
+    line,
+    warnings: mergedWarnings,
+    raw: relayRes,
+  };
+}
+
 function handleReadResource(requestedUri) {
   // Legacy glyphforge:// URIs are kept as aliases of glyphart:// for backward compatibility.
   const uri = typeof requestedUri === 'string' ? requestedUri.replace(/^glyphforge:\/\//, 'glyphart://') : requestedUri;
@@ -2384,6 +2495,8 @@ async function handleToolCall(name, args) {
       return { ok: true, data: await handleLiveStudioCall(args) };
     case 'live_studio_export':
       return { ok: true, data: await handleLiveStudioExport(args) };
+    case 'live_studio_set_shader':
+      return { ok: true, data: await handleLiveStudioSetShader(args) };
     default:
       return { ok: false, error: `Unknown tool: ${name}` };
   }
