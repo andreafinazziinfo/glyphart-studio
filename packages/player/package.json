@@ -1,7 +1,7 @@
 {
   "name": "@glyphart/player",
   "version": "6.0.0",
-  "description": "Lightweight, zero-dependency WebGL ASCII, Halftone, Pixel, Atkinson & Braille animation runtime and <glyph-player> Web Component for GlyphArt Studio, React, Next.js, Framer, Webflow, and vanilla HTML.",
+  "description": "Lightweight, zero-dependency WebGL ASCII, Halftone, Pixel, Atkinson & Braille animation runtime and <glyph-player> Web Component for GlyphArt Studio, React, Vue 3, Svelte, Next.js, Framer, Webflow, and vanilla HTML.",
   "type": "module",
   "license": "MIT",
   "author": "andreafinazziinfo (https://github.com/andreafinazziinfo)",
@@ -33,6 +33,18 @@
       "require": "./dist/react.cjs",
       "default": "./dist/react.mjs"
     },
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.mjs",
+      "require": "./dist/vue.cjs",
+      "default": "./dist/vue.mjs"
+    },
+    "./svelte": {
+      "types": "./dist/svelte.d.ts",
+      "import": "./dist/svelte.mjs",
+      "require": "./dist/svelte.cjs",
+      "default": "./dist/svelte.mjs"
+    },
     "./package.json": "./package.json",
     "./global": "./dist/glyph-player.global.js"
   },
@@ -59,6 +71,8 @@
     "creative-coding",
     "animation",
     "react",
+    "vue",
+    "svelte",
     "framer",
     "webflow"
   ],
@@ -73,10 +87,18 @@
     "glyphart-player": "./bin/glyphart-player.mjs"
   },
   "peerDependencies": {
-    "react": "^18.0.0 || ^19.0.0"
+    "react": "^18.0.0 || ^19.0.0",
+    "vue": "^3.3.0",
+    "svelte": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
     "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "svelte": {
       "optional": true
     }
   },

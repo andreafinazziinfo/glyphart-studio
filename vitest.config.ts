@@ -5,8 +5,13 @@ import react from '@vitejs/plugin-react';
 // Default environment stays `node` (fast); component tests opt in with `// @vitest-environment jsdom`.
 export default defineConfig({
   plugins: [react()],
-  // `framer` only exists inside Framer: tests of framer/GlyphPlayer.tsx resolve it to a stub.
-  resolve: { alias: { framer: new URL('./packages/player/test/framer-stub.ts', import.meta.url).pathname } },
+  // `framer` and `vue` are optional peers not installed in this repo: tests resolve them to stubs.
+  resolve: {
+    alias: {
+      framer: new URL('./packages/player/test/framer-stub.ts', import.meta.url).pathname,
+      vue: new URL('./packages/player/test/vue-stub.ts', import.meta.url).pathname,
+    },
+  },
   test: {
     testTimeout: 20_000,
     include: ['src/**/*.test.{ts,tsx}', 'packages/player/test/**/*.test.{ts,tsx}'],
@@ -14,7 +19,7 @@ export default defineConfig({
     css: false,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}', 'packages/player/index.ts', 'packages/player/react.tsx'],
+      include: ['src/**/*.{ts,tsx}', 'packages/player/index.ts', 'packages/player/react.tsx', 'packages/player/vue.ts', 'packages/player/svelte.ts'],
       exclude: ['src/__tests__/**', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',

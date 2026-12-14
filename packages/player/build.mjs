@@ -20,16 +20,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 
 const MAX_GZIP_BYTES = 30 * 1024; // 30 kB strict gzip budget (core)
-const MAX_REACT_GZIP_BYTES = 2 * 1024; // React wrapper only (the core is a shared import, not bundled)
+const MAX_WRAPPER_GZIP_BYTES = 2 * 1024; // Every framework wrapper (core is external, not bundled)
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../..');
 const entryFile = path.join(__dirname, 'index.ts');
-// `./index` as written in react.tsx (the bundler may hand it over resolved relative to the root)
+// `./index` as written in wrapper files (the bundler may hand it over resolved relative to the root)
 const CORE_IMPORT = /(^|\/)index(\.ts)?$/;
 const globalEntryFile = path.join(__dirname, 'global.ts');
 const reactEntryFile = path.join(__dirname, 'react.tsx');
+const vueEntryFile = path.join(__dirname, 'vue.ts');
+const svelteEntryFile = path.join(__dirname, 'svelte.ts');
+const vueEnvDtsFile = path.join(__dirname, 'test', 'vue-env.d.ts');
 const distDir = path.join(__dirname, 'dist');
 
 function formatKb(bytes) {
@@ -87,33 +90,62 @@ async function main() {
     },
   });
 
-  // 1b. React wrapper: a separate entry. `react` and the core (`./index`) stay external so React is never
-  // part of the core bundle and the core is not duplicated (emptyOutDir off: keep the core files).
-  for (const format of ['es', 'cjs']) {
-    const ext = format === 'es' ? 'mjs' : 'cjs';
-    await viteBuild({
-      root: __dirname,
-      configFile: false,
-      logLevel: 'warn',
-      build: {
-        outDir: distDir,
-        emptyOutDir: false,
-        minify: true,
-        sourcemap: false,
-        target: 'es2020',
-        lib: {
-          entry: reactEntryFile,
-          name: 'GlyphArtPlayerReact',
-          formats: [format],
-          fileName: () => `react.${ext}`,
+  // 1b. Framework wrappers: separate entries. Framework peers and the core (`./index`) stay external
+  // so no framework leaks into the core bundle and the core is never duplicated.
+  const wrappers = [
+    {
+      base: 'react',
+      entry: reactEntryFile,
+      globalName: 'GlyphArtPlayerReact',
+      externals: (id) => id === 'react' || id === 'react/jsx-runtime' || CORE_IMPORT.test(id),
+      // Next.js App Router: lets a Server Component import the wrapper directly (it uses hooks).
+      banner: "'use client';",
+    },
+    {
+      base: 'vue',
+      entry: vueEntryFile,
+      globalName: 'GlyphArtPlayerVue',
+      externals: (id) => id === 'vue' || CORE_IMPORT.test(id),
+      banner: undefined,
+    },
+    {
+      base: 'svelte',
+      entry: svelteEntryFile,
+      globalName: 'GlyphArtPlayerSvelte',
+      externals: (id) => CORE_IMPORT.test(id),
+      banner: undefined,
+    },
+  ];
+
+  for (const wrapper of wrappers) {
+    for (const format of ['es', 'cjs']) {
+      const ext = format === 'es' ? 'mjs' : 'cjs';
+      await viteBuild({
+        root: __dirname,
+        configFile: false,
+        logLevel: 'warn',
+        build: {
+          outDir: distDir,
+          emptyOutDir: false,
+          minify: true,
+          sourcemap: false,
+          target: 'es2020',
+          lib: {
+            entry: wrapper.entry,
+            name: wrapper.globalName,
+            formats: [format],
+            fileName: () => `${wrapper.base}.${ext}`,
+          },
+          rollupOptions: {
+            external: wrapper.externals,
+            output: {
+              ...(wrapper.banner ? { banner: wrapper.banner } : {}),
+              paths: (id) => (CORE_IMPORT.test(id) ? `./index.${ext}` : id),
+            },
+          },
         },
-        rollupOptions: {
-          external: (id) => id === 'react' || id === 'react/jsx-runtime' || CORE_IMPORT.test(id),
-          // Next.js App Router: lets a Server Component import the wrapper directly (it uses hooks).
-          output: { banner: "'use client';", paths: (id) => (CORE_IMPORT.test(id) ? `./index.${ext}` : id) },
-        },
-      },
-    });
+      });
+    }
   }
 
   // 1c. Classic-script build (IIFE) for Webflow / Wix / WordPress `<script src>`: registers the element itself.
@@ -136,7 +168,7 @@ async function main() {
     },
   });
 
-  // 2. Emit TypeScript declaration file (dist/index.d.ts)
+  // 2. Emit TypeScript declaration files (dist/{index,react,vue,svelte}.d.ts)
   const tscBin = resolveTscBin();
   execFileSync(
     process.execPath,
@@ -144,6 +176,9 @@ async function main() {
       tscBin,
       entryFile,
       reactEntryFile,
+      vueEntryFile,
+      svelteEntryFile,
+      vueEnvDtsFile,
       '--declaration',
       '--emitDeclarationOnly',
       '--outDir',
@@ -167,15 +202,21 @@ async function main() {
     }
   );
 
-  // 3. Verify outputs & enforce < 30 kB gzip budget
+  // 3. Verify outputs & enforce gzip budgets (< 30 kB core, < 2 kB per wrapper)
   const artifacts = [
     { file: 'index.mjs', enforceBudget: true },
     { file: 'index.cjs', enforceBudget: true },
     { file: 'index.d.ts', enforceBudget: false },
     { file: 'glyph-player.global.js', enforceBudget: true },
-    { file: 'react.mjs', enforceBudget: false, ownBudget: MAX_REACT_GZIP_BYTES },
-    { file: 'react.cjs', enforceBudget: false, ownBudget: MAX_REACT_GZIP_BYTES },
+    { file: 'react.mjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
+    { file: 'react.cjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
     { file: 'react.d.ts', enforceBudget: false },
+    { file: 'vue.mjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
+    { file: 'vue.cjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
+    { file: 'vue.d.ts', enforceBudget: false },
+    { file: 'svelte.mjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
+    { file: 'svelte.cjs', enforceBudget: false, ownBudget: MAX_WRAPPER_GZIP_BYTES },
+    { file: 'svelte.d.ts', enforceBudget: false },
   ];
 
   console.log('\n@glyphart/player build artifacts:');
@@ -202,7 +243,7 @@ async function main() {
       : 'DTS';
 
     console.log(
-      `  dist/${item.file.padEnd(12)} raw: ${formatKb(rawBytes).padStart(9)} (${rawBytes} B) | gzip: ${formatKb(gzipBytes).padStart(8)} (${gzipBytes} B)  [${status}]`
+      `  dist/${item.file.padEnd(23)} raw: ${formatKb(rawBytes).padStart(9)} (${rawBytes} B) | gzip: ${formatKb(gzipBytes).padStart(8)} (${gzipBytes} B)  [${status}]`
     );
 
     if ((item.enforceBudget || item.ownBudget) && gzipBytes >= limit) {
@@ -212,11 +253,11 @@ async function main() {
 
   if (budgetFailed) {
     throw new Error(
-      `Bundle exceeded the ${formatKb(MAX_GZIP_BYTES)} (${MAX_GZIP_BYTES} B) gzip budget!`
+      `One or more @glyphart/player artifacts exceeded their gzip budget (core < ${formatKb(MAX_GZIP_BYTES)}, wrappers < ${formatKb(MAX_WRAPPER_GZIP_BYTES)})!`
     );
   }
 
-  console.log(`\nBuild complete: @glyphart/player is within the < 30 kB gzip budget.`);
+  console.log(`\nBuild complete: @glyphart/player core (< 30 kB) and wrappers (< 2 kB) are within gzip budgets.`);
 }
 
 main().catch((err) => {

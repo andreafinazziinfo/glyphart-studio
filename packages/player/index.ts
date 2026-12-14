@@ -46,15 +46,40 @@ export interface GlyphPlayerOptions {
   edgeDetection?: boolean;
 }
 
+export interface GlyphPlayerVars {
+  speed?: number;
+  intensity?: number;
+  bloom?: number;
+  trails?: number;
+  rgbSplit?: number;
+  glitch?: number;
+  cellSize?: number;
+  scale?: number;
+  loopDuration?: number;
+  colors?: readonly [string, string, string, string] | string;
+  c0?: string;
+  c1?: string;
+  c2?: string;
+  c3?: string;
+  text?: string;
+  kineticText?: string;
+  scene?: GlyphSceneId;
+  renderStyle?: GlyphRenderStyle;
+  seamlessLoop?: boolean;
+  edgeDetection?: boolean;
+}
+
 /** The `<glyph-player>` element as seen from TypeScript (what a React `ref` or `querySelector` gives you). */
 export interface GlyphPlayerHTMLElement extends HTMLElement {
   setOptions(patch: Partial<GlyphPlayerOptions>): void;
+  setVars(vars: GlyphPlayerVars): void;
   play(): void;
   pause(): void;
 }
 
 export interface GlyphPlayerHandle {
   setOptions(patch: Partial<GlyphPlayerOptions>): void;
+  setVars(vars: GlyphPlayerVars): void;
   play(): void;
   pause(): void;
   destroy(): void;
@@ -622,6 +647,7 @@ function mergeOptions(
     Array.isArray(patch.colors) && patch.colors.length === 4
       ? [patch.colors[0], patch.colors[1], patch.colors[2], patch.colors[3]]
       : ([...base.colors] as [string, string, string, string]);
+  const rawScale = Number(patch.scale ?? base.scale);
   return {
     ...base,
     ...patch,
@@ -634,6 +660,7 @@ function mergeOptions(
     rgbSplit: Math.max(0, Math.min(1, Number(patch.rgbSplit ?? base.rgbSplit))),
     glitch: Math.max(0, Math.min(1, Number(patch.glitch ?? base.glitch))),
     loopDuration: Math.max(2, Number(patch.loopDuration ?? base.loopDuration) || 6),
+    scale: Math.max(0.25, Math.min(4, Number.isFinite(rawScale) ? rawScale : base.scale)),
   };
 }
 
@@ -650,6 +677,10 @@ export function mountGlyphPlayer(
     return {
       setOptions(patch) {
         opts = mergeOptions(opts, patch);
+      },
+      setVars(vars) {
+        const patch = varsToOptionsPatch(vars, opts.colors);
+        if (Object.keys(patch).length > 0) opts = mergeOptions(opts, patch);
       },
       play() {},
       pause() {},
@@ -1099,6 +1130,24 @@ export function mountGlyphPlayer(
         syncRuntimeBindings();
       }
     },
+    setVars(vars: GlyphPlayerVars): void {
+      if (destroyed) return;
+      const patch = varsToOptionsPatch(vars, opts.colors);
+      if (Object.keys(patch).length === 0) return;
+      const prev = opts;
+      opts = mergeOptions(opts, patch);
+      if (patch.colors) {
+        paletteRgb = [
+          hexToRgb(opts.colors[0]),
+          hexToRgb(opts.colors[1]),
+          hexToRgb(opts.colors[2]),
+          hexToRgb(opts.colors[3]),
+        ];
+      }
+      if (opts.kineticText !== prev.kineticText) {
+        uploadText();
+      }
+    },
     play(): void {
       if (destroyed) return;
       playing = true;
@@ -1231,6 +1280,180 @@ export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
   return out;
 }
 
+/** Hard cap on runtime variable strings (16 KB). */
+const VARS_MAX_CHARS = 16 * 1024;
+const VAR_BOOLEAN_KEYS = ['seamlessLoop', 'edgeDetection'] as const;
+const VAR_COLOR_STOP_KEYS = ['c0', 'c1', 'c2', 'c3'] as const;
+const VAR_NUMERIC_SET: ReadonlySet<string> = new Set(NUMERIC_PRESET_KEYS);
+const VAR_BOOLEAN_SET: ReadonlySet<string> = new Set(VAR_BOOLEAN_KEYS);
+const VAR_COLOR_STOP_SET: ReadonlySet<string> = new Set(VAR_COLOR_STOP_KEYS);
+
+function parseFourHexColors(value: unknown): [string, string, string, string] | undefined {
+  if (Array.isArray(value)) {
+    if (value.length === 4 && value.every((c) => typeof c === 'string' && HEX_COLOR_RE.test(c.trim()))) {
+      return [value[0].trim(), value[1].trim(), value[2].trim(), value[3].trim()];
+    }
+    return undefined;
+  }
+  if (typeof value === 'string') {
+    const parts = value.split(',').map((s) => s.trim());
+    if (parts.length === 4 && parts.every((c) => HEX_COLOR_RE.test(c))) {
+      return [parts[0], parts[1], parts[2], parts[3]];
+    }
+  }
+  return undefined;
+}
+
+function assignVarEntry(out: GlyphPlayerVars, key: string, value: unknown, fromString: boolean): void {
+  const o = out as Record<string, unknown>;
+  if (VAR_NUMERIC_SET.has(key)) {
+    const n = fromString && typeof value === 'string' ? (value === '' ? Number.NaN : Number(value)) : value;
+    if (typeof n === 'number' && Number.isFinite(n)) o[key] = n;
+    return;
+  }
+  if (VAR_BOOLEAN_SET.has(key)) {
+    if (typeof value === 'boolean') {
+      o[key] = value;
+    } else if (fromString && typeof value === 'string') {
+      const low = value.toLowerCase();
+      if (low === 'true' || low === '1') o[key] = true;
+      else if (low === 'false' || low === '0') o[key] = false;
+    }
+    return;
+  }
+  if (VAR_COLOR_STOP_SET.has(key)) {
+    if (typeof value === 'string' && HEX_COLOR_RE.test(value.trim())) o[key] = value.trim();
+    return;
+  }
+  if (key === 'colors') {
+    const cols = parseFourHexColors(value);
+    if (cols) out.colors = cols;
+    return;
+  }
+  if (key === 'scene') {
+    if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(SCENE_INDEX, value.trim())) {
+      out.scene = value.trim() as GlyphSceneId;
+    }
+    return;
+  }
+  if (key === 'renderStyle') {
+    if (typeof value === 'string' && Object.prototype.hasOwnProperty.call(STYLE_INDEX, value.trim())) {
+      out.renderStyle = value.trim() as GlyphRenderStyle;
+    }
+    return;
+  }
+  if (key === 'text' || key === 'kineticText') {
+    if (typeof value === 'string') out[key] = value.slice(0, 200);
+  }
+}
+
+const ALLOWED_VAR_KEYS = [
+  ...NUMERIC_PRESET_KEYS,
+  ...VAR_BOOLEAN_KEYS,
+  ...VAR_COLOR_STOP_KEYS,
+  'colors',
+  'scene',
+  'renderStyle',
+  'text',
+  'kineticText',
+] as const;
+
+/**
+ * Parses runtime preset variables from a plain object, a JSON string (`{...}`), or concise HTML
+ * shorthand (`speed=1.8;bloom=0.9;c1=#ff00aa;text=LIVE`). Untrusted-input safe: validates every key
+ * against an explicit allowlist via `hasOwnProperty`, caps string length at 16 KB, and never throws.
+ */
+export function parseVars(input: unknown): GlyphPlayerVars {
+  const out: GlyphPlayerVars = {};
+  if (typeof input === 'string') {
+    if (input.length > VARS_MAX_CHARS) return out;
+    const trimmed = input.trim();
+    if (!trimmed) return out;
+    if (trimmed.startsWith('{')) {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        return out;
+      }
+      return parseVars(parsed);
+    }
+    for (const part of trimmed.split(';')) {
+      const seg = part.trim();
+      if (!seg) continue;
+      const eq = seg.indexOf('=');
+      if (eq <= 0) continue;
+      const key = seg.slice(0, eq).trim();
+      const val = seg.slice(eq + 1).trim();
+      assignVarEntry(out, key, val, true);
+    }
+    return out;
+  }
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  const src = input as Record<string, unknown>;
+  for (const key of ALLOWED_VAR_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(src, key)) {
+      assignVarEntry(out, key, src[key], false);
+    }
+  }
+  return out;
+}
+
+/**
+ * Converts a `GlyphPlayerVars` map into a `Partial<GlyphPlayerOptions>` patch, resolving `text -> kineticText`
+ * and applying single-stop `c0..c3` overrides cleanly onto `currentColors`.
+ */
+export function varsToOptionsPatch(
+  vars: GlyphPlayerVars,
+  currentColors: readonly [string, string, string, string]
+): Partial<GlyphPlayerOptions> {
+  const clean = parseVars(vars);
+  const patch: Partial<GlyphPlayerOptions> = {};
+  const p = patch as Record<string, unknown>;
+  const c = clean as Record<string, unknown>;
+
+  for (const key of NUMERIC_PRESET_KEYS) {
+    if (c[key] !== undefined) p[key] = c[key];
+  }
+  for (const key of VAR_BOOLEAN_KEYS) {
+    if (c[key] !== undefined) p[key] = c[key];
+  }
+  if (clean.scene !== undefined) patch.scene = clean.scene;
+  if (clean.renderStyle !== undefined) patch.renderStyle = clean.renderStyle;
+
+  if (clean.kineticText !== undefined) {
+    patch.kineticText = clean.kineticText;
+  } else if (clean.text !== undefined) {
+    patch.kineticText = clean.text;
+  }
+
+  let colorsChanged = false;
+  const nextColors: [string, string, string, string] =
+    Array.isArray(clean.colors) && clean.colors.length === 4
+      ? ((colorsChanged = true), [clean.colors[0], clean.colors[1], clean.colors[2], clean.colors[3]])
+      : [currentColors[0], currentColors[1], currentColors[2], currentColors[3]];
+
+  if (clean.c0 !== undefined) {
+    nextColors[0] = clean.c0;
+    colorsChanged = true;
+  }
+  if (clean.c1 !== undefined) {
+    nextColors[1] = clean.c1;
+    colorsChanged = true;
+  }
+  if (clean.c2 !== undefined) {
+    nextColors[2] = clean.c2;
+    colorsChanged = true;
+  }
+  if (clean.c3 !== undefined) {
+    nextColors[3] = clean.c3;
+    colorsChanged = true;
+  }
+  if (colorsChanged) patch.colors = nextColors;
+
+  return patch;
+}
+
 function parseBoolAttr(el: HTMLElement, name: string, fallback: boolean): boolean {
   if (!el.hasAttribute(name)) return fallback;
   const raw = el.getAttribute(name);
@@ -1283,6 +1506,7 @@ const OBSERVED_ATTRIBUTES = [
   'hover-boost',
   'kinetic-text',
   'preset',
+  'vars',
   'ignore-reduced-motion',
 ] as const;
 
@@ -1298,6 +1522,7 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
     private canvas: HTMLCanvasElement | null = null;
     private motionQuery: MediaQueryList | null = null;
     private frameTimer = 0;
+    private runtimeVars: GlyphPlayerVars = {};
     private readonly onMotionChange = (): void => this.applyMotionPreference();
 
     private reduceMotion(): boolean {
@@ -1330,15 +1555,16 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
 
     private readOptions(): Partial<GlyphPlayerOptions> {
       const preset = parsePreset(this.getAttribute('preset'));
-      // Explicit attributes win over the preset, the preset wins over the defaults.
+      // Precedence: defaults < preset < explicit attributes < vars attribute < imperative runtimeVars.
       const base = { ...DEFAULT_GLYPH_PLAYER_OPTIONS, ...preset };
       const sceneAttr = this.getAttribute('scene') as GlyphSceneId | null;
       const styleAttr = this.getAttribute('render-style') as GlyphRenderStyle | null;
-      const colors = parseColorsAttr(this) ?? preset.colors;
-      return {
+      const baseColors: [string, string, string, string] =
+        parseColorsAttr(this) ?? preset.colors ?? DEFAULT_GLYPH_PLAYER_OPTIONS.colors;
+      const fromAttrs: Partial<GlyphPlayerOptions> = {
         scene: sceneAttr && sceneAttr in SCENE_INDEX ? sceneAttr : base.scene,
         renderStyle: styleAttr && styleAttr in STYLE_INDEX ? styleAttr : base.renderStyle,
-        ...(colors ? { colors } : {}),
+        colors: baseColors,
         cellSize: parseNumAttr(this, 'cell-size', base.cellSize),
         speed: parseNumAttr(this, 'speed', base.speed),
         intensity: parseNumAttr(this, 'intensity', base.intensity),
@@ -1356,6 +1582,12 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
         ...(preset.interactive !== undefined ? { interactive: preset.interactive } : {}),
         ...(preset.edgeDetection !== undefined ? { edgeDetection: preset.edgeDetection } : {}),
       };
+      const attrVars = parseVars(this.getAttribute('vars'));
+      const attrVarsPatch = varsToOptionsPatch(attrVars, baseColors);
+      const afterAttrVars: Partial<GlyphPlayerOptions> = { ...fromAttrs, ...attrVarsPatch };
+      const midColors = afterAttrVars.colors ?? baseColors;
+      const runtimePatch = varsToOptionsPatch(this.runtimeVars, midColors);
+      return { ...afterAttrVars, ...runtimePatch };
     }
 
     connectedCallback(): void {
@@ -1401,6 +1633,27 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
 
     setOptions(patch: Partial<GlyphPlayerOptions>): void {
       this.handle?.setOptions(patch);
+    }
+
+    setVars(vars: GlyphPlayerVars): void {
+      const parsed = parseVars(vars);
+      if (Object.keys(parsed).length === 0) return;
+      const next: GlyphPlayerVars = { ...this.runtimeVars };
+      if (parsed.colors) {
+        delete next.c0;
+        delete next.c1;
+        delete next.c2;
+        delete next.c3;
+      }
+      if (parsed.text !== undefined && parsed.kineticText === undefined) {
+        delete next.kineticText;
+      }
+      if (parsed.kineticText !== undefined && parsed.text === undefined) {
+        delete next.text;
+      }
+      this.runtimeVars = { ...next, ...parsed };
+      this.handle?.setVars(parsed);
+      if (this.reduceMotion()) this.applyMotionPreference();
     }
 
     play(): void {
