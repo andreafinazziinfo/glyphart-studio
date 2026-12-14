@@ -44,7 +44,7 @@ The npm packages are **not published yet** (pending an owner action tracked in [
 | [TECHNICAL_DEBT_LEDGER.md](../TECHNICAL_DEBT_LEDGER.md) | Known debt, with owner and trigger for each item |
 | [GOVERNANCE](./GOVERNANCE.md) | How PRs are reviewed and merged: roles, rules, required checks, ruleset |
 | [docs/adr/](./adr/README.md) | Architecture Decision Records (ADR-001 to ADR-016), each with a "Reversibilita" section |
-| [docs/audits/](./audits/README.md) | Audits 01-05 (historical self-assessments) and the executed-evidence audits 06 (v7) and 07 (v8, with the Piano v9) |
+| [docs/audits/](./audits/README.md) | Audits 01-05 (historical self-assessments) and the executed-evidence audits 06 (v7) 07 (v8, with the Piano v9) and 08 (v9, with the Piano v10) |
 | [docs/premortem/](./premortem/README.md) | Pre-mortems for the engine/export pipeline, the import paths and the MCP relay |
 | [Community gallery](./GALLERY.md) | Format of the public gallery repository `glyphart-gallery`, how works are published and remixed, moderation checklist (owner guide) |
 | [Observability](./OBSERVABILITY.md) | Logging, redaction, what is not measured, opt-in error report proposal |
