@@ -148,6 +148,20 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       },
       // Same pipeline as the Export Center buttons; the API runner adds caps, timeout and cancel.
       isExportPipelineBusy: () => exportRender.isBusy(),
+      onExportStatusChange: (running, cancel) => {
+        stores.exports.setApiExportCancel(cancel);
+        stores.exports.setApiExporting(
+          running
+            ? {
+                active: true,
+                format: running.format,
+                progress: running.progress,
+                exportId: running.exportId,
+                aborting: running.aborting,
+              }
+            : null
+        );
+      },
       renderExport: (request, onProgress, signal) => {
         if (request.format === 'mp4') return exportRender.mp4(request.durationSec, request.fps, onProgress, signal);
         if (request.format === 'webm-alpha') {

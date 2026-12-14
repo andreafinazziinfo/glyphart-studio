@@ -64,6 +64,10 @@ export const it = {
   "app.model3dLabelError": "Errore caricamento 3D",
   "app.updateAvailable": "Nuova versione disponibile",
   "app.updateReload": "Ricarica",
+  "app.apiExportRunning": "Export API ({format}) in corso · {pct}%",
+  "app.apiExportAborting": "Annullamento export API...",
+  "app.apiExportProgress": "Avanzamento export API",
+  "app.apiExportCancel": "Annulla",
 
   // assets
   "assets.remoteModel": "Modello Remoto",

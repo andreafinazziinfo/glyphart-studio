@@ -42,7 +42,8 @@ export function createTimelineBakedStep(
   baseCfg: StudioConfig,
   timeline: { keyframes: TimelineKeyframe[]; duration: number },
   offlineAudioFrames?: OfflineAudioBandFrame[] | null,
-  frameOptions?: ExportFrameOptions
+  frameOptions?: ExportFrameOptions,
+  getRestoreConfig?: () => StudioConfig
 ) {
   const baseOrbit = engine.getOrbit();
   const baseSimTime = engine.getSimTime();
@@ -75,7 +76,8 @@ export function createTimelineBakedStep(
     engine.setOfflineAudioOverride(null);
     engine.setOrbit(baseOrbit.yaw, baseOrbit.pitch);
     engine.setSimTime(baseSimTime);
-    engine.updateConfig(baseCfg);
+    // TD-058: resync from the live config store when available, never a stale export-start snapshot.
+    engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg);
   };
 
   return { stepFrame, restore };
@@ -232,7 +234,8 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           latestConfig(),
           stores.timeline.store.getState(),
           offlineAudio,
-          frameOptions
+          frameOptions,
+          latestConfig
         );
         try {
           await body(stepFrame);
