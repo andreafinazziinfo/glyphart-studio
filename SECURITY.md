@@ -55,7 +55,7 @@ CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull request
 The Studio is served by GitHub Pages, which cannot send HTTP headers, so the Content Security Policy is a `<meta>` in `index.html`:
 
 - `script-src 'self' 'wasm-unsafe-eval'`: no inline scripts, no `eval`; the single-file build allows its one inline bundle by sha256 hash computed at build time.
-- No generic `https:` source anywhere (since Piano v9 M8). Remote origins are listed one by one: `https://raw.githubusercontent.com` (online 3D models, `connect-src` + `img-src`), the AI providers below (`connect-src`), plus loopback `http`/`ws` for the Live MCP relay and Ollama. The list is kept in `src/security/cspPolicy.ts`; a unit test fails if `index.html` and the list disagree.
+- No generic `https:` source anywhere (since Piano v9 M8). Remote origins are listed one by one: `https://raw.githubusercontent.com` (online 3D models and, since Piano v9 N2, the read-only community gallery `andreafinazziinfo/glyphart-gallery`, narrowed in code to that repository prefix; `connect-src` + `img-src`; see threat model 3.4.3), the AI providers below (`connect-src`), plus loopback `http`/`ws` for the Live MCP relay and Ollama. The list is kept in `src/security/cspPolicy.ts`; a unit test fails if `index.html` and the list disagree.
 - AI providers allowed in `connect-src` (owner decision, 2026-12-08). The Copilot sends an OpenAI-style chat completions request (`POST <endpoint>`, `{ model, messages }`, `Authorization: Bearer <key>`, answer read from `choices[0].message.content`), so the endpoint must be the provider's **OpenAI-compatible** URL:
 
   | Provider | Allowed origin | Endpoint to paste in the Copilot |

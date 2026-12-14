@@ -364,6 +364,29 @@ Alternativa: *staged publishing* di npm (changelog GitHub 2026-10-02) permette d
 
 ---
 
+## N. Galleria della community: crea il repository e modera (Piano v9 N2, TD-055)
+
+- [ ] Repository pubblico `andreafinazziinfo/glyphart-gallery` creato con `index.json` vuoto
+- [ ] Impostazioni: branch `main` protetto, Actions disattivate, **GitHub Pages NON attivo**
+- [ ] Prima pubblicazione di prova dallo Studio (fork + PR) e prima moderazione
+
+**Perche**: lo Studio legge la galleria da `https://raw.githubusercontent.com/andreafinazziinfo/glyphart-gallery/main/` e pubblica aprendo la pagina "nuovo file" di quel repository. Una sessione cloud non deve creare repository ne cambiare impostazioni del tuo account. Finche il repository non esiste la scheda **Community** mostra "non ancora disponibile" (nessun errore).
+
+**Come** (browser, anche dal telefono in modalita *Sito desktop*, 10 minuti):
+1. github.com -> **New repository** -> nome `glyphart-gallery`, **Public**, *Add a README file*.
+2. **Add file -> Create new file**, nome `index.json`, contenuto:
+   ```json
+   { "format": "glyphart-gallery-index", "version": 1, "items": [] }
+   ```
+   Commit su `main`. Crea anche `works/.gitkeep` e `thumbs/.gitkeep`.
+3. Aggiungi un `LICENSE` per i contenuti (consigliato CC-BY-4.0) e nel README il link a `docs/GALLERY.md` dello Studio.
+4. Settings -> **Actions** -> *Disable actions*. Settings -> **Pages**: lascia *None* (Pages servirebbe i file sulla stessa origine dello Studio, vedi `docs/GALLERY.md`). Settings -> **Branches/Rulesets**: proteggi `main` (PR obbligatoria).
+5. Prova: Studio -> `G` -> **Pubblica** -> **Apri su GitHub** da un secondo account (o dal tuo: GitHub propone un branch + PR). Controlla che il file arrivi in `works/` e che la PR si apra.
+6. Moderazione: per ogni PR segui la checklist di `docs/GALLERY.md`, unisci, poi aggiungi la voce in `index.json`.
+
+**Verifica**: `https://raw.githubusercontent.com/andreafinazziinfo/glyphart-gallery/main/index.json` risponde con il JSON; nello Studio la scheda **Community** mostra il lavoro di prova (entro ~5 minuti, cache di GitHub) e **Remix** lo apre con "Remix di ...". Se l'URL "nuovo file" di un lavoro piccolo da errore 414, dillo alla prossima sessione (tetto in `src/gallery/publishLink.ts`).
+
+---
 ## O. Export video dall'API con Chrome vero e Claude Desktop (Piano v9 N4)
 
 - [ ] Provato

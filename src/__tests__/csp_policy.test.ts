@@ -8,6 +8,7 @@ import indexHtml from '../../index.html?raw';
 import {
   allowWorkerScriptUrl,
   appBasePath,
+  GALLERY_ORIGINS,
   installTrustedTypesDefaultPolicy,
   isModelUrlAllowedByCsp,
   LLM_ORIGINS,
@@ -49,17 +50,27 @@ describe('index.html CSP', () => {
     expect(csp.get('default-src')).toEqual(["'self'"]);
   });
 
-  it('connect-src lists exactly the model + LLM origins and loopback', () => {
-    expect(httpsOrigins('connect-src')).toEqual([...REMOTE_MODEL_ORIGINS, ...LLM_ORIGINS].sort());
+  it('connect-src lists exactly the model + LLM + community gallery origins and loopback', () => {
+    expect(httpsOrigins('connect-src')).toEqual([...new Set([...REMOTE_MODEL_ORIGINS, ...LLM_ORIGINS, ...GALLERY_ORIGINS])].sort());
     expect(csp.get('connect-src')).toEqual(
       expect.arrayContaining(['ws://127.0.0.1:*', 'ws://localhost:*', 'http://127.0.0.1:*', 'http://localhost:*'])
     );
   });
 
-  it('img-src allows remote images only from the model host (glTF textures); media/font are local', () => {
-    expect(httpsOrigins('img-src')).toEqual([...REMOTE_MODEL_ORIGINS].sort());
+  it('img-src allows remote images only from the model host (glTF textures) and the gallery host (thumbnails); media/font are local', () => {
+    expect(httpsOrigins('img-src')).toEqual([...new Set([...REMOTE_MODEL_ORIGINS, ...GALLERY_ORIGINS])].sort());
     expect(httpsOrigins('media-src')).toEqual([]);
     expect(httpsOrigins('font-src')).toEqual([]);
+  });
+});
+
+describe('community gallery origin (Piano v9 N2)', () => {
+  it('is one exact https origin, distinct from the GitHub Pages origin that serves the Studio', () => {
+    expect(GALLERY_ORIGINS).toEqual(['https://raw.githubusercontent.com']);
+    for (const origin of GALLERY_ORIGINS) {
+      expect(new URL(origin).origin).toBe(origin);
+      expect(origin.endsWith('.github.io')).toBe(false);
+    }
   });
 });
 

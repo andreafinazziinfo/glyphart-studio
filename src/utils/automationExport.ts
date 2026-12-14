@@ -376,9 +376,11 @@ export function createAutomationExportJobs(
       if (running) {
         throw exportError(
           'EXPORT_BUSY',
-          `Export ${running.exportId} (${running.format}) is still ${
-            running.reason ? 'unwinding' : 'running'
-          }: wait for it, poll getExportStatus() or call cancelExport().`,
+          running.reason
+            ? `Export ${running.exportId} (${running.format}) was stopped and is still unwinding: wait for it ` +
+                'and poll getExportStatus(); if it never settles (browser pipeline hung), reload the tab.'
+            : `Export ${running.exportId} (${running.format}) is still running: wait for it, ` +
+                'poll getExportStatus() or call cancelExport().',
         );
       }
       if (pipelineBusy()) {
