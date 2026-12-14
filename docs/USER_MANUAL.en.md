@@ -69,7 +69,7 @@ The AI Copilot drawer is optional, closed by default and makes no background net
 
 - **Instant (offline, no key, Italian and English)**: natural-language commands such as "3D wolf in braille style with high bloom and 6 s loop" configure scenes, sculptures, palettes and VFX.
 - **BYOK / Ollama**: connect an OpenAI-compatible endpoint (a local Ollama or LM Studio, or your own API key, kept in memory only and never saved: re-enter it after a reload). Actions returned by the model are filtered through the 25-method allowlist of `window.__GLYPHART__`.
-- **Live MCP**: run `npm run mcp:relay`, paste the printed token and connect, so external agents (Claude Desktop, Cursor, Windsurf, Antigravity) can drive this tab through `@glyphart/mcp-bridge`. See the [Automation API reference](./AUTOMATION_API.md).
+- **Live MCP**: run `npm run mcp:relay`, paste the printed token and connect, so external agents (Claude Desktop, Cursor, Windsurf, Antigravity) can drive this tab through `@glyphart/mcp-bridge`. Agents can also request video exports (MP4, WebM with alpha, PNG sequence) with the `live_studio_export` tool: the viewport pauses while an export runs, one export at a time. See the [Automation API reference](./AUTOMATION_API.md).
 
 ### Autosave
 
@@ -302,7 +302,7 @@ Choose the grid (`Cols × Rows`, default `100×40`), background colour, duration
 
 ### 8.3 `<glyph-embed>`, `React (.jsx)`, `HTML`
 
-All three generate dependency-free production code with full 5-layer support and three **Web Embed Pro** switches: **Auto-Pause Offscreen** (`IntersectionObserver`), **Scroll-Reactive** (scroll drives phase and orbit) and **Hover Boost** (speed, intensity and bloom on pointer hover). For React, Next.js, Framer or Webflow you can also use the compiled [`@glyphart/player`](../packages/player/README.md) (about 10 kB gzip; not yet published to npm).
+All three generate dependency-free production code with full 5-layer support and three **Web Embed Pro** switches: **Auto-Pause Offscreen** (`IntersectionObserver`), **Scroll-Reactive** (scroll drives phase and orbit) and **Hover Boost** (speed, intensity and bloom on pointer hover). For React, Next.js, Framer, Webflow, Wix or WordPress you can also use the compiled [`@glyphart/player`](../packages/player/README.md) (about 11 kB gzip; not yet published to npm): the `<glyph-player>` web component, a React wrapper (`@glyphart/player/react`), a Framer component and a classic `<script>` build. Paste the `#preset=` link copied from the Export Center into the player's `preset` attribute. Step-by-step guide: [Embed in your site](./EMBED.md) (until the package is on npm, follow the "now" path in that guide).
 
 ### 8.4 `Progetto .glyph / JSON` and share link
 

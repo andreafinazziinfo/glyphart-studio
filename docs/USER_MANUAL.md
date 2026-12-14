@@ -73,8 +73,8 @@ La scelta è salvata nel browser e viene ricordata ai caricamenti successivi; ca
 ### Pannello Opzionale `AI Copilot` & Live MCP Relay
 Clicca il pulsante **`AI Copilot`** nella toolbar superiore per aprire il cassetto AI completamente opzionale (chiuso di default, zero telemetria):
 - **Motore Offline Zero-Key (IT/EN):** scrivi richieste in linguaggio naturale (es. *"lupo 3D stile braille con bloom alto e loop 6s"*) per configurare scene, sculture, palette e VFX istantaneamente senza alcuna API key.
-- **Modalità BYOK / Ollama Locale:** collega facoltativamente un endpoint OpenAI-compatibile (locale come Ollama/LM Studio oppure la tua API key, tenuta solo in memoria e mai salvata: va reinserita dopo ogni ricaricamento) per regia creativa assistita.
-- **Connessione 1-Click al Live MCP Relay (`ws://127.0.0.1:4179`):** avvia `npm run mcp:relay` dal terminale e attiva il toggle nel drawer per permettere ad agenti esterni (**Claude Desktop, Cursor, Windsurf, Antigravity**) di guidare dal vivo questa scheda browser tramite `@glyphart/mcp-bridge`.
+- **Modalità BYOK / Ollama Locale:** collega facoltativamente un endpoint OpenAI-compatibile (locale come Ollama/LM Studio oppure la tua API key, tenuta solo in memoria e mai salvata: va reinserita dopo ogni ricaricamento) per regia creativa assistita. Le azioni restituite dal modello sono filtrate dall'allowlist di 25 metodi di `window.__GLYPHART__`.
+- **Connessione 1-Click al Live MCP Relay (`ws://127.0.0.1:4179`):** avvia `npm run mcp:relay` dal terminale, incolla il token stampato e connetti, per permettere ad agenti esterni (**Claude Desktop, Cursor, Windsurf, Antigravity**) di guidare dal vivo questa scheda browser tramite `@glyphart/mcp-bridge`. Gli agenti possono anche chiedere export video (MP4, WebM con alpha, sequenza PNG) con lo strumento `live_studio_export`: la viewport si ferma durante l'export, un export alla volta. Vedi il [riferimento dell'API di automazione](./AUTOMATION_API.md).
 
 ### Autosave Anti-Crash IndexedDB
 GlyphArt Studio salva automaticamente in locale su **IndexedDB** uno snapshot periodico della sessione corrente (`StudioConfig`, oggetti 3D, keyframe della Timeline, frame di Paint Pro e Node Graph). In caso di chiusura accidentale del browser, crash della scheda o riavvio del sistema, al successivo caricamento compare un banner di **ripristino in 1 clic** per recuperare l'ultimo lavoro senza perdere modifiche.
@@ -115,7 +115,7 @@ Un editor a nodi visuale basato su `@xyflow/react` affiancato all'anteprima live
 ### 2.3 ASCII Paint Pro Animator (`[3]`)
 Un vero studio di animazione ASCII multi-frame e **multi-layer** con anteprima in tempo reale:
 
-- **Preset Griglia & Zoom:** Scegli tra `40×20`, `60×30` (default), `80×24` e `100×40`; zoom viewport da `75%` a `150%`.
+- **Preset Griglia & Zoom:** Scegli tra `40×20`, `60×30` (default), `80×24` e `100×40` (i progetti possono arrivare a `120×60`); zoom viewport da `75%` a `150%`.
 - **Multi-Layer per ogni Frame:** Crea, riordina, rinomina, nascondi/mostra e regola l'opacità dei livelli di disegno all'interno di ciascun fotogramma.
 - **Colore Doppio FG + BG:** Dipingi sia il colore del carattere (**Foreground**) sia il colore di sfondo della singola cella (**Background**, oppure trasparente) usando la palette dello studio o colori liberi.
 - **9 Strumenti con Scorciatoie Dedicate:**
@@ -335,7 +335,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 - **`Auto-Pause Offscreen`:** sospende il loop WebGL tramite `IntersectionObserver` quando il componente esce dallo schermo (zero consumo CPU/batteria).
 - **`Scroll-Reactive`:** accoppia lo scorrimento della pagina alla fase e all'orbita 3D della scena.
 - **`Hover Boost`:** amplifica velocità, intensità e bloom al passaggio del mouse.
-- Per siti React, Next.js, Framer o Webflow puoi anche installare il pacchetto compilato leggero **`@glyphart/player`** (`~10 kB` gzip, ESM + CJS + `.d.ts`) — vedi [`packages/player/README.md`](../packages/player/README.md).
+- Per siti React, Next.js, Framer, Webflow, Wix o WordPress puoi anche usare il pacchetto compilato leggero **`@glyphart/player`** (`~11 kB` gzip, ESM + CJS + `.d.ts`): web component `<glyph-player>`, wrapper React (`@glyphart/player/react`), componente Framer e build `<script>` classico. Il link `#preset=` copiato dall'Export Center si incolla nell'attributo `preset` del player. Guida passo per passo: [Embed in your site](./EMBED.md); riferimento del pacchetto: [`packages/player/README.md`](../packages/player/README.md). Il pacchetto non e ancora pubblicato su npm: finche non lo e, segui la strada "subito" della guida.
 
 ### 8.4 Progetto Completo `.glyph` & Link Condivisibile (`JSON / .glyph`)
 - **Salva `.glyph` (`Cmd/Ctrl + S`):** Esporta un singolo file JSON strutturato (`format: "glyphart-project"`, `version: "5.0"` — schema retrocompatibile letto da `projectCodec.ts`) contenente:

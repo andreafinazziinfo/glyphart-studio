@@ -1,5 +1,8 @@
 # Piano Progetto: Plety ASCII Animation Hub
 
+> [!WARNING]
+> **Documento storico.** Scritto prima degli audit con evidenza eseguita ([v7](./06-audit-confirm-v7.md), [v8](./07-audit-finale-v8.md)): i voti sono auto-valutazioni non confrontabili, il prodotto si chiama ancora "GlyphForge" / "Plety" (legacy, ADR-006) e i numeri (tool MCP, test, righe) non sono quelli attuali. Si legge per la storia delle idee; lo stato attuale e in [`07-audit-finale-v8.md`](./07-audit-finale-v8.md), nel [ledger](../../TECHNICAL_DEBT_LEDGER.md) e in [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md). Indice: [README](./README.md).
+
 Un hub web completo e GPU-accelerato per creare, personalizzare, animare ed esportare **qualsiasi tipo di animazione ASCII** (onde sinusoidali 3D, fluidi interattivi, shader procedurali, modelli 3D, video, immagini e audio-reactive) con qualità cinematografica a 60 FPS.
 
 ---

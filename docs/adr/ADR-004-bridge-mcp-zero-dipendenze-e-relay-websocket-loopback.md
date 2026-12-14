@@ -29,7 +29,7 @@ Rivedere se: le specifiche MCP cambiano in modo incompatibile due volte in 12 me
 ## Reversibilita
 
 - **Come si annulla**: il relay si spegne togliendo `packages/mcp-bridge/live-relay.mjs`, il pannello "Live MCP" dell'AI Copilot e i due tool `live_studio_status` / `live_studio_call`; il server MCP su stdio e la CLI restano. Il passaggio all'SDK ufficiale sostituisce `server.mjs` (~2.400 righe) tenendo nomi e schemi dei 12 tool.
-- **Costo**: togliere il relay **basso**; passare all'SDK **medio** (test `ai_and_mcp` e `check:docs` fissano nomi e argomenti). Se i pacchetti sono gia su npm (oggi `@glyphart/*` risultano non pubblicati, LOCAL_ACTIONS 1-6) il ritiro e `npm deprecate` e una nuova versione: la pubblicazione non si cancella dopo 72 ore.
+- **Costo**: togliere il relay **basso**; passare all'SDK **medio** (test `ai_and_mcp` e `check:docs` fissano nomi e argomenti). Se i pacchetti sono gia su npm (oggi `@glyphart/*` risultano non pubblicati, LOCAL_ACTIONS A-G) il ritiro e `npm deprecate` e una nuova versione: la pubblicazione non si cancella dopo 72 ore.
 - **Dati e formati**: nessun dato utente. Restano sul PC dell'utente il token `~/.glyphart/relay-4179.token` (da cancellare a mano) e la configurazione dei client MCP, che punta a `server.mjs`: nomi dei tool e degli RPC sono un contratto pubblico ([AI_AGENT_GUIDE](../AI_AGENT_GUIDE.md)).
 - **Se il relay e compromesso**: [runbooks/relay-mcp-compromesso.md](../../runbooks/relay-mcp-compromesso.md).
 

@@ -42,7 +42,7 @@
 - `npm run cli:render -- project.glyph --format ansi|svg|html|url|json [--out file]` (`packages/mcp-bridge/cli-render.mjs`).
 
 ### 5. Standalone Compiled Web Runtime (`@glyphart/player`)
-- Build: `npm run build:player` -> `packages/player/dist/{index.mjs,index.cjs,index.d.ts}` (~10 KB gzip, zero dependencies).
+- Build: `npm run build:player` -> `packages/player/dist/{index.mjs,index.cjs,index.d.ts}` (~11 KB gzip, zero dependencies).
 - Exports `mountGlyphPlayer(canvas, options)` and `registerGlyphPlayerElement()` (`<glyph-player>` custom element).
 
 ## WebGL1 GLSL ES 1.00 Safety Rules (Live GLSL Lab)

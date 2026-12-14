@@ -63,5 +63,5 @@ Only things you start yourself: loading a model from the online `.glb` catalog o
 
 - [User Manual](./USER_MANUAL.en.md): every workspace and panel in depth.
 - [Automation API Reference](./AUTOMATION_API.md): drive the studio from scripts, Playwright, or an AI agent (Claude Desktop, Cursor, Windsurf, Antigravity) through MCP.
-- [`@glyphart/player`](../packages/player/README.md): embed finished animations in your own site with a ~10 kB web component.
+- [`@glyphart/player`](../packages/player/README.md): embed finished animations in your own site with a ~11 kB web component.
 - [Architecture Overview](./ARCHITECTURE.md) and [CONTRIBUTING](../CONTRIBUTING.md) if you want to hack on it.

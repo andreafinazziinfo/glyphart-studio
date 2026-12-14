@@ -1,5 +1,8 @@
 # Audit Professionale v5.5 (Storico Completo) & Master Plan v6.0 — "AI-Native & Category Dominance 9.8+"
 
+> [!WARNING]
+> **Documento storico.** Scritto prima degli audit con evidenza eseguita ([v7](./06-audit-confirm-v7.md), [v8](./07-audit-finale-v8.md)): i voti sono auto-valutazioni non confrontabili, il prodotto si chiama ancora "GlyphForge" / "Plety" (legacy, ADR-006) e i numeri (tool MCP, test, righe) non sono quelli attuali. Si legge per la storia delle idee; lo stato attuale e in [`07-audit-finale-v8.md`](./07-audit-finale-v8.md), nel [ledger](../../TECHNICAL_DEBT_LEDGER.md) e in [LOCAL_ACTIONS.md](../../LOCAL_ACTIONS.md). Indice: [README](./README.md).
+
 > [!IMPORTANT]
 > Questo audit aggiorna lo storico completo dei report precedenti salvati nella conversazione ([hub_audit_and_plan_v3.md](./02-hub-audit-and-plan-v3.md), [competitive_plan_v4.md](./03-competitive-plan-v4.md), [audit_and_plan_v5.md](./04-audit-and-plan-v5.md)) con una verifica **severa e basata sul codice sorgente reale** della versione **v5.5** (`GlyphForge ASCII Hub`), includendo il nuovo 11° settore dedicato al **controllo autonomo tramite AI / MCP / Browser Automation API**.
 

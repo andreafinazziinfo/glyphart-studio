@@ -13,24 +13,24 @@ Compilato dal template [DR_BACKUP_PLAN](https://github.com/andreafinazziinfo/ope
 
 ## Scope
 
-- **In scope**: sito su GitHub Pages (workflow `deploy-pages.yml`), repository `andreafinazziinfo/glyphart-studio`, pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` (quando pubblicati, LOCAL_ACTIONS 1-6), configurazione GitHub (ruleset in `.github/rulesets/main.json`).
+- **In scope**: sito su GitHub Pages (workflow `deploy-pages.yml`), repository `andreafinazziinfo/glyphart-studio`, pacchetti `@glyphart/player` e `@glyphart/mcp-bridge` (quando pubblicati, LOCAL_ACTIONS A-G), configurazione GitHub (ruleset in `.github/rulesets/main.json`).
 - **Fuori scope (degradazione accettata)**: dati nel browser degli utenti (IndexedDB `glyphart_autosave_v1` e `glyphart_gallery_v1`, `localStorage` dei preset): non c'e copia lato nostro, e voluto (local-first, ADR-013). Disponibilita di GitHub Pages stessa (si attende, [githubstatus.com](https://www.githubstatus.com)).
-- **Segreti**: nessuno nel repo. I token npm sono a scadenza breve o sostituiti dal Trusted Publisher (LOCAL_ACTIONS 2, 5); `NPM_TOKEN` esiste solo come secret dell'environment `npm`.
+- **Segreti**: nessuno nel repo. I token npm sono a scadenza breve o sostituiti dal Trusted Publisher (LOCAL_ACTIONS B, F); `NPM_TOKEN` esiste solo come secret dell'environment `npm`.
 
 ## Backup
 
 | Asset | Frequenza | Retention | Dove | Test restore |
 |-------|-----------|-----------|------|--------------|
 | Codice e storia git | continuo (ogni push) | illimitata | GitHub (primario) | Clone pulito + `npm ci && npm run check` |
-| Mirror del repo | settimanale, manuale dal PC dell'owner: `git clone --mirror` poi `git remote update` | ultime 4 copie | disco dell'owner (fuori da GitHub) | Voce LOCAL_ACTIONS I |
-| Sito pubblicato | a ogni deploy; riproducibile da qualsiasi commit | = storia git | artefatto di Pages (non e un backup: si ricostruisce) | Drill di rollback, LOCAL_ACTIONS I |
+| Mirror del repo | settimanale, manuale dal PC dell'owner: `git clone --mirror` poi `git remote update` | ultime 4 copie | disco dell'owner (fuori da GitHub) | Voce LOCAL_ACTIONS N |
+| Sito pubblicato | a ogni deploy; riproducibile da qualsiasi commit | = storia git | artefatto di Pages (non e un backup: si ricostruisce) | Drill di rollback, LOCAL_ACTIONS N |
 | Release/SBOM | a ogni release (`release-npm.yml`) | allegati alla release | GitHub Releases (dopo M1) | n/a |
-| Impostazioni GitHub (ruleset) | a ogni modifica | storia git | `.github/rulesets/main.json` | Reimport (LOCAL_ACTIONS 7) |
+| Impostazioni GitHub (ruleset) | a ogni modifica | storia git | `.github/rulesets/main.json` | Reimport (LOCAL_ACTIONS H) |
 | Galleria e progetti degli utenti | **mai in automatico** | n/a | solo il browser | Export `.glyph` per lavoro (galleria: menu del lavoro; non esiste ancora un backup di tutta la galleria, TD-038) |
 
 - [ ] Backup automatici: **no** per il mirror (manuale, dichiarato); si, per il codice (GitHub)
 - [ ] Copia in account separato: il mirror locale lo e
-- [ ] Restore drill: **mai eseguito**; da fare entro 90 giorni dal 2026-12-08 (LOCAL_ACTIONS I). Ultimo: n/d
+- [ ] Restore drill: **mai eseguito**; da fare entro 90 giorni dal 2026-12-08 (LOCAL_ACTIONS N). Ultimo: n/d
 
 ## Procedure di restore
 
@@ -45,7 +45,7 @@ Compilato dal template [DR_BACKUP_PLAN](https://github.com/andreafinazziinfo/ope
 ### 2. Repo perso o account compromesso
 
 1. Se GitHub e raggiungibile ma l'account no: contatta il supporto GitHub; nel frattempo ripristina dal mirror: `git clone <mirror> glyphart-studio && cd glyphart-studio && git remote add origin <nuovo-remoto> && git push --mirror origin`.
-2. Riattiva Pages (Settings, Pages, sorgente "GitHub Actions"), reimporta il ruleset, ricrea environment `npm` e secret (LOCAL_ACTIONS 3).
+2. Riattiva Pages (Settings, Pages, sorgente "GitHub Actions"), reimporta il ruleset, ricrea environment `npm` e secret (LOCAL_ACTIONS C).
 3. Ruota ogni token (npm, eventuali PAT) e segui [relay-mcp-compromesso](../runbooks/relay-mcp-compromesso.md) se si sospetta un segreto esposto.
 
 ### 3. Pacchetto npm sbagliato o malevolo (politica `unpublish` / `deprecate`)
@@ -59,7 +59,7 @@ La pubblicazione su npm e **permanente nella pratica**: una versione non si rius
 | Errore appena pubblicato (< 72 ore) e nessun altro pacchetto dipende dalla versione | `npm unpublish @glyphart/<pkg>@<versione>` e consentito dalle regole di npm; usalo solo se il pacchetto e dannoso, perche il numero di versione resta bruciato |
 | Pacchetto da ritirare del tutto | `npm deprecate @glyphart/<pkg> "non piu mantenuto"` (non `unpublish` dopo le 72 ore), annuncio nel README e nel CHANGELOG |
 
-Il drill dei pacchetti e a vuoto (workflow `npm bootstrap` in modalita prova, LOCAL_ACTIONS 4): non pubblica nulla.
+Il drill dei pacchetti e a vuoto (workflow `npm bootstrap` in modalita prova, LOCAL_ACTIONS D): non pubblica nulla.
 
 ### 4. Dati utente persi (browser)
 
@@ -84,5 +84,5 @@ Non recuperabili da noi. Mitigazioni gia presenti: autosave, export `.glyph`, li
 
 | Data | Drill | Esito | Tempo | Note |
 |------|-------|-------|-------|------|
-| (da eseguire) | Rollback Pages da tag/commit | | | LOCAL_ACTIONS I |
-| (da eseguire) | Restore da mirror | | | LOCAL_ACTIONS I |
+| (da eseguire) | Rollback Pages da tag/commit | | | LOCAL_ACTIONS N |
+| (da eseguire) | Restore da mirror | | | LOCAL_ACTIONS N |

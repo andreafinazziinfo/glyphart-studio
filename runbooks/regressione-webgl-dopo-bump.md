@@ -11,7 +11,7 @@ Contesto: pipeline [ADR-001](../docs/adr/ADR-001-webgl2-con-fallback-webgl1.md),
 2. Riproduci: `npm ci && npm run build && npm run test:e2e`. Apri la console: errori di compilazione shader o `THREE.*` deprecazioni?
 3. Isola il pacchetto: bump a una versione alla volta (`npm install three@<versione> --save-exact` in un branch) e ripeti.
 4. Controlla le note di rilascio di three.js (rimozioni note: `PCFSoftShadowMap`, vedi TD-007) e di `@pixiv/three-vrm`.
-5. Se serve GPU reale: l'owner prova dal proprio PC (LOCAL_ACTIONS, test GPU) e confronta con SwiftShader.
+5. Se serve GPU reale: l'owner prova dal proprio PC (LOCAL_ACTIONS P, test GPU) e confronta con SwiftShader.
 6. Controlla `renderStep` e gli export con un progetto di riferimento: MP4, GIF, PNG ZIP, ANSI (percorso CRITICO, vedi [AGENTS.md](../AGENTS.md)).
 
 ### Rollback / mitigazione

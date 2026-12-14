@@ -32,7 +32,7 @@
 
 ## Criterio di falsificazione
 
-Rivedere se le prove manuali con NVDA/TalkBack (LOCAL_ACTIONS voce G) mostrano che il modello a cursore di Paint o gli annunci risultano inutilizzabili, oppure se si introduce un livello i18n completo (allora spostare le stringhe di `describeScene` nei cataloghi).
+Rivedere se le prove manuali con NVDA/TalkBack (LOCAL_ACTIONS voce O) mostrano che il modello a cursore di Paint o gli annunci risultano inutilizzabili, oppure se si introduce un livello i18n completo (allora spostare le stringhe di `describeScene` nei cataloghi).
 
 ## Reversibilita
 

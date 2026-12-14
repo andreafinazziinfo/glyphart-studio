@@ -80,8 +80,11 @@ jobs:
           done
           node packages/player/bin/glyphart-player.mjs encode '{"scene":"ribbons"}' | grep -q 'scene="ribbons"'
 
-      - name: Verify MCP Bridge (12 tools), Live Relay & CLI Renderer syntax
+      - name: Verify MCP Bridge (13 tools), Live Relay & CLI Renderer syntax
         run: node --check packages/mcp-bridge/server.mjs packages/mcp-bridge/live-relay.mjs packages/mcp-bridge/cli-render.mjs
+
+      - name: Docs consistency (API/MCP counts, ADR reversibility, links)
+        run: npm run check:docs
 
       - name: Production code-split build
         run: npm run build
