@@ -4,6 +4,7 @@ import {
   type GlyphArtRpcMethod,
 } from '../../utils/aiAutomationApi';
 import { logger } from '../../utils/logger';
+import type { AutomationExportOptions } from '../../utils/automationExport';
 import { parseExportFrameOptions } from '../../utils/transparentExport';
 import type {
   BuiltInSculptureId,
@@ -66,6 +67,15 @@ const ACTION_HANDLERS: Record<GlyphArtRpcMethod, ActionHandler> = {
   captureTxt: (api) => api.captureTxt(),
   captureAnsi: (api, args) =>
     api.captureAnsi(optionalNumber(args[0]), optionalNumber(args[1]), optionalBoolean(args[2])),
+  // API 5.7.0 exports: options and ids are validated by the export runner (aiAutomationApi).
+  exportMp4: (api, args) => api.exportMp4(args[0] as AutomationExportOptions | undefined),
+  exportWebmAlpha: (api, args) => api.exportWebmAlpha(args[0] as AutomationExportOptions | undefined),
+  exportPngSequence: (api, args) => api.exportPngSequence(args[0] as AutomationExportOptions | undefined),
+  getExportStatus: (api) => api.getExportStatus(),
+  readExportChunk: (api, args) => api.readExportChunk(args[0] as string, args[1] as number),
+  cancelExport: (api, args) =>
+    args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
+  releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
 };
 
 /**

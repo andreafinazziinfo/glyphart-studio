@@ -6,6 +6,7 @@ import type { SceneObject3D } from '../types/studio';
 import type { GlyphArtAutomationHooks } from '../utils/aiAutomationApi';
 import { sanitizeStudioConfigPatch } from '../utils/configValidation';
 import { normalizeTimeline } from '../utils/projectCodec';
+import type { ExportActions } from './useExportActions';
 import type { ProjectIO } from './useProjectIO';
 import type { SceneAssetActions } from './useSceneAssetActions';
 import type { ShaderActions } from './useShaderActions';
@@ -40,6 +41,8 @@ export interface StudioAutomationDeps {
   shader: Pick<ShaderActions, 'setGlslShader'>;
   project: Pick<ProjectIO, 'applyTemplate' | 'loadGlyphRaw' | 'buildCurrentGlyphProject'>;
   assets: Pick<SceneAssetActions, 'onSelectSculpture' | 'onAddSvg3D'>;
+  /** Download-free Export Center renders behind exportMp4 / exportWebmAlpha / exportPngSequence (API 5.7.0). */
+  exports: Pick<ExportActions, 'render'>;
 }
 
 /**
@@ -54,6 +57,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
   const { setGlslShader } = deps.shader;
   const { applyTemplate, loadGlyphRaw, buildCurrentGlyphProject } = deps.project;
   const { onSelectSculpture, onAddSvg3D } = deps.assets;
+  const exportRender = deps.exports.render;
   return useMemo<GlyphArtAutomationHooks>(
     () => ({
       getState: () => {
@@ -142,6 +146,21 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
         const { frameToAnsi24Bit } = await import('../utils/ansiAndZipExporter');
         return frameToAnsi24Bit(grid, includeBg);
       },
+      // Same pipeline as the Export Center buttons; the API runner adds caps, timeout and cancel.
+      isExportPipelineBusy: () => exportRender.isBusy(),
+      renderExport: (request, onProgress, signal) => {
+        if (request.format === 'mp4') return exportRender.mp4(request.durationSec, request.fps, onProgress, signal);
+        if (request.format === 'webm-alpha') {
+          return exportRender.webmAlpha(request.durationSec, request.fps, onProgress, signal);
+        }
+        return exportRender.pngZip(
+          request.durationSec,
+          request.fps,
+          onProgress,
+          signal,
+          request.transparent ? { transparent: true } : undefined
+        );
+      },
     }),
     [
       stores,
@@ -154,6 +173,7 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
       buildCurrentGlyphProject,
       onSelectSculpture,
       onAddSvg3D,
+      exportRender,
     ]
   );
 }

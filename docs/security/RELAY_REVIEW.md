@@ -53,7 +53,7 @@ the commit SHA you reviewed. Estimated effort: half a day.
 
 ## 5. RPC semantics and tab isolation
 
-- [ ] Method allowlist (18, `ALLOWED_LIVE_METHODS`) is enforced both for HTTP and for what reaches the tab; no prototype keys (`__proto__`, `constructor`) as method names.
+- [ ] Method allowlist (25, `ALLOWED_LIVE_METHODS`) is enforced both for HTTP and for what reaches the tab; no prototype keys (`__proto__`, `constructor`) as method names.
 - [ ] A result is accepted only from the tab the call was sent to (`pending.clientId === clientId`); a second authenticated tab cannot forge results.
 - [ ] Call ids (`ga_<time>_<counter>_<random>`) are not guessable in a way that matters given the check above.
 - [ ] Arguments are forwarded as JSON to the tab: validation happens in the Studio (`sanitizeStudioConfigPatch`, `normalizeTimeline`, `parseGlyphProject`). Spot-check two methods end to end with hostile payloads (`setConfig` with `__proto__`, `loadGlyphProject` with a 16 MB string).

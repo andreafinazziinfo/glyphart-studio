@@ -9,12 +9,15 @@ idempotency). An independent human review of the relay is still pending: checkli
 Reviewed for Piano v9 M2 (2026-12-08): the automation hooks and import handlers moved from `App.tsx`
 to `src/app/useStudioAutomation.ts` and `src/app/useProjectIO.ts` unchanged (same sanitizers, same
 allowlist, same `getState()`-at-call-time reads); no new entry point or trust boundary.
+Updated for Piano v9 N4 (2026-12-13): 7 export methods in the allowlist (API 5.7.0), the
+`live_studio_export` MCP tool that writes files, and the TD-051 ready signal / early-call buffer
+(section 3.5.1).
 
 ## 1. Assets
 
 | Asset | Why it matters |
 |---|---|
-| The open Studio tab (`window.__GLYPHART__`, 18 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
+| The open Studio tab (`window.__GLYPHART__`, 25 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
 | User's project data (`.glyph`, autosave, captures, local gallery) | Read via `exportGlyphProject` / `capturePng`; gallery works persist in IndexedDB `glyphart_gallery_v1` |
 | User's machine (CPU/GPU, terminal) | GPU hangs from hostile shaders; terminal escape injection via CLI output |
 | Exported artifacts (HTML / JSX / `<glyph-embed>`) | Published on third-party sites: an XSS in an export is an XSS on the user's site |
@@ -40,7 +43,7 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 |---|---|---|
 | Spoofing | Malicious site opens `ws://127.0.0.1:4179`, registers as the Studio tab (last connection wins) and forges results / intercepts MCP calls | Origin allowlist (403) **and** per-start 192-bit token required on upgrade (401); results are accepted only from the tab the call was sent to |
 | Spoofing | Page POSTs `/rpc` with `text/plain` (no CORS preflight) | `/rpc` accepts only `application/json` (415); token + Origin checked first |
-| Tampering | Cross-origin page drives the tab (`setGlslShader`, `loadGlyphProject`) | Same controls as above; method allowlist (18) unchanged |
+| Tampering | Cross-origin page drives the tab (`setGlslShader`, `loadGlyphProject`) | Same controls as above; method allowlist (25 since API 5.7.0) |
 | Information disclosure | `/status` and `/rpc` answered with `Access-Control-Allow-Origin: *` | No wildcard CORS; header echoed only for allowlisted origins; token required on every endpoint |
 | Information disclosure | DNS rebinding (attacker hostname -> 127.0.0.1) | `Host` must be a loopback name (403) |
 | Information disclosure | Token leaks via process list / logs | Token not passed on the command line; printed once to the relay's own terminal; file `0600` in a `0700` dir; sent in a header / WS subprotocol, not logged |
@@ -61,7 +64,7 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 
 | Threat | Mitigation |
 |---|---|
-| Any frame/window can call the 18 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
+| Any frame/window can call the 25 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
 | Hostile `setConfig` / `setLayers` payloads | Same schema validation as imports (section 3.4) |
 | Batches of calls in one tick (relay, Copilot, LLM) composing state the app did not expect (TD-032) | Since TD-032 each call merges into the latest config from the store, so a batch is the plain composition of its individually validated calls: no new input reaches the config, every patch still goes through `sanitizeStudioConfigPatch` / the import validation, and custom GLSL still compiles only through `setGlslShader` (engine compile check). The change removes an integrity bug (silently dropped fields), it does not widen the API |
 
@@ -128,8 +131,27 @@ Residual: none specific; `localStorage` is readable by anything in the Studio or
 |---|---|
 | Config strings interpolated raw into `<title>`, HTML comments, JSX header comment, attributes | `safeLabel` (allow-list charset) for comment/title text, `escapeHtml` for element content, numeric coercion for attributes |
 | Inline JSON breaking out of `<script>` | `safeScriptJson` escapes `<`, `>`, `&`, U+2028, U+2029 (`\uXXXX`), so `</script>` and `<!--` cannot appear; runtime value is unchanged |
-| `capturePng` / `captureSvg` options from untrusted callers (postMessage, relay, Copilot; API 5.6.0, ADR-011) | `parseExportFrameOptions` accepts only a plain object with `transparent === true` and copies nothing else (no prototype keys, no other fields); any other value falls back to the previous opaque call. Allowlist unchanged (18 methods), relay payload limits unchanged |
+| `capturePng` / `captureSvg` options from untrusted callers (postMessage, relay, Copilot; API 5.6.0, ADR-011) | `parseExportFrameOptions` accepts only a plain object with `transparent === true` and copies nothing else (no prototype keys, no other fields); any other value falls back to the previous opaque call. Allowlist unchanged (18 methods at the time), relay payload limits unchanged |
 | Resource exhaustion through transparent captures (extra RGBA8 target + readback per call) | Same cost class as the existing captures: one target sized like the canvas, created once and reused, released on `dispose` and context restore; no size argument is accepted from callers |
+
+#### 3.5.1 Video and sequence exports through the API (API 5.7.0, Piano v9 N4) and ready signal (TD-051)
+
+New surface: `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport` on every route (window, postMessage, relay, Copilot), the MCP tool `live_studio_export`, the `glyphart:ready` signal and the buffer of early `glyphart:call` messages. The callers are the same as before (same origin checks, same relay token / loopback / Origin / Host / rate-limit checks, all unchanged); what is new is that one call can now cost minutes of CPU/GPU and tens of MB of memory, and that the MCP server writes files.
+
+| Threat | Mitigation |
+|---|---|
+| Denial of service: a caller asks for a huge or endless render, or many renders in parallel (tab frozen, memory exhausted) | Validated options (`src/utils/automationExport.ts`): 0.5-20 s, integer 1-60 fps, at most 600 frames; about 170 s wall clock, then `AbortController` + a deadline that releases the busy flag even if the encoder ignores the signal; one export at a time (`[EXPORT_BUSY]`), and a lock in `useExportActions.runBaked` that also blocks an Export Center export from interleaving with an API one; results over 32 MiB are discarded; only one result is held, freed by the next export, `releaseExport` or after 10 minutes (blob URL revoked). The relay caps export calls at 180 s and sends `cancelExport` when one times out, so an abandoned render does not keep the tab busy |
+| Oversized frames on the relay socket | The binary is never sent in one message: `readExportChunk` returns 4 MiB raw (about 5.6 MB base64) per call, under the unchanged 16 MB post-hello frame cap; the rate limit (60 messages/s) is unchanged |
+| Blind retries render twice or lose track of an export | Export methods are declared `non-idempotent` on the relay: with a `requestId` a finished export is replayed (metadata only, no second render) and a timed-out one is kept as `outcomeUnknown` (the hint points to `getExportStatus`). `live_studio_export` always sends a random `requestId` |
+| `live_studio_export` writes attacker-chosen paths or content outside its folder (path traversal through `fileName`, symlink, overwrite) | The output folder comes only from the MCP server's environment (`GLYPHART_EXPORT_DIR`, default `<os tmp>/glyphart-exports-<uid>`, per user; see the next row for the folder checks); the file name is server-made (`<timestamp>_` + the tab's suggestion reduced to `[A-Za-z0-9._-]` via `basename`, forced extension per format); written with `flag: 'wx'` (never overwrites, fails on an existing path) and mode `0600`. The tab is not trusted: declared size and chunk count are checked (at most 32 MiB / 64 chunks) and the decoded bytes must add up exactly, or nothing is written |
+| Another local user pre-creates the export folder in a shared `/tmp` (owned by them, `0777`, or a symlink to their folder) and swaps the file after it is written | `mkdirSync` does not change an existing folder, so after it the server `lstat`s what is really there and refuses (no file written, error returned) a symlink or non-directory and, on POSIX, a folder owned by another uid, a default folder with any group/other permission (`mode & 077`) or a `GLYPHART_EXPORT_DIR` writable by group/others (`mode & 022`). The default name carries the uid, so users never share it. On Windows `%TEMP%` is per user and the uid/mode checks are skipped (symlink check kept). Tests: `relay_exports.test.ts` (symlink, pre-existing `0777` folder, a valid private folder) |
+| Leaking that the Studio is open, or the API surface, to an arbitrary embedder / opener (ready signal) | `glyphart:ready` carries only the API version and the method names, and is posted to `parent` / `opener` with each **allowed** origin (own origin + opted-in origins) as `targetOrigin`: the browser drops it for any other origin. Never `'*'` |
+| Early-call buffer used to bypass the origin check, exhaust memory or crowd out legitimate callers | Only callers the bridge would answer take a slot: the origin is checked at enqueue time (own origin or the opted-in list in `localStorage`; empty and `null` origins dropped), and again at replay by the same handler. At most 32 are kept; a call over the cap gets an explicit `ok: false` reply (`[RPC_NOT_READY]`, sent to its own origin) instead of silence; only `glyphart:call` / `glyphforge:call` shapes are kept |
+| A hostile caller cancels or releases someone else's export | Same trust level as every other method (any allowed caller can already change the scene); `releaseExport` needs the `exportId`, `cancelExport(exportId)` cancels only that export. Accepted, not mitigated further |
+| The relay's timeout cancel kills an export started later by another caller (the tab's 170 s deadline fires before the relay's 180 s) | The relay sends `cancelExport({ relayCallId })`; the tab's relay client maps each relay export call to the `exportId` it started and cancels only that one (an unknown id or an untargeted non-string argument cancels nothing). Test: `automation_ready.test.ts` (relay cancel), `relay_exports.test.ts` (wire format) |
+| After a timeout or cancel the caller is answered but the pipeline is still unwinding (asset wait, audio extraction): a new export would race it | `getExportStatus().busy` stays true (`running.aborting: true`) until the render really returns, and the Export Center lock is reported too (`isPipelineBusy`); both give `[EXPORT_BUSY]`, also when the Export Center holds the engine. A render that never returns keeps the API busy (truthful): `cancelExport`/uninstall signal the abort, but if the browser pipeline itself hangs (encoder or chunk that never settles) only a tab reload frees the API and the Export Center (the engine is stopped anyway) |
+
+Residual: an allowed caller can keep the tab busy with back-to-back 170 s renders (as it could already loop `setGlslShader` or `capturePng`); the MCP output folder is not cleaned automatically (files are `0600`, in a per-user folder, TD-057); mutating calls during an export change the frames being rendered and `restore()` puts back the pre-export config in the engine while the store keeps the new one (TD-058).
 
 ### 3.6 CLI renderer and app shell
 

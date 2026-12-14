@@ -43,7 +43,7 @@ export default function App() {
     redo,
     updateConfig: runtime.updateConfig,
   });
-  useStudioAutomation(runtime, { shader, project, assets });
+  useStudioAutomation(runtime, { shader, project, assets, exports });
 
   return (
     <AppStoresContext.Provider value={stores}>

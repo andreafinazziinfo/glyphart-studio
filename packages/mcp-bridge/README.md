@@ -9,7 +9,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
 ---
 
-## Exposed MCP Tools (12 Tools)
+## Exposed MCP Tools (13 Tools)
 
 | # | Tool | Description |
 | --- | --- | --- |
@@ -24,7 +24,8 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 | 9 | `inspect_glyph_project` | Validates and summarizes any `.glyph` v5.0/v5.5 or legacy `StudioConfig` JSON string (scenes, N-Layer stack, keyframes, 3D objects, paint frames, node graph, custom GLSL status) |
 | 10 | `get_ai_automation_guide` | Returns a machine-readable cheat sheet of `window.__GLYPHART__` (plus `window.__GLYPHFORGE__` alias), `postMessage` RPC, Live Relay, `.glyph` schema, MCP tools, and workflow recipes |
 | 11 | `live_studio_status` | Queries the local Live WebSocket Relay (`http://127.0.0.1:<port>/status`, default `4179`), returning connected browser tab count & setup instructions if offline |
-| 12 | `live_studio_call` | Forwards any of the **18 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, or confirmation) |
+| 12 | `live_studio_call` | Forwards any of the **25 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, export metadata / base64 chunk, or confirmation). Optional `requestId` (idempotency key) and `timeoutMs` (up to 30000, export methods up to 180000) |
+| 13 | `live_studio_export` | API 5.7.0: renders the live scene to `mp4`, `webm-alpha` or `png-sequence` (`durationSec` 0.5-20, `fps` 1-60, max 600 frames, `transparent` for PNG sequences) with the Export Center pipeline, reads the file back in 4 MiB base64 chunks and writes it (mode `0600`, server-chosen name) into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`; the folder must be yours, not a symlink and not writable by others, or the tool refuses). Returns `{ path, bytes, sha256, mimeType, frames, ... }`, never the bytes |
 
 ---
 
@@ -95,7 +96,9 @@ The legacy `glyphforge:*` message types are still accepted as deprecated aliases
 
 ### 4. Retries and idempotency
 
-`POST /rpc` accepts an optional `requestId` (or `Idempotency-Key` header, 8-128 chars of `[A-Za-z0-9._:-]`). Mutating calls with the same id are dispatched at most once within 10 minutes; repeats get the stored answer with `"replayed": true`. Read methods are always safe to retry; `add3DObject` and `extrudeSvg` are the only non-idempotent methods. `GET /status` lists the semantics of every method (`methodSemantics`). Details: [docs/AUTOMATION_API.md](../../docs/AUTOMATION_API.md).
+`POST /rpc` accepts an optional `requestId` (or `Idempotency-Key` header, 8-128 chars of `[A-Za-z0-9._:-]`). Mutating calls with the same id are dispatched at most once within 10 minutes; repeats get the stored answer with `"replayed": true`. Read methods are always safe to retry; `add3DObject`, `extrudeSvg` and the three export methods (`exportMp4`, `exportWebmAlpha`, `exportPngSequence`: each call renders again) are non-idempotent. A timed-out non-idempotent call stays `outcomeUnknown` under its id: check `getState` (exports: `getExportStatus`) before retrying with a new id.
+
+Export methods have their own timeout: default and maximum 180000 ms (other calls: 10000 default, 30000 max; `GET /status` -> `callTimeouts`). When an export times out at the relay, the relay sends the tab a best-effort `cancelExport({ relayCallId })`, which cancels only the export started by that call. Export results come back as metadata; the bytes are read with `readExportChunk(exportId, index)` (4 MiB raw per chunk, about 5.6 MB of base64, under the 16 MB frame limit), at most 32 MiB per export. `GET /status` lists the semantics of every method (`methodSemantics`). Details: [docs/AUTOMATION_API.md](../../docs/AUTOMATION_API.md).
 
 ### 5. Programmatic Usage
 
@@ -182,7 +185,7 @@ const plainAscii = await window.__GLYPHART__.captureTxt();
 const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 ```
 
-### Allowlisted 18-Method Reference (`window.__GLYPHART__`)
+### Allowlisted 25-Method Reference (`window.__GLYPHART__`)
 
 - `listCapabilities()`
 - `getState()`
@@ -197,12 +200,15 @@ const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 - `setKeyframes(keyframes, duration?)`
 - `loadGlyphProject(rawJson)` / `exportGlyphProject()`
 - `capturePng(options?)` / `captureSvg(options?)` (`{ transparent: true }` for a transparent background, API 5.6.0) / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)` (return a value or a `Promise`: always `await` them)
+- `exportMp4(options?)` / `exportWebmAlpha(options?)` / `exportPngSequence(options?)` (API 5.7.0: `{ durationSec?, fps?, transparent? }`, one export at a time) with `getExportStatus()`, `readExportChunk(exportId, index)`, `cancelExport(exportId?)`, `releaseExport(exportId?)`
+
+Wait for the API with `await window.__GLYPHART_READY__` (or the `glyphart:ready` DOM event / postMessage): it is installed a few ms after the page loads.
 
 ---
 
 ## Structured `postMessage` RPC Bridge
 
-External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 18-method allowlist (no `eval`, no prototype traversal). Use `glyphart:call` (`-> glyphart:result`); the legacy `glyphforge:call` (`-> glyphforge:result`) is still accepted as a deprecated alias:
+External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 25-method allowlist (no `eval`, no prototype traversal). Use `glyphart:call` (`-> glyphart:result`); the legacy `glyphforge:call` (`-> glyphforge:result`) is still accepted as a deprecated alias:
 
 ```js
 const STUDIO_ORIGIN = 'https://andreafinazziinfo.github.io'; // origin of the Studio you are driving

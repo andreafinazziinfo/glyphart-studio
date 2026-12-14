@@ -222,3 +222,21 @@ Open a page with `<script src="/glyph-player.global.js"></script><glyph-player s
 | `dist/react.mjs` (React wrapper, imports the core) | 0.9 kB | < 2 kB |
 
 `npm run build:player` prints these and fails above the budgets.
+
+## 9. The full Studio in an iframe (automation)
+
+The player above is the lightweight way to show an animation. If instead you embed the **whole Studio** in an `<iframe>` and drive it from your page with the `postMessage` RPC (see [AUTOMATION_API.md](./AUTOMATION_API.md#2-postmessage-rpc)):
+
+- Your page's origin must be the Studio's own origin, or opted in from **AI Copilot -> Live MCP -> postMessage origins**; otherwise the Studio ignores your calls.
+- The automation bridge is installed a few ms after the iframe loads. When it is ready the Studio posts `{ type: 'glyphart:ready', version, methods }` to your page (only to allowed origins). Calls you send before that are buffered (up to 32) and answered once the bridge is installed, so waiting for the ready message is optional but recommended.
+- Since API 5.7.0 you can render video from the parent: `exportWebmAlpha`, `exportPngSequence`, `exportMp4`, then read the file with `readExportChunk` (limits and error codes in the reference).
+
+```js
+const frame = document.querySelector('iframe#studio');
+const STUDIO = 'https://andreafinazziinfo.github.io';
+window.addEventListener('message', (e) => {
+  if (e.origin === STUDIO && e.source === frame.contentWindow && e.data?.type === 'glyphart:ready') {
+    console.log('GlyphArt API', e.data.version, 'ready');
+  }
+});
+```

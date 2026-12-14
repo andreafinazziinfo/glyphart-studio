@@ -12,6 +12,15 @@ import {
 import { TEMPLATES } from '../data/templates';
 import { getLogEntries, logger, type LogEntry } from './logger';
 import { parseExportFrameOptions, type ExportFrameOptions } from './transparentExport';
+import {
+  createAutomationExportJobs,
+  type AutomationExportChunk,
+  type AutomationExportFormat,
+  type AutomationExportOptions,
+  type AutomationExportResult,
+  type AutomationExportStatus,
+  type RenderExportFn,
+} from './automationExport';
 import type { GlyphProjectFile } from '../types/project';
 import type {
   BlendModeId,
@@ -27,7 +36,7 @@ import type {
   WorkspaceMode,
 } from '../types/studio';
 
-export const GLYPHART_API_VERSION = '5.6.0' as const;
+export const GLYPHART_API_VERSION = '5.7.0' as const;
 
 export const ALLOWED_RPC_METHODS = [
   'listCapabilities',
@@ -48,6 +57,13 @@ export const ALLOWED_RPC_METHODS = [
   'captureSvg',
   'captureTxt',
   'captureAnsi',
+  'exportMp4',
+  'exportWebmAlpha',
+  'exportPngSequence',
+  'getExportStatus',
+  'readExportChunk',
+  'cancelExport',
+  'releaseExport',
 ] as const;
 
 export type GlyphArtRpcMethod = (typeof ALLOWED_RPC_METHODS)[number];
@@ -156,6 +172,14 @@ export interface GlyphArtAutomationHooks {
   captureSvg: (options?: ExportFrameOptions) => MaybePromise<string | null>;
   captureTxt: () => MaybePromise<string | null>;
   captureAnsi: (cols?: number, rows?: number, includeBg?: boolean) => MaybePromise<string | null>;
+  /**
+   * API 5.7.0 (Piano v9 N4): the Export Center pipeline (timeline + offline audio baked) returning the
+   * file instead of downloading it. Optional so older embedders of the hooks keep compiling; without it
+   * the export methods fail with `[EXPORT_UNAVAILABLE]`.
+   */
+  renderExport?: RenderExportFn;
+  /** True while the Export Center (or an unwinding API render) holds the export pipeline. */
+  isExportPipelineBusy?: () => boolean;
 }
 
 /**
@@ -186,6 +210,26 @@ export interface GlyphArtPublicApi {
   captureSvg(options?: ExportFrameOptions): MaybePromise<string | null>;
   captureTxt(): MaybePromise<string | null>;
   captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null>;
+  /**
+   * API 5.7.0: offline MP4 (H.264, opaque, with the loaded audio track) of the live scene. Options
+   * `{ durationSec?, fps? }` within `getExportStatus().limits`; one export at a time (`[EXPORT_BUSY]`).
+   */
+  exportMp4(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  /** API 5.7.0: WebM VP9/VP8 with alpha (ADR-011), video only. */
+  exportWebmAlpha(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  /** API 5.7.0: ZIP of PNG frames; `{ transparent: true }` for an alpha background. */
+  exportPngSequence(options?: AutomationExportOptions): Promise<AutomationExportResult>;
+  /** API 5.7.0: running export (with progress), the finished one held in memory, and the limits. */
+  getExportStatus(): AutomationExportStatus;
+  /** API 5.7.0: base64 of chunk `index` (0-based, `chunkBytes` raw bytes each) of a finished export. */
+  readExportChunk(exportId: string, index: number): Promise<AutomationExportChunk>;
+  /**
+   * API 5.7.0: aborts the running export; `true` if one was running. With an `exportId`, only that
+   * export is cancelled (a different or finished one is left alone and `false` is returned).
+   */
+  cancelExport(exportId?: string): boolean;
+  /** API 5.7.0: frees the finished export (and revokes its blob URL); `true` if it existed. */
+  releaseExport(exportId?: string): boolean;
   /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
   getLogs?(): readonly LogEntry[];
 }
@@ -208,6 +252,8 @@ export interface GlyphArtRpcResponse {
 declare global {
   interface Window {
     __GLYPHART__?: GlyphArtPublicApi;
+    /** Resolved with the API once it is installed (TD-051, see src/app/automationReady.ts). */
+    __GLYPHART_READY__?: Promise<GlyphArtPublicApi>;
     __GLYPHFORGE__?: GlyphArtPublicApi;
   }
 }
@@ -400,6 +446,16 @@ const RPC_HANDLERS: Record<GlyphArtRpcMethod, RpcHandler> = {
   captureTxt: (api) => api.captureTxt(),
   captureAnsi: (api, args) =>
     api.captureAnsi(optionalNumber(args[0]), optionalNumber(args[1]), optionalBoolean(args[2])),
+  // Options are validated inside the export runner (synchronous throw = immediate error reply).
+  exportMp4: (api, args) => api.exportMp4(args[0] as AutomationExportOptions | undefined),
+  exportWebmAlpha: (api, args) => api.exportWebmAlpha(args[0] as AutomationExportOptions | undefined),
+  exportPngSequence: (api, args) => api.exportPngSequence(args[0] as AutomationExportOptions | undefined),
+  getExportStatus: (api) => api.getExportStatus(),
+  readExportChunk: (api, args) => api.readExportChunk(args[0] as string, args[1] as number),
+  // A non-string target never cancels (untargeted cancels must be explicit: no argument).
+  cancelExport: (api, args) =>
+    args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
+  releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
 };
 
 function dispatchRpcMethod(
@@ -427,7 +483,11 @@ function isPostMessageTarget(source: unknown): source is PostMessageTarget {
  * Creates a validated `GlyphArtPublicApi` facade backed by the given Studio hooks.
  */
 export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPublicApi {
-  return {
+  const exportJobs = createAutomationExportJobs(hooks.renderExport, {
+    isPipelineBusy: () => hooks.isExportPipelineBusy?.() ?? false,
+  });
+  const startExport = (format: AutomationExportFormat, options: unknown) => exportJobs.start(format, options);
+  const api: GlyphArtPublicApi = {
     version: GLYPHART_API_VERSION,
     listCapabilities(): GlyphArtCapabilities {
       return buildCapabilities();
@@ -514,7 +574,40 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
     captureAnsi(cols?: number, rows?: number, includeBg?: boolean): MaybePromise<string | null> {
       return hooks.captureAnsi(cols, rows, includeBg);
     },
+    exportMp4(options?: AutomationExportOptions): Promise<AutomationExportResult> {
+      return startExport('mp4', options);
+    },
+    exportWebmAlpha(options?: AutomationExportOptions): Promise<AutomationExportResult> {
+      return startExport('webm-alpha', options);
+    },
+    exportPngSequence(options?: AutomationExportOptions): Promise<AutomationExportResult> {
+      return startExport('png-sequence', options);
+    },
+    getExportStatus(): AutomationExportStatus {
+      return exportJobs.status();
+    },
+    readExportChunk(exportId: string, index: number): Promise<AutomationExportChunk> {
+      return exportJobs.readChunk(exportId, index);
+    },
+    cancelExport(exportId?: string): boolean {
+      if (exportId !== undefined && typeof exportId !== 'string') return false;
+      return exportJobs.cancel(exportId);
+    },
+    releaseExport(exportId?: string): boolean {
+      return exportJobs.release(exportId);
+    },
   };
+  // Not a property of the public object: page scripts cannot tear down the export runner.
+  API_DISPOSERS.set(api, () => exportJobs.dispose());
+  return api;
+}
+
+const API_DISPOSERS = new WeakMap<GlyphArtPublicApi, () => void>();
+
+/** Cancels a running API export and frees the held result (called by the bridge uninstall). */
+export function disposeGlyphArtApi(api: GlyphArtPublicApi): void {
+  API_DISPOSERS.get(api)?.();
+  API_DISPOSERS.delete(api);
 }
 
 const RPC_ORIGINS_STORAGE_KEY = 'glyphart.rpcAllowedOrigins';
@@ -585,7 +678,11 @@ export function setPostMessageAllowedOrigins(origins: readonly string[]): string
  */
 export function installGlyphArtAiApi(
   hooks: GlyphArtAutomationHooks,
-  options: { allowedOrigins?: readonly string[] } = {}
+  options: {
+    allowedOrigins?: readonly string[];
+    /** `glyphart:call` messages received before the bridge was installed (TD-051): answered right away. */
+    pendingMessages?: readonly MessageEvent[];
+  } = {}
 ): () => void {
   const api = createGlyphArtApi(hooks);
 
@@ -690,9 +787,11 @@ export function installGlyphArtAiApi(
   };
 
   window.addEventListener('message', handleMessage);
+  for (const early of options.pendingMessages ?? []) handleMessage(early);
 
   return () => {
     window.removeEventListener('message', handleMessage);
+    disposeGlyphArtApi(api);
     if (window.__GLYPHART__ === api) {
       delete window.__GLYPHART__;
     }

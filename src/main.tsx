@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { prepareAutomationReady } from './app/automationReady';
 import { initI18n, t } from './i18n/i18n';
 import { registerServiceWorker } from './pwa/register';
 import { installTrustedTypesDefaultPolicy } from './security/cspPolicy';
@@ -62,6 +63,9 @@ function render(): void {
     </React.StrictMode>
   );
 }
+
+// TD-051: window.__GLYPHART_READY__ and the early RPC buffer exist before the API chunk loads.
+prepareAutomationReady();
 
 // Before any third-party code can create a worker (Draco, mediabunny): see src/security/cspPolicy.ts.
 installTrustedTypesDefaultPolicy();

@@ -1,6 +1,6 @@
 # Pre-mortem: relay MCP e ponte postMessage
 
-Modulo: `packages/mcp-bridge/live-relay.mjs` (CRITICO per sicurezza), `server.mjs` (stdio MCP, 12 tool), ponte `window.__GLYPHART__` (18 metodi). Il relay e un WebSocket/HTTP su loopback che pilota le tab aperte. Ipotesi: "un sito malevolo o un client MCP difettoso ha preso il controllo di una tab, ha lasciato il PC bloccato o ha applicato due volte una modifica". Template e legenda: [README](./README.md); modello delle minacce completo (STRIDE): [THREAT_MODEL](../security/THREAT_MODEL.md).
+Modulo: `packages/mcp-bridge/live-relay.mjs` (CRITICO per sicurezza), `server.mjs` (stdio MCP, 13 tool), ponte `window.__GLYPHART__` (25 metodi). Il relay e un WebSocket/HTTP su loopback che pilota le tab aperte. Ipotesi: "un sito malevolo o un client MCP difettoso ha preso il controllo di una tab, ha lasciato il PC bloccato o ha applicato due volte una modifica". Template e legenda: [README](./README.md); modello delle minacce completo (STRIDE): [THREAT_MODEL](../security/THREAT_MODEL.md).
 
 | # | Scenario | Probabilita | Impatto | Rilevazione oggi | Mitigazione | Owner | Copertura |
 |---|----------|:-----------:|:-------:|------------------|-------------|-------|-----------|

@@ -1,3 +1,4 @@
+import { waitForAutomationApi } from '../../app/automationReady';
 import type { GlyphArtPublicApi } from '../../utils/aiAutomationApi';
 import { executeAllowlistedAction, type ActionResult } from './actionExecutor';
 import { formatTimeNow, log, summarizeArgs, type LogEntry } from './shared';
@@ -58,11 +59,43 @@ export function helloFrame(): string {
   });
 }
 
-async function resolveOutcome(call: RelayCall, api: GlyphArtPublicApi | undefined): Promise<ActionResult> {
+const EXPORT_METHODS: ReadonlySet<string> = new Set(['exportMp4', 'exportWebmAlpha', 'exportPngSequence']);
+const MAX_REMEMBERED_EXPORTS = 16;
+/** Relay call id -> exportId it started: lets the relay cancel exactly the export it timed out on. */
+const exportIdByRelayCall = new Map<string, string>();
+
+function rememberExport(relayCallId: string, exportId: string): void {
+  exportIdByRelayCall.set(relayCallId, exportId);
+  while (exportIdByRelayCall.size > MAX_REMEMBERED_EXPORTS) {
+    const oldest = exportIdByRelayCall.keys().next().value;
+    if (oldest === undefined) break;
+    exportIdByRelayCall.delete(oldest);
+  }
+}
+
+/**
+ * The relay's timeout cancel is `cancelExport({ relayCallId })`: translated to the exportId that
+ * call started, or to an id that matches nothing, so it never cancels another caller's export.
+ */
+function targetCancel(call: RelayCall): RelayCall {
+  const target = call.args[0];
+  if (call.method !== 'cancelExport' || typeof target !== 'object' || target === null) return call;
+  const relayCallId = (target as { relayCallId?: unknown }).relayCallId;
+  const exportId = typeof relayCallId === 'string' ? exportIdByRelayCall.get(relayCallId) : undefined;
+  return { ...call, args: [exportId ?? 'exp_unknown_relay_call'] };
+}
+
+async function resolveOutcome(rawCall: RelayCall, api: GlyphArtPublicApi | undefined): Promise<ActionResult> {
+  const call = targetCancel(rawCall);
   const outcome: ActionResult = api
     ? executeAllowlistedAction(api, call.method, call.args)
     : { ok: false, error: 'window.__GLYPHART__ is not mounted.' };
   if (!outcome.ok) return outcome;
+  if (api && EXPORT_METHODS.has(call.method)) {
+    // The export starts synchronously: the running job is the one this call created.
+    const started = api.getExportStatus().running?.exportId;
+    if (started) rememberExport(call.id, started);
+  }
   try {
     // Captures wait for on-demand assets (3D engine chunk, ADR-007) and return a Promise.
     return { ok: true, result: await outcome.result };
@@ -71,10 +104,14 @@ async function resolveOutcome(call: RelayCall, api: GlyphArtPublicApi | undefine
   }
 }
 
+/** How long a relay call waits for the lazily installed API (TD-051) before failing as "not mounted". */
+export const RELAY_API_READY_TIMEOUT_MS = 10_000;
+
 /** Executes one relay call through the allowlist, answers on the socket and returns the log entry. */
 export async function answerRelayCall(call: RelayCall, ws: WebSocket): Promise<LogEntry> {
   const t0 = performance.now();
-  const api = typeof window !== 'undefined' ? window.__GLYPHART__ : undefined;
+  // A call can arrive while the API chunk is still loading (auto-reconnect right after a reload).
+  const api = (await waitForAutomationApi(RELAY_API_READY_TIMEOUT_MS)) ?? undefined;
   const outcome = await resolveOutcome(call, api);
   const dt = Math.round(performance.now() - t0);
 
