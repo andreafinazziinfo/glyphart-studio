@@ -132,3 +132,69 @@ export function GlobalDropOverlay() {
     </div>
   );
 }
+
+/**
+ * Pure DOM-only lockscreen / desktop safe-area composition overlay (F10, ADR-019).
+ * Never drawn into the WebGL canvas, so PNG / MP4 / GIF captures stay 100% clean.
+ */
+export function LockscreenSafeAreaOverlay({ aspectRatio }: { aspectRatio: StudioConfig['aspectRatio'] }) {
+  const { t } = useI18n();
+  const isPortrait = aspectRatio === '9:16' || aspectRatio === '9:19.5';
+
+  if (isPortrait) {
+    return (
+      <div
+        data-testid="lockscreen-safe-area"
+        data-orientation="portrait"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-10 select-none overflow-hidden flex flex-col justify-between"
+      >
+        {/* Top notch / dynamic island + clock/date safe zone (~28%) */}
+        <div className="h-[28%] w-full bg-sky-500/10 border-b border-dashed border-sky-300/60 flex flex-col items-center justify-between pt-[4%] pb-2 px-3">
+          <div className="w-[30%] max-w-[110px] h-3.5 rounded-full bg-black/70 border border-sky-300/45" />
+          <div className="flex flex-col items-center gap-0.5 text-sky-100/80">
+            <span className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight leading-none">09:41</span>
+            <span className="font-mono text-[9px] uppercase tracking-widest text-sky-200/80">
+              {t('viewport.lockscreenClock')}
+            </span>
+          </div>
+        </div>
+
+        {/* Center safe composition frame */}
+        <div className="flex-1 m-3 rounded-xl border border-dashed border-white/20" />
+
+        {/* Bottom flashlight / camera / home-bar safe zone (~16%) */}
+        <div className="h-[16%] w-full bg-purple-500/10 border-t border-dashed border-purple-300/60 flex flex-col items-center justify-between py-2 px-5">
+          <div className="w-full flex items-center justify-between">
+            <div className="w-7 h-7 rounded-full border border-dashed border-purple-200/60 bg-black/40" />
+            <span className="font-mono text-[8px] uppercase tracking-wider text-purple-200/85 text-center px-1">
+              {t('viewport.lockscreenActions')}
+            </span>
+            <div className="w-7 h-7 rounded-full border border-dashed border-purple-200/60 bg-black/40" />
+          </div>
+          <div className="w-[34%] max-w-[120px] h-1 rounded-full bg-white/50" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      data-testid="lockscreen-safe-area"
+      data-orientation="landscape"
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-10 select-none overflow-hidden flex flex-col justify-between"
+    >
+      {/* Top menu bar safe margin */}
+      <div className="h-[5%] min-h-[16px] w-full bg-sky-500/10 border-b border-dashed border-sky-300/45" />
+      {/* Center desktop safe composition guide */}
+      <div className="flex-1 m-4 rounded-xl border border-dashed border-white/20" />
+      {/* Bottom taskbar / dock safe zone */}
+      <div className="h-[10%] min-h-[26px] w-full bg-purple-500/10 border-t border-dashed border-purple-300/60 flex items-center justify-center px-3">
+        <span className="font-mono text-[9px] uppercase tracking-widest text-purple-200/85">
+          {t('viewport.desktopTaskbar')}
+        </span>
+      </div>
+    </div>
+  );
+}

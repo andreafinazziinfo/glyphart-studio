@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Code2, FileCode, FileJson, Film, Terminal } from 'lucide-react';
+import { Box, Code2, FileCode, FileJson, Film, MonitorSmartphone, Terminal } from 'lucide-react';
 import { useI18n } from '../../i18n/i18n';
 import { handleRovingKeyDown } from '../ui/roving';
 import type { ExportTab } from './types';
@@ -21,6 +21,7 @@ export const ExportTabList: React.FC<ExportTabListProps> = ({ tab, setTab }) => 
     >
       {[
         { id: 'media' as ExportTab, label: 'MP4 / GIF / ZIP / PNG', icon: <Film className="w-3.5 h-3.5" /> },
+        { id: 'wallpaper' as ExportTab, label: t('export.tabWallpaper'), icon: <MonitorSmartphone className="w-3.5 h-3.5" /> },
         { id: 'terminal' as ExportTab, label: 'ANSI 24-Bit (.ans / .sh)', icon: <Terminal className="w-3.5 h-3.5" /> },
         { id: 'embed' as ExportTab, label: '<glyph-embed>', icon: <Box className="w-3.5 h-3.5" /> },
         { id: 'react' as ExportTab, label: 'React (.jsx)', icon: <Code2 className="w-3.5 h-3.5" /> },

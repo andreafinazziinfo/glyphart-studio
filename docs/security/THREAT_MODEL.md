@@ -166,6 +166,18 @@ New surface: `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStat
 
 Residual: an allowed caller can keep the tab busy with back-to-back 170 s renders (as it could already loop `setGlslShader` or `capturePng`); the MCP output folder is not cleaned automatically (files are `0600`, in a per-user folder, TD-057); mutating calls during an export change the frames being rendered and `restore()` puts back the pre-export config in the engine while the store keeps the new one (TD-058).
 
+### 3.5.2 Wallpaper bundles & high-resolution exports
+
+New surface (F10, ADR-019): client-side PKZIP generation for Wallpaper Engine (`index.html`, `project.json`, `preview.png`) and Lively Wallpaper (`index.html`, `LivelyInfo.json`, `LivelyProperties.json`, `thumbnail.png`) via lazy `src/utils/wallpaperExporter.ts`, runtime property/audio listeners inside exported standalone HTML, and on-demand 4K/Ultrawide PNG & 9:16 mobile loop MP4 captures via `engine.withExportSize`.
+
+| Threat | Mitigation |
+|---|---|
+| HTML/script injection, bidi spoofing, or JSON breakage through user-supplied wallpaper titles (`</script><img onerror=1>`, `\u202E`, control chars) | `sanitizeWallpaperTitle` iteratively strips HTML tags and `<`/`>`, removes C0/C1 control characters and Unicode bidi/zero-width overrides (`U+200B..U+200F`, `U+202A..U+202E`, `U+2066..U+2069`, `U+FEFF`), collapses whitespace, caps length at 80 chars, and falls back to `'GlyphArt Wallpaper'`. `<title>` is passed through `escapeHtml`, JSON manifests use `JSON.stringify`, and inline config JSON still uses `safeScriptJson` |
+| Zip-slip path traversal (`../`, absolute paths) inside generated `.zip` bundles | Every ZIP entry name is a compile-time hardcoded literal (`index.html`, `project.json`, `preview.png` or `index.html`, `LivelyInfo.json`, `LivelyProperties.json`, `thumbnail.png`); user input never reaches archive filenames |
+| Hostile or malformed Wallpaper Engine / Lively runtime properties (`NaN`, `Infinity`, huge numbers, non-hex color strings, prototype keys) crashing or corrupting the WebGL wallpaper | `buildWallpaperRuntimeBridgeScript` inspects only an explicit property allowlist (`speed`, `bloom`, `scale`, `intensity`, `color_accent`) via `hasOwnProperty`, rejects non-finite values/booleans/objects, clamps numeric ranges (`speed` `[0, 4]`, `bloom` `[0, 2]`, `scale` `[0.25, 4]`, `intensity` `[0, 2]`), validates `#rrggbb` hex or normalized `[0, 1]` RGB triplets, and clamps every 128-bin FFT sample to finite `[0, 1]` |
+| GPU OOM or WebGL context loss from oversized 4K/5K export targets (`5120x1440`, invalid numbers) | All high-res PNG and mobile MP4 exports execute inside `engine.withExportSize(w, h, fn)` under the single `useExportActions` export lock: dimensions are clamped to `[64, maxTextureSize]` (hardware `GL_MAX_TEXTURE_SIZE`, capped at `4096`), and canvas dimensions, `dpr`, and FBOs are always restored in `finally` |
+| Lockscreen safe-area composition guide leaking into exported media or `.glyph` files | `showLockscreenGuide` lives exclusively in `uiStore` (never in `StudioConfig` / `.glyph`), and `LockscreenSafeAreaOverlay` renders as a `pointer-events-none` / `aria-hidden="true"` DOM sibling outside the WebGL canvas |
+
 ### 3.6 CLI renderer and app shell
 
 | Threat | Mitigation |

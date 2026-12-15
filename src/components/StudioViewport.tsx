@@ -11,19 +11,23 @@ import type { AspectRatioId, WorkspaceMode } from '../types/studio';
 import { useViewportKeyboard, VIEWPORT_KEYS_HINT_ID } from './viewportKeyboard';
 import { ThreeLoadingBadge } from './ThreeLoadingBadge';
 import { VIEWPORT_SUMMARY_ID, ViewportDescription } from './ViewportDescription';
-import { GizmoModeToolbar, LiveTelemetryHud, ZenExitButton } from './ViewportOverlays';
+import { GizmoModeToolbar, LiveTelemetryHud, LockscreenSafeAreaOverlay, ZenExitButton } from './ViewportOverlays';
 
 const ASPECT_CLASSES: Record<AspectRatioId, string> = {
   full: 'w-full h-full',
   '16:9': 'aspect-video max-w-full max-h-full w-full',
+  '21:9': 'aspect-[21/9] max-w-full max-h-full w-full',
+  '32:9': 'aspect-[32/9] max-w-full max-h-full w-full',
   '1:1': 'aspect-square max-w-full max-h-full h-full',
   '9:16': 'aspect-[9/16] max-w-full max-h-full h-full',
+  '9:19.5': 'aspect-[9/19.5] max-w-full max-h-full h-full',
 };
 
 const selectConfig = (s: ConfigState) => s.config;
 const selectHasSceneObjects = (s: SceneState) => s.sceneObjects.length > 0;
 const selectGizmoMode = (s: UiState) => s.gizmoMode;
 const selectShowTelemetry = (s: UiState) => s.showTelemetry;
+const selectShowLockscreenGuide = (s: UiState) => s.showLockscreenGuide;
 
 export interface StudioViewportProps {
   canvasRef: MutableRefObject<HTMLCanvasElement | null>;
@@ -119,6 +123,7 @@ export function StudioViewport({ canvasRef, engineRef, workspaceMode, zenMode }:
   const hasSceneObjects = useStore(stores.scene.store, selectHasSceneObjects);
   const gizmoMode = useStore(stores.ui.store, selectGizmoMode);
   const showTelemetry = useStore(stores.ui.store, selectShowTelemetry);
+  const showLockscreenGuide = useStore(stores.ui.store, selectShowLockscreenGuide);
   const pointer = useViewportPointer(engineRef, gizmoMode, config.scene, config.interactive);
   const keyboard = useViewportKeyboard(engineRef, config.interactive);
   const framed = config.aspectRatio !== 'full';
@@ -164,6 +169,8 @@ export function StudioViewport({ canvasRef, engineRef, workspaceMode, zenMode }:
               return engineRef.current?.captureAsciiFrame('txt') ?? null;
             }}
           />
+
+          {showLockscreenGuide && !zenMode && <LockscreenSafeAreaOverlay aspectRatio={config.aspectRatio} />}
 
           {config.splitView && !zenMode && (
             <>

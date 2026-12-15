@@ -19,7 +19,7 @@ export function useOfflineExport() {
   const mediabunnyStatus = useSyncExternalStore(mediabunnyModule.subscribe, mediabunnyModule.getStatus);
   const gifencStatus = useSyncExternalStore(gifencModule.subscribe, gifencModule.getStatus);
   const encoderLoading =
-    ((busyKind === 'mp4' || busyKind === 'webm') && mediabunnyStatus === 'loading') ||
+    ((busyKind === 'mp4' || busyKind === 'webm' || busyKind === 'wallpaperMp4') && mediabunnyStatus === 'loading') ||
     (busyKind === 'gif' && gifencStatus === 'loading');
   const abortRef = useRef<AbortController | null>(null);
 

@@ -64,7 +64,15 @@ export const RENDER_STYLE_IDS = enumOf<RenderStyleId>()([
   'stipple_dither',
 ]);
 export const BLEND_MODE_IDS = enumOf<BlendModeId>()(['normal', 'add', 'screen', 'difference', 'mask']);
-export const ASPECT_RATIO_IDS = enumOf<AspectRatioId>()(['full', '16:9', '1:1', '9:16']);
+export const ASPECT_RATIO_IDS = enumOf<AspectRatioId>()([
+  'full',
+  '16:9',
+  '1:1',
+  '9:16',
+  '21:9',
+  '32:9',
+  '9:19.5',
+]);
 export const COLOR_MODES = enumOf<ColorMode>()(['palette', 'source']);
 export const AUDIO_TARGETS = enumOf<AudioTarget>()([
   'none',

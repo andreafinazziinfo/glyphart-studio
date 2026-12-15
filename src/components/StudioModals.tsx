@@ -80,6 +80,9 @@ export type ExportModalHandlers = Pick<
   | 'onExportWebmAlpha'
   | 'onDownloadAnsiFrame'
   | 'onDownloadAnsiScript'
+  | 'onExportWallpaperZip'
+  | 'onExportWallpaperPng4K'
+  | 'onExportMobileLoopMp4'
   | 'onToggleRecord'
 >;
 

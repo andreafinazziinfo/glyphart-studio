@@ -49,6 +49,7 @@ export function createFakeEngine(overrides: Record<string, unknown> = {}) {
     setPointer: vi.fn(),
     applyViewportGizmoDrag: vi.fn(() => ({ position: [1, 0, 0] })),
     addOrbitDelta: vi.fn(),
+    withExportSize: vi.fn((_w: number, _h: number, fn: () => unknown) => fn()),
     ...overrides,
   };
   return engine;

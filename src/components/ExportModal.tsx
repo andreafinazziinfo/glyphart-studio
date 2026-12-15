@@ -5,12 +5,14 @@ import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
 import { logger } from '../utils/logger';
 import type { ExportFrameOptions } from '../utils/transparentExport';
+import type { WallpaperPresetId } from '../utils/wallpaperPresets';
 import { CodeTab } from './export/CodeTab';
 import { describeCodeDownload, triggerDownload } from './export/codeDownload';
 import { ExportHeader } from './export/ExportHeader';
 import { ExportTabList } from './export/ExportTabList';
 import { MediaTab } from './export/MediaTab';
 import { TerminalTab } from './export/TerminalTab';
+import { WallpaperTab } from './export/WallpaperTab';
 import type { ExportTab, OfflineExportKind } from './export/types';
 import { useExportCode } from './export/useExportCode';
 import { useOfflineExport } from './export/useOfflineExport';
@@ -68,6 +70,14 @@ interface ExportModalProps {
     onProgress?: (pct: number) => void,
     signal?: AbortSignal
   ) => Promise<void> | void;
+  onExportWallpaperZip?: (target: 'wallpaper-engine' | 'lively', title?: string) => Promise<void>;
+  onExportWallpaperPng4K?: (presetId: WallpaperPresetId) => Promise<void>;
+  onExportMobileLoopMp4?: (
+    durationSec: number,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal
+  ) => Promise<void>;
   recording: boolean;
   recordSeconds: number;
   onToggleRecord: () => void;
@@ -122,6 +132,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onExportWebmAlpha,
   onDownloadAnsiFrame,
   onDownloadAnsiScript,
+  onExportWallpaperZip,
+  onExportWallpaperPng4K,
+  onExportMobileLoopMp4,
   recording,
   recordSeconds,
   onToggleRecord,
@@ -149,6 +162,12 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const ansiIncludeBg = ansiBgOverride ?? config.ansiBg;
   const [ansiDuration, setAnsiDuration] = useState<number>(3);
   const [ansiFps, setAnsiFps] = useState<number>(15);
+
+  // Wallpaper Studio export settings (F10, ADR-019)
+  const [wallpaperTitle, setWallpaperTitle] = useState<string>('GlyphArt Wallpaper');
+  const [wallpaperPresetId, setWallpaperPresetId] = useState<WallpaperPresetId>('desktop-4k');
+  const [wallpaperLoopDuration, setWallpaperLoopDuration] = useState<number>(6);
+  const [wallpaperLoopFps, setWallpaperLoopFps] = useState<number>(30);
 
   useEscapeToClose(open, busy, onClose);
   const webmAlpha = useWebmAlphaProbe(open, transparent, Boolean(onExportWebmAlpha));
@@ -207,11 +226,20 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       exportFps,
       frameOptions,
       ansi: { duration: ansiDuration, fps: ansiFps, cols: ansiCols, rows: ansiRows, includeBg: ansiIncludeBg },
+      wallpaper: {
+        title: wallpaperTitle,
+        presetId: wallpaperPresetId,
+        loopDuration: wallpaperLoopDuration,
+        loopFps: wallpaperLoopFps,
+      },
       onExportMp4,
       onExportGif,
       onExportPngZip,
       onExportWebmAlpha,
       onDownloadAnsiScript,
+      onExportWallpaperZip,
+      onExportWallpaperPng4K,
+      onExportMobileLoopMp4,
     });
 
   const durationOptions = Array.from(
@@ -281,6 +309,28 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               onDownloadTxt={onDownloadTxt}
             />
           )}
+          {tab === 'wallpaper' && (
+            <WallpaperTab
+              scene={config.scene}
+              title={wallpaperTitle}
+              setTitle={setWallpaperTitle}
+              presetId={wallpaperPresetId}
+              setPresetId={setWallpaperPresetId}
+              loopDuration={wallpaperLoopDuration}
+              setLoopDuration={setWallpaperLoopDuration}
+              loopFps={wallpaperLoopFps}
+              setLoopFps={setWallpaperLoopFps}
+              busyKind={busyKind}
+              encoderLoading={encoderLoading}
+              progress={progress}
+              exportError={exportError}
+              hasZipHandler={Boolean(onExportWallpaperZip)}
+              hasPng4KHandler={Boolean(onExportWallpaperPng4K)}
+              hasMobileMp4Handler={Boolean(onExportMobileLoopMp4)}
+              onRun={runOfflineExport}
+              onCancel={cancel}
+            />
+          )}
           {tab === 'terminal' && (
             <TerminalTab
               scene={config.scene}
@@ -301,7 +351,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               onCancel={cancel}
             />
           )}
-          {tab !== 'media' && tab !== 'terminal' && (
+          {tab !== 'media' && tab !== 'wallpaper' && tab !== 'terminal' && (
             <CodeTab
               tab={tab}
               config={config}

@@ -1,4 +1,5 @@
 import type { ExportFrameOptions } from '../../utils/transparentExport';
+import type { WallpaperPresetId } from '../../utils/wallpaperPresets';
 import type { OfflineExportKind } from './types';
 
 type ProgressFn = (pct: number) => void;
@@ -10,6 +11,7 @@ export interface OfflineExportContext {
   /** Set only when "Sfondo trasparente" is on: opaque exports keep their exact pre-ADR-011 call. */
   frameOptions: ExportFrameOptions | undefined;
   ansi: { duration: number; fps: number; cols: number; rows: number; includeBg: boolean };
+  wallpaper?: { title: string; presetId: WallpaperPresetId; loopDuration: number; loopFps: number };
   onExportMp4: (d: number, fps: number, onProgress: ProgressFn, signal: AbortSignal) => Promise<void>;
   onExportGif: (
     d: number,
@@ -35,6 +37,9 @@ export interface OfflineExportContext {
     onProgress?: ProgressFn,
     signal?: AbortSignal
   ) => Promise<void> | void;
+  onExportWallpaperZip?: (target: 'wallpaper-engine' | 'lively', title?: string) => Promise<void>;
+  onExportWallpaperPng4K?: (presetId: WallpaperPresetId) => Promise<void>;
+  onExportMobileLoopMp4?: (d: number, fps: number, onProgress: ProgressFn, signal: AbortSignal) => Promise<void>;
 }
 
 type OfflineTask = (ctx: OfflineExportContext, onProgress: ProgressFn, signal: AbortSignal) => Promise<void> | void;
@@ -61,6 +66,16 @@ const OFFLINE_TASKS: Record<OfflineExportKind, OfflineTask> = {
       ctx.ansi.cols,
       ctx.ansi.rows,
       ctx.ansi.includeBg,
+      onProgress,
+      signal
+    ),
+  wallpaperWe: (ctx) => ctx.onExportWallpaperZip?.('wallpaper-engine', ctx.wallpaper?.title),
+  wallpaperLively: (ctx) => ctx.onExportWallpaperZip?.('lively', ctx.wallpaper?.title),
+  wallpaperPng: (ctx) => ctx.onExportWallpaperPng4K?.(ctx.wallpaper?.presetId ?? 'desktop-4k'),
+  wallpaperMp4: (ctx, onProgress, signal) =>
+    ctx.onExportMobileLoopMp4?.(
+      ctx.wallpaper?.loopDuration ?? ctx.exportDuration,
+      ctx.wallpaper?.loopFps ?? ctx.exportFps,
       onProgress,
       signal
     ),

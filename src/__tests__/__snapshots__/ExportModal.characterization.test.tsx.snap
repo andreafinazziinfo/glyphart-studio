@@ -77,6 +77,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="true" aria-controls="export-tabpanel" tabindex="0" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-sky-500/20 border-sky-400/50 text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -288,6 +301,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -576,6 +602,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -862,6 +901,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -1150,6 +1202,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -1435,6 +1500,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -1722,6 +1800,19 @@ exports[`ExportModal characterization: DOM per state > busy states: mp4 with pro
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -2011,6 +2102,19 @@ exports[`ExportModal characterization: DOM per state > code tab /<glyph-embed>/ 
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -2199,6 +2303,19 @@ exports[`ExportModal characterization: DOM per state > code tab /^HTML$/ 1`] = `
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -2386,6 +2503,19 @@ exports[`ExportModal characterization: DOM per state > code tab /Progetto \\.gly
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -2595,6 +2725,19 @@ exports[`ExportModal characterization: DOM per state > code tab /React \\(\\.jsx
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -2772,6 +2915,19 @@ exports[`ExportModal characterization: DOM per state > code tab without onUpdate
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -2931,6 +3087,19 @@ exports[`ExportModal characterization: DOM per state > code tab without onUpdate
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -3118,6 +3287,19 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -3407,6 +3589,19 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -3695,6 +3890,19 @@ exports[`ExportModal characterization: DOM per state > error states: export fail
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -3902,6 +4110,19 @@ exports[`ExportModal characterization: DOM per state > media tab, baked timeline
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -4192,6 +4413,19 @@ exports[`ExportModal characterization: DOM per state > media tab, defaults 1`] =
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -4468,6 +4702,19 @@ exports[`ExportModal characterization: DOM per state > media tab, minimal props 
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -4743,6 +4990,19 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -5032,6 +5292,19 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -5318,6 +5591,19 @@ exports[`ExportModal characterization: DOM per state > media tab, transparency o
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
@@ -5608,6 +5894,19 @@ exports[`ExportModal characterization: DOM per state > terminal tab, defaults an
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
 </button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
+</button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="true" aria-controls="export-tabpanel" tabindex="0" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-sky-500/20 border-sky-400/50 text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
 <path d="M12 19h8">
@@ -5826,6 +6125,19 @@ exports[`ExportModal characterization: DOM per state > terminal tab, defaults an
 </path>
 </svg>
 <span>MP4 / GIF / ZIP / PNG</span>
+</button>
+<button type="button" role="tab" id="export-tab-wallpaper" aria-selected="false" aria-controls="export-tabpanel" tabindex="-1" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-white/[0.03] border-white/10 text-white/60 hover:text-white">
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-monitor-smartphone w-3.5 h-3.5" aria-hidden="true">
+<path d="M10 14v4">
+</path>
+<path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7">
+</path>
+<path d="M7 18h4">
+</path>
+<rect x="15" y="9" width="7" height="12" rx="2">
+</rect>
+</svg>
+<span>Wallpaper</span>
 </button>
 <button type="button" role="tab" id="export-tab-terminal" aria-selected="true" aria-controls="export-tabpanel" tabindex="0" class="px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition-colors bg-sky-500/20 border-sky-400/50 text-white">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-terminal w-3.5 h-3.5" aria-hidden="true">
