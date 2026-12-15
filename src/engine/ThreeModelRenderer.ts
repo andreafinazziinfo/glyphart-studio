@@ -166,39 +166,26 @@ function buildGeometryFromBuffers(positions: number[], normals: number[]): THREE
   return geo;
 }
 
-/**
- * Builds a crisp, solid, beveled 3D extruded glyph mesh group from arbitrary text
- * by rasterizing onto an offscreen 2D canvas and greedy-meshing the alpha silhouette
- * into front/back metallic PBR surfaces and glowing side rims (zero external font files).
- */
-function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group {
-  const label = (rawText.trim() || 'GLYPH').slice(0, 24);
-  const group = new THREE.Group();
+type RasterizedTextResult =
+  | { kind: 'no-ctx' }
+  | { kind: 'empty' }
+  | {
+      kind: 'ok';
+      imgData: Uint8ClampedArray;
+      width: number;
+      minX: number;
+      maxX: number;
+      minY: number;
+      maxY: number;
+    };
 
-  const faceMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(color),
-    metalness: 0.65,
-    roughness: 0.25,
-  });
-  const rimMaterial = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(color),
-    emissive: new THREE.Color(color),
-    emissiveIntensity: 0.4,
-    metalness: 0.8,
-    roughness: 0.18,
-  });
-
+function rasterizeTextCanvas(label: string): RasterizedTextResult {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 112;
   const ctx = canvas.getContext('2d');
-
   if (!ctx) {
-    const fallback = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.36, 0.22), faceMaterial);
-    fallback.userData.textRole = 'face';
-    group.add(fallback);
-    rimMaterial.dispose();
-    return group;
+    return { kind: 'no-ctx' };
   }
 
   // Fit font size dynamically to canvas width
@@ -234,13 +221,20 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
   }
 
   if (maxX < minX || maxY < minY) {
-    const fallback = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.34, 0.2), faceMaterial);
-    fallback.userData.textRole = 'face';
-    group.add(fallback);
-    rimMaterial.dispose();
-    return group;
+    return { kind: 'empty' };
   }
 
+  return { kind: 'ok', imgData, width: canvas.width, minX, maxX, minY, maxY };
+}
+
+function buildTextMasks(
+  imgData: Uint8ClampedArray,
+  canvasWidth: number,
+  minX: number,
+  maxX: number,
+  minY: number,
+  maxY: number
+): { cols: number; rows: number; mask: Uint8Array; bevelMask: Uint8Array } {
   const cropW = maxX - minX + 1;
   const cropH = maxY - minY + 1;
   const maxCols = 148;
@@ -254,7 +248,7 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
     const srcY = Math.min(maxY, minY + Math.floor(((r + 0.5) / rows) * cropH));
     for (let c = 0; c < cols; c++) {
       const srcX = Math.min(maxX, minX + Math.floor(((c + 0.5) / cols) * cropW));
-      const alpha = imgData[(srcY * canvas.width + srcX) * 4 + 3];
+      const alpha = imgData[(srcY * canvasWidth + srcX) * 4 + 3];
       mask[r * cols + c] = alpha > 110 ? 1 : 0;
     }
   }
@@ -276,24 +270,22 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
     }
   }
 
-  const targetMaxW = 1.75;
-  const targetMaxH = 0.56;
-  const cellSize = Math.min(targetMaxW / cols, targetMaxH / rows);
-  const halfW = (cols * cellSize) * 0.5;
-  const halfH = (rows * cellSize) * 0.5;
-  const zCore = 0.11;
-  const zBevel = 0.135;
+  return { cols, rows, mask, bevelMask };
+}
 
-  const facePositions: number[] = [];
-  const faceNormals: number[] = [];
-  const rimPositions: number[] = [];
-  const rimNormals: number[] = [];
-
-  const isSolid = (r: number, c: number) =>
-    r >= 0 && r < rows && c >= 0 && c < cols && mask[r * cols + c] === 1;
-  const isBevel = (r: number, c: number) =>
-    r >= 0 && r < rows && c >= 0 && c < cols && bevelMask[r * cols + c] === 1;
-
+function emitTextFaceRuns(
+  cols: number,
+  rows: number,
+  mask: Uint8Array,
+  bevelMask: Uint8Array,
+  cellSize: number,
+  halfW: number,
+  halfH: number,
+  zCore: number,
+  zBevel: number,
+  facePositions: number[],
+  faceNormals: number[]
+): void {
   // 1. Greedy horizontal runs for front & back faces (zero coplanar overlap)
   for (let r = 0; r < rows; r++) {
     const yTop = halfH - r * cellSize;
@@ -334,6 +326,113 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
       );
     }
   }
+}
+
+function emitCellRimWalls(
+  r: number,
+  c: number,
+  xL: number,
+  xR: number,
+  yTop: number,
+  yBot: number,
+  zCore: number,
+  isSolid: (row: number, col: number) => boolean,
+  rimPositions: number[],
+  rimNormals: number[]
+): void {
+  // Outer perimeter side rims (-zCore .. +zCore)
+  if (!isSolid(r, c - 1)) {
+    pushQuad(
+      rimPositions, rimNormals,
+      xL, yBot, -zCore,
+      xL, yBot, zCore,
+      xL, yTop, zCore,
+      xL, yTop, -zCore,
+      -1, 0, 0
+    );
+  }
+  if (!isSolid(r, c + 1)) {
+    pushQuad(
+      rimPositions, rimNormals,
+      xR, yBot, zCore,
+      xR, yBot, -zCore,
+      xR, yTop, -zCore,
+      xR, yTop, zCore,
+      1, 0, 0
+    );
+  }
+  if (!isSolid(r - 1, c)) {
+    pushQuad(
+      rimPositions, rimNormals,
+      xL, yTop, zCore,
+      xR, yTop, zCore,
+      xR, yTop, -zCore,
+      xL, yTop, -zCore,
+      0, 1, 0
+    );
+  }
+  if (!isSolid(r + 1, c)) {
+    pushQuad(
+      rimPositions, rimNormals,
+      xL, yBot, -zCore,
+      xR, yBot, -zCore,
+      xR, yBot, zCore,
+      xL, yBot, zCore,
+      0, -1, 0
+    );
+  }
+}
+
+function emitCellBevelWalls(
+  r: number,
+  c: number,
+  xL: number,
+  xR: number,
+  yTop: number,
+  yBot: number,
+  zCore: number,
+  zBevel: number,
+  isBevel: (row: number, col: number) => boolean,
+  facePositions: number[],
+  faceNormals: number[]
+): void {
+  if (!isBevel(r, c - 1)) {
+    pushQuad(facePositions, faceNormals, xL, yBot, zCore, xL, yBot, zBevel, xL, yTop, zBevel, xL, yTop, zCore, -1, 0, 0);
+    pushQuad(facePositions, faceNormals, xL, yBot, -zBevel, xL, yBot, -zCore, xL, yTop, -zCore, xL, yTop, -zBevel, -1, 0, 0);
+  }
+  if (!isBevel(r, c + 1)) {
+    pushQuad(facePositions, faceNormals, xR, yBot, zBevel, xR, yBot, zCore, xR, yTop, zCore, xR, yTop, zBevel, 1, 0, 0);
+    pushQuad(facePositions, faceNormals, xR, yBot, -zCore, xR, yBot, -zBevel, xR, yTop, -zBevel, xR, yTop, -zCore, 1, 0, 0);
+  }
+  if (!isBevel(r - 1, c)) {
+    pushQuad(facePositions, faceNormals, xL, yTop, zBevel, xR, yTop, zBevel, xR, yTop, zCore, xL, yTop, zCore, 0, 1, 0);
+    pushQuad(facePositions, faceNormals, xL, yTop, -zCore, xR, yTop, -zCore, xR, yTop, -zBevel, xL, yTop, -zBevel, 0, 1, 0);
+  }
+  if (!isBevel(r + 1, c)) {
+    pushQuad(facePositions, faceNormals, xL, yBot, zCore, xR, yBot, zCore, xR, yBot, zBevel, xL, yBot, zBevel, 0, -1, 0);
+    pushQuad(facePositions, faceNormals, xL, yBot, -zBevel, xR, yBot, -zBevel, xR, yBot, -zCore, xL, yBot, -zCore, 0, -1, 0);
+  }
+}
+
+function emitTextWalls(
+  cols: number,
+  rows: number,
+  mask: Uint8Array,
+  bevelMask: Uint8Array,
+  cellSize: number,
+  halfW: number,
+  halfH: number,
+  zCore: number,
+  zBevel: number,
+  facePositions: number[],
+  faceNormals: number[],
+  rimPositions: number[],
+  rimNormals: number[]
+): void {
+  const isSolid = (r: number, c: number) =>
+    r >= 0 && r < rows && c >= 0 && c < cols && mask[r * cols + c] === 1;
+  const isBevel = (r: number, c: number) =>
+    r >= 0 && r < rows && c >= 0 && c < cols && bevelMask[r * cols + c] === 1;
 
   // 2. Extruded outer perimeter walls (rimMesh) + interior bevel step walls (faceMesh)
   for (let r = 0; r < rows; r++) {
@@ -345,69 +444,78 @@ function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group 
       const xL = -halfW + c * cellSize;
       const xR = -halfW + (c + 1) * cellSize;
 
-      // Outer perimeter side rims (-zCore .. +zCore)
-      if (!isSolid(r, c - 1)) {
-        pushQuad(
-          rimPositions, rimNormals,
-          xL, yBot, -zCore,
-          xL, yBot, zCore,
-          xL, yTop, zCore,
-          xL, yTop, -zCore,
-          -1, 0, 0
-        );
-      }
-      if (!isSolid(r, c + 1)) {
-        pushQuad(
-          rimPositions, rimNormals,
-          xR, yBot, zCore,
-          xR, yBot, -zCore,
-          xR, yTop, -zCore,
-          xR, yTop, zCore,
-          1, 0, 0
-        );
-      }
-      if (!isSolid(r - 1, c)) {
-        pushQuad(
-          rimPositions, rimNormals,
-          xL, yTop, zCore,
-          xR, yTop, zCore,
-          xR, yTop, -zCore,
-          xL, yTop, -zCore,
-          0, 1, 0
-        );
-      }
-      if (!isSolid(r + 1, c)) {
-        pushQuad(
-          rimPositions, rimNormals,
-          xL, yBot, -zCore,
-          xR, yBot, -zCore,
-          xR, yBot, zCore,
-          xL, yBot, zCore,
-          0, -1, 0
-        );
-      }
-
-      // Bevel relief step walls (zCore .. zBevel on front & back)
+      emitCellRimWalls(r, c, xL, xR, yTop, yBot, zCore, isSolid, rimPositions, rimNormals);
       if (isBevel(r, c)) {
-        if (!isBevel(r, c - 1)) {
-          pushQuad(facePositions, faceNormals, xL, yBot, zCore, xL, yBot, zBevel, xL, yTop, zBevel, xL, yTop, zCore, -1, 0, 0);
-          pushQuad(facePositions, faceNormals, xL, yBot, -zBevel, xL, yBot, -zCore, xL, yTop, -zCore, xL, yTop, -zBevel, -1, 0, 0);
-        }
-        if (!isBevel(r, c + 1)) {
-          pushQuad(facePositions, faceNormals, xR, yBot, zBevel, xR, yBot, zCore, xR, yTop, zCore, xR, yTop, zBevel, 1, 0, 0);
-          pushQuad(facePositions, faceNormals, xR, yBot, -zCore, xR, yBot, -zBevel, xR, yTop, -zBevel, xR, yTop, -zCore, 1, 0, 0);
-        }
-        if (!isBevel(r - 1, c)) {
-          pushQuad(facePositions, faceNormals, xL, yTop, zBevel, xR, yTop, zBevel, xR, yTop, zCore, xL, yTop, zCore, 0, 1, 0);
-          pushQuad(facePositions, faceNormals, xL, yTop, -zCore, xR, yTop, -zCore, xR, yTop, -zBevel, xL, yTop, -zBevel, 0, 1, 0);
-        }
-        if (!isBevel(r + 1, c)) {
-          pushQuad(facePositions, faceNormals, xL, yBot, zCore, xR, yBot, zCore, xR, yBot, zBevel, xL, yBot, zBevel, 0, -1, 0);
-          pushQuad(facePositions, faceNormals, xL, yBot, -zBevel, xR, yBot, -zBevel, xR, yBot, -zCore, xL, yBot, -zCore, 0, -1, 0);
-        }
+        emitCellBevelWalls(r, c, xL, xR, yTop, yBot, zCore, zBevel, isBevel, facePositions, faceNormals);
       }
     }
   }
+}
+
+/**
+ * Builds a crisp, solid, beveled 3D extruded glyph mesh group from arbitrary text
+ * by rasterizing onto an offscreen 2D canvas and greedy-meshing the alpha silhouette
+ * into front/back metallic PBR surfaces and glowing side rims (zero external font files).
+ */
+function createExtrudedText3DGroup(rawText: string, color: string): THREE.Group {
+  const label = (rawText.trim() || 'GLYPH').slice(0, 24);
+  const group = new THREE.Group();
+
+  const faceMaterial = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(color),
+    metalness: 0.65,
+    roughness: 0.25,
+  });
+  const rimMaterial = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(color),
+    emissive: new THREE.Color(color),
+    emissiveIntensity: 0.4,
+    metalness: 0.8,
+    roughness: 0.18,
+  });
+
+  const raster = rasterizeTextCanvas(label);
+  if (raster.kind !== 'ok') {
+    const geo =
+      raster.kind === 'no-ctx'
+        ? new THREE.BoxGeometry(1.1, 0.36, 0.22)
+        : new THREE.BoxGeometry(1.0, 0.34, 0.2);
+    const fallback = new THREE.Mesh(geo, faceMaterial);
+    fallback.userData.textRole = 'face';
+    group.add(fallback);
+    rimMaterial.dispose();
+    return group;
+  }
+
+  const { cols, rows, mask, bevelMask } = buildTextMasks(
+    raster.imgData,
+    raster.width,
+    raster.minX,
+    raster.maxX,
+    raster.minY,
+    raster.maxY
+  );
+
+  const targetMaxW = 1.75;
+  const targetMaxH = 0.56;
+  const cellSize = Math.min(targetMaxW / cols, targetMaxH / rows);
+  const halfW = (cols * cellSize) * 0.5;
+  const halfH = (rows * cellSize) * 0.5;
+  const zCore = 0.11;
+  const zBevel = 0.135;
+
+  const facePositions: number[] = [];
+  const faceNormals: number[] = [];
+  const rimPositions: number[] = [];
+  const rimNormals: number[] = [];
+
+  emitTextFaceRuns(
+    cols, rows, mask, bevelMask, cellSize, halfW, halfH, zCore, zBevel, facePositions, faceNormals
+  );
+  emitTextWalls(
+    cols, rows, mask, bevelMask, cellSize, halfW, halfH, zCore, zBevel,
+    facePositions, faceNormals, rimPositions, rimNormals
+  );
 
   const faceMesh = new THREE.Mesh(
     buildGeometryFromBuffers(facePositions, faceNormals),
@@ -1208,96 +1316,103 @@ export class ThreeModelRenderer {
     });
   }
 
-  public syncSceneObjects(objects: SceneObject3D[]) {
-    const activeIds = new Set<string>();
+  private computeSceneObjectKeys(obj: SceneObject3D): { textKey?: string; svgKey?: string } {
+    const textKey =
+      obj.kind === 'text3d' ? (obj.text?.trim() || obj.name?.trim() || 'GLYPH') : undefined;
+    const svgKey =
+      obj.kind === 'svg3d'
+        ? `${obj.svgMarkup ?? ''}::${obj.extrudeDepth ?? 0.22}`
+        : undefined;
+    return { textKey, svgKey };
+  }
 
-    for (const obj of objects) {
-      activeIds.add(obj.id);
-      const existing = this.customObjectMap.get(obj.id);
-      const textKey = obj.kind === 'text3d' ? (obj.text?.trim() || obj.name?.trim() || 'GLYPH') : undefined;
-      const svgKey =
-        obj.kind === 'svg3d'
-          ? `${obj.svgMarkup ?? ''}::${obj.extrudeDepth ?? 0.22}`
-          : undefined;
-      const needsRebuild =
-        !existing ||
-        existing.kind !== obj.kind ||
-        (obj.kind === 'text3d' && existing.textKey !== textKey) ||
-        (obj.kind === 'svg3d' && existing.svgKey !== svgKey);
-
-      let entry: CustomSceneObjectEntry;
-
-      if (!needsRebuild && existing) {
-        entry = existing;
-      } else {
-        const preservedSpin = existing ? existing.spinOffset : 0;
-        if (existing) {
-          this.customObjectsGroup.remove(existing.object);
-          disposeObject3DResources(existing.object);
-          this.customObjectMap.delete(obj.id);
-        }
-
-        let created: THREE.Object3D;
-        if (obj.kind === 'text3d') {
-          created = createExtrudedText3DGroup(textKey ?? 'GLYPH', obj.color);
-        } else if (obj.kind === 'svg3d') {
-          created = buildSvgExtrudedGroup(
-            obj.svgMarkup ?? '',
-            obj.extrudeDepth ?? 0.22,
-            obj.color,
-            obj.roughness ?? 0.25,
-            obj.metalness ?? 0.65,
-            obj.wireframe ?? false,
-            obj.emissive
-          );
-        } else {
-          const geometry = createPrimitiveGeometry(obj.kind);
-          const material = new THREE.MeshStandardMaterial({
-            color: new THREE.Color(obj.color),
-            metalness: obj.metalness ?? 0.65,
-            roughness: obj.roughness ?? 0.25,
-          });
-          created = new THREE.Mesh(geometry, material);
-        }
-
-        created.name = obj.name;
-        enableShadowsOnObject(created);
-        this.customObjectsGroup.add(created);
-        entry = {
-          object: created,
-          kind: obj.kind,
-          textKey,
-          svgKey,
-          baseRotationY: obj.rotation[1],
-          spinOffset: preservedSpin,
-          autoSpin: obj.autoSpin ?? 0,
-        };
-        this.customObjectMap.set(obj.id, entry);
-      }
-
-      entry.object.name = obj.name;
-      entry.object.visible = obj.visible ?? true;
-      entry.baseRotationY = obj.rotation[1];
-      entry.autoSpin = obj.autoSpin ?? 0;
-      if (entry.autoSpin === 0) {
-        entry.spinOffset = 0;
-      }
-
-      entry.object.position.set(obj.position[0], obj.position[1], obj.position[2]);
-      entry.object.rotation.set(
-        obj.rotation[0],
-        entry.baseRotationY + entry.spinOffset,
-        obj.rotation[2]
+  private createSceneObjectNode(obj: SceneObject3D, textKey?: string): THREE.Object3D {
+    if (obj.kind === 'text3d') {
+      return createExtrudedText3DGroup(textKey ?? 'GLYPH', obj.color);
+    }
+    if (obj.kind === 'svg3d') {
+      return buildSvgExtrudedGroup(
+        obj.svgMarkup ?? '',
+        obj.extrudeDepth ?? 0.22,
+        obj.color,
+        obj.roughness ?? 0.25,
+        obj.metalness ?? 0.65,
+        obj.wireframe ?? false,
+        obj.emissive
       );
-      entry.object.scale.set(
-        Math.max(0.05, obj.scale[0]),
-        Math.max(0.05, obj.scale[1]),
-        Math.max(0.05, obj.scale[2])
-      );
+    }
+    const geometry = createPrimitiveGeometry(obj.kind);
+    const material = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(obj.color),
+      metalness: obj.metalness ?? 0.65,
+      roughness: obj.roughness ?? 0.25,
+    });
+    return new THREE.Mesh(geometry, material);
+  }
 
-      this.applyObjectMaterial(entry.object, obj);
+  private getOrBuildSceneObjectEntry(obj: SceneObject3D): CustomSceneObjectEntry {
+    const existing = this.customObjectMap.get(obj.id);
+    const { textKey, svgKey } = this.computeSceneObjectKeys(obj);
+    const needsRebuild =
+      !existing ||
+      existing.kind !== obj.kind ||
+      (obj.kind === 'text3d' && existing.textKey !== textKey) ||
+      (obj.kind === 'svg3d' && existing.svgKey !== svgKey);
+
+    if (!needsRebuild && existing) {
+      return existing;
     }
 
+    const preservedSpin = existing ? existing.spinOffset : 0;
+    if (existing) {
+      this.customObjectsGroup.remove(existing.object);
+      disposeObject3DResources(existing.object);
+      this.customObjectMap.delete(obj.id);
+    }
+
+    const created = this.createSceneObjectNode(obj, textKey);
+    created.name = obj.name;
+    enableShadowsOnObject(created);
+    this.customObjectsGroup.add(created);
+
+    const entry: CustomSceneObjectEntry = {
+      object: created,
+      kind: obj.kind,
+      textKey,
+      svgKey,
+      baseRotationY: obj.rotation[1],
+      spinOffset: preservedSpin,
+      autoSpin: obj.autoSpin ?? 0,
+    };
+    this.customObjectMap.set(obj.id, entry);
+    return entry;
+  }
+
+  private applySceneObjectTransform(entry: CustomSceneObjectEntry, obj: SceneObject3D): void {
+    entry.object.name = obj.name;
+    entry.object.visible = obj.visible ?? true;
+    entry.baseRotationY = obj.rotation[1];
+    entry.autoSpin = obj.autoSpin ?? 0;
+    if (entry.autoSpin === 0) {
+      entry.spinOffset = 0;
+    }
+
+    entry.object.position.set(obj.position[0], obj.position[1], obj.position[2]);
+    entry.object.rotation.set(
+      obj.rotation[0],
+      entry.baseRotationY + entry.spinOffset,
+      obj.rotation[2]
+    );
+    entry.object.scale.set(
+      Math.max(0.05, obj.scale[0]),
+      Math.max(0.05, obj.scale[1]),
+      Math.max(0.05, obj.scale[2])
+    );
+
+    this.applyObjectMaterial(entry.object, obj);
+  }
+
+  private pruneRemovedSceneObjects(activeIds: Set<string>): void {
     // Remove objects no longer in the scene graph
     for (const [id, entry] of this.customObjectMap.entries()) {
       if (!activeIds.has(id)) {
@@ -1306,7 +1421,18 @@ export class ThreeModelRenderer {
         this.customObjectMap.delete(id);
       }
     }
+  }
 
+  public syncSceneObjects(objects: SceneObject3D[]) {
+    const activeIds = new Set<string>();
+
+    for (const obj of objects) {
+      activeIds.add(obj.id);
+      const entry = this.getOrBuildSceneObjectEntry(obj);
+      this.applySceneObjectTransform(entry, obj);
+    }
+
+    this.pruneRemovedSceneObjects(activeIds);
     this.updateGizmoTransform();
   }
 

@@ -41,32 +41,13 @@ export default tseslint.config(
     },
   },
   {
-    // Global complexity ratchet (TD-042, Piano v9 M5): no function in src/ above 25. The splits of the ExportModal,
-    // Copilot, LeftSidebar, NodeGraph, RightInspector, TemplateGallery, exporters and config sanitizer brought
-    // everything else to <= 24. Lower it, never raise it.
+    // Global complexity ratchet (TD-042 -> TD-048, Piano v10 Q3): no function in src/ above 20.
+    // All four legacy engine exemptions and the Paint 21 override were removed after splitting
+    // the remaining high-complexity functions. Lower it, never raise it.
     files: ['src/**/*.{ts,tsx}'],
     rules: {
-      complexity: ['error', 25],
+      complexity: ['error', 20],
     },
-  },
-  {
-    // Temporary exemptions at the CURRENT max (TD-048): the four engines below got their characterization tests in M4
-    // (PR #37) and are split in a follow-up (TD-048). Lower each to <= 25 and then delete the entry; never raise.
-    // (The App.tsx exemption at 46 was removed by Piano v9 M2: App is now 1, under the App ratchet of 20 below.)
-    files: ['src/engine/WebcamVisionEngine.ts'],
-    rules: { complexity: ['error', 50] },
-  },
-  {
-    files: ['src/engine/ThreeModelRenderer.ts'],
-    rules: { complexity: ['error', 43] },
-  },
-  {
-    files: ['src/engine/AudioReactiveEngine.ts'],
-    rules: { complexity: ['error', 36] },
-  },
-  {
-    files: ['src/engine/ProceduralSculptures.ts'],
-    rules: { complexity: ['error', 34] },
   },
   {
     // Complexity ratchet for the render/export engine (TD-003): renderStep was 86 and
@@ -91,15 +72,6 @@ export default tseslint.config(
     ],
     rules: {
       complexity: ['error', 20],
-    },
-  },
-  {
-    // Complexity ratchet for ASCII Paint (TD-002): the component was a single 2,882-line function
-    // with complexity 74 before the split into src/components/paint/. Set at the current max
-    // (generateAnsi24Bit); lower it, never raise it.
-    files: ['src/components/AsciiPaintStudio.tsx', 'src/components/paint/**/*.{ts,tsx}'],
-    rules: {
-      complexity: ['error', 21],
     },
   }
 );

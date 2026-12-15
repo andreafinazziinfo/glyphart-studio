@@ -151,6 +151,23 @@ function activeLayerScenes(config: StudioConfig): SceneId[] {
   return config.overlay?.enabled ? [config.overlay.scene] : [];
 }
 
+function computeModel3dMs(config: StudioConfig, has3d: boolean, mp: number): number {
+  if (!has3d) return 0;
+  return (
+    (config.pbrEnvironment ? WEIGHTS.pbrMsPerMp * mp : 0) +
+    (config.vrmLipSync ? WEIGHTS.lipSyncMs : 0)
+  );
+}
+
+function computePostMsPerMp(config: StudioConfig): number {
+  return (
+    (config.dithering ? WEIGHTS.ditheringMsPerMp : 0) +
+    (config.ansiBg ? WEIGHTS.ansiBgMsPerMp : 0) +
+    (config.scanlines > 0 ? WEIGHTS.scanlinesMsPerMp : 0) +
+    (config.vignette > 0 ? WEIGHTS.vignetteMsPerMp : 0)
+  );
+}
+
 /** Estimates the cost of one frame. Heavier settings never estimate cheaper (tested). */
 export function estimateFrameCost({ config, width, height, dpr = 1 }: EstimateInput): CostEstimate {
   const w = pos(width) || 1280;
@@ -185,18 +202,8 @@ export function estimateFrameCost({ config, width, height, dpr = 1 }: EstimateIn
     ['particles', W.particlesMsPerMp * clamp01(config.particles) * mp],
     ['warp', W.warpMsPerMp * warp * mp],
     ['customShader', config.customShader?.enabled ? W.customShaderMsPerMp * mp : 0],
-    [
-      'model3d',
-      model3d ? ((config.pbrEnvironment ? W.pbrMsPerMp * mp : 0) + (config.vrmLipSync ? W.lipSyncMs : 0)) : 0,
-    ],
-    [
-      'post',
-      ((config.dithering ? W.ditheringMsPerMp : 0) +
-        (config.ansiBg ? W.ansiBgMsPerMp : 0) +
-        (config.scanlines > 0 ? W.scanlinesMsPerMp : 0) +
-        (config.vignette > 0 ? W.vignetteMsPerMp : 0)) *
-        mp,
-    ],
+    ['model3d', computeModel3dMs(config, model3d, mp)],
+    ['post', computePostMsPerMp(config) * mp],
   ];
 
   const factors = raw

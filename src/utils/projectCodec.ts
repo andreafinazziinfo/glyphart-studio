@@ -131,6 +131,44 @@ function normalizeTrackMask(raw: unknown): TimelineTrackId[] | undefined {
   return seen.size > 0 ? TRACK_IDS.filter((t) => seen.has(t)) : undefined;
 }
 
+function normalizeTimelineKeyframe(
+  item: unknown,
+  duration: number,
+  nextIndex: number,
+  ids: Set<string>,
+  slots: Set<string>
+): TimelineKeyframe | null {
+  if (!isRecord(item) || !isRecord(item.values)) return null;
+  if (typeof item.id !== 'string' || typeof item.time !== 'number') return null;
+  if (!Number.isFinite(item.time)) return null;
+  const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
+  if (id.length === 0 || ids.has(id)) return null;
+
+  const time = Math.min(duration, Math.max(0, item.time));
+  const trackMask = normalizeTrackMask(item.trackMask);
+  const slot = `${time}|${trackMask ? trackMask.join(',') : ''}`;
+  if (slots.has(slot)) return null;
+  ids.add(id);
+  slots.add(slot);
+
+  const easing = (EASING_IDS as readonly unknown[]).includes(item.easing)
+    ? (item.easing as EasingType)
+    : 'easeInOut';
+  const cleanedLabel =
+    typeof item.label === 'string' ? cleanText(item.label, PROJECT_LIMITS.MAX_LABEL_CHARS) : '';
+  const kf: TimelineKeyframe = {
+    id,
+    time,
+    easing,
+    label: cleanedLabel.length > 0 ? cleanedLabel : `KF ${nextIndex}`,
+    values: normalizeKeyframeValues(item.values),
+  };
+  const cubicBezier = normalizeCubicBezier(item.cubicBezier);
+  if (cubicBezier) kf.cubicBezier = cubicBezier;
+  if (trackMask) kf.trackMask = trackMask;
+  return kf;
+}
+
 /**
  * Validates an untrusted timeline and always returns a fully valid one: every keyframe has all
  * `values` fields (defaults filled, numbers clamped, `colors` a 4-tuple of hex strings), times are
@@ -153,37 +191,8 @@ export function normalizeTimeline(raw: unknown): GlyphProjectFile['timeline'] {
     const entries = raw.keyframes.slice(0, PROJECT_LIMITS.MAX_RAW_ENTRIES);
     for (const item of entries) {
       if (keyframes.length >= PROJECT_LIMITS.MAX_KEYFRAMES) break;
-      if (!isRecord(item) || !isRecord(item.values)) continue;
-      if (typeof item.id !== 'string' || typeof item.time !== 'number') continue;
-      if (!Number.isFinite(item.time)) continue;
-      const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
-      if (id.length === 0 || ids.has(id)) continue;
-
-      const time = Math.min(duration, Math.max(0, item.time));
-      const trackMask = normalizeTrackMask(item.trackMask);
-      const slot = `${time}|${trackMask ? trackMask.join(',') : ''}`;
-      if (slots.has(slot)) continue;
-      ids.add(id);
-      slots.add(slot);
-
-      const easing = (EASING_IDS as readonly unknown[]).includes(item.easing)
-        ? (item.easing as EasingType)
-        : 'easeInOut';
-      const label =
-        typeof item.label === 'string' && cleanText(item.label, PROJECT_LIMITS.MAX_LABEL_CHARS).length > 0
-          ? cleanText(item.label, PROJECT_LIMITS.MAX_LABEL_CHARS)
-          : `KF ${keyframes.length + 1}`;
-      const kf: TimelineKeyframe = {
-        id,
-        time,
-        easing,
-        label,
-        values: normalizeKeyframeValues(item.values),
-      };
-      const cubicBezier = normalizeCubicBezier(item.cubicBezier);
-      if (cubicBezier) kf.cubicBezier = cubicBezier;
-      if (trackMask) kf.trackMask = trackMask;
-      keyframes.push(kf);
+      const kf = normalizeTimelineKeyframe(item, duration, keyframes.length + 1, ids, slots);
+      if (kf) keyframes.push(kf);
     }
     keyframes.sort((a, b) => a.time - b.time); // stable: equal times keep file order
   }
@@ -204,6 +213,49 @@ function normalizeVec3(
   ];
 }
 
+function applyOptionalSceneObjectProps(obj: SceneObject3D, item: Record<string, unknown>): void {
+  if (typeof item.text === 'string') {
+    obj.text = cleanText(item.text, PROJECT_LIMITS.MAX_OBJECT_TEXT_CHARS);
+  }
+  if (typeof item.svgMarkup === 'string' && item.svgMarkup.length <= PROJECT_LIMITS.MAX_SVG_CHARS) {
+    obj.svgMarkup = item.svgMarkup;
+  }
+  const extrudeDepth = optionalNumber(item.extrudeDepth, 0.01, 3);
+  if (extrudeDepth !== undefined) obj.extrudeDepth = extrudeDepth;
+  const roughness = optionalNumber(item.roughness, 0, 1);
+  if (roughness !== undefined) obj.roughness = roughness;
+  const metalness = optionalNumber(item.metalness, 0, 1);
+  if (metalness !== undefined) obj.metalness = metalness;
+  const autoSpin = optionalNumber(item.autoSpin, -10, 10);
+  if (autoSpin !== undefined) obj.autoSpin = autoSpin;
+  if (typeof item.wireframe === 'boolean') obj.wireframe = item.wireframe;
+  if (typeof item.visible === 'boolean') obj.visible = item.visible;
+}
+
+function normalizeSceneObjectEntry(item: unknown, ids: Set<string>): SceneObject3D | null {
+  if (!isRecord(item)) return null;
+  if (typeof item.id !== 'string' || typeof item.name !== 'string' || typeof item.kind !== 'string') {
+    return null;
+  }
+  if (!(PRIMITIVE_KINDS as readonly string[]).includes(item.kind)) return null;
+  const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
+  if (id.length === 0 || ids.has(id)) return null;
+  ids.add(id);
+
+  const obj: SceneObject3D = {
+    id,
+    name: cleanText(item.name, PROJECT_LIMITS.MAX_OBJECT_NAME_CHARS),
+    kind: item.kind as PrimitiveKind,
+    position: normalizeVec3(item.position, -1000, 1000, 0),
+    rotation: normalizeVec3(item.rotation, -1000, 1000, 0),
+    scale: normalizeVec3(item.scale, 0.01, 100, 1),
+    color: sanitizeHexColor(item.color) ?? '#38bdf8',
+    emissive: typeof item.emissive === 'boolean' ? item.emissive : false,
+  };
+  applyOptionalSceneObjectProps(obj, item);
+  return obj;
+}
+
 /**
  * Validates untrusted 3D scene objects. The Three renderer dereferences `rotation[1]`, `position`,
  * `scale` and `color` unconditionally, so all of them are always filled; unknown kinds, objects
@@ -215,42 +267,8 @@ export function normalizeSceneObjects(raw: unknown): SceneObject3D[] {
   const ids = new Set<string>();
   for (const item of raw.slice(0, PROJECT_LIMITS.MAX_RAW_ENTRIES)) {
     if (out.length >= PROJECT_LIMITS.MAX_SCENE_OBJECTS) break;
-    if (!isRecord(item)) continue;
-    if (typeof item.id !== 'string' || typeof item.name !== 'string' || typeof item.kind !== 'string') {
-      continue;
-    }
-    if (!(PRIMITIVE_KINDS as readonly string[]).includes(item.kind)) continue;
-    const id = cleanText(item.id, PROJECT_LIMITS.MAX_ID_CHARS);
-    if (id.length === 0 || ids.has(id)) continue;
-    ids.add(id);
-
-    const obj: SceneObject3D = {
-      id,
-      name: cleanText(item.name, PROJECT_LIMITS.MAX_OBJECT_NAME_CHARS),
-      kind: item.kind as PrimitiveKind,
-      position: normalizeVec3(item.position, -1000, 1000, 0),
-      rotation: normalizeVec3(item.rotation, -1000, 1000, 0),
-      scale: normalizeVec3(item.scale, 0.01, 100, 1),
-      color: sanitizeHexColor(item.color) ?? '#38bdf8',
-      emissive: typeof item.emissive === 'boolean' ? item.emissive : false,
-    };
-    if (typeof item.text === 'string') {
-      obj.text = cleanText(item.text, PROJECT_LIMITS.MAX_OBJECT_TEXT_CHARS);
-    }
-    if (typeof item.svgMarkup === 'string' && item.svgMarkup.length <= PROJECT_LIMITS.MAX_SVG_CHARS) {
-      obj.svgMarkup = item.svgMarkup;
-    }
-    const extrudeDepth = optionalNumber(item.extrudeDepth, 0.01, 3);
-    if (extrudeDepth !== undefined) obj.extrudeDepth = extrudeDepth;
-    const roughness = optionalNumber(item.roughness, 0, 1);
-    if (roughness !== undefined) obj.roughness = roughness;
-    const metalness = optionalNumber(item.metalness, 0, 1);
-    if (metalness !== undefined) obj.metalness = metalness;
-    const autoSpin = optionalNumber(item.autoSpin, -10, 10);
-    if (autoSpin !== undefined) obj.autoSpin = autoSpin;
-    if (typeof item.wireframe === 'boolean') obj.wireframe = item.wireframe;
-    if (typeof item.visible === 'boolean') obj.visible = item.visible;
-    out.push(obj);
+    const obj = normalizeSceneObjectEntry(item, ids);
+    if (obj) out.push(obj);
   }
   return out;
 }
@@ -364,6 +382,12 @@ export function serializeGlyphProject(project: GlyphProjectFile): string {
   return JSON.stringify(project, null, 2);
 }
 
+function normalizeProjectName(rawName: unknown, fallback: string): string {
+  return typeof rawName === 'string' && rawName.trim().length > 0
+    ? cleanText(rawName.trim(), 120) || fallback
+    : fallback;
+}
+
 export function parseGlyphProject(
   raw: string
 ):
@@ -403,10 +427,7 @@ export function parseGlyphProject(
   }
 
   if (parsed.format === GLYPH_FORMAT || parsed.format === LEGACY_GLYPH_FORMAT) {
-    const name =
-      typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? cleanText(parsed.name.trim(), 120) || t('codec.defaultName')
-        : t('codec.defaultName');
+    const name = normalizeProjectName(parsed.name, t('codec.defaultName'));
     const savedAt =
       typeof parsed.savedAt === 'number' && Number.isFinite(parsed.savedAt)
         ? parsed.savedAt
@@ -440,10 +461,7 @@ export function parseGlyphProject(
     'scene' in parsed || 'colors' in parsed || 'cellSize' in parsed;
 
   if (isLegacyStudioConfig) {
-    const legacyName =
-      typeof parsed.name === 'string' && parsed.name.trim().length > 0
-        ? cleanText(parsed.name.trim(), 120) || t('codec.legacyName')
-        : t('codec.legacyName');
+    const legacyName = normalizeProjectName(parsed.name, t('codec.legacyName'));
 
     const project: GlyphProjectFile = {
       format: GLYPH_FORMAT,

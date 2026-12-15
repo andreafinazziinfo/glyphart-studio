@@ -39,6 +39,32 @@ interface TrackedLandmarks {
   rightArmPresent: boolean;
 }
 
+interface PoseRoiStats {
+  totalMass: number;
+  headMass: number;
+  headSumX: number;
+  headSumY: number;
+  headArea: number;
+  armMassL: number;
+  armSumXL: number;
+  armSumYL: number;
+  armMotionL: number;
+  armTopYL: number;
+  armAreaL: number;
+  armMassR: number;
+  armSumXR: number;
+  armSumYR: number;
+  armMotionR: number;
+  armTopYR: number;
+  armAreaR: number;
+  torsoMass: number;
+  torsoMassL: number;
+  torsoMassR: number;
+  torsoSumX: number;
+  torsoSumY: number;
+  torsoArea: number;
+}
+
 const PROC_W = 320;
 const PROC_H = 240;
 const PIXEL_COUNT = PROC_W * PROC_H;
@@ -58,6 +84,32 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
   if (denom <= 1e-6) return x >= edge1 ? 1 : 0;
   const t = clamp((x - edge0) / denom, 0, 1);
   return t * t * (3 - 2 * t);
+}
+
+function safeDiv(num: number, den: number): number {
+  return den > 0 ? num / den : 0;
+}
+
+function centroidOr(present: boolean, sum: number, mass: number, fallback: number): number {
+  return present ? sum / mass : fallback;
+}
+
+function computeArmElevation(
+  present: boolean,
+  armCy: number,
+  armTopY: number,
+  meanMotion: number
+): number {
+  if (present) {
+    const centroidElev = clamp((0.60 - armCy) / 0.44, -0.4, 1.2);
+    const topBoost = armTopY < 0.45 ? clamp((0.45 - armTopY) / 0.36, 0, 1) * 0.38 : 0;
+    const motionBoost = clamp(meanMotion * 2.2, 0, 0.45);
+    return clamp(centroidElev + topBoost + motionBoost, -0.4, 1.4);
+  }
+  if (meanMotion > 0.04) {
+    return clamp(-0.18 + meanMotion * 2.5, -0.4, 0.8);
+  }
+  return -0.18;
 }
 
 /**
@@ -195,6 +247,33 @@ export class WebcamVisionEngine {
     rightArmX: 0.76,
     rightArmY: 0.52,
     rightArmPresent: false,
+  };
+
+  // Pre-allocated scratch accumulators for estimatePose() (zero per-frame allocations)
+  private readonly roiStats: PoseRoiStats = {
+    totalMass: 0,
+    headMass: 0,
+    headSumX: 0,
+    headSumY: 0,
+    headArea: 0,
+    armMassL: 0,
+    armSumXL: 0,
+    armSumYL: 0,
+    armMotionL: 0,
+    armTopYL: 1.0,
+    armAreaL: 0,
+    armMassR: 0,
+    armSumXR: 0,
+    armSumYR: 0,
+    armMotionR: 0,
+    armTopYR: 1.0,
+    armAreaR: 0,
+    torsoMass: 0,
+    torsoMassL: 0,
+    torsoMassR: 0,
+    torsoSumX: 0,
+    torsoSumY: 0,
+    torsoArea: 0,
   };
 
   constructor() {
@@ -561,76 +640,137 @@ export class WebcamVisionEngine {
    * - Motion energy & luminance gradient edge boost
    * - Dual-pass 3x3 box-blur feathering + asymmetric temporal stabilization
    */
+  private initBackgroundModel(data: Uint8ClampedArray): void {
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      const o = i * 4;
+      const r = data[o];
+      const g = data[o + 1];
+      const b = data[o + 2];
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+      this.curLuma[i] = y;
+      this.prevLuma[i] = y;
+      this.motionMap[i] = 0;
+
+      this.bgR[i] = r;
+      this.bgG[i] = g;
+      this.bgB[i] = b;
+      this.bgY[i] = y;
+      this.bgCb[i] = cb;
+      this.bgCr[i] = cr;
+      this.bgVar[i] = 10;
+    }
+    this.bgInitialized = true;
+    this.calibrationFrames = 1;
+  }
+
+  private updateLumaAndMotion(data: Uint8ClampedArray, motionDecay: number): void {
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      const o = i * 4;
+      const y = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+      this.curLuma[i] = y;
+
+      const diffY = Math.abs(y - this.prevLuma[i]);
+      const instMotion = clamp((diffY - 9) / 34, 0, 1);
+      const decayed = this.motionMap[i] * motionDecay;
+      this.motionMap[i] = instMotion > decayed ? instMotion : decayed;
+      this.prevLuma[i] = y;
+    }
+  }
+
+  private refineCalibrationModel(data: Uint8ClampedArray): void {
+    this.calibrationFrames++;
+    const blend = 1 / this.calibrationFrames;
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      if (this.motionMap[i] > 0.12) continue;
+      const o = i * 4;
+      const r = data[o];
+      const g = data[o + 1];
+      const b = data[o + 2];
+      const y = this.curLuma[i];
+      const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+      const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+
+      const dY = Math.abs(y - this.bgY[i]);
+      this.bgVar[i] = clamp(this.bgVar[i] + (dY - this.bgVar[i]) * blend, 6, 26);
+
+      this.bgR[i] += (r - this.bgR[i]) * blend;
+      this.bgG[i] += (g - this.bgG[i]) * blend;
+      this.bgB[i] += (b - this.bgB[i]) * blend;
+      this.bgY[i] += (y - this.bgY[i]) * blend;
+      this.bgCb[i] += (cb - this.bgCb[i]) * blend;
+      this.bgCr[i] += (cr - this.bgCr[i]) * blend;
+    }
+  }
+
+  private computeMinBorderDist(
+    r: number,
+    g: number,
+    b: number,
+    y: number,
+    cb: number,
+    cr: number
+  ): number {
+    const anchors = this.borderAnchors;
+    let minBorderDist = 1e6;
+    for (let a = 0; a < 5; a++) {
+      const anc = anchors[a];
+      if (!anc.initialized) continue;
+      const adr = r - anc.r;
+      const adg = g - anc.g;
+      const adb = b - anc.b;
+      const aRgb = Math.sqrt((adr * adr + adg * adg + adb * adb) * 0.3333333);
+      const aY = Math.abs(y - anc.y);
+      const aCb = cb - anc.cb;
+      const aCr = cr - anc.cr;
+      const aChroma = Math.sqrt(aCb * aCb + aCr * aCr);
+      const dist = aRgb * 0.45 + aY * 0.22 + aChroma * 1.52;
+      if (dist < minBorderDist) minBorderDist = dist;
+    }
+    return minBorderDist;
+  }
+
+  private applyMaskPostProcess(dt: number): void {
+    // Pass 2: 3x3 box blur #1 (denoises isolated speckles & bridges tiny gaps)
+    this.boxBlur3x3(this.rawMask, this.blurMaskA);
+
+    // Shape contrast on denoised mask so foreground interior is solid 1.0 and noise floor is 0.0
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      this.blurMaskA[i] = smoothstep(0.24, 0.72, this.blurMaskA[i]);
+    }
+
+    // Pass 3: 3x3 box blur #2 (silky feathered alpha edge around human silhouette)
+    this.boxBlur3x3(this.blurMaskA, this.blurMaskB);
+
+    // Pass 4: Asymmetric temporal alpha smoothing (fast attack, smooth release)
+    const attack = clamp(dt * 34, 0.48, 0.78);
+    const release = clamp(dt * 20, 0.28, 0.55);
+    for (let i = 0; i < PIXEL_COUNT; i++) {
+      const target = this.blurMaskB[i];
+      const cur = this.smoothMask[i];
+      const rate = target >= cur ? attack : release;
+      this.smoothMask[i] = cur + (target - cur) * rate;
+    }
+  }
+
   private computeSegmentationMask(data: Uint8ClampedArray, dt: number): void {
     const motionDecay = Math.exp(-dt * 4.5);
     const driftAlpha = clamp(dt * 0.75, 0.004, 0.025);
 
     // Pass 0: Compute current luminance and temporal motion energy
     if (!this.bgInitialized) {
-      for (let i = 0; i < PIXEL_COUNT; i++) {
-        const o = i * 4;
-        const r = data[o];
-        const g = data[o + 1];
-        const b = data[o + 2];
-        const y = 0.299 * r + 0.587 * g + 0.114 * b;
-        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-
-        this.curLuma[i] = y;
-        this.prevLuma[i] = y;
-        this.motionMap[i] = 0;
-
-        this.bgR[i] = r;
-        this.bgG[i] = g;
-        this.bgB[i] = b;
-        this.bgY[i] = y;
-        this.bgCb[i] = cb;
-        this.bgCr[i] = cr;
-        this.bgVar[i] = 10;
-      }
-      this.bgInitialized = true;
-      this.calibrationFrames = 1;
-      this.updateBorderAnchors(data, dt);
+      this.initBackgroundModel(data);
     } else {
-      for (let i = 0; i < PIXEL_COUNT; i++) {
-        const o = i * 4;
-        const y = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
-        this.curLuma[i] = y;
-
-        const diffY = Math.abs(y - this.prevLuma[i]);
-        const instMotion = clamp((diffY - 9) / 34, 0, 1);
-        const decayed = this.motionMap[i] * motionDecay;
-        this.motionMap[i] = instMotion > decayed ? instMotion : decayed;
-        this.prevLuma[i] = y;
-      }
-      this.updateBorderAnchors(data, dt);
+      this.updateLumaAndMotion(data, motionDecay);
     }
+    this.updateBorderAnchors(data, dt);
 
     // Refine initial clean background model during first stable frames
     const inCalibration = this.calibrationFrames < CALIBRATION_FRAMES;
     if (inCalibration) {
-      this.calibrationFrames++;
-      const blend = 1 / this.calibrationFrames;
-      for (let i = 0; i < PIXEL_COUNT; i++) {
-        if (this.motionMap[i] > 0.12) continue;
-        const o = i * 4;
-        const r = data[o];
-        const g = data[o + 1];
-        const b = data[o + 2];
-        const y = this.curLuma[i];
-        const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-        const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-
-        const dY = Math.abs(y - this.bgY[i]);
-        this.bgVar[i] = clamp(this.bgVar[i] + (dY - this.bgVar[i]) * blend, 6, 26);
-
-        this.bgR[i] += (r - this.bgR[i]) * blend;
-        this.bgG[i] += (g - this.bgG[i]) * blend;
-        this.bgB[i] += (b - this.bgB[i]) * blend;
-        this.bgY[i] += (y - this.bgY[i]) * blend;
-        this.bgCb[i] += (cb - this.bgCb[i]) * blend;
-        this.bgCr[i] += (cr - this.bgCr[i]) * blend;
-      }
+      this.refineCalibrationModel(data);
     }
 
     // Sensitivity maps [0.1 .. 1.0] -> higher sensitivity = lower foreground threshold
@@ -639,7 +779,6 @@ export class WebcamVisionEngine {
     const motionGain = 28 + this.sensitivity * 20;
     const borderWeight = this.explicitRecalibrated ? 0.52 : 0.88;
 
-    const anchors = this.borderAnchors;
     const invW = 1 / PROC_W;
     const invH = 1 / PROC_H;
 
@@ -676,21 +815,7 @@ export class WebcamVisionEngine {
         const bgScore = Math.max(0, dRgb * 0.48 + dY * 0.24 + dChroma * 1.48 - noiseFloor);
 
         // 1B) Corner-edge background anchor distance (min distance to any room-border anchor)
-        let minBorderDist = 1e6;
-        for (let a = 0; a < 5; a++) {
-          const anc = anchors[a];
-          if (!anc.initialized) continue;
-          const adr = r - anc.r;
-          const adg = g - anc.g;
-          const adb = b - anc.b;
-          const aRgb = Math.sqrt((adr * adr + adg * adg + adb * adb) * 0.3333333);
-          const aY = Math.abs(y - anc.y);
-          const aCb = cb - anc.cb;
-          const aCr = cr - anc.cr;
-          const aChroma = Math.sqrt(aCb * aCb + aCr * aCr);
-          const dist = aRgb * 0.45 + aY * 0.22 + aChroma * 1.52;
-          if (dist < minBorderDist) minBorderDist = dist;
-        }
+        const minBorderDist = this.computeMinBorderDist(r, g, b, y, cb, cr);
 
         // Spatial human-center prior keeps corner wall clutter suppressed while separating seated users
         const nx = px * invW;
@@ -729,26 +854,7 @@ export class WebcamVisionEngine {
       }
     }
 
-    // Pass 2: 3x3 box blur #1 (denoises isolated speckles & bridges tiny gaps)
-    this.boxBlur3x3(this.rawMask, this.blurMaskA);
-
-    // Shape contrast on denoised mask so foreground interior is solid 1.0 and noise floor is 0.0
-    for (let i = 0; i < PIXEL_COUNT; i++) {
-      this.blurMaskA[i] = smoothstep(0.24, 0.72, this.blurMaskA[i]);
-    }
-
-    // Pass 3: 3x3 box blur #2 (silky feathered alpha edge around human silhouette)
-    this.boxBlur3x3(this.blurMaskA, this.blurMaskB);
-
-    // Pass 4: Asymmetric temporal alpha smoothing (fast attack, smooth release)
-    const attack = clamp(dt * 34, 0.48, 0.78);
-    const release = clamp(dt * 20, 0.28, 0.55);
-    for (let i = 0; i < PIXEL_COUNT; i++) {
-      const target = this.blurMaskB[i];
-      const cur = this.smoothMask[i];
-      const rate = target >= cur ? attack : release;
-      this.smoothMask[i] = cur + (target - cur) * rate;
-    }
+    this.applyMaskPostProcess(dt);
   }
 
   private boxBlur3x3(src: Float32Array, dst: Float32Array): void {
@@ -822,49 +928,98 @@ export class WebcamVisionEngine {
     oCtx.drawImage(this.maskCanvas!, 0, 0, OUT_W, OUT_H);
   }
 
-  /**
-   * Analyzes foreground mask & motion distribution across upper-center (head),
-   * upper-left/upper-right quadrants (arms), and mid-torso (horizontal balance),
-   * smoothed with One-Euro filters.
-   */
-  private estimatePose(dt: number): VisionPoseOutput {
-    let totalMass = 0;
+  private resetRoiStats(): void {
+    const s = this.roiStats;
+    s.totalMass = 0;
+    s.headMass = 0;
+    s.headSumX = 0;
+    s.headSumY = 0;
+    s.headArea = 0;
+    s.armMassL = 0;
+    s.armSumXL = 0;
+    s.armSumYL = 0;
+    s.armMotionL = 0;
+    s.armTopYL = 1.0;
+    s.armAreaL = 0;
+    s.armMassR = 0;
+    s.armSumXR = 0;
+    s.armSumYR = 0;
+    s.armMotionR = 0;
+    s.armTopYR = 1.0;
+    s.armAreaR = 0;
+    s.torsoMass = 0;
+    s.torsoMassL = 0;
+    s.torsoMassR = 0;
+    s.torsoSumX = 0;
+    s.torsoSumY = 0;
+    s.torsoArea = 0;
+  }
 
-    // Upper-center ROI (head): x in [0.25, 0.75], y in [0.04, 0.44]
-    let headMass = 0;
-    let headSumX = 0;
-    let headSumY = 0;
+  private accumulateHeadSample(nx: number, ny: number, m: number, mot: number): void {
+    if (nx < 0.25 || nx > 0.75) return;
+    const s = this.roiStats;
+    s.headArea++;
+    if (m > 0.12) {
+      const w = m * (1 + mot * 1.15);
+      s.headMass += w;
+      s.headSumX += nx * w;
+      s.headSumY += ny * w;
+    }
+  }
 
-    // Upper-left arm ROI: x in [0.02, 0.36], y in [0.04, 0.72]
-    let armMassL = 0;
-    let armSumXL = 0;
-    let armSumYL = 0;
-    let armMotionL = 0;
-    let armTopYL = 1.0;
+  private accumulateArmSamples(nx: number, ny: number, m: number, mot: number): void {
+    const s = this.roiStats;
+    // Left Arm ROI: x in [0.02, 0.36]
+    if (nx >= 0.02 && nx <= 0.36) {
+      s.armAreaL++;
+      s.armMotionL += mot;
+      if (m > 0.14) {
+        const w = m * (1 + mot * 1.4);
+        s.armMassL += w;
+        s.armSumXL += nx * w;
+        s.armSumYL += ny * w;
+        if (m > 0.35 && ny < s.armTopYL) {
+          s.armTopYL = ny;
+        }
+      }
+    }
+    // Right Arm ROI: x in [0.64, 0.98]
+    if (nx >= 0.64 && nx <= 0.98) {
+      s.armAreaR++;
+      s.armMotionR += mot;
+      if (m > 0.14) {
+        const w = m * (1 + mot * 1.4);
+        s.armMassR += w;
+        s.armSumXR += nx * w;
+        s.armSumYR += ny * w;
+        if (m > 0.35 && ny < s.armTopYR) {
+          s.armTopYR = ny;
+        }
+      }
+    }
+  }
 
-    // Upper-right arm ROI: x in [0.64, 0.98], y in [0.04, 0.72]
-    let armMassR = 0;
-    let armSumXR = 0;
-    let armSumYR = 0;
-    let armMotionR = 0;
-    let armTopYR = 1.0;
+  private accumulateTorsoSample(nx: number, ny: number, m: number): void {
+    if (nx < 0.16 || nx > 0.84) return;
+    const s = this.roiStats;
+    s.torsoArea++;
+    if (m > 0.12) {
+      s.torsoMass += m;
+      s.torsoSumX += nx * m;
+      s.torsoSumY += ny * m;
+      if (nx < 0.5) {
+        s.torsoMassL += m;
+      } else {
+        s.torsoMassR += m;
+      }
+    }
+  }
 
-    // Mid-torso ROI: x in [0.16, 0.84], y in [0.40, 0.88]
-    let torsoMass = 0;
-    let torsoMassL = 0;
-    let torsoMassR = 0;
-    let torsoSumX = 0;
-    let torsoSumY = 0;
-
-    // Subsample step=2 (160x120 = 19,200 samples) for ultra-fast spatial moment analysis
-    const step = 2;
+  private collectPoseRoiStats(step: number): void {
+    this.resetRoiStats();
+    const s = this.roiStats;
     const invW = 1 / PROC_W;
     const invH = 1 / PROC_H;
-
-    let armAreaL = 0;
-    let armAreaR = 0;
-    let headArea = 0;
-    let torsoArea = 0;
 
     for (let py = 0; py < PROC_H; py += step) {
       const ny = py * invH;
@@ -880,91 +1035,29 @@ export class WebcamVisionEngine {
         const mot = this.motionMap[idx];
         const nx = px * invW;
 
-        totalMass += m;
-
-        // Head ROI
-        if (inHeadY && nx >= 0.25 && nx <= 0.75) {
-          headArea++;
-          if (m > 0.12) {
-            const w = m * (1 + mot * 1.15);
-            headMass += w;
-            headSumX += nx * w;
-            headSumY += ny * w;
-          }
-        }
-
-        // Left Arm ROI
-        if (inArmY && nx >= 0.02 && nx <= 0.36) {
-          armAreaL++;
-          armMotionL += mot;
-          if (m > 0.14) {
-            const w = m * (1 + mot * 1.4);
-            armMassL += w;
-            armSumXL += nx * w;
-            armSumYL += ny * w;
-            if (m > 0.35 && ny < armTopYL) {
-              armTopYL = ny;
-            }
-          }
-        }
-
-        // Right Arm ROI
-        if (inArmY && nx >= 0.64 && nx <= 0.98) {
-          armAreaR++;
-          armMotionR += mot;
-          if (m > 0.14) {
-            const w = m * (1 + mot * 1.4);
-            armMassR += w;
-            armSumXR += nx * w;
-            armSumYR += ny * w;
-            if (m > 0.35 && ny < armTopYR) {
-              armTopYR = ny;
-            }
-          }
-        }
-
-        // Mid-Torso ROI
-        if (inTorsoY && nx >= 0.16 && nx <= 0.84) {
-          torsoArea++;
-          if (m > 0.12) {
-            torsoMass += m;
-            torsoSumX += nx * m;
-            torsoSumY += ny * m;
-            if (nx < 0.5) {
-              torsoMassL += m;
-            } else {
-              torsoMassR += m;
-            }
-          }
-        }
+        s.totalMass += m;
+        if (inHeadY) this.accumulateHeadSample(nx, ny, m, mot);
+        if (inArmY) this.accumulateArmSamples(nx, ny, m, mot);
+        if (inTorsoY) this.accumulateTorsoSample(nx, ny, m);
       }
     }
+  }
 
-    const totalSamples = (PROC_W / step) * (PROC_H / step);
-    const fgRatio = totalMass / totalSamples;
-    const headCoverage = headArea > 0 ? headMass / headArea : 0;
-    const torsoCoverage = torsoArea > 0 ? torsoMass / torsoArea : 0;
-    const armPresenceL = armAreaL > 0 ? armMassL / armAreaL : 0;
-    const armPresenceR = armAreaR > 0 ? armMassR / armAreaR : 0;
-    const meanArmMotionL = armAreaL > 0 ? armMotionL / armAreaL : 0;
-    const meanArmMotionR = armAreaR > 0 ? armMotionR / armAreaR : 0;
-
-    // Centroids with safe neutral fallbacks
-    const headPresent = headCoverage > 0.035;
-    const torsoPresent = torsoCoverage > 0.04;
-    const leftArmPresent = armPresenceL > 0.025;
-    const rightArmPresent = armPresenceR > 0.025;
-
-    const headCx = headPresent ? headSumX / headMass : 0.5;
-    const headCy = headPresent ? headSumY / headMass : 0.24;
-    const torsoCx = torsoPresent ? torsoSumX / torsoMass : 0.5;
-    const torsoCy = torsoPresent ? torsoSumY / torsoMass : 0.62;
-    const armCxL = leftArmPresent ? armSumXL / armMassL : 0.24;
-    const armCyL = leftArmPresent ? armSumYL / armMassL : 0.56;
-    const armCxR = rightArmPresent ? armSumXR / armMassR : 0.76;
-    const armCyR = rightArmPresent ? armSumYR / armMassR : 0.56;
-
-    // Smooth 2D diagnostic landmarks for jitter-free skeleton drawing
+  private updateDiagnosticLandmarks(
+    dt: number,
+    headPresent: boolean,
+    headCx: number,
+    headCy: number,
+    torsoPresent: boolean,
+    torsoCx: number,
+    torsoCy: number,
+    leftArmPresent: boolean,
+    armCxL: number,
+    armCyL: number,
+    rightArmPresent: boolean,
+    armCxR: number,
+    armCyR: number
+  ): void {
     const lmBlend = clamp(dt * 14, 0.15, 0.55);
     this.landmarks.headX += (headCx - this.landmarks.headX) * lmBlend;
     this.landmarks.headY += (headCy - this.landmarks.headY) * lmBlend;
@@ -978,6 +1071,59 @@ export class WebcamVisionEngine {
     this.landmarks.rightArmX += (armCxR - this.landmarks.rightArmX) * lmBlend;
     this.landmarks.rightArmY += (armCyR - this.landmarks.rightArmY) * lmBlend;
     this.landmarks.rightArmPresent = rightArmPresent;
+  }
+
+  /**
+   * Analyzes foreground mask & motion distribution across upper-center (head),
+   * upper-left/upper-right quadrants (arms), and mid-torso (horizontal balance),
+   * smoothed with One-Euro filters.
+   */
+  private estimatePose(dt: number): VisionPoseOutput {
+    // Subsample step=2 (160x120 = 19,200 samples) for ultra-fast spatial moment analysis
+    const step = 2;
+    this.collectPoseRoiStats(step);
+    const s = this.roiStats;
+
+    const totalSamples = (PROC_W / step) * (PROC_H / step);
+    const fgRatio = s.totalMass / totalSamples;
+    const headCoverage = safeDiv(s.headMass, s.headArea);
+    const torsoCoverage = safeDiv(s.torsoMass, s.torsoArea);
+    const armPresenceL = safeDiv(s.armMassL, s.armAreaL);
+    const armPresenceR = safeDiv(s.armMassR, s.armAreaR);
+    const meanArmMotionL = safeDiv(s.armMotionL, s.armAreaL);
+    const meanArmMotionR = safeDiv(s.armMotionR, s.armAreaR);
+
+    // Centroids with safe neutral fallbacks
+    const headPresent = headCoverage > 0.035;
+    const torsoPresent = torsoCoverage > 0.04;
+    const leftArmPresent = armPresenceL > 0.025;
+    const rightArmPresent = armPresenceR > 0.025;
+
+    const headCx = centroidOr(headPresent, s.headSumX, s.headMass, 0.5);
+    const headCy = centroidOr(headPresent, s.headSumY, s.headMass, 0.24);
+    const torsoCx = centroidOr(torsoPresent, s.torsoSumX, s.torsoMass, 0.5);
+    const torsoCy = centroidOr(torsoPresent, s.torsoSumY, s.torsoMass, 0.62);
+    const armCxL = centroidOr(leftArmPresent, s.armSumXL, s.armMassL, 0.24);
+    const armCyL = centroidOr(leftArmPresent, s.armSumYL, s.armMassL, 0.56);
+    const armCxR = centroidOr(rightArmPresent, s.armSumXR, s.armMassR, 0.76);
+    const armCyR = centroidOr(rightArmPresent, s.armSumYR, s.armMassR, 0.56);
+
+    // Smooth 2D diagnostic landmarks for jitter-free skeleton drawing
+    this.updateDiagnosticLandmarks(
+      dt,
+      headPresent,
+      headCx,
+      headCy,
+      torsoPresent,
+      torsoCx,
+      torsoCy,
+      leftArmPresent,
+      armCxL,
+      armCyL,
+      rightArmPresent,
+      armCxR,
+      armCyR
+    );
 
     // 1. Head Yaw (-1 .. 1): upper-center head centroid offset relative to center & torso
     let rawHeadYaw = 0;
@@ -988,26 +1134,8 @@ export class WebcamVisionEngine {
     }
 
     // 2. Arms Raise (-0.4 .. 1.4): upper-left & upper-right arm elevation + motion energy
-    let elevL = -0.18;
-    if (leftArmPresent) {
-      const centroidElev = clamp((0.60 - armCyL) / 0.44, -0.4, 1.2);
-      const topBoost = armTopYL < 0.45 ? clamp((0.45 - armTopYL) / 0.36, 0, 1) * 0.38 : 0;
-      const motionBoost = clamp(meanArmMotionL * 2.2, 0, 0.45);
-      elevL = clamp(centroidElev + topBoost + motionBoost, -0.4, 1.4);
-    } else if (meanArmMotionL > 0.04) {
-      elevL = clamp(-0.18 + meanArmMotionL * 2.5, -0.4, 0.8);
-    }
-
-    let elevR = -0.18;
-    if (rightArmPresent) {
-      const centroidElev = clamp((0.60 - armCyR) / 0.44, -0.4, 1.2);
-      const topBoost = armTopYR < 0.45 ? clamp((0.45 - armTopYR) / 0.36, 0, 1) * 0.38 : 0;
-      const motionBoost = clamp(meanArmMotionR * 2.2, 0, 0.45);
-      elevR = clamp(centroidElev + topBoost + motionBoost, -0.4, 1.4);
-    } else if (meanArmMotionR > 0.04) {
-      elevR = clamp(-0.18 + meanArmMotionR * 2.5, -0.4, 0.8);
-    }
-
+    const elevL = computeArmElevation(leftArmPresent, armCyL, s.armTopYL, meanArmMotionL);
+    const elevR = computeArmElevation(rightArmPresent, armCyR, s.armTopYR, meanArmMotionR);
     const maxArmElev = elevL > elevR ? elevL : elevR;
     const avgArmElev = (elevL + elevR) * 0.5;
     const rawArmsRaise = clamp(maxArmElev * 0.64 + avgArmElev * 0.36, -0.4, 1.4);
@@ -1015,7 +1143,7 @@ export class WebcamVisionEngine {
     // 3. Torso Twist (-1 .. 1): mid-torso horizontal balance + upper-body directional energy
     let rawTorsoTwist = 0;
     if (torsoPresent) {
-      const massBalance = (torsoMassR - torsoMassL) / (torsoMassR + torsoMassL + 1e-4);
+      const massBalance = (s.torsoMassR - s.torsoMassL) / (s.torsoMassR + s.torsoMassL + 1e-4);
       const centroidShift = (torsoCx - 0.5) / 0.2;
       const motionAsym = clamp((meanArmMotionR - meanArmMotionL) * 1.8, -0.45, 0.45);
       rawTorsoTwist = clamp(massBalance * 0.52 + centroidShift * 0.38 + motionAsym * 0.22, -1, 1);

@@ -13,6 +13,31 @@ export interface RovingOptions {
 
 const DEFAULT_SELECTOR = 'button:not([disabled]), [role="tab"]:not([disabled])';
 
+function resolveRovingTargetIndex(
+  key: string,
+  current: number,
+  count: number,
+  horizontal: boolean,
+  vertical: boolean
+): number {
+  switch (key) {
+    case 'ArrowRight':
+      return horizontal ? (current + 1) % count : -1;
+    case 'ArrowLeft':
+      return horizontal ? (current - 1 + count) % count : -1;
+    case 'ArrowDown':
+      return vertical ? (current + 1) % count : -1;
+    case 'ArrowUp':
+      return vertical ? (current - 1 + count) % count : -1;
+    case 'Home':
+      return 0;
+    case 'End':
+      return count - 1;
+    default:
+      return -1;
+  }
+}
+
 /**
  * Roving-focus keyboard handling for toolbars and tab lists (WAI-ARIA authoring practices): the
  * container keeps a single tab stop (callers set `tabIndex` 0 on the current item and -1 on the others),
@@ -28,29 +53,7 @@ export function handleRovingKeyDown(e: KeyboardEvent<HTMLElement>, options: Rovi
   if (items.length === 0) return;
   const current = items.findIndex((el) => el === document.activeElement || el.contains(document.activeElement));
   if (current < 0) return;
-  let next = -1;
-  switch (e.key) {
-    case 'ArrowRight':
-      if (horizontal) next = (current + 1) % items.length;
-      break;
-    case 'ArrowLeft':
-      if (horizontal) next = (current - 1 + items.length) % items.length;
-      break;
-    case 'ArrowDown':
-      if (vertical) next = (current + 1) % items.length;
-      break;
-    case 'ArrowUp':
-      if (vertical) next = (current - 1 + items.length) % items.length;
-      break;
-    case 'Home':
-      next = 0;
-      break;
-    case 'End':
-      next = items.length - 1;
-      break;
-    default:
-      return;
-  }
+  const next = resolveRovingTargetIndex(e.key, current, items.length, horizontal, vertical);
   if (next < 0) return;
   e.preventDefault();
   items[next].focus();

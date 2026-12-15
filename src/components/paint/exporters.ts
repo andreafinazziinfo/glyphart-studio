@@ -23,60 +23,65 @@ export function hexToRgb(hex: string): [number, number, number] | null {
   return null;
 }
 
+interface AnsiRowState {
+  line: string;
+  fg: string;
+  bg: string;
+}
+
+function appendAnsiCell(cell: PaintCell, state: AnsiRowState): void {
+  const hasChar = cell.char !== '' && cell.char !== ' ';
+  const hasBg = cell.bg !== '';
+
+  if (!hasChar && !hasBg) {
+    if (state.fg !== '' || state.bg !== '') {
+      state.line += '\x1b[0m';
+      state.fg = '';
+      state.bg = '';
+    }
+    state.line += ' ';
+    return;
+  }
+
+  // If previous cell had BG and current cell has transparent BG, reset first
+  if (!hasBg && state.bg !== '') {
+    state.line += '\x1b[0m';
+    state.fg = '';
+    state.bg = '';
+  }
+
+  if (hasBg && cell.bg !== state.bg) {
+    const bgRgb = hexToRgb(cell.bg);
+    if (bgRgb) {
+      state.line += `\x1b[48;2;${bgRgb[0]};${bgRgb[1]};${bgRgb[2]}m`;
+      state.bg = cell.bg;
+    }
+  }
+
+  if (hasChar && cell.color !== state.fg) {
+    const fgRgb = hexToRgb(cell.color);
+    if (fgRgb) {
+      state.line += `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
+      state.fg = cell.color;
+    }
+  }
+
+  state.line += hasChar ? cell.char : ' ';
+}
+
 export function generateAnsi24Bit(grid: PaintCell[][]): string {
   const rows = grid.length;
   const cols = grid[0]?.length ?? 0;
   const lines: string[] = [];
   for (let r = 0; r < rows; r++) {
-    let line = '';
-    let curFg = '';
-    let curBg = '';
-
+    const state: AnsiRowState = { line: '', fg: '', bg: '' };
     for (let c = 0; c < cols; c++) {
-      const cell = grid[r][c];
-      const hasChar = cell.char !== '' && cell.char !== ' ';
-      const hasBg = cell.bg !== '';
-
-      if (!hasChar && !hasBg) {
-        if (curFg !== '' || curBg !== '') {
-          line += '\x1b[0m';
-          curFg = '';
-          curBg = '';
-        }
-        line += ' ';
-        continue;
-      }
-
-      // If previous cell had BG and current cell has transparent BG, reset first
-      if (!hasBg && curBg !== '') {
-        line += '\x1b[0m';
-        curFg = '';
-        curBg = '';
-      }
-
-      if (hasBg && cell.bg !== curBg) {
-        const bgRgb = hexToRgb(cell.bg);
-        if (bgRgb) {
-          line += `\x1b[48;2;${bgRgb[0]};${bgRgb[1]};${bgRgb[2]}m`;
-          curBg = cell.bg;
-        }
-      }
-
-      if (hasChar && cell.color !== curFg) {
-        const fgRgb = hexToRgb(cell.color);
-        if (fgRgb) {
-          line += `\x1b[38;2;${fgRgb[0]};${fgRgb[1]};${fgRgb[2]}m`;
-          curFg = cell.color;
-        }
-      }
-
-      line += hasChar ? cell.char : ' ';
+      appendAnsiCell(grid[r][c], state);
     }
-
-    if (curFg !== '' || curBg !== '') {
-      line += '\x1b[0m';
+    if (state.fg !== '' || state.bg !== '') {
+      state.line += '\x1b[0m';
     }
-    lines.push(line);
+    lines.push(state.line);
   }
   return `${lines.join('\n')}\x1b[0m\n`;
 }
