@@ -36,6 +36,10 @@ function paintFrame(painter: Painter): void {
 
 const wall: Painter = () => [90, 95, 100];
 
+function inRect(x: number, y: number, x0: number, x1: number, y0: number, y1: number): boolean {
+  return x > x0 && x < x1 && y > y0 && y < y1;
+}
+
 /** A bright "person": head, torso and two raised arms on a flat wall. */
 function person(opts: { armsUp?: boolean; shiftX?: number } = {}): Painter {
   const sx = opts.shiftX ?? 0;
@@ -43,9 +47,13 @@ function person(opts: { armsUp?: boolean; shiftX?: number } = {}): Painter {
     const nx = (x - sx) / W;
     const ny = y / H;
     const head = Math.hypot(nx - 0.5, ny - 0.22) < 0.1;
-    const torso = nx > 0.36 && nx < 0.64 && ny > 0.36 && ny < 0.85;
-    const armL = opts.armsUp ? nx > 0.12 && nx < 0.26 && ny > 0.06 && ny < 0.5 : nx > 0.16 && nx < 0.3 && ny > 0.45 && ny < 0.8;
-    const armR = opts.armsUp ? nx > 0.74 && nx < 0.88 && ny > 0.06 && ny < 0.5 : nx > 0.7 && nx < 0.84 && ny > 0.45 && ny < 0.8;
+    const torso = inRect(nx, ny, 0.36, 0.64, 0.36, 0.85);
+    const armL = opts.armsUp
+      ? inRect(nx, ny, 0.12, 0.26, 0.06, 0.5)
+      : inRect(nx, ny, 0.16, 0.3, 0.45, 0.8);
+    const armR = opts.armsUp
+      ? inRect(nx, ny, 0.74, 0.88, 0.06, 0.5)
+      : inRect(nx, ny, 0.7, 0.84, 0.45, 0.8);
     return head || torso || armL || armR ? [230, 170, 140] : [90, 95, 100];
   };
 }

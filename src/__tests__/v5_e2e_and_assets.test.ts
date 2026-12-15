@@ -216,6 +216,12 @@ describe('Full PKZIP STORE CRC-32 & Round-Trip Verification', () => {
   });
 });
 
+function parseToolResultJson<T>(res: JsonRpcResponse): T {
+  const text = (res.result?.content as { type: string; text: string }[] | undefined)?.[0]?.text;
+  expect(text).toBeTruthy();
+  return JSON.parse(text ?? '{}') as T;
+}
+
 describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
   it('handles initialize, tools/list, and tools/call (list_scenes, create_preset_url, validate_glsl_shader)', async () => {
     const cpSpecifier = 'node:child_process';
@@ -313,14 +319,10 @@ describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
         arguments: {},
       });
       expect(scenesRes.error).toBeUndefined();
-      const scenesText = (
-        scenesRes.result?.content as { type: string; text: string }[] | undefined
-      )?.[0]?.text;
-      expect(scenesText).toBeTruthy();
-      const scenesData = JSON.parse(scenesText ?? '{}') as {
+      const scenesData = parseToolResultJson<{
         scenes: unknown[];
         renderStyles: unknown[];
-      };
+      }>(scenesRes);
       expect(scenesData.scenes.length).toBeGreaterThanOrEqual(9);
       expect(scenesData.renderStyles).toHaveLength(5);
 
@@ -336,14 +338,11 @@ describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
         },
       });
       expect(presetRes.error).toBeUndefined();
-      const presetText = (
-        presetRes.result?.content as { type: string; text: string }[] | undefined
-      )?.[0]?.text;
-      const presetData = JSON.parse(presetText ?? '{}') as {
+      const presetData = parseToolResultJson<{
         hash: string;
         url: string;
         config: { scene: string; renderStyle: string; bloom: number };
-      };
+      }>(presetRes);
       expect(presetData.hash.startsWith('#preset=')).toBe(true);
       expect(presetData.url).toContain(presetData.hash);
       expect(presetData.config.scene).toBe('ribbons');
@@ -357,14 +356,11 @@ describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
           code: 'void mainImage(out vec4 fragColor, in vec2 fragCoord) { vec2 uv = fragCoord / iResolution.xy; fragColor = vec4(uv, 0.5 + 0.5 * sin(iTime), 1.0); }',
         },
       });
-      const validGlslText = (
-        validGlslRes.result?.content as { type: string; text: string }[] | undefined
-      )?.[0]?.text;
-      const validGlslData = JSON.parse(validGlslText ?? '{}') as {
+      const validGlslData = parseToolResultJson<{
         valid: boolean;
         errors: unknown[];
         uniformsUsed: string[];
-      };
+      }>(validGlslRes);
       expect(validGlslData.valid).toBe(true);
       expect(validGlslData.errors).toHaveLength(0);
       expect(validGlslData.uniformsUsed).toContain('iTime');
@@ -376,13 +372,10 @@ describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
           code: '#version 300 es\nvoid main() { gl_FragColor = texture(uTex, vec2(0.5)); }',
         },
       });
-      const invalidGlslText = (
-        invalidGlslRes.result?.content as { type: string; text: string }[] | undefined
-      )?.[0]?.text;
-      const invalidGlslData = JSON.parse(invalidGlslText ?? '{}') as {
+      const invalidGlslData = parseToolResultJson<{
         valid: boolean;
         errors: { rule: string }[];
-      };
+      }>(invalidGlslRes);
       expect(invalidGlslData.valid).toBe(false);
       expect(invalidGlslData.errors.length).toBeGreaterThanOrEqual(2);
 

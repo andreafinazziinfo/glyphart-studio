@@ -1984,49 +1984,40 @@ export function createProceduralSculpture(id: BuiltInSculptureId): ProceduralScu
 const DEFAULT_FALLBACK_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><polygon points="50,6 63,36 96,38 70,60 79,92 50,74 21,92 30,60 4,38 37,36" fill="#38bdf8"/></svg>';
 
-export function buildSvgExtrudedGroup(
-  svgMarkup: string,
-  extrudeDepth: number,
-  color: string,
-  roughness: number,
-  metalness: number,
-  wireframe: boolean,
-  emissive: boolean
-): THREE.Group {
-  const outerGroup = new THREE.Group();
+interface SvgStrokeSubPath {
+  points: THREE.Vector2[];
+  strokeWidth: number;
+}
+
+interface SvgGeometryInputs {
+  filledShapes: THREE.Shape[];
+  strokeSubPaths: SvgStrokeSubPath[];
+}
+
+function parseSvgShapePaths(svgMarkup: string): THREE.ShapePath[] {
   const trimmed = svgMarkup.trim();
   const markup = trimmed.includes('<svg') ? trimmed : DEFAULT_FALLBACK_SVG;
-
-  const makeMaterial = () =>
-    new THREE.MeshStandardMaterial({
-      color: new THREE.Color(color),
-      roughness,
-      metalness,
-      wireframe,
-      emissive: emissive ? new THREE.Color(color) : new THREE.Color(0x000000),
-      emissiveIntensity: emissive ? 0.78 : 0,
-      side: THREE.DoubleSide,
-    });
-
   const loader = new SVGLoader();
-  let paths: THREE.ShapePath[];
   try {
-    paths = loader.parse(markup).paths;
+    return loader.parse(markup).paths;
   } catch (err) {
     log.warn('Invalid SVG markup, using fallback icon', err);
-    paths = loader.parse(DEFAULT_FALLBACK_SVG).paths;
+    return loader.parse(DEFAULT_FALLBACK_SVG).paths;
   }
+}
 
+function collectSvgGeometryInputs(paths: THREE.ShapePath[]): SvgGeometryInputs {
   // First pass: collect filled shapes (and track open/stroked subpaths as fallback for stroke-only icons)
   const filledShapes: THREE.Shape[] = [];
-  const strokeSubPaths: Array<{ points: THREE.Vector2[]; strokeWidth: number }> = [];
+  const strokeSubPaths: SvgStrokeSubPath[] = [];
 
   for (const path of paths) {
     const style = (path.userData as { style?: Record<string, unknown> } | undefined)?.style;
     const fill = typeof style?.fill === 'string' ? style.fill : undefined;
     const fillOpacity = typeof style?.fillOpacity === 'number' ? style.fillOpacity : 1;
     const stroke = typeof style?.stroke === 'string' ? style.stroke : undefined;
-    const strokeWidth = typeof style?.strokeWidth === 'number' && style.strokeWidth > 0 ? style.strokeWidth : 2;
+    const strokeWidth =
+      typeof style?.strokeWidth === 'number' && style.strokeWidth > 0 ? style.strokeWidth : 2;
 
     if (fill !== 'none' && fillOpacity > 0) {
       const shapes = path.toShapes();
@@ -2045,6 +2036,13 @@ export function buildSvgExtrudedGroup(
     }
   }
 
+  return { filledShapes, strokeSubPaths };
+}
+
+function measureSvgBounds2D(
+  filledShapes: THREE.Shape[],
+  strokeSubPaths: SvgStrokeSubPath[]
+): { minX: number; maxX: number; minY: number; maxY: number } {
   // Measure raw 2D bounding box so extrudeDepth & bevel stay crisp regardless of SVG viewBox scale
   let minX = Infinity;
   let maxX = -Infinity;
@@ -2068,23 +2066,19 @@ export function buildSvgExtrudedGroup(
     }
   }
 
-  // Fallback geometry if SVG contained no valid vector paths
-  if (!Number.isFinite(minX) || !Number.isFinite(maxX)) {
-    const fallbackMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), makeMaterial());
-    outerGroup.add(fallbackMesh);
-    return outerGroup;
-  }
+  return { minX, maxX, minY, maxY };
+}
 
-  const rawMaxDim = Math.max(maxX - minX, maxY - minY, 0.001);
-  const targetSize = 1.4;
-  const approxScale = targetSize / rawMaxDim;
-  const clampedWorldDepth = Math.max(0.03, Math.min(1.6, Number.isFinite(extrudeDepth) ? extrudeDepth : 0.22));
-  const rawDepth = clampedWorldDepth / approxScale;
+function populateExtrudedSvgGroup(
+  innerGroup: THREE.Group,
+  filledShapes: THREE.Shape[],
+  strokeSubPaths: SvgStrokeSubPath[],
+  rawDepth: number,
+  rawMaxDim: number,
+  sharedMat: THREE.MeshStandardMaterial
+): void {
   const bevelThickness = Math.min(rawDepth * 0.22, rawMaxDim * 0.022);
   const bevelSize = rawMaxDim * 0.014;
-
-  const innerGroup = new THREE.Group();
-  const sharedMat = makeMaterial();
 
   if (filledShapes.length > 0) {
     for (let i = 0; i < filledShapes.length; i++) {
@@ -2101,18 +2095,63 @@ export function buildSvgExtrudedGroup(
       mesh.position.z = i * (rawMaxDim * 0.0008);
       innerGroup.add(mesh);
     }
-  } else {
-    // Stroke-only SVG icon (e.g. Lucide / outline icon): build 3D extruded tubes along each subpath
-    for (const st of strokeSubPaths) {
-      const pts3 = st.points.map((p) => new THREE.Vector3(p.x, p.y, 0));
-      if (pts3.length < 2) continue;
-      const curve = new THREE.CatmullRomCurve3(pts3);
-      const radius = Math.max(st.strokeWidth * 0.5, rawMaxDim * 0.028);
-      const tubeGeo = new THREE.TubeGeometry(curve, Math.max(12, pts3.length * 2), radius, 10, false);
-      tubeGeo.scale(1, 1, Math.max(0.6, rawDepth / (radius * 2)));
-      innerGroup.add(new THREE.Mesh(tubeGeo, sharedMat));
-    }
+    return;
   }
+
+  // Stroke-only SVG icon (e.g. Lucide / outline icon): build 3D extruded tubes along each subpath
+  for (const st of strokeSubPaths) {
+    const pts3 = st.points.map((p) => new THREE.Vector3(p.x, p.y, 0));
+    if (pts3.length < 2) continue;
+    const curve = new THREE.CatmullRomCurve3(pts3);
+    const radius = Math.max(st.strokeWidth * 0.5, rawMaxDim * 0.028);
+    const tubeGeo = new THREE.TubeGeometry(curve, Math.max(12, pts3.length * 2), radius, 10, false);
+    tubeGeo.scale(1, 1, Math.max(0.6, rawDepth / (radius * 2)));
+    innerGroup.add(new THREE.Mesh(tubeGeo, sharedMat));
+  }
+}
+
+export function buildSvgExtrudedGroup(
+  svgMarkup: string,
+  extrudeDepth: number,
+  color: string,
+  roughness: number,
+  metalness: number,
+  wireframe: boolean,
+  emissive: boolean
+): THREE.Group {
+  const outerGroup = new THREE.Group();
+
+  const makeMaterial = () =>
+    new THREE.MeshStandardMaterial({
+      color: new THREE.Color(color),
+      roughness,
+      metalness,
+      wireframe,
+      emissive: emissive ? new THREE.Color(color) : new THREE.Color(0x000000),
+      emissiveIntensity: emissive ? 0.78 : 0,
+      side: THREE.DoubleSide,
+    });
+
+  const paths = parseSvgShapePaths(svgMarkup);
+  const { filledShapes, strokeSubPaths } = collectSvgGeometryInputs(paths);
+  const { minX, maxX, minY, maxY } = measureSvgBounds2D(filledShapes, strokeSubPaths);
+
+  // Fallback geometry if SVG contained no valid vector paths
+  if (!Number.isFinite(minX) || !Number.isFinite(maxX)) {
+    const fallbackMesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), makeMaterial());
+    outerGroup.add(fallbackMesh);
+    return outerGroup;
+  }
+
+  const rawMaxDim = Math.max(maxX - minX, maxY - minY, 0.001);
+  const targetSize = 1.4;
+  const approxScale = targetSize / rawMaxDim;
+  const clampedWorldDepth = Math.max(0.03, Math.min(1.6, Number.isFinite(extrudeDepth) ? extrudeDepth : 0.22));
+  const rawDepth = clampedWorldDepth / approxScale;
+
+  const innerGroup = new THREE.Group();
+  const sharedMat = makeMaterial();
+  populateExtrudedSvgGroup(innerGroup, filledShapes, strokeSubPaths, rawDepth, rawMaxDim, sharedMat);
 
   if (innerGroup.children.length === 0) {
     sharedMat.dispose();

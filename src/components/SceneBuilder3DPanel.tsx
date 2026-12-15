@@ -656,324 +656,354 @@ export const SceneBuilder3DPanel: React.FC<SceneBuilder3DPanelProps> = ({
 
         {/* Selected Object Full Transform & PBR Material Inspector */}
         {selectedObject && (
-          <div className="p-2.5 rounded-xl bg-white/[0.03] border border-purple-400/30 space-y-3">
-            {/* Object Name & Actions */}
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-1.5">
-                <div className="flex items-center gap-1.5 flex-1 min-w-0">
-                  <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
-                  <input
-                    type="text"
-                    value={selectedObject.name}
-                    maxLength={32}
-                    onChange={(e) => handleUpdateSelected({ name: e.target.value })}
-                    aria-label={t('builder.objectName')}
-                    placeholder={t('builder.objectName')}
-                    className="w-full px-2 py-1 rounded-md bg-black/80 border border-white/15 focus:border-sky-400 font-mono text-[11px] font-semibold text-white focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleDuplicateObject(selectedObject)}
-                  title={t('builder.duplicate')}
-                  aria-label={t('builder.duplicate')}
-                  className="p-1.5 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-purple-300 transition-colors shrink-0"
-                >
-                  <Copy className="w-3 h-3" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteObject(selectedObject.id)}
-                  title={t('builder.delete')}
-                  aria-label={t('builder.delete')}
-                  className="p-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 transition-colors shrink-0"
-                >
-                  <Trash2 className="w-3 h-3" />
-                </button>
-              </div>
+          <SelectedObjectInspector
+            selectedObject={selectedObject}
+            uniformScale={uniformScale}
+            onToggleUniformScale={() => setUniformScale((prev) => !prev)}
+            onUpdateSelected={handleUpdateSelected}
+            onDuplicate={handleDuplicateObject}
+            onDelete={handleDeleteObject}
+          />
+        )}
+      </div>
+    </div>
+  );
+};
 
-              {selectedObject.kind === 'text3d' && (
-                <div className="space-y-1 pt-0.5">
-                  <label htmlFor="sb-text3d" className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300">
-                    <Type className="w-3 h-3" aria-hidden="true" />
-                    <span>{t('builder.text3d')}</span>
-                  </label>
-                  <input
-                    id="sb-text3d"
-                    type="text"
-                    value={selectedObject.text ?? ''}
-                    maxLength={24}
-                    onChange={(e) => handleUpdateSelected({ text: e.target.value })}
-                    placeholder="GLYPH"
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black/80 border border-sky-400/35 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
-                  />
-                </div>
-              )}
-            </div>
+interface SelectedObjectInspectorProps {
+  selectedObject: SceneObject3D;
+  uniformScale: boolean;
+  onToggleUniformScale: () => void;
+  onUpdateSelected: (patch: Partial<SceneObject3D>) => void;
+  onDuplicate: (obj: SceneObject3D) => void;
+  onDelete: (id: string) => void;
+}
 
-            {/* Position X / Y / Z */}
-            <div className="space-y-2 pt-1 border-t border-white/10">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                {t('builder.position')}
-              </div>
-              <CompactSlider
-                label="Pos X"
-                value={selectedObject.position[0]}
-                min={-2.5}
-                max={2.5}
-                step={0.05}
-                onChange={(x) =>
-                  handleUpdateSelected({
-                    position: [x, selectedObject.position[1], selectedObject.position[2]],
-                  })
-                }
-              />
-              <CompactSlider
-                label="Pos Y"
-                value={selectedObject.position[1]}
-                min={-2.5}
-                max={2.5}
-                step={0.05}
-                onChange={(y) =>
-                  handleUpdateSelected({
-                    position: [selectedObject.position[0], y, selectedObject.position[2]],
-                  })
-                }
-              />
-              <CompactSlider
-                label="Pos Z"
-                value={selectedObject.position[2]}
-                min={-2.5}
-                max={2.5}
-                step={0.05}
-                onChange={(z) =>
-                  handleUpdateSelected({
-                    position: [selectedObject.position[0], selectedObject.position[1], z],
-                  })
-                }
-              />
-            </div>
+const SelectedObjectInspector: React.FC<SelectedObjectInspectorProps> = ({
+  selectedObject,
+  uniformScale,
+  onToggleUniformScale,
+  onUpdateSelected,
+  onDuplicate,
+  onDelete,
+}) => {
+  const { t } = useI18n();
+  return (
+    <div className="p-2.5 rounded-xl bg-white/[0.03] border border-purple-400/30 space-y-3">
+      {/* Object Name & Actions */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+            <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
+            <input
+              type="text"
+              value={selectedObject.name}
+              maxLength={32}
+              onChange={(e) => onUpdateSelected({ name: e.target.value })}
+              aria-label={t('builder.objectName')}
+              placeholder={t('builder.objectName')}
+              className="w-full px-2 py-1 rounded-md bg-black/80 border border-white/15 focus:border-sky-400 font-mono text-[11px] font-semibold text-white focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => onDuplicate(selectedObject)}
+            title={t('builder.duplicate')}
+            aria-label={t('builder.duplicate')}
+            className="p-1.5 rounded-md bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/30 text-purple-300 transition-colors shrink-0"
+          >
+            <Copy className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onDelete(selectedObject.id)}
+            title={t('builder.delete')}
+            aria-label={t('builder.delete')}
+            className="p-1.5 rounded-md bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-rose-300 transition-colors shrink-0"
+          >
+            <Trash2 className="w-3 h-3" />
+          </button>
+        </div>
 
-            {/* Rotation X / Y / Z (degrees -180..180 -> radians) */}
-            <div className="space-y-2 pt-1 border-t border-white/10">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                {t('builder.rotation')}
-              </div>
-              <CompactSlider
-                label="Rot X"
-                value={radToDeg(selectedObject.rotation[0])}
-                min={-180}
-                max={180}
-                step={1}
-                display={`${radToDeg(selectedObject.rotation[0])}°`}
-                accent="purple"
-                onChange={(deg) =>
-                  handleUpdateSelected({
-                    rotation: [
-                      degToRad(deg),
-                      selectedObject.rotation[1],
-                      selectedObject.rotation[2],
-                    ],
-                  })
-                }
-              />
-              <CompactSlider
-                label="Rot Y"
-                value={radToDeg(selectedObject.rotation[1])}
-                min={-180}
-                max={180}
-                step={1}
-                display={`${radToDeg(selectedObject.rotation[1])}°`}
-                accent="purple"
-                onChange={(deg) =>
-                  handleUpdateSelected({
-                    rotation: [
-                      selectedObject.rotation[0],
-                      degToRad(deg),
-                      selectedObject.rotation[2],
-                    ],
-                  })
-                }
-              />
-              <CompactSlider
-                label="Rot Z"
-                value={radToDeg(selectedObject.rotation[2])}
-                min={-180}
-                max={180}
-                step={1}
-                display={`${radToDeg(selectedObject.rotation[2])}°`}
-                accent="purple"
-                onChange={(deg) =>
-                  handleUpdateSelected({
-                    rotation: [
-                      selectedObject.rotation[0],
-                      selectedObject.rotation[1],
-                      degToRad(deg),
-                    ],
-                  })
-                }
-              />
-            </div>
-
-            {/* Scale X / Y / Z with Uniform Lock Toggle */}
-            <div className="space-y-2 pt-1 border-t border-white/10">
-              <div className="flex items-center justify-between">
-                <span className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                  {t('builder.scale')}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setUniformScale((prev) => !prev)}
-                  className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono border transition-colors ${
-                    uniformScale
-                      ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
-                      : 'bg-purple-500/15 border-purple-400/40 text-purple-300'
-                  }`}
-                >
-                  {uniformScale ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
-                  <span>{uniformScale ? t('builder.uniform') : 'X / Y / Z'}</span>
-                </button>
-              </div>
-
-              {uniformScale ? (
-                <CompactSlider
-                  label={t('builder.scale')}
-                  value={selectedObject.scale[0]}
-                  min={0.15}
-                  max={3.0}
-                  step={0.05}
-                  display={`${selectedObject.scale[0].toFixed(2)}x`}
-                  accent="purple"
-                  onChange={(s) => handleUpdateSelected({ scale: [s, s, s] })}
-                />
-              ) : (
-                <>
-                  <CompactSlider
-                    label={t('builder.scaleX')}
-                    value={selectedObject.scale[0]}
-                    min={0.15}
-                    max={3.0}
-                    step={0.05}
-                    display={`${selectedObject.scale[0].toFixed(2)}x`}
-                    onChange={(sx) =>
-                      handleUpdateSelected({
-                        scale: [sx, selectedObject.scale[1], selectedObject.scale[2]],
-                      })
-                    }
-                  />
-                  <CompactSlider
-                    label={t('builder.scaleY')}
-                    value={selectedObject.scale[1]}
-                    min={0.15}
-                    max={3.0}
-                    step={0.05}
-                    display={`${selectedObject.scale[1].toFixed(2)}x`}
-                    onChange={(sy) =>
-                      handleUpdateSelected({
-                        scale: [selectedObject.scale[0], sy, selectedObject.scale[2]],
-                      })
-                    }
-                  />
-                  <CompactSlider
-                    label={t('builder.scaleZ')}
-                    value={selectedObject.scale[2]}
-                    min={0.15}
-                    max={3.0}
-                    step={0.05}
-                    display={`${selectedObject.scale[2].toFixed(2)}x`}
-                    onChange={(sz) =>
-                      handleUpdateSelected({
-                        scale: [selectedObject.scale[0], selectedObject.scale[1], sz],
-                      })
-                    }
-                  />
-                </>
-              )}
-            </div>
-
-            {/* PBR Material & Auto-Spin Controls */}
-            <div className="pt-1 border-t border-white/10 space-y-2">
-              <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
-                {t('builder.material')}
-              </div>
-
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-white/70">{t('builder.color')}</span>
-                <div className="flex items-center gap-1.5">
-                  {QUICK_SWATCHES.map((swatch) => (
-                    <button
-                      key={swatch}
-                      type="button"
-                      aria-pressed={selectedObject.color.toLowerCase() === swatch}
-                      onClick={() => handleUpdateSelected({ color: swatch })}
-                      title={swatch}
-                      aria-label={t('builder.colorSwatch', { color: swatch })}
-                      className={`w-4 h-4 rounded-full border transition-transform ${
-                        selectedObject.color.toLowerCase() === swatch
-                          ? 'border-white scale-110'
-                          : 'border-white/25 hover:scale-105'
-                      }`}
-                      style={{ backgroundColor: swatch }}
-                    />
-                  ))}
-                  <input aria-label={t('builder.selectedColor')}
-                    type="color"
-                    value={selectedObject.color}
-                    onChange={(e) => handleUpdateSelected({ color: e.target.value })}
-                    className="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer p-0"
-                    title={t('builder.customColor')}
-                  />
-                </div>
-              </div>
-
-              <CompactSlider
-                label="Roughness"
-                value={selectedObject.roughness ?? 0.25}
-                min={0}
-                max={1}
-                step={0.02}
-                onChange={(roughness) => handleUpdateSelected({ roughness })}
-              />
-              <CompactSlider
-                label="Metalness"
-                value={selectedObject.metalness ?? 0.65}
-                min={0}
-                max={1}
-                step={0.02}
-                accent="purple"
-                onChange={(metalness) => handleUpdateSelected({ metalness })}
-              />
-              <CompactSlider
-                label="Auto-Spin"
-                value={selectedObject.autoSpin ?? 0}
-                min={-3}
-                max={3}
-                step={0.1}
-                display={`${(selectedObject.autoSpin ?? 0).toFixed(1)} rad/s`}
-                onChange={(autoSpin) => handleUpdateSelected({ autoSpin })}
-              />
-
-              <div className="space-y-1.5 pt-0.5">
-                <ToggleRow
-                  label="Emissive Glow"
-                  checked={selectedObject.emissive}
-                  accent="purple"
-                  icon={<Sparkles className="w-3 h-3" />}
-                  onToggle={() => handleUpdateSelected({ emissive: !selectedObject.emissive })}
-                />
-                <ToggleRow
-                  label="Wireframe"
-                  checked={selectedObject.wireframe ?? false}
-                  accent="sky"
-                  icon={<Grid3x3 className="w-3 h-3" />}
-                  onToggle={() =>
-                    handleUpdateSelected({ wireframe: !(selectedObject.wireframe ?? false) })
-                  }
-                />
-              </div>
-            </div>
+        {selectedObject.kind === 'text3d' && (
+          <div className="space-y-1 pt-0.5">
+            <label htmlFor="sb-text3d" className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-sky-300">
+              <Type className="w-3 h-3" aria-hidden="true" />
+              <span>{t('builder.text3d')}</span>
+            </label>
+            <input
+              id="sb-text3d"
+              type="text"
+              value={selectedObject.text ?? ''}
+              maxLength={24}
+              onChange={(e) => onUpdateSelected({ text: e.target.value })}
+              placeholder="GLYPH"
+              className="w-full px-2.5 py-1.5 rounded-lg bg-black/80 border border-sky-400/35 focus:border-sky-400 font-mono text-xs text-white focus:outline-none"
+            />
           </div>
         )}
+      </div>
+
+      {/* Position X / Y / Z */}
+      <div className="space-y-2 pt-1 border-t border-white/10">
+        <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
+          {t('builder.position')}
+        </div>
+        <CompactSlider
+          label="Pos X"
+          value={selectedObject.position[0]}
+          min={-2.5}
+          max={2.5}
+          step={0.05}
+          onChange={(x) =>
+            onUpdateSelected({
+              position: [x, selectedObject.position[1], selectedObject.position[2]],
+            })
+          }
+        />
+        <CompactSlider
+          label="Pos Y"
+          value={selectedObject.position[1]}
+          min={-2.5}
+          max={2.5}
+          step={0.05}
+          onChange={(y) =>
+            onUpdateSelected({
+              position: [selectedObject.position[0], y, selectedObject.position[2]],
+            })
+          }
+        />
+        <CompactSlider
+          label="Pos Z"
+          value={selectedObject.position[2]}
+          min={-2.5}
+          max={2.5}
+          step={0.05}
+          onChange={(z) =>
+            onUpdateSelected({
+              position: [selectedObject.position[0], selectedObject.position[1], z],
+            })
+          }
+        />
+      </div>
+
+      {/* Rotation X / Y / Z (degrees -180..180 -> radians) */}
+      <div className="space-y-2 pt-1 border-t border-white/10">
+        <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
+          {t('builder.rotation')}
+        </div>
+        <CompactSlider
+          label="Rot X"
+          value={radToDeg(selectedObject.rotation[0])}
+          min={-180}
+          max={180}
+          step={1}
+          display={`${radToDeg(selectedObject.rotation[0])}°`}
+          accent="purple"
+          onChange={(deg) =>
+            onUpdateSelected({
+              rotation: [
+                degToRad(deg),
+                selectedObject.rotation[1],
+                selectedObject.rotation[2],
+              ],
+            })
+          }
+        />
+        <CompactSlider
+          label="Rot Y"
+          value={radToDeg(selectedObject.rotation[1])}
+          min={-180}
+          max={180}
+          step={1}
+          display={`${radToDeg(selectedObject.rotation[1])}°`}
+          accent="purple"
+          onChange={(deg) =>
+            onUpdateSelected({
+              rotation: [
+                selectedObject.rotation[0],
+                degToRad(deg),
+                selectedObject.rotation[2],
+              ],
+            })
+          }
+        />
+        <CompactSlider
+          label="Rot Z"
+          value={radToDeg(selectedObject.rotation[2])}
+          min={-180}
+          max={180}
+          step={1}
+          display={`${radToDeg(selectedObject.rotation[2])}°`}
+          accent="purple"
+          onChange={(deg) =>
+            onUpdateSelected({
+              rotation: [
+                selectedObject.rotation[0],
+                selectedObject.rotation[1],
+                degToRad(deg),
+              ],
+            })
+          }
+        />
+      </div>
+
+      {/* Scale X / Y / Z with Uniform Lock Toggle */}
+      <div className="space-y-2 pt-1 border-t border-white/10">
+        <div className="flex items-center justify-between">
+          <span className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
+            {t('builder.scale')}
+          </span>
+          <button
+            type="button"
+            onClick={onToggleUniformScale}
+            className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-mono border transition-colors ${
+              uniformScale
+                ? 'bg-sky-500/15 border-sky-400/40 text-sky-300'
+                : 'bg-purple-500/15 border-purple-400/40 text-purple-300'
+            }`}
+          >
+            {uniformScale ? <Lock className="w-2.5 h-2.5" /> : <Unlock className="w-2.5 h-2.5" />}
+            <span>{uniformScale ? t('builder.uniform') : 'X / Y / Z'}</span>
+          </button>
+        </div>
+
+        {uniformScale ? (
+          <CompactSlider
+            label={t('builder.scale')}
+            value={selectedObject.scale[0]}
+            min={0.15}
+            max={3.0}
+            step={0.05}
+            display={`${selectedObject.scale[0].toFixed(2)}x`}
+            accent="purple"
+            onChange={(s) => onUpdateSelected({ scale: [s, s, s] })}
+          />
+        ) : (
+          <>
+            <CompactSlider
+              label={t('builder.scaleX')}
+              value={selectedObject.scale[0]}
+              min={0.15}
+              max={3.0}
+              step={0.05}
+              display={`${selectedObject.scale[0].toFixed(2)}x`}
+              onChange={(sx) =>
+                onUpdateSelected({
+                  scale: [sx, selectedObject.scale[1], selectedObject.scale[2]],
+                })
+              }
+            />
+            <CompactSlider
+              label={t('builder.scaleY')}
+              value={selectedObject.scale[1]}
+              min={0.15}
+              max={3.0}
+              step={0.05}
+              display={`${selectedObject.scale[1].toFixed(2)}x`}
+              onChange={(sy) =>
+                onUpdateSelected({
+                  scale: [selectedObject.scale[0], sy, selectedObject.scale[2]],
+                })
+              }
+            />
+            <CompactSlider
+              label={t('builder.scaleZ')}
+              value={selectedObject.scale[2]}
+              min={0.15}
+              max={3.0}
+              step={0.05}
+              display={`${selectedObject.scale[2].toFixed(2)}x`}
+              onChange={(sz) =>
+                onUpdateSelected({
+                  scale: [selectedObject.scale[0], selectedObject.scale[1], sz],
+                })
+              }
+            />
+          </>
+        )}
+      </div>
+
+      {/* PBR Material & Auto-Spin Controls */}
+      <div className="pt-1 border-t border-white/10 space-y-2">
+        <div className="text-[9.5px] font-mono uppercase tracking-wider text-glyph-muted">
+          {t('builder.material')}
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] text-white/70">{t('builder.color')}</span>
+          <div className="flex items-center gap-1.5">
+            {QUICK_SWATCHES.map((swatch) => (
+              <button
+                key={swatch}
+                type="button"
+                aria-pressed={selectedObject.color.toLowerCase() === swatch}
+                onClick={() => onUpdateSelected({ color: swatch })}
+                title={swatch}
+                aria-label={t('builder.colorSwatch', { color: swatch })}
+                className={`w-4 h-4 rounded-full border transition-transform ${
+                  selectedObject.color.toLowerCase() === swatch
+                    ? 'border-white scale-110'
+                    : 'border-white/25 hover:scale-105'
+                }`}
+                style={{ backgroundColor: swatch }}
+              />
+            ))}
+            <input aria-label={t('builder.selectedColor')}
+              type="color"
+              value={selectedObject.color}
+              onChange={(e) => onUpdateSelected({ color: e.target.value })}
+              className="w-5 h-5 rounded bg-transparent border border-white/20 cursor-pointer p-0"
+              title={t('builder.customColor')}
+            />
+          </div>
+        </div>
+
+        <CompactSlider
+          label="Roughness"
+          value={selectedObject.roughness ?? 0.25}
+          min={0}
+          max={1}
+          step={0.02}
+          onChange={(roughness) => onUpdateSelected({ roughness })}
+        />
+        <CompactSlider
+          label="Metalness"
+          value={selectedObject.metalness ?? 0.65}
+          min={0}
+          max={1}
+          step={0.02}
+          accent="purple"
+          onChange={(metalness) => onUpdateSelected({ metalness })}
+        />
+        <CompactSlider
+          label="Auto-Spin"
+          value={selectedObject.autoSpin ?? 0}
+          min={-3}
+          max={3}
+          step={0.1}
+          display={`${(selectedObject.autoSpin ?? 0).toFixed(1)} rad/s`}
+          onChange={(autoSpin) => onUpdateSelected({ autoSpin })}
+        />
+
+        <div className="space-y-1.5 pt-0.5">
+          <ToggleRow
+            label="Emissive Glow"
+            checked={selectedObject.emissive}
+            accent="purple"
+            icon={<Sparkles className="w-3 h-3" />}
+            onToggle={() => onUpdateSelected({ emissive: !selectedObject.emissive })}
+          />
+          <ToggleRow
+            label="Wireframe"
+            checked={selectedObject.wireframe ?? false}
+            accent="sky"
+            icon={<Grid3x3 className="w-3 h-3" />}
+            onToggle={() =>
+              onUpdateSelected({ wireframe: !(selectedObject.wireframe ?? false) })
+            }
+          />
+        </div>
       </div>
     </div>
   );

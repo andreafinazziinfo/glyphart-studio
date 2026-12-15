@@ -1024,46 +1024,14 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
 
         {/* Left: Collapse Toggle + Transport + Duration + Add KF */}
         <div className="relative z-10 flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setExpanded((e) => !e)}
-            className={`px-2 py-1 rounded-md border font-mono text-[10px] flex items-center gap-1 transition-colors ${
-              expanded
-                ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
-                : 'bg-white/[0.05] border-white/10 text-white/75 hover:text-white hover:border-white/20'
-            }`}
-            title={expanded ? t('timeline.collapse') : t('timeline.expand')}
-            aria-expanded={expanded}
-          >
-            {expanded ? (
-              <ChevronDown className="w-3 h-3" />
-            ) : (
-              <ChevronUp className="w-3 h-3" />
-            )}
-            <span>Tracks</span>
-            <span className="px-1 rounded bg-white/10 text-[9px] text-sky-300">
-              {sortedKeyframes.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onTogglePlay}
-            className={`px-2 py-1 rounded-md border font-mono text-[10px] flex items-center gap-1 transition-all ${
-              playingTimeline
-                ? 'bg-gradient-to-r from-sky-500/30 to-purple-500/30 border-sky-400/60 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]'
-                : 'bg-white/[0.05] border-white/10 text-white/80 hover:text-white'
-            }`}
-            title={playingTimeline ? t('timeline.pause') : t('timeline.play')}
-            aria-label={`${playingTimeline ? t('timeline.pause') : t('timeline.play')} ${formatTime(currentTime)}`}
-          >
-            {playingTimeline ? (
-              <Pause className="w-2.5 h-2.5 fill-current" />
-            ) : (
-              <Play className="w-2.5 h-2.5 fill-current" />
-            )}
-            <span className="tabular-nums">{formatTime(currentTime)}</span>
-          </button>
+          <TimelineTransportControls
+            expanded={expanded}
+            keyframeCount={sortedKeyframes.length}
+            playingTimeline={playingTimeline}
+            currentTime={currentTime}
+            onToggleExpanded={() => setExpanded((e) => !e)}
+            onTogglePlay={onTogglePlay}
+          />
 
           <select
             value={duration}
@@ -1516,4 +1484,69 @@ export const MultiTrackTimeline: React.FC<MultiTrackTimelineProps> = ({
     </footer>
   );
 };
+
+interface TimelineTransportControlsProps {
+  expanded: boolean;
+  keyframeCount: number;
+  playingTimeline: boolean;
+  currentTime: number;
+  onToggleExpanded: () => void;
+  onTogglePlay: () => void;
+}
+
+const TimelineTransportControls: React.FC<TimelineTransportControlsProps> = ({
+  expanded,
+  keyframeCount,
+  playingTimeline,
+  currentTime,
+  onToggleExpanded,
+  onTogglePlay,
+}) => {
+  const { t } = useI18n();
+  return (
+    <>
+      <button
+        type="button"
+        onClick={onToggleExpanded}
+        className={`px-2 py-1 rounded-md border font-mono text-[10px] flex items-center gap-1 transition-colors ${
+          expanded
+            ? 'bg-sky-500/20 border-sky-400/50 text-sky-200'
+            : 'bg-white/[0.05] border-white/10 text-white/75 hover:text-white hover:border-white/20'
+        }`}
+        title={expanded ? t('timeline.collapse') : t('timeline.expand')}
+        aria-expanded={expanded}
+      >
+        {expanded ? (
+          <ChevronDown className="w-3 h-3" />
+        ) : (
+          <ChevronUp className="w-3 h-3" />
+        )}
+        <span>Tracks</span>
+        <span className="px-1 rounded bg-white/10 text-[9px] text-sky-300">
+          {keyframeCount}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={onTogglePlay}
+        className={`px-2 py-1 rounded-md border font-mono text-[10px] flex items-center gap-1 transition-all ${
+          playingTimeline
+            ? 'bg-gradient-to-r from-sky-500/30 to-purple-500/30 border-sky-400/60 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]'
+            : 'bg-white/[0.05] border-white/10 text-white/80 hover:text-white'
+        }`}
+        title={playingTimeline ? t('timeline.pause') : t('timeline.play')}
+        aria-label={`${playingTimeline ? t('timeline.pause') : t('timeline.play')} ${formatTime(currentTime)}`}
+      >
+        {playingTimeline ? (
+          <Pause className="w-2.5 h-2.5 fill-current" />
+        ) : (
+          <Play className="w-2.5 h-2.5 fill-current" />
+        )}
+        <span className="tabular-nums">{formatTime(currentTime)}</span>
+      </button>
+    </>
+  );
+};
+
 

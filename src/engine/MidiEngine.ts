@@ -60,6 +60,52 @@ export class MidiEngine {
   public onLearnComplete?: (mapping: MidiMapping) => void;
   public onDevicesChange?: (inputs: string[]) => void;
 
+  private handleControlChange(channel: number, cc: number, rawValue: number): void {
+    const normalized = rawValue / 127;
+
+    if (this.learnState) {
+      const mapping = this.commitLearnMapping(channel, cc, false);
+      const mappedValue = mapping.min + normalized * (mapping.max - mapping.min);
+      this.onParamChange?.(mapping.target, mappedValue, cc);
+      return;
+    }
+
+    for (const mapping of this.mappings) {
+      if (
+        !this.noteMappingIds.has(mapping.id) &&
+        mapping.channel === channel &&
+        mapping.cc === cc
+      ) {
+        const mappedValue = mapping.min + normalized * (mapping.max - mapping.min);
+        this.onParamChange?.(mapping.target, mappedValue, cc);
+      }
+    }
+  }
+
+  private handleNoteMessage(command: number, channel: number, note: number, velocity: number): void {
+    const isNoteOn = command === MIDI_NOTE_ON && velocity > 0;
+
+    if (isNoteOn && this.learnState) {
+      const mapping = this.commitLearnMapping(channel, note, true);
+      const pulseValue = mapping.min + (velocity / 127) * (mapping.max - mapping.min);
+      this.onParamChange?.(mapping.target, pulseValue, note);
+      return;
+    }
+
+    for (const mapping of this.mappings) {
+      if (
+        this.noteMappingIds.has(mapping.id) &&
+        mapping.channel === channel &&
+        mapping.cc === note
+      ) {
+        const value = isNoteOn
+          ? mapping.min + (velocity / 127) * (mapping.max - mapping.min)
+          : mapping.min;
+        this.onParamChange?.(mapping.target, value, note);
+      }
+    }
+  }
+
   private readonly handleMidiMessage = (event: MIDIMessageEvent): void => {
     const data = event.data;
     if (!data || data.length < 3) return;
@@ -69,54 +115,12 @@ export class MidiEngine {
     const channel = status & 0x0f;
 
     if (command === MIDI_CONTROL_CHANGE) {
-      const cc = data[1] & 0x7f;
-      const rawValue = data[2] & 0x7f;
-      const normalized = rawValue / 127;
-
-      if (this.learnState) {
-        const mapping = this.commitLearnMapping(channel, cc, false);
-        const mappedValue = mapping.min + normalized * (mapping.max - mapping.min);
-        this.onParamChange?.(mapping.target, mappedValue, cc);
-        return;
-      }
-
-      for (const mapping of this.mappings) {
-        if (
-          !this.noteMappingIds.has(mapping.id) &&
-          mapping.channel === channel &&
-          mapping.cc === cc
-        ) {
-          const mappedValue = mapping.min + normalized * (mapping.max - mapping.min);
-          this.onParamChange?.(mapping.target, mappedValue, cc);
-        }
-      }
+      this.handleControlChange(channel, data[1] & 0x7f, data[2] & 0x7f);
       return;
     }
 
     if (command === MIDI_NOTE_ON || command === MIDI_NOTE_OFF) {
-      const note = data[1] & 0x7f;
-      const velocity = data[2] & 0x7f;
-      const isNoteOn = command === MIDI_NOTE_ON && velocity > 0;
-
-      if (isNoteOn && this.learnState) {
-        const mapping = this.commitLearnMapping(channel, note, true);
-        const pulseValue = mapping.min + (velocity / 127) * (mapping.max - mapping.min);
-        this.onParamChange?.(mapping.target, pulseValue, note);
-        return;
-      }
-
-      for (const mapping of this.mappings) {
-        if (
-          this.noteMappingIds.has(mapping.id) &&
-          mapping.channel === channel &&
-          mapping.cc === note
-        ) {
-          const value = isNoteOn
-            ? mapping.min + (velocity / 127) * (mapping.max - mapping.min)
-            : mapping.min;
-          this.onParamChange?.(mapping.target, value, note);
-        }
-      }
+      this.handleNoteMessage(command, channel, data[1] & 0x7f, data[2] & 0x7f);
     }
   };
 

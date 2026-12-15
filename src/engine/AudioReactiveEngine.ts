@@ -160,6 +160,74 @@ function computeMedian(values: number[]): number {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) * 0.5;
 }
 
+function computeRollingAverage(values: readonly number[]): number {
+  if (values.length === 0) return 0;
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+  }
+  return sum / values.length;
+}
+
+function computeLiveSpectralFlux(
+  data: Uint8Array,
+  prevBins: Float32Array,
+  start: number,
+  end: number
+): number {
+  let posFluxSum = 0;
+  let fluxWeightSum = 0;
+  for (let i = start; i < end; i++) {
+    const cur = data[i] / 255;
+    const diff = cur - prevBins[i];
+    prevBins[i] = cur;
+    const w = LOG_BIN_WEIGHTS[i];
+    if (diff > 0) {
+      posFluxSum += diff * w;
+    }
+    fluxWeightSum += w;
+  }
+  return fluxWeightSum > 0 ? posFluxSum / fluxWeightSum : 0;
+}
+
+function computeNormalizedSpectralFlux(
+  magNorm: Float32Array,
+  prevBins: Float32Array,
+  start: number,
+  end: number
+): number {
+  let posFluxSum = 0;
+  let fluxWeightSum = 0;
+  for (let i = start; i < end; i++) {
+    const cur = magNorm[i];
+    const diff = cur - prevBins[i];
+    prevBins[i] = cur;
+    const w = LOG_BIN_WEIGHTS[i];
+    if (diff > 0) {
+      posFluxSum += diff * w;
+    }
+    fluxWeightSum += w;
+  }
+  return fluxWeightSum > 0 ? posFluxSum / fluxWeightSum : 0;
+}
+
+function isFluxOnsetBeat(
+  instantFlux: number,
+  fluxHistory: readonly number[],
+  clockMs: number,
+  lastBeatMs: number
+): boolean {
+  const rollingAvg = computeRollingAverage(fluxHistory);
+  const refractoryElapsed = clockMs - lastBeatMs >= BEAT_REFRACTORY_MS;
+  return (
+    fluxHistory.length >= 6 &&
+    refractoryElapsed &&
+    instantFlux > MIN_FLUX_THRESHOLD &&
+    rollingAvg > 0 &&
+    instantFlux > BEAT_FLUX_MULTIPLIER * rollingAvg
+  );
+}
+
 function formatAudioError(err: unknown, fallback: string): string {
   if (err instanceof DOMException) {
     if (err.name === 'NotAllowedError') return 'Audio permission denied by browser or user.';
@@ -481,35 +549,91 @@ export class AudioReactiveEngine {
     this.label = null;
   }
 
+  private decayWhenOff(safeDt: number): [number, number, number] {
+    const decay = Math.exp(-safeDt * OFF_DECAY_RATE);
+    this.smoothBass *= decay;
+    this.smoothMid *= decay;
+    this.smoothTreble *= decay;
+    for (let i = 0; i < SPECTRUM_BARS; i++) {
+      this.smoothSpectrum[i] *= decay;
+    }
+    this.beat = false;
+    this.beatPulse *= Math.exp(-safeDt * BEAT_PULSE_DECAY_RATE);
+    if (this.beatPulse < 0.001) this.beatPulse = 0;
+    return [this.smoothBass, this.smoothMid, this.smoothTreble];
+  }
+
+  private updateSpectrumBars(data: Uint8Array, safeGain: number, specAlpha: number): void {
+    const { spectrumEdges } = this.bandRanges;
+    for (let b = 0; b < SPECTRUM_BARS; b++) {
+      const [lo, hi] = spectrumEdges[b];
+      let sum = 0;
+      let peak = 0;
+      for (let i = lo; i < hi; i++) {
+        const v = data[i] / 255;
+        sum += v;
+        if (v > peak) peak = v;
+      }
+      const mean = sum / Math.max(1, hi - lo);
+      const bar = Math.min(1, (mean * 0.65 + peak * 0.35) * safeGain);
+      this.smoothSpectrum[b] += (bar - this.smoothSpectrum[b]) * specAlpha;
+    }
+  }
+
+  private recordBeatInterval(): void {
+    const ibi = this.clockMs - this.lastBeatMs;
+    if (this.lastBeatMs < 0 || ibi < BEAT_REFRACTORY_MS || ibi > MAX_IBI_MS) {
+      return;
+    }
+    this.beatIntervals.push(ibi);
+    if (this.beatIntervals.length > MAX_IBI_HISTORY) {
+      this.beatIntervals.shift();
+    }
+    const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    if (this.beatIntervals.length < 3 || nowPerf < this.manualTapLockUntil) {
+      return;
+    }
+    const medianIbi = computeMedian(this.beatIntervals);
+    const estBpm = foldAndClampBpm(60000 / medianIbi);
+    if (estBpm > 0) {
+      this.smoothBpm = this.smoothBpm === 0 ? estBpm : this.smoothBpm * 0.75 + estBpm * 0.25;
+      this.bpm = Math.round(this.smoothBpm);
+    }
+  }
+
+  private updateBeatAndBpm(data: Uint8Array, rawBass: number, safeDt: number): void {
+    const { bassStart, onsetEnd } = this.bandRanges;
+    const spectralFlux = computeLiveSpectralFlux(data, this.prevBins, bassStart, onsetEnd);
+    const instantFlux = spectralFlux * 1.6 + rawBass * 0.45;
+    const isBeat = isFluxOnsetBeat(instantFlux, this.fluxHistory, this.clockMs, this.lastBeatMs);
+
+    this.fluxHistory.push(instantFlux);
+    if (this.fluxHistory.length > FLUX_HISTORY_SIZE) {
+      this.fluxHistory.shift();
+    }
+
+    if (isBeat) {
+      this.recordBeatInterval();
+      this.lastBeatMs = this.clockMs;
+      this.beat = true;
+      this.beatPulse = 1;
+    } else {
+      this.beat = false;
+      this.beatPulse *= Math.exp(-safeDt * BEAT_PULSE_DECAY_RATE);
+      if (this.beatPulse < 0.001) this.beatPulse = 0;
+    }
+  }
+
   public sample(gain = 1.0, dt = 1 / 60): [number, number, number] {
     const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.25) : 1 / 60;
     this.clockMs += safeDt * 1000;
 
     if (this.mode === 'off' || !this.analyser || !this.dataArray) {
-      const decay = Math.exp(-safeDt * OFF_DECAY_RATE);
-      this.smoothBass *= decay;
-      this.smoothMid *= decay;
-      this.smoothTreble *= decay;
-      for (let i = 0; i < SPECTRUM_BARS; i++) {
-        this.smoothSpectrum[i] *= decay;
-      }
-      this.beat = false;
-      this.beatPulse *= Math.exp(-safeDt * BEAT_PULSE_DECAY_RATE);
-      if (this.beatPulse < 0.001) this.beatPulse = 0;
-      return [this.smoothBass, this.smoothMid, this.smoothTreble];
+      return this.decayWhenOff(safeDt);
     }
 
     this.analyser.getByteFrequencyData(this.dataArray);
-    const {
-      bassStart,
-      bassEnd,
-      midStart,
-      midEnd,
-      trebleStart,
-      trebleEnd,
-      onsetEnd,
-      spectrumEdges,
-    } = this.bandRanges;
+    const { bassStart, bassEnd, midStart, midEnd, trebleStart, trebleEnd } = this.bandRanges;
 
     // Sample-rate-calibrated logarithmic bands (20–250 Hz, 250–2,000 Hz, 2,000–16,000 Hz)
     const rawBass = integrateLogBandByte(this.dataArray, bassStart, bassEnd);
@@ -532,83 +656,10 @@ export class AudioReactiveEngine {
     this.smoothTreble += (treble - this.smoothTreble) * trebleAlpha;
 
     // 16-bar logarithmic spectrum for UI visualization
-    for (let b = 0; b < SPECTRUM_BARS; b++) {
-      const [lo, hi] = spectrumEdges[b];
-      let sum = 0;
-      let peak = 0;
-      for (let i = lo; i < hi; i++) {
-        const v = this.dataArray[i] / 255;
-        sum += v;
-        if (v > peak) peak = v;
-      }
-      const mean = sum / Math.max(1, hi - lo);
-      const bar = Math.min(1, (mean * 0.65 + peak * 0.35) * safeGain);
-      this.smoothSpectrum[b] += (bar - this.smoothSpectrum[b]) * specAlpha;
-    }
+    this.updateSpectrumBars(this.dataArray, safeGain, specAlpha);
 
     // Spectral-flux onset beat detector & live Auto-BPM
-    let posFluxSum = 0;
-    let fluxWeightSum = 0;
-    for (let i = bassStart; i < onsetEnd; i++) {
-      const cur = this.dataArray[i] / 255;
-      const diff = cur - this.prevBins[i];
-      this.prevBins[i] = cur;
-      const w = LOG_BIN_WEIGHTS[i];
-      if (diff > 0) {
-        posFluxSum += diff * w;
-      }
-      fluxWeightSum += w;
-    }
-    const spectralFlux = fluxWeightSum > 0 ? posFluxSum / fluxWeightSum : 0;
-    const instantFlux = spectralFlux * 1.6 + rawBass * 0.45;
-
-    let rollingAvg = 0;
-    if (this.fluxHistory.length > 0) {
-      let histSum = 0;
-      for (let i = 0; i < this.fluxHistory.length; i++) {
-        histSum += this.fluxHistory[i];
-      }
-      rollingAvg = histSum / this.fluxHistory.length;
-    }
-
-    const refractoryElapsed = this.clockMs - this.lastBeatMs >= BEAT_REFRACTORY_MS;
-    const isBeat =
-      this.fluxHistory.length >= 6 &&
-      refractoryElapsed &&
-      instantFlux > MIN_FLUX_THRESHOLD &&
-      rollingAvg > 0 &&
-      instantFlux > BEAT_FLUX_MULTIPLIER * rollingAvg;
-
-    this.fluxHistory.push(instantFlux);
-    if (this.fluxHistory.length > FLUX_HISTORY_SIZE) {
-      this.fluxHistory.shift();
-    }
-
-    if (isBeat) {
-      const ibi = this.clockMs - this.lastBeatMs;
-      if (this.lastBeatMs >= 0 && ibi >= BEAT_REFRACTORY_MS && ibi <= MAX_IBI_MS) {
-        this.beatIntervals.push(ibi);
-        if (this.beatIntervals.length > MAX_IBI_HISTORY) {
-          this.beatIntervals.shift();
-        }
-        const nowPerf = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        if (this.beatIntervals.length >= 3 && nowPerf >= this.manualTapLockUntil) {
-          const medianIbi = computeMedian(this.beatIntervals);
-          const estBpm = foldAndClampBpm(60000 / medianIbi);
-          if (estBpm > 0) {
-            this.smoothBpm = this.smoothBpm === 0 ? estBpm : this.smoothBpm * 0.75 + estBpm * 0.25;
-            this.bpm = Math.round(this.smoothBpm);
-          }
-        }
-      }
-      this.lastBeatMs = this.clockMs;
-      this.beat = true;
-      this.beatPulse = 1;
-    } else {
-      this.beat = false;
-      this.beatPulse *= Math.exp(-safeDt * BEAT_PULSE_DECAY_RATE);
-      if (this.beatPulse < 0.001) this.beatPulse = 0;
-    }
+    this.updateBeatAndBpm(this.dataArray, rawBass, safeDt);
 
     return [this.smoothBass, this.smoothMid, this.smoothTreble];
   }
@@ -692,6 +743,49 @@ function runRadix2FFT(re: Float32Array, im: Float32Array): void {
   }
 }
 
+function mixAudioBufferToMono(audioBuffer: AudioBuffer): Float32Array {
+  const totalSamples = audioBuffer.length;
+  const numChannels = audioBuffer.numberOfChannels;
+  const mono = new Float32Array(totalSamples);
+  const invCh = 1 / Math.max(1, numChannels);
+  for (let ch = 0; ch < numChannels; ch++) {
+    const chData = audioBuffer.getChannelData(ch);
+    for (let i = 0; i < totalSamples; i++) {
+      mono[i] += chData[i] * invCh;
+    }
+  }
+  return mono;
+}
+
+function computeFrameSpectrumNormalized(
+  mono: Float32Array,
+  startSample: number,
+  re: Float32Array,
+  im: Float32Array,
+  magNorm: Float32Array
+): void {
+  const totalSamples = mono.length;
+  const dbSpan = ANALYSER_MAX_DB - ANALYSER_MIN_DB;
+  const invCoherentScale = 4 / FFT_SIZE; // Hann-windowed full-scale sine peak = FFT_SIZE / 4
+
+  // Load bit-reversed Hann-windowed frame directly into FFT buffers
+  for (let i = 0; i < FFT_SIZE; i++) {
+    let idx = (startSample + i) % totalSamples;
+    if (idx < 0) idx += totalSamples;
+    const dst = BIT_REVERSAL[i];
+    re[dst] = mono[idx] * HANN_WINDOW[i];
+    im[dst] = 0;
+  }
+
+  runRadix2FFT(re, im);
+
+  for (let k = 0; k < BIN_COUNT; k++) {
+    const mag = Math.hypot(re[k], im[k]) * invCoherentScale;
+    const db = 20 * Math.log10(Math.max(1e-7, mag));
+    magNorm[k] = Math.max(0, Math.min(1, (db - ANALYSER_MIN_DB) / dbSpan));
+  }
+}
+
 /**
  * Deterministic offline audio band extractor for frame-accurate MP4/GIF exports.
  * Decodes the audio file via AudioContext.decodeAudioData and evaluates a Hann-windowed
@@ -726,16 +820,7 @@ export async function extractOfflineAudioBands(
     }
 
     // Mix down all channels to mono
-    const numChannels = audioBuffer.numberOfChannels;
-    const mono = new Float32Array(totalSamples);
-    const invCh = 1 / Math.max(1, numChannels);
-    for (let ch = 0; ch < numChannels; ch++) {
-      const chData = audioBuffer.getChannelData(ch);
-      for (let i = 0; i < totalSamples; i++) {
-        mono[i] += chData[i] * invCh;
-      }
-    }
-
+    const mono = mixAudioBufferToMono(audioBuffer);
     const ranges = computeBandRanges(sampleRate, FFT_SIZE);
     const re = new Float32Array(FFT_SIZE);
     const im = new Float32Array(FFT_SIZE);
@@ -748,8 +833,6 @@ export async function extractOfflineAudioBands(
     const midAlpha = 1 - Math.exp(-dt * MID_SMOOTH_RATE);
     const trebleAlpha = 1 - Math.exp(-dt * TREBLE_SMOOTH_RATE);
     const beatDecay = Math.exp(-dt * BEAT_PULSE_DECAY_RATE);
-    const dbSpan = ANALYSER_MAX_DB - ANALYSER_MIN_DB;
-    const invCoherentScale = 4 / FFT_SIZE; // Hann-windowed full-scale sine peak = FFT_SIZE / 4
 
     let smoothBass = 0;
     let smoothMid = 0;
@@ -761,24 +844,7 @@ export async function extractOfflineAudioBands(
 
     for (let f = 0; f < totalFrames; f++) {
       const centerSample = Math.floor((f / safeFps) * sampleRate) % totalSamples;
-      const startSample = centerSample - FFT_SIZE / 2;
-
-      // Load bit-reversed Hann-windowed frame directly into FFT buffers
-      for (let i = 0; i < FFT_SIZE; i++) {
-        let idx = (startSample + i) % totalSamples;
-        if (idx < 0) idx += totalSamples;
-        const dst = BIT_REVERSAL[i];
-        re[dst] = mono[idx] * HANN_WINDOW[i];
-        im[dst] = 0;
-      }
-
-      runRadix2FFT(re, im);
-
-      for (let k = 0; k < BIN_COUNT; k++) {
-        const mag = Math.hypot(re[k], im[k]) * invCoherentScale;
-        const db = 20 * Math.log10(Math.max(1e-7, mag));
-        magNorm[k] = Math.max(0, Math.min(1, (db - ANALYSER_MIN_DB) / dbSpan));
-      }
+      computeFrameSpectrumNormalized(mono, centerSample - FFT_SIZE / 2, re, im, magNorm);
 
       const rawBass = integrateLogBandNormalized(magNorm, ranges.bassStart, ranges.bassEnd);
       const rawMid = integrateLogBandNormalized(magNorm, ranges.midStart, ranges.midEnd);
@@ -790,37 +856,14 @@ export async function extractOfflineAudioBands(
 
       // Deterministic spectral-flux onset beat detector matching real-time sample()
       const clockMs = f * dt * 1000;
-      let posFluxSum = 0;
-      let fluxWeightSum = 0;
-      for (let i = ranges.bassStart; i < ranges.onsetEnd; i++) {
-        const cur = magNorm[i];
-        const diff = cur - prevBins[i];
-        prevBins[i] = cur;
-        const w = LOG_BIN_WEIGHTS[i];
-        if (diff > 0) {
-          posFluxSum += diff * w;
-        }
-        fluxWeightSum += w;
-      }
-      const spectralFlux = fluxWeightSum > 0 ? posFluxSum / fluxWeightSum : 0;
+      const spectralFlux = computeNormalizedSpectralFlux(
+        magNorm,
+        prevBins,
+        ranges.bassStart,
+        ranges.onsetEnd
+      );
       const instantFlux = spectralFlux * 1.6 + rawBass * 0.45;
-
-      let rollingAvg = 0;
-      if (fluxHistory.length > 0) {
-        let histSum = 0;
-        for (let i = 0; i < fluxHistory.length; i++) {
-          histSum += fluxHistory[i];
-        }
-        rollingAvg = histSum / fluxHistory.length;
-      }
-
-      const refractoryElapsed = clockMs - lastBeatMs >= BEAT_REFRACTORY_MS;
-      const isBeat =
-        fluxHistory.length >= 6 &&
-        refractoryElapsed &&
-        instantFlux > MIN_FLUX_THRESHOLD &&
-        rollingAvg > 0 &&
-        instantFlux > BEAT_FLUX_MULTIPLIER * rollingAvg;
+      const isBeat = isFluxOnsetBeat(instantFlux, fluxHistory, clockMs, lastBeatMs);
 
       fluxHistory.push(instantFlux);
       if (fluxHistory.length > FLUX_HISTORY_SIZE) {

@@ -11,6 +11,20 @@ function strength(v: number, locale: UiLocale): string {
   return translate(locale, 'scene.light');
 }
 
+function describeActiveEffects(config: StudioConfig, locale: UiLocale): string[] {
+  const tr = (key: Parameters<typeof translate>[1], params?: Record<string, string | number>) =>
+    translate(locale, key, params);
+  const effects: string[] = [];
+  if (config.bloom > 0.05) effects.push(tr('scene.bloom', { strength: strength(config.bloom, locale) }));
+  if (config.glitch > 0.05) effects.push(tr('scene.glitch', { strength: strength(config.glitch, locale) }));
+  if (config.rgbSplit > 0.05) effects.push(tr('scene.rgbSplit', { strength: strength(config.rgbSplit, locale) }));
+  if (config.scanlines > 0.05) effects.push(tr('scene.scanlines'));
+  if (config.trails > 0.05) effects.push(tr('scene.trails'));
+  if (config.kaleidoscope >= 2) effects.push(tr('scene.kaleidoscope', { count: config.kaleidoscope }));
+  if (config.invert) effects.push(tr('scene.invert'));
+  return effects;
+}
+
 /**
  * Text alternative of the live GPU canvas (TD-024): a short sentence in the UI language (ADR-014) built from
  * the studio configuration. It is the `aria-describedby` target of the canvas and the lead paragraph of the
@@ -39,14 +53,7 @@ export function describeScene(config: StudioConfig, locale: UiLocale = getUiLoca
     parts.push(tr('scene.text', { text: config.kineticText.trim() }));
   }
 
-  const effects: string[] = [];
-  if (config.bloom > 0.05) effects.push(tr('scene.bloom', { strength: strength(config.bloom, locale) }));
-  if (config.glitch > 0.05) effects.push(tr('scene.glitch', { strength: strength(config.glitch, locale) }));
-  if (config.rgbSplit > 0.05) effects.push(tr('scene.rgbSplit', { strength: strength(config.rgbSplit, locale) }));
-  if (config.scanlines > 0.05) effects.push(tr('scene.scanlines'));
-  if (config.trails > 0.05) effects.push(tr('scene.trails'));
-  if (config.kaleidoscope >= 2) effects.push(tr('scene.kaleidoscope', { count: config.kaleidoscope }));
-  if (config.invert) effects.push(tr('scene.invert'));
+  const effects = describeActiveEffects(config, locale);
   if (effects.length > 0) parts.push(tr('scene.effects', { list: effects.join(', ') }));
 
   if (config.layers.length > 1) parts.push(tr('scene.layers', { count: config.layers.length }));

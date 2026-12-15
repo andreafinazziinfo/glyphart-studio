@@ -700,6 +700,52 @@ describe('API 5.7.0 exports (Piano v9 N4): exportMp4 / exportWebmAlpha / exportP
   });
 });
 
+function parseFirstResourceJson<T>(res: JsonRpcResponse): T {
+  const text = (res.result?.contents as { uri: string; text: string }[] | undefined)?.[0]?.text;
+  return JSON.parse(text ?? '{}') as T;
+}
+
+function assertSetShaderToolSchema(
+  tools: Array<{ name: string; inputSchema?: { properties?: Record<string, unknown>; required?: string[] } }>
+): void {
+  const setShaderTool = tools.find((t) => t.name === 'live_studio_set_shader');
+  expect(setShaderTool?.inputSchema?.required).toEqual(['code']);
+  expect(Object.keys(setShaderTool?.inputSchema?.properties ?? {}).sort()).toEqual([
+    'code',
+    'enable',
+    'port',
+    'timeoutMs',
+  ]);
+}
+
+function assertComposedProjectRoundTrip(composed: {
+  projectJson: string;
+  hash: string;
+  url: string;
+  validation: { valid: boolean; glslValidation: { valid: boolean } | null };
+}): void {
+  expect(composed.validation.valid).toBe(true);
+  expect(composed.validation.glslValidation?.valid).toBe(true);
+  expect(composed.hash.startsWith('#preset=')).toBe(true);
+  expect(composed.url).toContain(composed.hash);
+
+  // Verify projectJson is 100% compatible with GlyphArt's own parseGlyphProject() codec!
+  const parsedBack = parseGlyphProject(composed.projectJson);
+  expect(parsedBack.ok).toBe(true);
+  if (parsedBack.ok) {
+    expect(parsedBack.project.name).toBe('Cyber Dragon Showcase');
+    expect(parsedBack.project.config.builtInSculpture).toBe('dragon_coil');
+    expect(parsedBack.project.config.layers).toHaveLength(2);
+    expect(parsedBack.project.sceneObjects).toHaveLength(1);
+    expect(parsedBack.project.timeline.keyframes).toHaveLength(2);
+  }
+
+  // Verify #preset= hash decodes with decodeConfigFromHash()
+  const decodedHash = decodeConfigFromHash(composed.hash);
+  expect(decodedHash?.scene).toBe('model_3d');
+  expect(decodedHash?.builtInSculpture).toBe('dragon_coil');
+}
+
 describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => {
   it('exposes all 14 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
     const cpSpecifier = 'node:child_process';
@@ -822,14 +868,7 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
           'live_studio_set_shader',
         ])
       );
-      const setShaderTool = tools.find((t) => t.name === 'live_studio_set_shader');
-      expect(setShaderTool?.inputSchema?.required).toEqual(['code']);
-      expect(Object.keys(setShaderTool?.inputSchema?.properties ?? {}).sort()).toEqual([
-        'code',
-        'enable',
-        'port',
-        'timeoutMs',
-      ]);
+      assertSetShaderToolSchema(tools);
 
       // 3. resources/list & resources/read
       const resList = await rpcCall('resources/list');
@@ -844,10 +883,7 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
       });
       expect(readLegacy.error).toBeUndefined();
       expect(readTemplates.error).toBeUndefined();
-      const readText = (
-        readTemplates.result?.contents as { uri: string; text: string }[] | undefined
-      )?.[0]?.text;
-      const readData = JSON.parse(readText ?? '{}') as { total: number };
+      const readData = parseFirstResourceJson<{ total: number }>(readTemplates);
       expect(readData.total).toBe(60);
 
       // 4. list_sculptures_and_assets
@@ -917,26 +953,7 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
           'void mainImage(out vec4 fragColor, in vec2 fragCoord) { vec2 uv = fragCoord / iResolution.xy; fragColor = vec4(uv, 0.5 + 0.5 * sin(iTime), 1.0); }',
       });
 
-      expect(composed.validation.valid).toBe(true);
-      expect(composed.validation.glslValidation?.valid).toBe(true);
-      expect(composed.hash.startsWith('#preset=')).toBe(true);
-      expect(composed.url).toContain(composed.hash);
-
-      // Verify projectJson is 100% compatible with GlyphArt's own parseGlyphProject() codec!
-      const parsedBack = parseGlyphProject(composed.projectJson);
-      expect(parsedBack.ok).toBe(true);
-      if (parsedBack.ok) {
-        expect(parsedBack.project.name).toBe('Cyber Dragon Showcase');
-        expect(parsedBack.project.config.builtInSculpture).toBe('dragon_coil');
-        expect(parsedBack.project.config.layers).toHaveLength(2);
-        expect(parsedBack.project.sceneObjects).toHaveLength(1);
-        expect(parsedBack.project.timeline.keyframes).toHaveLength(2);
-      }
-
-      // Verify #preset= hash decodes with decodeConfigFromHash()
-      const decodedHash = decodeConfigFromHash(composed.hash);
-      expect(decodedHash?.scene).toBe('model_3d');
-      expect(decodedHash?.builtInSculpture).toBe('dragon_coil');
+      assertComposedProjectRoundTrip(composed);
 
       // 7. inspect_glyph_project (v5.0 .glyph + legacy + invalid)
       const inspected = await callToolJson<{
