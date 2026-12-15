@@ -68,6 +68,9 @@ const SCENE_INDEX: Record<SceneId, number> = {
   topo_waves: 6,
   kinetic_text: 7,
   media_upload: 8,
+  fire_embers: 9,
+  water_caustics: 10,
+  wind_flow: 11,
 };
 
 const RENDER_STYLE_INDEX: Record<RenderStyleId, number> = {
