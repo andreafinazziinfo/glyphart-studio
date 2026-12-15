@@ -17,7 +17,7 @@ exports[`LeftSidebar characterization: DOM per state > audio level store drives 
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -118,6 +118,39 @@ exports[`LeftSidebar characterization: DOM per state > audio level store drives 
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -193,7 +226,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -294,6 +327,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -425,7 +491,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -526,6 +592,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -657,7 +756,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -758,6 +857,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -863,7 +995,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -964,6 +1096,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -1040,7 +1205,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -1141,6 +1306,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -1247,7 +1445,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -1348,6 +1546,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -1424,7 +1655,7 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -1526,6 +1757,39 @@ exports[`LeftSidebar characterization: DOM per state > audio panel: off, mic, fi
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
 </button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
+</button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
 <span class="text-[11px] font-mono text-purple-300 flex items-center gap-1.5">
@@ -1586,7 +1850,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -1687,6 +1951,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-sky-500/25 text-sky-200 border border-sky-400/40">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -1790,7 +2087,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -1891,6 +2188,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-sky-500/25 text-sky-200 border border-sky-400/40">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -2028,7 +2358,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -2129,6 +2459,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-sky-500/25 text-sky-200 border border-sky-400/40">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -2268,7 +2631,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -2369,6 +2732,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-sky-500/25 text-sky-200 border border-sky-400/40">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -2472,7 +2868,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -2573,6 +2969,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -2704,7 +3133,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -2805,6 +3234,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -2923,7 +3385,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -3024,6 +3486,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -3127,7 +3622,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -3228,6 +3723,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -3339,7 +3867,7 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -3440,6 +3968,39 @@ exports[`LeftSidebar characterization: DOM per state > media panel: empty, label
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-purple-500/[0.08] border border-purple-400/25 space-y-2">
 <span class="text-[11px] font-mono text-purple-200 flex items-center gap-1.5">
@@ -3571,7 +4132,7 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -3672,6 +4233,39 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -3733,7 +4327,7 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -3834,6 +4428,39 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -3939,7 +4566,7 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -4040,6 +4667,39 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -4145,7 +4805,7 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -4246,6 +4906,39 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -4396,7 +5089,7 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -4497,6 +5190,39 @@ exports[`LeftSidebar characterization: DOM per state > midi panel: absent, offli
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
@@ -4599,7 +5325,7 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="true" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.08] border-sky-400/50 shadow-[0_0_24px_rgba(56,189,248,0.14)]">
@@ -4700,6 +5426,39 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2">
 <div class="bg-black text-xs text-white rounded-xl border border-white/10 divide-y divide-white/10 overflow-hidden">
@@ -5058,7 +5817,7 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -5160,6 +5919,39 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
 </button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
+</button>
 <div class="mt-2 p-3 rounded-xl bg-sky-500/[0.07] border border-sky-400/25 space-y-2">
 <label for="ls-kinetic-text" class="flex items-center gap-1.5 text-[11px] font-mono text-sky-300">
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-type w-3.5 h-3.5" aria-hidden="true">
@@ -5234,7 +6026,7 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -5335,6 +6127,39 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2">
 <div class="bg-black text-xs text-white rounded-xl border border-white/10 divide-y divide-white/10 overflow-hidden">
@@ -5721,7 +6546,7 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 </svg>
 <span class="font-mono text-[11px] uppercase tracking-widest text-white/80">Sorgenti &amp; 3D</span>
 </div>
-<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">9</span>
+<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">12</span>
 </div>
 <div class="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
 <button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
@@ -5822,6 +6647,39 @@ exports[`LeftSidebar characterization: DOM per state > scene list: default, and 
 <span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">IO</span>
 </div>
 <p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-purple-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Fire &amp; Embers</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">FIRE</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-sky-300 via-sky-400 to-blue-600 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Water &amp; Caustics</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">H2O</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.</p>
+</button>
+<button type="button" aria-pressed="false" class="w-full text-left p-2.5 rounded-xl border transition-all group bg-white/[0.02] border-white/[0.06] hover:border-white/20 hover:bg-white/[0.04]">
+<div class="flex items-center justify-between gap-2 mb-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-gradient-to-r from-white via-sky-300 to-sky-500 shrink-0 opacity-70 group-hover:opacity-100">
+</span>
+<span class="text-xs font-semibold text-white truncate">Wind Flow-Field</span>
+</div>
+<span class="font-mono text-[9px] px-1.5 py-0.5 rounded shrink-0 bg-white/5 text-glyph-muted">WIND</span>
+</div>
+<p class="text-[10.5px] leading-snug text-glyph-muted group-hover:text-white/65">Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.</p>
 </button>
 <div class="mt-2 p-3 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
 <div class="flex items-center justify-between">
