@@ -6,6 +6,15 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed — Natural scenes follow-up: surface parity, deterministic smoke, ADR-020 precision (F11 review, TD-XXX)
+- **Public/AI surfaces know `fire_embers`, `water_caustics`, `wind_flow`**: MCP `list_scenes` catalog, `cli-render.mjs` scene set, `AI_AGENT_GUIDE.md`, `AUTOMATION_API.md`, both user manuals, `packages/mcp-bridge/README.md` counts. Existing ids unchanged.
+- **`cli-render.mjs`: an unknown top-level `scene` is now an explicit error** (it used to fall back to `humanoid_3d` with a warning nobody printed); a missing scene still defaults; an unknown layer scene adds a warning; the CLI prints summary warnings to stderr. New `scene_surface_parity.test.ts` locks Studio <-> catalog/docs/CLI parity.
+- **`@glyphart/player`** still renders the 3 scenes as humanoid: recorded as TD-XXX (separate PR, bundle budget).
+- **E2E smoke of the 3 scenes is deterministic**: fake clock + seeded `Math.random` like the golden tests, settle loop, and the "animates" check compares two frames of the same scene at two clock values.
+- **Shader**: `natTone` clamps the signed dither with `max(..., 0.0)` (no slightly negative blacks), scenes 9..11 only; the `CodeExporter` characterization snapshot (embeds `SCENE_FRAG`) changes in sha/len only.
+- **ADR-020**: reversibility now says that compositor layers using the 3 scenes are discarded after a revert; ratchet reference corrected to the global 20.
+- **LOCAL_ACTIONS Z**: ADR-020 criterion (b) (>= 30 fps native 1080p on an integrated GPU, phone first) and the optional CI golden step.
+
 ### Tests / CI — Coverage ratchet 82.8 -> 88 lines & `check:i18n` step (Piano v10 Q8, TD-060)
 - **Vitest thresholds raised** to lines 88 / statements 87 / functions 85 / branches 80 (measured 91.85 / 90.46 / 89.12 / 84.26, up from 91.55 / 90.14 / 88.62 / 83.98; previous thresholds 82.8 / 81.5 / 72.9 / 72.9).
 - **`src/pwa`**: new `pwaRegister.test.ts` (`register.ts` 0% -> 100% lines: guards, `?sw=off` escape hatch, registration, update toast) and `pwaServiceWorker.test.ts` (install / activate / message / fetch strategies of `sw.template.js` evaluated in a fake worker scope). `packages/player/react.tsx` was already at 100% lines.

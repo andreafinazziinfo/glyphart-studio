@@ -520,6 +520,21 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 
 **Verifica**: la PR risulta *Closed* e Dependabot non la riapre.
 
+## Z. Scene naturali (ADR-020): fps su GPU reale e golden di CI (follow-up F11)
+
+*Dove*: PC con GPU integrata (e telefono per i passi rapidi) + GitHub Actions dal browser
+
+- [ ] Criterio (b) dell'ADR-020 misurato: `fire_embers`, `water_caustics`, `wind_flow` a **>= 30 fps** in `native` 1080p su GPU integrata
+- [ ] (opzionale) baseline golden di CI per le scene 9..11
+
+**Perche**: il criterio di falsificazione (b) dell'ADR-020 non e mai stato misurato (SwiftShader nel cloud non e una GPU reale). Se una scena scende sotto 30 fps l'ADR va rivisto (meno ottave o una sola passata Voronoi).
+
+**Come (prima dal telefono)**: apri lo Studio dal telefono (PWA, voce X), scegli la scena dal pannello Scene, attiva l'HUD fps (telemetria) e guarda il valore per ~10 s per ciascuna delle 3 scene; annota il modello del telefono. **Poi dal PC con GPU integrata**: `npm run build && npm run preview`, apri lo Studio in Chrome, stile `native`, risoluzione 1080p, stesse 3 scene, annota gli fps dell'HUD (tienila in primo piano, niente altre schede pesanti). Dimmi i numeri: li scrivo nell'ADR-020 (o apro la revisione se < 30).
+
+**Golden (opzionale)**: lo smoke E2E delle 3 scene ora e deterministico (orologio finto, due frame della stessa scena), ma non c'e una baseline di pixel per le scene 9..11. Se la vuoi: GitHub -> Actions -> workflow **CI** -> *Run workflow* sul branch della PR, `update_baselines` = `golden` (workflow `Update E2E baselines`); il job rigenera le baseline col Chromium di CI e pusha un commit `test(e2e): regenerate ... baselines`. Servira prima aggiungere le 3 scene alla lista di `e2e/golden/engine-frames.spec.ts`; non committare baseline generate in locale (TD-022).
+
+**Verifica**: 3 numeri >= 30 fps annotati (telefono e PC) e, se fatto, il commit di baseline rivisto nel diff.
+
 ---
 
 # Corrispondenza con le vecchie numerazioni

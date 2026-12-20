@@ -152,6 +152,27 @@ const SCENES = [
     tag: 'IO',
     description: 'Real-time ASCII conversion for uploaded images, MP4/WebM videos, or live webcam.',
   },
+  {
+    id: 'fire_embers',
+    name: 'Fire & Embers',
+    category: 'Fluid & Sim',
+    tag: 'FIRE',
+    description: 'Volumetric domain-warped FBM flames with blackbody thermal ramp, drifting embers and reactive wind.',
+  },
+  {
+    id: 'water_caustics',
+    name: 'Water & Caustics',
+    category: 'Fluid & Sim',
+    tag: 'H2O',
+    description: 'Dual-layer animated Voronoi underwater caustics with Fresnel sky reflections and interactive ripples.',
+  },
+  {
+    id: 'wind_flow',
+    name: 'Wind Flow-Field',
+    category: 'Fluid & Sim',
+    tag: 'WIND',
+    description: 'Analytical curl-noise aerodynamic flow field with layered silk ribbons, vortex wake and drifting motes.',
+  },
 ];
 
 const RENDER_STYLES = [
