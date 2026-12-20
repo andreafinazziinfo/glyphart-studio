@@ -507,7 +507,7 @@ interface GlyphProjectFile {
 ```
 
 **Valid Enumeration Values (Verified Against `src/types/studio.ts`):**
-- **`scene`:** `'humanoid_3d' | 'model_3d' | 'ribbons' | 'sdf_torus' | 'fluid_swirl' | 'curl_aurora' | 'topo_waves' | 'kinetic_text' | 'media_upload'`
+- **`scene`:** `'humanoid_3d' | 'model_3d' | 'ribbons' | 'sdf_torus' | 'fluid_swirl' | 'curl_aurora' | 'topo_waves' | 'kinetic_text' | 'media_upload' | 'fire_embers' | 'water_caustics' | 'wind_flow'`
 - **`renderStyle`:** `'ascii' | 'halftone' | 'pixel' | 'atkinson' | 'braille_dots'`
 - **`rampId`:** `'full_ascii_64' | 'detailed' | 'letters_digits' | 'symbols_only' | 'binary_hex' | 'tech' | 'blocks' | 'braille' | 'custom'`
 - **`fontId`:** `'mono' | 'condensed' | 'slab' | 'retro'`

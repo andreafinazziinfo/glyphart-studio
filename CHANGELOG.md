@@ -12,6 +12,15 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - **Direct engine subscription to the config store: tried again and not done.** A synchronous subscription changes 14 `config_import_paths` snapshots and a microtask-coalesced one changes 27 (call order and count). The only gain would be one render of a leaf component that returns `null`. The effect stays, see ADR-008 and TD-001.
 - Characterization snapshots (engine, `config_import_paths`, Paint) unchanged, with no `-u`. Local golden frames are byte-identical to `origin/main` (`UPDATE_GOLDEN=1` in both worktrees). ESLint complexity ratchet 18 extended to the new engine files.
 
+### Fixed — Natural scenes follow-up: surface parity, deterministic smoke, ADR-020 precision (F11 review, TD-XXX)
+- **Public/AI surfaces know `fire_embers`, `water_caustics`, `wind_flow`**: MCP `list_scenes` catalog, `cli-render.mjs` scene set, `AI_AGENT_GUIDE.md`, `AUTOMATION_API.md`, both user manuals, `packages/mcp-bridge/README.md` counts. Existing ids unchanged.
+- **`cli-render.mjs`: an unknown top-level `scene` is now an explicit error** (it used to fall back to `humanoid_3d` with a warning nobody printed); a missing scene still defaults; an unknown layer scene adds a warning; the CLI prints summary warnings to stderr. New `scene_surface_parity.test.ts` locks Studio <-> catalog/docs/CLI parity.
+- **`@glyphart/player`** still renders the 3 scenes as humanoid: recorded as TD-061 (separate PR, bundle budget).
+- **E2E smoke of the 3 scenes is deterministic**: fake clock + seeded `Math.random` like the golden tests, settle loop, and the "animates" check compares two frames of the same scene at two clock values.
+- **Shader**: `natTone` clamps the signed dither with `max(..., 0.0)` (no slightly negative blacks), scenes 9..11 only; the `CodeExporter` characterization snapshot (embeds `SCENE_FRAG`) changes in sha/len only.
+- **ADR-020**: reversibility now says that compositor layers using the 3 scenes are discarded after a revert; ratchet reference corrected to the global 20.
+- **LOCAL_ACTIONS Z**: ADR-020 criterion (b) (>= 30 fps native 1080p on an integrated GPU, phone first) and the optional CI golden step.
+
 ### Security — CSP without `'unsafe-inline'` and Trusted Types enforced (Piano v10 Q9, TD-045 closed, TD-044 updated, ADR-021)
 - **`style-src 'self'`** in `index.html`: the Node Graph theme moved from an inline `<style>` (`graphStyles.ts`, removed) to `src/components/nodegraph/nodeGraph.css`. The single-file build allows its inlined CSS by sha256 hash (`build/singleFileCsp.ts`) instead of `'unsafe-inline'`.
 - **Trusted Types enforced** from the `<meta>`: `require-trusted-types-for 'script'; trusted-types default glyphart-sw`. The `default` policy now also accepts HTML for the inert `DOMParser.parseFromString` sink only (three's SVGLoader, SVG extrude), which the E2E suite did not cover before and which would have failed under enforcement. The single-file build (`file://`) drops the Trusted Types directives.
