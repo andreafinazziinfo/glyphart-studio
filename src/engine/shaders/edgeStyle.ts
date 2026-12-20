@@ -1,5 +1,5 @@
 /**
- * GLSL ES 1.00 (WebGL1-safe) branch for GPU style 11 `edge` (ADR-XXX): line-art ASCII driven by a
+ * GLSL ES 1.00 (WebGL1-safe) branch for GPU style 11 `edge` (ADR-024): line-art ASCII driven by a
  * Sobel operator on the scene luminance, instead of mapping luminance to a glyph ramp.
  * Reuses only existing uniforms/helpers of `ASCII_POST_FRAG` (`u_edgeAtlas`, `u_edgeThreshold`,
  * `sampleLum` from stylizeStyles.ts): no new programs, FBOs or uniforms, no loops. It writes

@@ -1,4 +1,4 @@
-# ADR-XXX: Stile GPU `edge`, export JSON della griglia di celle e contratto del renderer per cella
+# ADR-024: Stile GPU `edge`, export JSON della griglia di celle e contratto del renderer per cella
 
 **Stato**: Accettato (parti 1-2 implementate; parte 3 solo contratto)
 **Data**: 2026-12-20
@@ -45,7 +45,7 @@ Contratto proposto, da realizzare in un PR dedicato (CRITICO: tocca `compileCust
 ## Conseguenze e trade-off
 
 - **Pro**: stile nuovo a costo marginale (< 1.1 kB di sorgente shader), zero nuovi programmi/FBO/uniform, export dati verificabile, niente cambi a default o import.
-- **Contro / limiti**: (a) i serializzatori CPU (`.txt`, `.svg`, `.json`) mappano la luminanza per **ogni** stile (comportamento preesistente): per `edge` il `.txt`/`.json` mostrano la rampa di luminanza, non i bordi (TD-XXX); (b) la "profondita" non c'e; (c) con bloom alto l'alone riempie l'immagine come negli altri stili; (d) il catalogo stili di MCP/CLI (`server.mjs`, `cli-render.mjs`) elenca ancora i 5 stili storici e non i 6 di ADR-017 ne `edge` (TD-XXX).
+- **Contro / limiti**: (a) i serializzatori CPU (`.txt`, `.svg`, `.json`) mappano la luminanza per **ogni** stile (comportamento preesistente): per `edge` il `.txt`/`.json` mostrano la rampa di luminanza, non i bordi (TD-064); (b) la "profondita" non c'e; (c) con bloom alto l'alone riempie l'immagine come negli altri stili; (d) il catalogo stili di MCP/CLI (`server.mjs`, `cli-render.mjs`) elenca ancora i 5 stili storici e non i 6 di ADR-017 ne `edge` (TD-064).
 
 ## Criterio di falsificazione
 
