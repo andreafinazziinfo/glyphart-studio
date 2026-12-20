@@ -6,6 +6,7 @@ import { useI18n } from '../i18n/i18n';
 import type { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
 import type { MidiEngine } from '../engine/MidiEngine';
 import type { WebcamVisionEngine } from '../engine/WebcamVisionEngine';
+import { useReloadGuard } from './useReloadGuard';
 import { createAppStores, type AppStores } from '../state/appStores';
 import type { InitialConfigLoad } from '../state/configStore';
 import type { StudioConfig } from '../types/studio';
@@ -66,6 +67,7 @@ export interface StudioRuntime {
 /** Creates the stores (once per mount, ADR-008) and the shared refs of one `App` instance; subscribes to the UI language. */
 export function useStudioRuntime(): StudioRuntime {
   const [stores] = useState(() => createAppStores(INITIAL_LOAD));
+  useReloadGuard(stores);
   // Re-render the caller (App, hence the whole tree) on a language switch (ADR-014); handlers call
   // the module-level `t` at call time.
   useI18n();

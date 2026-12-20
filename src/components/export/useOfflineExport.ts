@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useI18n } from '../../i18n/i18n';
 import { gifencModule, mediabunnyModule } from '../../utils/exportCodecs';
 import { logger } from '../../utils/logger';
+import { registerReloadBlocker } from '../../utils/reloadGuard';
 import { runOfflineTask, type OfflineExportContext } from './exportTasks';
 import type { OfflineExportKind } from './types';
 
@@ -37,6 +38,8 @@ export function useOfflineExport() {
     setAnnouncement(t('export.started', { kind: kind.toUpperCase() }));
     const controller = new AbortController();
     abortRef.current = controller;
+    // TD-049 b: a stale-chunk reload must not kill a running export.
+    const releaseReloadBlock = registerReloadBlocker('offline-export', () => true);
     try {
       await runOfflineTask(kind, ctx, setProgress, controller.signal);
       setAnnouncement(t('export.done', { kind: kind.toUpperCase() }));
@@ -49,6 +52,7 @@ export function useOfflineExport() {
         setAnnouncement(t('export.cancelled', { kind: kind.toUpperCase() }));
       }
     } finally {
+      releaseReloadBlock();
       setBusyKind(null);
       setProgress(0);
       abortRef.current = null;

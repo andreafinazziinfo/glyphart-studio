@@ -14,3 +14,8 @@ regexes = ['''Sec-WebSocket-Key''']
 description = "Fake relay token literal in the Copilot characterization test, as first committed in 7dc127e (replaced by a runtime-built value afterwards; history is not rewritten)"
 commits = ["7dc127ee9c2d3e83d7ed4118a2a8cfef708bef73"]
 paths = ['''src/__tests__/AiCopilotDrawer\.characterization\.test\.tsx''']
+
+[[allowlists]]
+description = "Fake credential-looking pair in the global error handler test, as first committed in 403eb21 (built at runtime afterwards; history is not rewritten)"
+commits = ["403eb21d8ae3efb8eeff21159180fdcffb7ac9b4"]
+paths = ['''src/__tests__/global_error_handlers\.test\.ts''']
