@@ -1,5 +1,7 @@
 import { ASCII_FONTS } from '../data/presets';
 import { AsciiFontId } from '../types/studio';
+import { resolveKineticLabel } from '../animation/textReveal/kineticReveal';
+import type { GlyphFrame } from '../animation/textReveal/types';
 
 /**
  * Power-of-Two 8x8 Glyph Atlas (64 glyphs) & Directional Edge Atlas Builders.
@@ -141,6 +143,69 @@ export function buildKineticTextCanvas(text: string): HTMLCanvasElement {
   grad.addColorStop(1, '#7c6dff');
   ctx.fillStyle = grad;
   ctx.fillText(label, canvas.width * 0.5, canvas.height * 0.52);
+
+  return canvas;
+}
+
+/**
+ * Same look as `buildKineticTextCanvas`, but glyph by glyph so a text reveal can hide, swap, offset and
+ * scale each glyph (Piano v10 F5). `frames` come from `evaluateTextReveal(preset, resolveKineticLabel(text), t)`;
+ * offsets are in em (font size) units. `buildKineticTextCanvas` itself is untouched, so scenes without a
+ * reveal render exactly as before.
+ */
+export function buildKineticRevealCanvas(text: string, frames: readonly GlyphFrame[]): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const label = resolveKineticLabel(text);
+  const glyphs = Array.from(label);
+  const fontSize = Math.max(76, Math.min(220, Math.floor(860 / Math.max(label.length * 0.62, 1))));
+  const cx = canvas.width * 0.5;
+  const cy = canvas.height * 0.52;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
+
+  // Slot centres from the advance of each prefix of the final label (kerning-aware, text stays centred).
+  const total = ctx.measureText(label).width;
+  const left = cx - total / 2;
+  const slotCentre = (slot: number): number => {
+    const before = ctx.measureText(glyphs.slice(0, slot).join('')).width;
+    const own = ctx.measureText(glyphs[slot] ?? '\u2588').width;
+    return left + before + own / 2;
+  };
+
+  frames.forEach((frame, i) => {
+    if (frame.alpha <= 0 || frame.char.trim() === '') return;
+    const x = slotCentre(frame.slot ?? i) + frame.dx * fontSize;
+    const y = cy + frame.dy * fontSize;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, Math.max(0, frame.alpha));
+    ctx.translate(x, y);
+    ctx.scale(frame.scale, frame.scale);
+
+    ctx.save();
+    ctx.shadowColor = '#ffffff';
+    ctx.shadowBlur = 32;
+    ctx.fillStyle = '#b0c8ff';
+    ctx.fillText(frame.char, 0, 0);
+    ctx.restore();
+
+    const grad = ctx.createLinearGradient(0, canvas.height * 0.25 - cy, 0, canvas.height * 0.78 - cy);
+    grad.addColorStop(0, '#ffffff');
+    grad.addColorStop(0.55, '#c4e0ff');
+    grad.addColorStop(1, '#7c6dff');
+    ctx.fillStyle = grad;
+    ctx.fillText(frame.char, 0, 0);
+    ctx.restore();
+  });
 
   return canvas;
 }

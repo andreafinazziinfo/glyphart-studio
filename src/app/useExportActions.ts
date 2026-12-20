@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef } from 'react';
+import { hasKineticReveal, kineticRevealFrames, usesKineticText } from '../animation/textReveal/kineticReveal';
 import type { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
 import { extractOfflineAudioBands, type OfflineAudioBandFrame } from '../engine/AudioReactiveEngine';
 import { sampleTimelineAt } from '../hooks/useTimeline';
@@ -55,7 +56,9 @@ export type BakeableEngine = Pick<
   | 'updateConfig'
   | 'setOfflineAudioOverride'
   | 'renderDeterministicFrame'
->;
+> &
+  /** Optional so older test doubles stay valid; only used when the config has a text reveal. */
+  Partial<Pick<AsciiWebGLEngine, 'setKineticRevealFrame'>>;
 
 /**
  * Deterministic `stepFrame` that bakes the multi-track timeline AND offline audio FFT bands into
@@ -75,6 +78,7 @@ export function createTimelineBakedStep(
   const dur = Math.max(0.5, timeline.duration);
   let elapsed = 0;
   let frameIdx = 0;
+  const revealOn = hasKineticReveal(baseCfg) && usesKineticText(baseCfg);
 
   const stepFrame = (dt: number) => {
     if (kfs.length >= 2) {
@@ -87,6 +91,11 @@ export function createTimelineBakedStep(
           engine.updateConfig({ ...baseCfg, ...sample.patch });
         }
       }
+    }
+    if (revealOn) {
+      // Same function as live playback, driven by the export clock (never prefers-reduced-motion:
+      // an export must not depend on the machine that renders it).
+      engine.setKineticRevealFrame?.(kineticRevealFrames(baseCfg, elapsed));
     }
     if (offlineAudioFrames && offlineAudioFrames.length > 0) {
       engine.setOfflineAudioOverride(offlineAudioFrames[Math.min(frameIdx, offlineAudioFrames.length - 1)]);
@@ -102,6 +111,7 @@ export function createTimelineBakedStep(
     engine.setSimTime(baseSimTime);
     // TD-058: resync from the live config store when available, never a stale export-start snapshot.
     engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg);
+    if (revealOn) engine.setKineticRevealFrame?.(null);
   };
 
   return { stepFrame, restore };

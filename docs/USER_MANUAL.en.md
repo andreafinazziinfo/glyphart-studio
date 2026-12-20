@@ -155,6 +155,15 @@ In `Scena`, **`+ Aggiungi Layer`** stacks up to 5 layers over the main scene. Pe
 
 Enable it in `Scena` and set `2 s` to `16 s`: time is mapped onto a closed cycle so the last frame flows into the first in **GIF**, **MP4** and `<glyph-embed>` exports.
 
+### Text reveal animation (`Kinetic Text`)
+
+With the `kinetic_text` scene the **Animated text** box has a **Reveal animation** menu with 13 presets: **Typewriter**, **Typewriter with cursor**, **Scramble**, **Decode**, **Shuffle in**, **Wave**, **Cascade**, **Slide in**, **Rain in**, **Fade by glyph**, **Neon flicker**, **Zoom pop** and **Glitch**. Once a preset is chosen you get **Duration** (`0.2–10 s`), **Seed** (same seed, same animation, always) and **Loop** (restarts after a 1 s hold on the final text). The text ends up exactly as you typed it.
+
+- It also applies to a **layer** that uses the `kinetic_text` scene.
+- **Exports**: MP4, GIF, PNG sequence, WebM with alpha, ANSI and wallpaper start the animation at the first frame and use the same calculation as the preview, so two exports of the same configuration give identical frames. Exports deliberately ignore "Reduce motion": they must not depend on the machine that renders them.
+- **Reduced motion**: with "Reduce motion" on in the operating system the preview shows the final text at once, with no animation.
+- With no preset (the default) the text is static, as before. The field is optional in `.glyph` files (`kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`). The `@glyphart/player` embed does not support it yet (see the ledger).
+
 ### UV modifiers and VFX
 
 `Wave Warp`, `Kaleidoscope`, `Twist`, `Mirror X/Y` apply to any scene, model, video or shader. VFX: **Unreal bloom** (separable two-pass), **motion trails** and **temporal anti-flicker**, **RGB split**, **ASCII glitch**, **GPU particles**, **4×4 Bayer dither**, **CRT scanlines**, **vignette**.
