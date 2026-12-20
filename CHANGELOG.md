@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Refactor — Architecture closing pass (Piano v10 Q7, TD-001 updated, ADR-008 updated, ADR-XXX)
+- **No file in `src` above 1,500 lines**, by pure moves along existing seams (no logic change): `data/templates.ts` 2,491 -> 11 (data in `data/templates/`), `engine/AsciiWebGLEngine.ts` 2,255 -> 1,496 (GPU resource layer in the abstract base class `EngineGLResources`, tables in `engineTables.ts`; `renderStep` and the passes untouched), `engine/ProceduralSculptures.ts` 2,185 -> 737 (`engine/sculptures/`), `engine/ThreeModelRenderer.ts` 2,106 -> 1,460 (`engine/three/`, same lazy chunk), `components/MultiTrackTimeline.tsx` 1,552 -> 1,044 (`components/timeline/timelineEasing.tsx`).
+- **Fan-out** (GitNexus file dependencies): `App.tsx` 16 -> 8 (hook wiring in `src/app/useStudioActions.ts`, same call order), `GalleryModal.tsx` 22 -> 7 (`useGalleryController` + `GalleryDialogHost`; the dependencies moved into the controller hook).
+- **Direct engine subscription to the config store: tried again and not done.** A synchronous subscription changes 14 `config_import_paths` snapshots and a microtask-coalesced one changes 27 (call order and count). The only gain would be one render of a leaf component that returns `null`. The effect stays, see ADR-008 and TD-001.
+- Characterization snapshots (engine, `config_import_paths`, Paint) unchanged, with no `-u`. Local golden frames are byte-identical to `origin/main` (`UPDATE_GOLDEN=1` in both worktrees). ESLint complexity ratchet 18 extended to the new engine files.
+
 ### Security — CSP without `'unsafe-inline'` and Trusted Types enforced (Piano v10 Q9, TD-045 closed, TD-044 updated, ADR-021)
 - **`style-src 'self'`** in `index.html`: the Node Graph theme moved from an inline `<style>` (`graphStyles.ts`, removed) to `src/components/nodegraph/nodeGraph.css`. The single-file build allows its inlined CSS by sha256 hash (`build/singleFileCsp.ts`) instead of `'unsafe-inline'`.
 - **Trusted Types enforced** from the `<meta>`: `require-trusted-types-for 'script'; trusted-types default glyphart-sw`. The `default` policy now also accepts HTML for the inert `DOMParser.parseFromString` sink only (three's SVGLoader, SVG extrude), which the E2E suite did not cover before and which would have failed under enforcement. The single-file build (`file://`) drops the Trusted Types directives.

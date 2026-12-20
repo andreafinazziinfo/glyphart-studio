@@ -4,22 +4,26 @@ GlyphArt Studio is a static single-page app: **React 19 + TypeScript (strict) + 
 
 ```text
 src/
-  App.tsx            composition root (~150 lines): calls the domain hooks, renders the containers
+  App.tsx            composition root (~100 lines): runtime + useStudioActions, renders the containers
   app/               App's domain hooks (Piano v9 M2): useStudioRuntime (stores + refs), EngineHost
-                     (engine lifecycle), useProjectIO, useShaderActions, useMediaActions,
+                     (engine lifecycle), useStudioActions (wires the hooks below), useProjectIO, useShaderActions, useMediaActions,
                      useSceneAssetActions, useMidiActions, useExportActions, useTimelineActions,
                      useKeyboardShortcuts, useCommandPaletteActions, useStudioAutomation
   components/        UI: StudioShell, StudioWorkspace, StudioViewport, StudioModals (store-fed
                      containers of App), StudioHeader, LeftSidebar, RightInspector, MultiTrackTimeline,
                      NodeGraphEditor, AsciiPaintStudio, GlslLabEditor, ExportModal, AiCopilotDrawer...
+    gallery/         GalleryModal (layout), useGalleryController (state + actions), panels, dialogs
+    timeline/        easing math and curve editors of MultiTrackTimeline
     paint/           ASCII Paint internals (ADR-010): pure modules (shapes, flood fill, box drawing,
                      compositing, snapshot codec, exporters), hooks and presentational panels
-  engine/            AsciiWebGLEngine (render loop), shaders, glyph atlas, AudioReactiveEngine,
-                     MidiEngine, WebcamVisionEngine, ThreeModelRenderer (lazy), ProceduralSculptures
+  engine/            AsciiWebGLEngine (render loop, passes, public API) on top of EngineGLResources
+                     (programs, FBOs, atlases, custom shader, lazy 3D), shaders, glyph atlas,
+                     AudioReactiveEngine, MidiEngine, WebcamVisionEngine, ThreeModelRenderer (lazy,
+                     helpers in three/), ProceduralSculptures (builders in sculptures/)
   state/             external store slices (createStore + one file per slice, see section 3)
   utils/             projectCodec, configValidation, exporters, aiAutomationApi, autosaveDb, logger
   pwa/               service worker registration + template
-  data/              scene/style/palette presets, 60 templates, asset catalogs
+  data/              scene/style/palette presets, 60 templates (data in templates/), asset catalogs
 packages/
   player/            @glyphart/player: standalone WebGL1 runtime + <glyph-player>
   mcp-bridge/        server.mjs (MCP), live-relay.mjs, cli-render.mjs
