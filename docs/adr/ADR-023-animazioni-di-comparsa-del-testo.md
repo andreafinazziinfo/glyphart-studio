@@ -1,4 +1,4 @@
-# ADR-XXX: Animazioni di comparsa del testo come moduli puri, campo di config opzionale e texture pilotata da fuori dal motore
+# ADR-023: Animazioni di comparsa del testo come moduli puri, campo di config opzionale e texture pilotata da fuori dal motore
 
 **Stato**: Accettato
 **Data**: 2026-12-20
@@ -23,7 +23,7 @@
 - Il tempo dell'anteprima e un orologio del hook (parte quando cambiano preset, testo, durata, seme o ripetizione), non il tempo di simulazione del motore: mettere in pausa il canvas non congela il reveal e il reveal non segue `speed`. Gli export usano il proprio orologio (il primo fotogramma e t = 0).
 - Una ricarica di texture 1024x512 per fotogramma durante il reveal (solo in quel periodo; a fine animazione si torna al percorso statico).
 - La prop `showTextReveal` esiste anche per tenere stabile uno snapshot: se in futuro si aggiorna quello snapshot, si puo togliere e mostrare i controlli sempre.
-- `@glyphart/player` non supporta ancora il campo (TD-XXX).
+- `@glyphart/player` non supporta ancora il campo (TD-063).
 
 ## Criterio di falsificazione
 
