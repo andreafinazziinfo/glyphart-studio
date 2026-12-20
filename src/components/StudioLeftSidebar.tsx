@@ -53,6 +53,7 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
   return (
     <LeftSidebar
       {...props}
+      showTextReveal
       config={config}
       sceneObjects={sceneObjects}
       onSceneObjectsChange={stores.scene.actions.setSceneObjects}
