@@ -30,6 +30,14 @@ describe('addInlineHashesToCsp', async () => {
     expect(out).not.toContain(await sha('body{background:red}'));
   });
 
+  it('handles a closing tag with whitespace and upper-case tags', async () => {
+    const js = 'console.log("<style>x{}</style>")';
+    const css = 'a{color:red}';
+    const out = await addInlineHashesToCsp(`<head>${meta}<SCRIPT>${js}</script ><STYLE>${css}</STYLE ></head>`);
+    expect(directive(out, 'script-src')).toContain(await sha(js));
+    expect(directive(out, 'style-src')).toBe(`style-src 'self' ${await sha(css)}`);
+  });
+
   it('drops the Trusted Types directives (file:// origin is null) and keeps everything else', async () => {
     const tt = meta.replace(`img-src 'self'"`, `img-src 'self'; require-trusted-types-for 'script'; trusted-types default glyphart-sw"`);
     const out = await addInlineHashesToCsp(`<head>${tt}</head>`);
