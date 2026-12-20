@@ -245,6 +245,8 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 
 **Come** (app GitHub): repo -> **Branches** -> cestino accanto a ciascun branch elencato (non `main`). Da PC, in alternativa: `git push origin --delete <branch> <branch> ...` oppure `gh api -X DELETE repos/andreafinazziinfo/glyphart-studio/git/refs/heads/<branch>` (dal tuo PC, non dal cloud).
 
+**Branch nati dopo il 14 dicembre** (PR #54-#70 e successive, non nell'elenco sopra): con **Automatically delete head branches** attivo spariscono da soli dopo il merge; per quelli gia esistenti, dal PC: `gh pr list --state merged --limit 200 --json headRefName --jq '.[].headRefName' | sort -u | xargs -n1 git push origin --delete` (da rilanciare: salta i branch gia cancellati con un errore innocuo; `main` non e mai l'head di una PR unita).
+
 **Verifica**: in Branches restano solo `main` (piu eventuali branch di Dependabot e PR aperte).
 
 ---
