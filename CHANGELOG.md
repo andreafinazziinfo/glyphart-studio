@@ -6,6 +6,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Tests / CI — Coverage ratchet 82.8 -> 88 lines & `check:i18n` step (Piano v10 Q8, TD-060)
+- **Vitest thresholds raised** to lines 88 / statements 87 / functions 85 / branches 80 (measured 91.85 / 90.46 / 89.12 / 84.26, up from 91.55 / 90.14 / 88.62 / 83.98; previous thresholds 82.8 / 81.5 / 72.9 / 72.9).
+- **`src/pwa`**: new `pwaRegister.test.ts` (`register.ts` 0% -> 100% lines: guards, `?sw=off` escape hatch, registration, update toast) and `pwaServiceWorker.test.ts` (install / activate / message / fetch strategies of `sw.template.js` evaluated in a fake worker scope). `packages/player/react.tsx` was already at 100% lines.
+- **CI**: `npm run check:i18n` is now its own step of the quality job and part of `npm run check` (about 4 s). No production code changed.
+
 ### Refactor — Engine complexity split & global ESLint ratchet `25 -> 20` (Piano v10 Q3, TD-048 closed)
 - **Engine hot-path & geometry splits (0 behavioral / snapshot changes)**: refactored all 7 legacy engine functions above CC 20 into focused helpers — `WebcamVisionEngine` (`estimatePose`, `computeSegmentationMask`), `ThreeModelRenderer` (`createExtrudedText3DGroup`, `syncSceneObjects`), `AudioReactiveEngine` (`sample` with zero per-frame allocations, `extractOfflineAudioBands`), and `ProceduralSculptures` (`buildSvgExtrudedGroup`).
 - **Remaining `src/` functions brought to `<= 20`**: extracted small pure/UI helpers in `MidiEngine`, `paint/exporters`, `ui/roving`, `costEstimator`, `projectCodec`, `sceneDescription`, `GlslLabEditor`, `MultiTrackTimeline`, `SceneBuilder3DPanel`, and 3 test files (`WebcamVisionEngine.test.ts`, `v5_e2e_and_assets.test.ts`, `ai_and_mcp.test.ts`).
