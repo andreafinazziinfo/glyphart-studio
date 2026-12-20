@@ -4,7 +4,6 @@ exports[`Node Graph editing characterization > LFO node controls update the node
 "<div>
 <div style="width: 800px; height: 600px;">
 <div class="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
-<style>…</style>
 <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 bg-[#070911]/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-10">
 <div class="flex items-center gap-2.5 min-w-0">
 <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-purple-500/25 border border-sky-400/35 flex items-center justify-center text-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.2)]">
@@ -1296,7 +1295,6 @@ exports[`Node Graph editing characterization > LFO spawner: adds up to three, fi
 "<div>
 <div style="width: 800px; height: 600px;">
 <div class="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
-<style>…</style>
 <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 bg-[#070911]/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-10">
 <div class="flex items-center gap-2.5 min-w-0">
 <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-purple-500/25 border border-sky-400/35 flex items-center justify-center text-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.2)]">
@@ -2752,7 +2750,6 @@ exports[`Node Graph editing characterization > initial DOM 1`] = `
 "<div>
 <div style="width: 800px; height: 600px;">
 <div class="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
-<style>…</style>
 <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 bg-[#070911]/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-10">
 <div class="flex items-center gap-2.5 min-w-0">
 <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-purple-500/25 border border-sky-400/35 flex items-center justify-center text-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.2)]">
@@ -3839,7 +3836,6 @@ exports[`Node Graph editing characterization > stage toggles rewire the graph an
 "<div>
 <div style="width: 800px; height: 600px;">
 <div class="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
-<style>…</style>
 <div class="shrink-0 px-3.5 py-2.5 border-b border-white/10 bg-[#070911]/95 backdrop-blur-xl flex flex-wrap items-center justify-between gap-2 z-10">
 <div class="flex items-center gap-2.5 min-w-0">
 <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-500/25 to-purple-500/25 border border-sky-400/35 flex items-center justify-center text-sky-300 shadow-[0_0_16px_rgba(56,189,248,0.2)]">

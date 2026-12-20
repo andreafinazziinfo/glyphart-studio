@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 /**
- * CSP of index.html (Piano v9 M8): no generic scheme sources, exact remote origins kept in sync with
+ * CSP of index.html (Piano v9 M8, Piano v10 Q9): no generic scheme sources, no inline script/style
+ * sources (`style-src 'self'` since TD-045), exact remote origins kept in sync with
  * src/security/cspPolicy.ts, and the Trusted Types-ready service worker URL.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import indexHtml from '../../index.html?raw';
 import {
+  allowInertHtmlParse,
   allowWorkerScriptUrl,
   appBasePath,
   GALLERY_ORIGINS,
@@ -28,6 +30,20 @@ function parseCsp(html: string): Map<string, string[]> {
   );
 }
 
+/** Directives that would let inline markup run or style the page (CSP falls back to these). */
+const INLINE_GUARDED = ['default-src', 'script-src', 'script-src-elem', 'script-src-attr', 'style-src', 'style-src-elem', 'style-src-attr'];
+
+/** Every `'unsafe-inline'` / `'unsafe-hashes'` source in a directive that governs scripts or styles. */
+function inlineSourceViolations(policy: Map<string, string[]>): string[] {
+  const out: string[] = [];
+  for (const name of INLINE_GUARDED) {
+    for (const source of policy.get(name) ?? []) {
+      if (source === "'unsafe-inline'" || source === "'unsafe-hashes'") out.push(`${name} ${source}`);
+    }
+  }
+  return out;
+}
+
 const csp = parseCsp(indexHtml);
 const httpsOrigins = (directive: string) =>
   (csp.get(directive) ?? []).filter((s) => s.startsWith('https://')).sort();
@@ -41,9 +57,10 @@ describe('index.html CSP', () => {
     }
   });
 
-  it('keeps scripts strict and documents the only style exception', () => {
+  it('keeps scripts and styles strict: no inline sources at all (Piano v10 Q9, TD-045)', () => {
     expect(csp.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
-    expect(csp.get('style-src')).toEqual(["'self'", "'unsafe-inline'"]);
+    expect(csp.get('style-src')).toEqual(["'self'"]);
+    expect(inlineSourceViolations(csp)).toEqual([]);
     expect(csp.get('object-src')).toEqual(["'none'"]);
     expect(csp.get('base-uri')).toEqual(["'self'"]);
     expect(csp.get('frame-src')).toEqual(["'none'"]);
@@ -61,6 +78,35 @@ describe('index.html CSP', () => {
     expect(httpsOrigins('img-src')).toEqual([...new Set([...REMOTE_MODEL_ORIGINS, ...GALLERY_ORIGINS])].sort());
     expect(httpsOrigins('media-src')).toEqual([]);
     expect(httpsOrigins('font-src')).toEqual([]);
+  });
+});
+
+describe('Trusted Types (enforced since Piano v10 Q9, TD-044)', () => {
+  it('requires Trusted Types for script sinks and allows only the two app policies', () => {
+    expect(csp.get('require-trusted-types-for')).toEqual(["'script'"]);
+    expect(csp.get('trusted-types')).toEqual(['default', 'glyphart-sw']);
+    expect(csp.get('trusted-types')).not.toContain("'allow-duplicates'");
+  });
+});
+
+describe('inline source guard (negative tests)', () => {
+  const withStyleSrc = (styleSrc: string) =>
+    parseCsp(indexHtml.replace(/style-src [^;"]*/, styleSrc));
+
+  it("fails if 'unsafe-inline' returns to style-src", () => {
+    expect(inlineSourceViolations(withStyleSrc("style-src 'self' 'unsafe-inline'"))).toEqual(["style-src 'unsafe-inline'"]);
+  });
+
+  it('fails if a style-src-elem / style-src-attr directive reopens inline styles', () => {
+    const html = indexHtml.replace("style-src 'self';", "style-src 'self'; style-src-attr 'unsafe-inline'; style-src-elem 'self' 'unsafe-hashes';");
+    expect(inlineSourceViolations(parseCsp(html)).sort()).toEqual(["style-src-attr 'unsafe-inline'", "style-src-elem 'unsafe-hashes'"]);
+  });
+
+  it("fails if 'unsafe-inline' is added to script-src or default-src", () => {
+    const html = indexHtml
+      .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'")
+      .replace("default-src 'self'", "default-src 'self' 'unsafe-inline'");
+    expect(inlineSourceViolations(parseCsp(html)).sort()).toEqual(["default-src 'unsafe-inline'", "script-src 'unsafe-inline'"]);
   });
 });
 
@@ -144,7 +190,19 @@ describe('Trusted Types default policy', () => {
     expect(appBasePath('https://andreafinazziinfo.github.io/glyphart-studio/')).toBe('/');
   });
 
-  it('installs one script-URL-only "default" policy, once', () => {
+  it.each([
+    ['DOMParser parseFromString', '<svg/>'],
+    ['Element innerHTML', null],
+    ['Element outerHTML', null],
+    ['Element insertAdjacentHTML', null],
+    ['Document write', null],
+    ['HTMLIFrameElement srcdoc', null],
+    [undefined, null],
+  ])('allowInertHtmlParse for sink %s -> %s', (sink, expected) => {
+    expect(allowInertHtmlParse('<svg/>', 'TrustedHTML', sink)).toBe(expected);
+  });
+
+  it('installs one "default" policy (script URLs + inert DOMParser HTML only), once', () => {
     const createPolicy = vi.fn();
     (window as unknown as { trustedTypes: unknown }).trustedTypes = { createPolicy };
     installTrustedTypesDefaultPolicy();
@@ -152,7 +210,11 @@ describe('Trusted Types default policy', () => {
     expect(createPolicy).toHaveBeenCalledTimes(1);
     const [name, rules] = createPolicy.mock.calls[0] as [string, Record<string, unknown>];
     expect(name).toBe('default');
-    expect(Object.keys(rules)).toEqual(['createScriptURL']);
+    expect(Object.keys(rules).sort()).toEqual(['createHTML', 'createScriptURL']);
+    const createHTML = rules.createHTML as (s: string, t?: string, sink?: string) => string | null;
+    expect(createHTML('<svg/>', 'TrustedHTML', 'DOMParser parseFromString')).toBe('<svg/>');
+    expect(createHTML('<img src=x onerror=alert(1)>', 'TrustedHTML', 'Element innerHTML')).toBeNull();
+    expect('createScript' in rules).toBe(false);
     delete (window as unknown as { trustedTypes?: unknown }).trustedTypes;
   });
 });

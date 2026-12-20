@@ -39,6 +39,9 @@ test.describe('security hardening', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
     expect(csp).not.toMatch(/script-src[^;]*unsafe-eval(?!')/);
+    // Piano v10 Q9 (TD-045): no inline styles either
+    expect(csp).toMatch(/style-src 'self'(;|$)/);
+    expect(csp).not.toMatch(/unsafe-inline|unsafe-hashes/);
 
     await expect(page.locator('main canvas').first()).toBeVisible();
     await waitForApi(page);
@@ -73,14 +76,42 @@ test.describe('security hardening', () => {
     await page.locator('header').getByRole('button', { name: /AI Copilot|Copilot/i }).first().click();
     await expect(page.getByText(/Live MCP/i).first()).toBeVisible();
 
-    // an injected inline <script> must be blocked by the CSP (and reported as a violation)
+    // an injected inline <script> must be blocked by the CSP (and reported as a violation): Trusted
+    // Types refuse the script text first (require-trusted-types-for), script-src would refuse it next
     await page.addScriptTag({ content: 'window.__inlineRan = true' }).catch(() => undefined);
     await page.waitForTimeout(100);
     expect(await page.evaluate(() => (window as unknown as { __inlineRan?: boolean }).__inlineRan)).toBeUndefined();
-    expect(await readCsp(page)).toEqual(expect.arrayContaining([expect.stringMatching(/^script-src/)]));
+    expect(await readCsp(page)).toEqual(expect.arrayContaining([expect.stringMatching(/^(script-src|require-trusted-types-for)/)]));
 
-    // only the deliberate inline-script probe may have produced a violation
-    const unexpected = violations.filter((v) => !/inline script|script-src/i.test(v));
+    // Node Graph (the former inline <style> consumer, TD-045): its theme now comes from a stylesheet
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.__GLYPHART__!.setWorkspace('nodes'));
+    await expect(page.locator('.glyphart-node-flow .react-flow__node').first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.glyphart-node-flow .react-flow__handle.glyphart-handle').first()).toHaveCSS('border-radius', '999px');
+    await expect(page.locator('.glyphart-node-flow .react-flow__controls')).toHaveCSS('border-radius', '12px');
+    expect((await readCsp(page)).filter((v) => !/^(script-src|require-trusted-types-for)/.test(v))).toEqual([]);
+
+    // an injected inline <style> and a parsed style="" attribute must be blocked (style-src 'self')
+    const styleProbe = await page.evaluate(async () => {
+      const el = document.createElement('style');
+      el.textContent = 'body{letter-spacing:7px}';
+      document.head.appendChild(el);
+      const host = document.createElement('div');
+      host.setAttribute('style', 'letter-spacing: 9px');
+      document.body.appendChild(host);
+      await new Promise((r) => setTimeout(r, 50));
+      const result = { inlineStyle: getComputedStyle(document.body).letterSpacing, styleAttr: getComputedStyle(host).letterSpacing };
+      el.remove();
+      host.remove();
+      return result;
+    });
+    expect(styleProbe).toEqual({ inlineStyle: 'normal', styleAttr: 'normal' });
+    expect(await readCsp(page)).toEqual(
+      expect.arrayContaining([expect.stringMatching(/^style-src-elem/), expect.stringMatching(/^style-src-attr/)])
+    );
+
+    // only the deliberate inline-script and inline-style probes may have produced a violation
+    const unexpected = violations.filter((v) => !/inline script|script-src|TrustedScript|trusted-types|inline style|style-src/i.test(v));
     expect(unexpected).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
@@ -128,6 +159,15 @@ test.describe('security hardening', () => {
   });
 
   test('postMessage RPC: same-origin answered with an explicit target origin; opaque/foreign origin ignored', async ({ page }) => {
+    // The opaque-origin probe below is a srcdoc iframe, a Trusted Types sink: this test is about the
+    // RPC origin check, so it serves the page without the Trusted Types directives (enforced elsewhere,
+    // see csp-trusted-types.spec.ts).
+    await page.route('**/*', async (route) => {
+      if (route.request().resourceType() !== 'document') return route.fallback();
+      const response = await route.fetch();
+      const body = (await response.text()).replace(/; require-trusted-types-for 'script'; trusted-types [^"]*/, '');
+      return route.fulfill({ response, body });
+    });
     await page.goto('/', { waitUntil: 'networkidle' });
     // The postMessage bridge installs with the automation API chunk (Piano v9 M6): wait for it.
     await waitForApi(page);

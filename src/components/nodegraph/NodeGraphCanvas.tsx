@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useEdgesState, useNodesState, useReactFlow, type Edge } from '@xyflow/react';
 import type { NodeGraphContextValue } from './context';
 import { FlowSurface } from './FlowSurface';
-import { NODE_FLOW_STYLES } from './graphStyles';
+import './nodeGraph.css';
 import { cloneFullPipelineEdges, cloneInitialNodes } from './pipeline';
 import { PipelineStatusPill } from './PipelineStatusPill';
 import { RecipeBar } from './RecipeBar';
@@ -134,9 +134,6 @@ export const NodeGraphCanvas: React.FC<NodeGraphEditorProps> = ({
 
   return (
     <div className="relative w-full h-full bg-[#05060a] flex flex-col overflow-hidden select-none">
-      {/* Scoped dark React Flow theme & glowing handle/edge aesthetics */}
-      <style>{NODE_FLOW_STYLES}</style>
-
       {/* Top Visual Recipe Bar */}
       <RecipeBar
         lfoCount={lfoNodes.length}
