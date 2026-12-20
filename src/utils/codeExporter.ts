@@ -22,6 +22,9 @@ const SCENE_NUM: Record<SceneId, number> = {
   topo_waves: 6,
   kinetic_text: 7,
   media_upload: 1,
+  fire_embers: 9,
+  water_caustics: 10,
+  wind_flow: 11,
 };
 
 const RENDER_STYLE_NUM: Record<RenderStyleId, number> = {

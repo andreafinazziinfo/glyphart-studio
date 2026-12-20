@@ -124,4 +124,18 @@ describe('GLSL ES 1.00 (WebGL1) Shader Safety & Contract Suite', () => {
     expect(ASCII_POST_FRAG).not.toMatch(/pow\(\s*glyph/);
     expect(deriveTransparentMasterShader(ASCII_POST_FRAG)).toBe(ASCII_POST_ALPHA_FRAG);
   });
+
+  it('implements natural-element scenes 9..11 with explicit u_scene == 8 dispatch in strict WebGL1 GLSL ES 1.00 (ADR-020)', () => {
+    for (let idx = 8; idx <= 11; idx++) {
+      expect(SCENE_FRAG).toContain(`u_scene == ${idx}`);
+    }
+    expect(SCENE_FRAG).toContain('vec3 renderFireEmbers(vec2 uv,float t)');
+    expect(SCENE_FRAG).toContain('vec3 renderWaterCaustics(vec2 uv,float t)');
+    expect(SCENE_FRAG).toContain('vec3 renderWindFlow(vec2 uv,float t)');
+    expect(SCENE_FRAG).toContain('natNoise(');
+    expect(SCENE_FRAG).toContain('natFbm(');
+    expect(SCENE_FRAG).toContain('natDither(');
+    expect(SCENE_FRAG).not.toMatch(/#version|\bout vec4\b|\btexture\(|\bin vec2\b/);
+    expect(SCENE_FRAG.match(/pow\s*\([^;]*?,\s*2\.0\s*\)/g) ?? []).toEqual([]);
+  });
 });

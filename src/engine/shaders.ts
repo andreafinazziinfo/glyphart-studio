@@ -2,7 +2,7 @@
  * Modular WebGL1-safe GLSL Shaders for GlyphArt Studio ("Category Leader Pack"):
  *  - VERT_SHADER: Fullscreen quad (exports v_uv and Shadertoy-friendly vUv)
  *  - FLUID_STEP_FRAG: Ping-pong fluid advection + cursor/audio splats
- *  - SCENE_FRAG: 9 unified sources + No-Code UV Modifiers (Wave Warp, Kaleidoscope, Twist, Mirror)
+ *  - SCENE_FRAG: 12 unified sources + No-Code UV Modifiers (Wave Warp, Kaleidoscope, Twist, Mirror)
  *                + Humanoid Pose controls + GPU 3D Particle Overlay
  *  - LAYER_COMPOSITE_FRAG: Multi-Layer Compositor (Normal, Add, Screen, Difference, Luma Mask)
  *  - TRAILS_BLEND_FRAG: Motion Trails / Afterimage + Temporal Anti-Flicker FBO Feedback
@@ -14,6 +14,7 @@
  *  - buildCustomGlslFragmentShader: Shadertoy-compatible Live GLSL wrapper with exact lineOffset
  */
 
+import { NATURAL_SCENE_BRANCHES, NATURAL_SCENE_HELPERS } from './shaders/naturalScenes';
 import { STYLIZE_STYLE_BRANCHES, STYLIZE_STYLE_HELPERS } from './shaders/stylizeStyles';
 
 export const VERT_SHADER = `
@@ -430,6 +431,7 @@ export const SCENE_FRAG = `
     return texture2D(u_mediaTex, vec2(muv.x, 1.0 - muv.y)).rgb;
   }
 
+${NATURAL_SCENE_HELPERS}
   void main() {
     vec2 uv = applyModifiers(v_uv, u_time);
     vec3 col = vec3(0.0);
@@ -441,6 +443,8 @@ export const SCENE_FRAG = `
     else if (u_scene == 5) col = renderCurlAurora(uv, u_time);
     else if (u_scene == 6) col = renderTopoWaves(uv, u_time);
     else if (u_scene == 7) col = renderKineticText(uv, u_time);
+    else if (u_scene == 8) col = renderTexturedSource(uv, u_time, false);
+${NATURAL_SCENE_BRANCHES}
     else col = renderTexturedSource(uv, u_time, false);
 
     col += renderParticles(v_uv, u_time);

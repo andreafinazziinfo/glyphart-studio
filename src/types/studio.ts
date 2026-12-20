@@ -9,7 +9,10 @@ export type SceneId =
   | 'curl_aurora'
   | 'topo_waves'
   | 'kinetic_text'
-  | 'media_upload';
+  | 'media_upload'
+  | 'fire_embers'
+  | 'water_caustics'
+  | 'wind_flow';
 
 export type AsciiRampId =
   | 'full_ascii_64'

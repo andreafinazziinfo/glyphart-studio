@@ -37,6 +37,9 @@ export const SCENE_IDS = enumOf<SceneId>()([
   'topo_waves',
   'kinetic_text',
   'media_upload',
+  'fire_embers',
+  'water_caustics',
+  'wind_flow',
 ]);
 export const RAMP_IDS = enumOf<AsciiRampId>()([
   'full_ascii_64',
