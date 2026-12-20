@@ -1,4 +1,4 @@
-# ADR-XXX: File oltre le 1.500 righe divisi solo per spostamento puro (classe base delle risorse GPU del motore)
+# ADR-022: File oltre le 1.500 righe divisi solo per spostamento puro (classe base delle risorse GPU del motore)
 
 **Stato**: Accettato
 **Data**: 2026-12-20
