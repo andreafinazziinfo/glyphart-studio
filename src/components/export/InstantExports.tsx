@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Film, Image as ImageIcon, Layers } from 'lucide-react';
+import { FileJson, FileText, Film, Image as ImageIcon, Layers } from 'lucide-react';
 import { useI18n } from '../../i18n/i18n';
 import type { ExportFrameOptions } from '../../utils/transparentExport';
 
@@ -11,6 +11,7 @@ interface InstantExportsProps {
   onDownloadPng: (options?: ExportFrameOptions) => void;
   onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
+  onDownloadCellGridJson?: () => void;
 }
 
 /** Instant exports: live recording, PNG, SVG and TXT (no progress, no cancel). */
@@ -22,6 +23,7 @@ export const InstantExports: React.FC<InstantExportsProps> = ({
   onDownloadPng,
   onDownloadSvg,
   onDownloadTxt,
+  onDownloadCellGridJson,
 }) => {
   const { t } = useI18n();
   return (
@@ -97,6 +99,25 @@ export const InstantExports: React.FC<InstantExportsProps> = ({
           {t('export.txtDownload')}
         </button>
       </div>
+
+      {onDownloadCellGridJson && (
+        <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-semibold text-white mb-1">
+              <FileJson className="w-4 h-4 text-emerald-300" />
+              <span>{t('export.cellJsonTitle')}</span>
+            </div>
+            <p className="text-[11px] text-white/55">{t('export.cellJsonDesc')}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onDownloadCellGridJson}
+            className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium"
+          >
+            {t('export.cellJsonDownload')}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

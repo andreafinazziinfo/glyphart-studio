@@ -76,9 +76,9 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
 });
 
-test('catalog is exactly 12 scenes x 11 render styles (golden coverage guard)', () => {
+test('catalog is exactly 12 scenes x 12 render styles (golden coverage guard)', () => {
   expect(sceneIds).toHaveLength(12);
-  expect(styleIds).toHaveLength(11);
+  expect(styleIds).toHaveLength(12);
   for (const s of NATURAL_SCENES) {
     expect(sceneIds).toContain(s);
   }

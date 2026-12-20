@@ -15,6 +15,7 @@
  */
 
 import { NATURAL_SCENE_BRANCHES, NATURAL_SCENE_HELPERS } from './shaders/naturalScenes';
+import { EDGE_STYLE_BRANCHES } from './shaders/edgeStyle';
 import { STYLIZE_STYLE_BRANCHES, STYLIZE_STYLE_HELPERS } from './shaders/stylizeStyles';
 
 export const VERT_SHADER = `
@@ -803,7 +804,7 @@ ${STYLIZE_STYLE_HELPERS}
         ? mapPalette(subShaped, subRgb)
         : mix(subRgb / max(subRawLum, 0.08), vec3(1.0), smoothstep(0.75, 1.0, subShaped) * 0.45);
       charColor = subColor * (0.38 + 0.92 * subShaped);
-      bgGlow = subColor * subShaped * u_glow * 0.30;${STYLIZE_STYLE_BRANCHES}
+      bgGlow = subColor * subShaped * u_glow * 0.30;${STYLIZE_STYLE_BRANCHES}${EDGE_STYLE_BRANCHES}
     } else {
       // Style 0: ASCII HD 64 (Directional Sobel Edge Detection + 8x8 64-glyph Atlas)
       bool usedEdge = false;

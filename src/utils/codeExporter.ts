@@ -39,6 +39,7 @@ const RENDER_STYLE_NUM: Record<RenderStyleId, number> = {
   contour_ink: 8,
   risograph: 9,
   stipple_dither: 10,
+  edge: 11,
 };
 
 const BLEND_MODE_NUM: Record<BlendModeId, number> = {

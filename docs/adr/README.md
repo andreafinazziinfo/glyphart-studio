@@ -28,4 +28,5 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-020](./ADR-020-scene-elementi-naturali-gpu-glsl-es100.md) | Scene GPU di elementi naturali (`fire_embers`, `water_caustics`, `wind_flow`) in GLSL ES 1.00 |
 | [ADR-021](./ADR-021-csp-senza-unsafe-inline-e-trusted-types-applicati.md) | CSP senza `'unsafe-inline'` (`style-src 'self'`) e Trusted Types applicati dal `<meta>` (Piano v10 Q9) |
 | [ADR-022](./ADR-022-divisione-dei-file-grandi-per-spostamento-puro.md) | File oltre le 1.500 righe divisi solo per spostamento puro; classe base `EngineGLResources` del motore (Piano v10 Q7) |
+| [ADR-024](./ADR-024-stile-edge-export-griglia-json-e-contratto-renderer-per-cella.md) | Stile GPU `edge`, export JSON della griglia di celle e contratto del renderer per cella (Piano v10 F3) |
 | [ADR-023](./ADR-023-animazioni-di-comparsa-del-testo.md) | Animazioni di comparsa del testo: moduli puri, campo di config opzionale, texture pilotata da fuori dal motore (Piano v10 F5) |

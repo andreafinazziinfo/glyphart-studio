@@ -183,6 +183,7 @@ export interface ExportActions {
   onDownloadPng: (options?: ExportFrameOptions) => void;
   onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
+  onDownloadCellGridJson: () => void;
   onExportWallpaperZip: (target: 'wallpaper-engine' | 'lively', title?: string) => Promise<void>;
   onExportWallpaperPng4K: (presetId: WallpaperPresetId) => Promise<void>;
   onExportMobileLoopMp4: (
@@ -515,6 +516,17 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           const txt = engineRef.current?.captureAsciiFrame('txt');
           if (txt) {
             downloadBlob(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `glyphart_${scene}.txt`);
+          }
+        }),
+      onDownloadCellGridJson: () =>
+        runFrameExport(async (scene) => {
+          await engineRef.current?.whenAssetsReady();
+          const json = engineRef.current?.captureCellGridJson();
+          if (json) {
+            downloadBlob(
+              new Blob([json], { type: 'application/json;charset=utf-8' }),
+              `glyphart_${scene}_cells.json`
+            );
           }
         }),
     }),

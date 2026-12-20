@@ -7,6 +7,7 @@
  * locked byte-for-byte by the characterization snapshots.
  */
 import type { StudioConfig } from '../types/studio';
+import { rgbToHex, type CellGrid } from '../utils/cellGridJson';
 
 export type Rgb = [number, number, number];
 
@@ -92,6 +93,43 @@ export function buildAsciiFrameText(input: AsciiCaptureInput): string {
     lines.push(line);
   }
   return lines.join('\n');
+}
+
+/**
+ * Per-cell grid behind the cell-grid JSON export. Glyphs follow exactly the TXT rules above
+ * (same threshold, shaping, dither and ramp lookup), so `chars.join('\n')` equals `buildAsciiFrameText`.
+ * fg/bg use the colours of the ASCII SVG (`0.32 + 0.92 * shaped` glyph tint, `0.28 * shaped` ansiBg).
+ */
+export function buildAsciiCellGrid(input: AsciiCaptureInput): CellGrid {
+  const { pixels, width, height, cols, rows, ramp, config } = input;
+  const chars: string[] = [];
+  const fg: string[] = [];
+  const bg: string[] = [];
+  const black = rgbToHex([0, 0, 0]);
+  for (let r = 0; r < rows; r++) {
+    let line = '';
+    const py = Math.min(height - 1, Math.floor((1 - (r + 0.5) / rows) * height));
+    for (let c = 0; c < cols; c++) {
+      const px = Math.min(width - 1, Math.floor(((c + 0.5) / cols) * width));
+      const off = (py * width + px) * 4;
+      const lum = lumaAt(pixels, off);
+      if (!config.invert && lum < 0.015) {
+        line += ' ';
+        fg.push(black);
+        bg.push(black);
+        continue;
+      }
+      const shaped = computeShaped(config, lum, c, r, true);
+      line += ramp[Math.min(63, Math.floor(shaped * 63.999))];
+      const rgb = resolveCellRgb(input, shaped, lum, pixels[off], pixels[off + 1], pixels[off + 2]);
+      const fgScale = 0.32 + 0.92 * shaped;
+      fg.push(rgbToHex([rgb[0] * fgScale, rgb[1] * fgScale, rgb[2] * fgScale]));
+      const bgScale = config.ansiBg ? shaped * 0.28 : 0;
+      bg.push(rgbToHex([rgb[0] * bgScale, rgb[1] * bgScale, rgb[2] * bgScale]));
+    }
+    chars.push(line);
+  }
+  return { cols, rows, chars, fg, bg };
 }
 
 // ---------------------------------------------------------------------------

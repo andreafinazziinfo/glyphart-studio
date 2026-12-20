@@ -36,6 +36,8 @@ interface ExportModalProps {
   onDownloadPng: (options?: ExportFrameOptions) => void;
   onDownloadSvg: (options?: ExportFrameOptions) => void;
   onDownloadTxt: () => void;
+  /** Cell-grid JSON export (F3); the card is hidden when the host does not provide it. */
+  onDownloadCellGridJson?: () => void;
   onExportMp4: (
     durationSec: number,
     fps: number,
@@ -129,6 +131,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onDownloadPng,
   onDownloadSvg,
   onDownloadTxt,
+  onDownloadCellGridJson,
   onExportMp4,
   onExportGif,
   onExportPngZip,
@@ -338,6 +341,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               onDownloadPng={onDownloadPng}
               onDownloadSvg={onDownloadSvg}
               onDownloadTxt={onDownloadTxt}
+              onDownloadCellGridJson={onDownloadCellGridJson}
             />
           )}
           {tab === 'wallpaper' && (

@@ -219,6 +219,7 @@ export const RENDER_STYLES: { id: import('../types/studio').RenderStyleId; name:
   { id: 'contour_ink', name: 'Contour Ink', tag: 'INK', desc: 'Contorni Sobel e curve di livello a inchiostro' },
   { id: 'risograph', name: 'Risograph', tag: 'RISO', desc: 'Stampa duotone a grana stocastica con fuori registro' },
   { id: 'stipple_dither', name: 'Stipple Dither', tag: 'STIP', desc: 'Punteggiatura organica blue-noise e retino Bayer' },
+  { id: 'edge', name: 'Edge Lines', tag: 'EDGE', desc: 'Solo bordi: Sobel sulla luminanza con glifi direzionali' },
 ];
 
 export const BLEND_MODES: { id: import('../types/studio').BlendModeId; name: string }[] = [

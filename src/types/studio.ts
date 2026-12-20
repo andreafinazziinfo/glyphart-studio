@@ -40,7 +40,8 @@ export type RenderStyleId =
   | 'liquid_glass'
   | 'contour_ink'
   | 'risograph'
-  | 'stipple_dither';
+  | 'stipple_dither'
+  | 'edge';
 
 export type BlendModeId = 'normal' | 'add' | 'screen' | 'difference' | 'mask';
 
