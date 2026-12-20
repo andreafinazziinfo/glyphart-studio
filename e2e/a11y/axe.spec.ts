@@ -405,6 +405,7 @@ const EXPENSIVE_CONFIG = {
 const ANS_FILE = { name: 'art.ans', mimeType: 'text/plain', buffer: Buffer.from('\x1b[38;2;255;0;0mHELLO\x1b[0m\n\x1b[44m  \x1b[0m') };
 
 async function showHud(page: Page) {
+  test.setTimeout(120_000); // heavy config on a 2560x1440 viewport: SwiftShader on CI needs well over the default 45 s
   await page.setViewportSize({ width: 2560, height: 1440 }); // the estimate scales with the canvas size (CI keeps it at 1280x720)
   // Keep rendering until the HUD has seen the new canvas size (an idle engine does not report telemetry).
   await callApi(page, 'setConfig', { ...EXPENSIVE_CONFIG, playing: true });
