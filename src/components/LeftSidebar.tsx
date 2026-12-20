@@ -22,6 +22,8 @@ import { SceneList } from './left/SceneList';
 export interface LeftSidebarProps {
   config: StudioConfig;
   onChange: (patch: Partial<StudioConfig>) => void;
+  /** Show the text reveal controls (Piano v10 F5) in the kinetic text panel; the Studio workspace sets it. */
+  showTextReveal?: boolean;
   onMediaFile: (file: File) => void;
   onToggleWebcam: () => void;
   webcamActive: boolean;
@@ -71,6 +73,7 @@ export interface LeftSidebarProps {
 export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   config,
   onChange,
+  showTextReveal,
   onMediaFile,
   onToggleWebcam,
   webcamActive,
@@ -161,7 +164,11 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
 
         {/* Contextual Panel: Kinetic Typography */}
         {config.scene === 'kinetic_text' && (
-          <KineticTextPanel value={config.kineticText} onChange={(kineticText) => onChange({ kineticText })} />
+          <KineticTextPanel
+            value={config.kineticText}
+            onChange={(kineticText) => onChange({ kineticText })}
+            reveal={showTextReveal ? { config, onChange } : undefined}
+          />
         )}
 
         {/* Contextual Panel: Media Upload + Webcam Vision (Silhouette / 3D MoCap) + Video Scrub */}

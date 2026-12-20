@@ -35,7 +35,7 @@ Misurato su `main` il 20 dic (`npm run check`): **128 file / 1.558 test**, ESLin
 ## Lezioni
 
 - Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree; mai `pkill -f playwright`; ricostruire (`npm run build`) prima dell'E2E. La macchina ha 2 core: con 3 agenti in parallelo compaiono test instabili solo per il carico (rilancia da solo prima di indagare). Il limite delle 5 ore ferma gli agenti: riprendili con `SendMessage`, il lavoro e salvato.
-- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-022, TD-062**.
+- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-023, TD-063**.
 - Golden frame: fa fede la CI (TD-022); in locale `GOLDEN_LOCAL_TOLERANT=1`. Un refactor puro si prova confrontando le baseline `UPDATE_GOLDEN=1` di `origin/main` e del branch (`cmp`).
 - gitleaks in CI scansiona **tutti i branch remoti**: una stringa che sembra un segreto in un commit di un branch fa fallire anche le altre PR. Evita coppie `chiave=valore` letterali nelle fixture; se serve, allowlist per commit in `.gitleaks.toml`.
 - CodeQL segnala regex sull'HTML (`js/bad-tag-filter`): per leggere tag, scansione lineare con `indexOf`, non `replace` con regex.

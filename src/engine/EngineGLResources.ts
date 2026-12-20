@@ -1,4 +1,5 @@
 import { PauseSources } from './renderScheduler';
+import type { GlyphFrame } from '../animation/textReveal/types';
 import { ASCII_RAMPS } from '../data/presets';
 import {
   BuiltInSculptureId,
@@ -10,6 +11,7 @@ import type { OfflineAudioBandFrame } from './AudioReactiveEngine';
 import {
   buildEdgeGlyphAtlas,
   buildFillGlyphAtlas64,
+  buildKineticRevealCanvas,
   buildKineticTextCanvas,
   normalizeRamp64,
 } from './glyphAtlas';
@@ -111,6 +113,8 @@ export abstract class EngineGLResources {
   protected currentAtlasKey = '';
   protected currentFontKey = '';
   protected currentKineticText = '';
+  /** True while `setKineticRevealFrame` owns the text texture (a text change then re-syncs the static text). */
+  protected kineticRevealActive = false;
   protected config!: StudioConfig;
 
   protected simTime = 0;
@@ -546,6 +550,30 @@ export abstract class EngineGLResources {
     this.kineticHeight = txtCanvas.height;
     this.gl.bindTexture(this.gl.TEXTURE_2D, this.kineticTex);
     this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, txtCanvas);
+  }
+
+  /**
+   * Text reveal (Piano v10 F5): draws one frame of the kinetic text glyph by glyph into the text
+   * texture, or with `null` returns to the static text. Scenes without a reveal never call it, so
+   * their path (`syncKineticText`) is unchanged. Exports call it from the baked step before
+   * `renderDeterministicFrame`, live playback from `useKineticReveal`.
+   */
+  public setKineticRevealFrame(frames: readonly GlyphFrame[] | null): void {
+    if (this.contextLost || !this.gl || !this.kineticTex) return;
+    if (frames === null) {
+      if (!this.kineticRevealActive) return;
+      this.kineticRevealActive = false;
+      this.syncKineticText(true);
+      this.markDirty();
+      return;
+    }
+    this.kineticRevealActive = true;
+    const txtCanvas = buildKineticRevealCanvas(this.config.kineticText, frames);
+    this.kineticWidth = txtCanvas.width;
+    this.kineticHeight = txtCanvas.height;
+    this.gl.bindTexture(this.gl.TEXTURE_2D, this.kineticTex);
+    this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, txtCanvas);
+    this.markDirty();
   }
 
   /**

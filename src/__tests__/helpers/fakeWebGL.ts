@@ -401,9 +401,37 @@ export class Fake2D {
   }
   fillText(ch: string, x: number, y: number) {
     this.texts.push({ ch, x, y });
+    this.placed.push({ ch, x: this.tx + x * this.sc, y: this.ty + y * this.sc, alpha: this.globalAlpha, scale: this.sc });
   }
-  save() {}
-  restore() {}
+  /** Text reveal (F5): glyphs as drawn after translate / scale / globalAlpha. */
+  readonly placed: { ch: string; x: number; y: number; alpha: number; scale: number }[] = [];
+  globalAlpha = 1;
+  private tx = 0;
+  private ty = 0;
+  private sc = 1;
+  private stack: { tx: number; ty: number; sc: number; globalAlpha: number }[] = [];
+  save() {
+    this.stack.push({ tx: this.tx, ty: this.ty, sc: this.sc, globalAlpha: this.globalAlpha });
+  }
+  restore() {
+    const top = this.stack.pop();
+    if (top) {
+      this.tx = top.tx;
+      this.ty = top.ty;
+      this.sc = top.sc;
+      this.globalAlpha = top.globalAlpha;
+    }
+  }
+  translate(x: number, y: number) {
+    this.tx += x * this.sc;
+    this.ty += y * this.sc;
+  }
+  scale(s: number) {
+    this.sc *= s;
+  }
+  measureText(text: string) {
+    return { width: Array.from(text).length * 10 };
+  }
   createLinearGradient() {
     return { addColorStop: (o: number, c: string) => void this.ops.push(`stop(${o},${c})`) };
   }
