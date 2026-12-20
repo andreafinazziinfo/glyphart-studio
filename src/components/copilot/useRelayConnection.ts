@@ -6,6 +6,7 @@ import {
   asRelayCall,
   helloFrame,
   isLoopbackRelayUrl,
+  isRelayRateLimitClose,
   isValidRelayToken,
   isWelcomeFrame,
   parseRelayFrame,
@@ -94,11 +95,18 @@ export function useRelayConnection(onNotifyRef: MutableRefObject<((msg: string) 
         );
       };
 
-      ws.onclose = () => {
+      ws.onclose = (event?: CloseEvent) => {
         if (wsRef.current === ws) {
           wsRef.current = null;
           setRelayClientId(null);
-          setRelayStatus((prev) => (prev === 'error' ? 'error' : 'disconnected'));
+          if (isRelayRateLimitClose(event)) {
+            // TD-049 e: say why the relay hung up instead of a silent "disconnected".
+            log.warn('Relay closed the connection: rate limit');
+            setRelayStatus('error');
+            setRelayError(translateNow('copilot.relayRateLimited'));
+          } else {
+            setRelayStatus((prev) => (prev === 'error' ? 'error' : 'disconnected'));
+          }
         }
       };
     },

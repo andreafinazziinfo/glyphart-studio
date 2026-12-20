@@ -244,7 +244,7 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
   "prototypePolluted": false,
   "sceneObjects": [],
   "timelineDuration": 8,
-  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0) — 20 campo/i ignorato/i (non validi o sconosciuti): scene, renderStyle, playing, cellSize, colors, paletteId",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -327,7 +327,7 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
   "prototypePolluted": false,
   "sceneObjects": [],
   "timelineDuration": 8,
-  "toast": "Preset JSON caricato!",
+  "toast": "Preset JSON caricato! — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -406,7 +406,7 @@ exports[`import path 1: .glyph file (drag & drop -> handleLoadGlyphFile) > file 
     },
   ],
   "timelineDuration": 6,
-  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0) — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -1401,7 +1401,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
   },
   "sceneObjects": [],
   "timelineDuration": 8,
-  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0) — 20 campo/i ignorato/i (non validi o sconosciuti): scene, renderStyle, playing, cellSize, colors, paletteId",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -1471,7 +1471,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
   },
   "sceneObjects": [],
   "timelineDuration": 8,
-  "toast": "Preset JSON caricato!",
+  "toast": "Preset JSON caricato! — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -1553,7 +1553,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
     },
   ],
   "timelineDuration": 6,
-  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0) — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -1952,7 +1952,7 @@ exports[`import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedActi
     },
   ],
   "timelineDuration": 6,
-  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0) — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": false,
@@ -2905,7 +2905,7 @@ exports[`import path 5: autosave restore > restore "hostile" 1`] = `
   "prototypePolluted": false,
   "sceneObjects": [],
   "timelineDuration": 8,
-  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0)",
+  "toast": "Progetto "evilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevilevil" caricato (.glyph v5.0) — 20 campo/i ignorato/i (non validi o sconosciuti): scene, renderStyle, playing, cellSize, colors, paletteId",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,
@@ -2984,7 +2984,7 @@ exports[`import path 5: autosave restore > restore "legacyGlyphForgeKey" 1`] = `
     },
   ],
   "timelineDuration": 6,
-  "toast": "Progetto "Characterization" caricato (.glyph v5.0)",
+  "toast": "Progetto "Characterization" caricato (.glyph v5.0) — 2 campo/i ignorato/i (non validi o sconosciuti): ramp, palette",
   "undo": {
     "canRedo": true,
     "restoresPrevious": true,

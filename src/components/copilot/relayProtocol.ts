@@ -139,3 +139,12 @@ export async function answerRelayCall(call: RelayCall, ws: WebSocket): Promise<L
     durationMs: dt,
   };
 }
+
+/** WebSocket close code the relay uses for a policy violation (RFC 6455 1008), e.g. its rate limit. */
+export const RELAY_POLICY_CLOSE_CODE = 1008;
+
+/** True when the relay closed the socket because this tab exceeded its message rate (reason text is `rate limit`). */
+export function isRelayRateLimitClose(event: { code?: number; reason?: string } | undefined): boolean {
+  if (!event) return false;
+  return event.code === RELAY_POLICY_CLOSE_CODE && /rate limit/i.test(event.reason ?? '');
+}

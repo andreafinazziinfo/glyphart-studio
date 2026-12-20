@@ -6,6 +6,7 @@ import { prepareAutomationReady } from './app/automationReady';
 import { initI18n, t } from './i18n/i18n';
 import { registerServiceWorker } from './pwa/register';
 import { installTrustedTypesDefaultPolicy } from './security/cspPolicy';
+import { installGlobalErrorHandlers } from './utils/globalErrorHandlers';
 import { logger } from './utils/logger';
 
 interface ErrorBoundaryState {
@@ -66,6 +67,9 @@ function render(): void {
 
 // TD-051: window.__GLYPHART_READY__ and the early RPC buffer exist before the API chunk loads.
 prepareAutomationReady();
+
+// TD-049: errors outside React reach the log ring buffer; a stale lazy chunk after a deploy reloads once.
+installGlobalErrorHandlers();
 
 // Before any third-party code can create a worker (Draco, mediabunny): see src/security/cspPolicy.ts.
 installTrustedTypesDefaultPolicy();
