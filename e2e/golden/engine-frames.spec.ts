@@ -61,6 +61,7 @@ const NEW_GPU_STYLES = [
   'risograph',
   'stipple_dither',
 ] as const;
+const NATURAL_SCENES = ['fire_embers', 'water_caustics', 'wind_flow'] as const;
 
 let sceneIds: string[] = [];
 let styleIds: string[] = [];
@@ -75,9 +76,12 @@ test.beforeAll(async ({ browser }) => {
   await page.close();
 });
 
-test('catalog is exactly 9 scenes x 11 render styles (golden coverage guard)', () => {
-  expect(sceneIds).toHaveLength(9);
+test('catalog is exactly 12 scenes x 11 render styles (golden coverage guard)', () => {
+  expect(sceneIds).toHaveLength(12);
   expect(styleIds).toHaveLength(11);
+  for (const s of NATURAL_SCENES) {
+    expect(sceneIds).toContain(s);
+  }
   for (const s of [...BASELINED_STYLES, ...NEW_GPU_STYLES]) {
     expect(styleIds).toContain(s);
   }
@@ -245,4 +249,82 @@ test('smoke: 6 new GPU render styles (ADR-017) render cleanly with non-empty pix
   expect(consoleErrors, `console errors: ${consoleErrors.join('; ')}`).toEqual([]);
   expect(pageErrors, `page errors: ${pageErrors.join('; ')}`).toEqual([]);
 });
+
+test('smoke: 3 natural-element GPU scenes (ADR-020) compile and render non-black animated frames', async ({ page }) => {
+  const consoleErrors: string[] = [];
+  const pageErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => pageErrors.push(String(err)));
+
+  await page.goto('/');
+  await waitForApi(page);
+
+  const countLitPixels = (png: string) =>
+    page.evaluate(async (src) => {
+      const img = new Image();
+      await new Promise<void>((res, rej) => {
+        img.onload = () => res();
+        img.onerror = rej;
+        img.src = src;
+      });
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, 64, 64);
+      const data = ctx.getImageData(0, 0, 64, 64).data;
+      let lit = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] + data[i + 1] + data[i + 2] > 18) lit++;
+      }
+      return lit;
+    }, png);
+
+  for (const scene of NATURAL_SCENES) {
+    // 1. Rich non-black output immediately at t = 0.0 (paused) in native source mode
+    await callApi(page, 'setConfig', {
+      scene,
+      renderStyle: 'native',
+      colorMode: 'source',
+      playing: false,
+    });
+    await expectState(
+      page,
+      (s) => `${s.config.scene}|${s.config.renderStyle}|${s.config.playing}`,
+      `${scene}|native|false`
+    );
+    await page.waitForTimeout(120);
+    const frame0 = await captureFrame(page);
+    expect(frame0.png, `${scene}: capturePng returned null at t=0`).not.toBeNull();
+    expect(await countLitPixels(frame0.png!), `${scene} rendered empty frame at t=0`).toBeGreaterThan(200);
+
+    // 2. Advances cleanly when playing (animated frames differ) — run 3 rAF steps then pause to avoid SwiftShader backlog
+    await callApi(page, 'setConfig', { scene, renderStyle: 'native', colorMode: 'source', playing: true });
+    await expectState(page, (s) => s.config.playing, true);
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) => {
+          let frames = 0;
+          const tick = () => {
+            if (++frames >= 3) resolve();
+            else requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        })
+    );
+    await callApi(page, 'setConfig', { playing: false });
+    await expectState(page, (s) => s.config.playing, false);
+    const frame1 = await captureFrame(page);
+    expect(frame1.png, `${scene}: capturePng returned null while playing`).not.toBeNull();
+    expect(await countLitPixels(frame1.png!), `${scene} rendered empty animated frame`).toBeGreaterThan(200);
+    const diff = await pngMeanDiff(page, frame0.png!, frame1.png!);
+    expect(diff, `${scene} did not animate between frames`).toBeGreaterThan(0.2);
+  }
+
+  expect(consoleErrors, `console errors: ${consoleErrors.join('; ')}`).toEqual([]);
+  expect(pageErrors, `page errors: ${pageErrors.join('; ')}`).toEqual([]);
+});
+
 

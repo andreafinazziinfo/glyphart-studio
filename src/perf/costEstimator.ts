@@ -23,6 +23,9 @@ export const SCENE_MS_PER_MP: Record<SceneId, number> = {
   topo_waves: 0.5,
   media_upload: 0.6, // video frame upload
   kinetic_text: 0.3,
+  fire_embers: 0.85,
+  water_caustics: 0.9,
+  wind_flow: 0.75,
 };
 
 /** Master pass (glyph lookup) per megapixel, by render style. */
