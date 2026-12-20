@@ -514,6 +514,7 @@ exports[`Node Graph editing characterization > LFO node controls update the node
 <button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Edge" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Edge</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -1819,6 +1820,7 @@ exports[`Node Graph editing characterization > LFO spawner: adds up to three, fi
 <button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Edge" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Edge</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -2507,6 +2509,9 @@ exports[`Node Graph editing characterization > every button in the six stage nod
     "renderStyle": "stipple_dither",
   },
   {
+    "renderStyle": "edge",
+  },
+  {
     "edgeDetection": false,
   },
   {
@@ -2706,6 +2711,9 @@ exports[`Node Graph editing characterization > every control of the six stage no
   },
   {
     "mirrorY": true,
+  },
+  {
+    "renderStyle": "edge",
   },
   {
     "edgeDetection": false,
@@ -3270,6 +3278,7 @@ exports[`Node Graph editing characterization > initial DOM 1`] = `
 <button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Edge" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Edge</button>
 </div>
 </div>
 <div class="space-y-1 ">
@@ -4356,6 +4365,7 @@ exports[`Node Graph editing characterization > stage toggles rewire the graph an
 <button type="button" aria-pressed="false" title="Stile GPU: Contour" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Contour</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Riso" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Riso</button>
 <button type="button" aria-pressed="false" title="Stile GPU: Stipple" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Stipple</button>
+<button type="button" aria-pressed="false" title="Stile GPU: Edge" class="nodrag nopan py-1 px-0.5 rounded-md text-[8.5px] font-mono border transition-all cursor-pointer truncate bg-[#05070e] border-white/10 text-white/55 hover:text-white/85 hover:border-white/25">Edge</button>
 </div>
 </div>
 <div class="space-y-1 ">

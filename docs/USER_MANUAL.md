@@ -159,6 +159,7 @@ Scrivi o incolla shader procedurali compatibili con **Shadertoy** (`void mainIma
 3. **Pixel / Mosaic (`pixel`):** Tassellatura pixel-art 8-bit ad alto impatto con micro-bevel su ogni tile.
 4. **Atkinson Dither (`atkinson`):** Storico algoritmo di dithering ad alto contrasto stile Macintosh 1984.
 5. **Braille Matrix (`braille_dots`):** Matrice sub-cella `2×4` a punti Braille per dettagli ultra-fini.
+6. **Edge Lines (`edge`):** disegna **solo i bordi**: un filtro Sobel sulla luminanza della scena sceglie un glifo direzionale (`|`, `-`, `/`, `\`) nelle celle dove c'è un contorno e lascia vuote le altre. La sensibilità è lo slider *Soglia Contorni* (`edgeThreshold`); colore e sfondo ANSI seguono la palette. È uno stile in più: non cambia nessun file esistente. (Gli altri stili GPU — Native 4K, CRT/VHS, Liquid Glass, Contour Ink, Risograph, Stipple — sono nel selettore `Stile`.)
 
 ### N-Layer Compositor Stack 5× con Solo (`S`)
 Nella scheda **`Inspector → Scene`**, puoi sovrapporre fino a **5 livelli indipendenti** sopra la scena principale:
@@ -325,7 +326,7 @@ Premi **`Cmd/Ctrl + E`** (o clicca **Export**) per aprire il **Broadcast Export 
 - **Animated GIF (`gifenc`):** Esportazione GIF ottimizzata; attiva prima **Seamless Loop** per un ciclo infinito perfetto.
 - **PNG Sequence `.zip`:** Genera un archivio PKZIP standard (CRC-32) contenente ogni fotogramma PNG numerato — pronto per importazione immediata in **After Effects**, **DaVinci Resolve**, **Premiere Pro** o **Blender**.
 - **Live WebM 60 FPS:** Registratore in tempo reale del viewport (include audio live) utile anche sui browser che non supportano WebCodecs H.264.
-- **Snapshot Singoli:** **HD PNG**, **SVG Vettoriale Multi-Style** (mantiene fedelmente ASCII, Halftone, Pixel, Atkinson o Braille in vettoriale), e **Testo puro `.txt`**.
+- **Snapshot Singoli:** **HD PNG**, **SVG Vettoriale Multi-Style** (mantiene fedelmente ASCII, Halftone, Pixel, Atkinson o Braille in vettoriale), e **Testo puro `.txt`**. Accanto al `.txt` c'è **Griglia di celle (`.json`)**: per ogni cella glifo, colore del testo e colore di sfondo, più dimensione della griglia, stile e hash della configurazione (formato `glyphart-cell-grid` v1; le righe di `chars` unite da `\n` sono identiche al `.txt`). Per ora è solo nell'Export Center, non nell'API.
 - **Sfondo trasparente:** spunta la casella per esportare con lo sfondo trasparente (alpha 0), da sovrapporre a video, slide o pagine web. Vale per **PNG**, **PNG Sequence `.zip`**, **SVG** (senza sfondo; i rettangoli di sfondo cella ANSI restano), **WebM con alpha** (VP9/VP8, pulsante visibile solo con l'opzione attiva e disabilitato con spiegazione se il browser non codifica l'alpha) e **GIF** (trasparenza a 1 bit). L'**MP4 H.264** non ha un canale alpha e viene disabilitato. I glifi restano pieni (anche quelli scuri); alone del bloom e glow diventano semitrasparenti; sul nero il risultato e identico all'export normale. Durante l'export trasparente il viewport non si aggiorna (riparte alla fine). Dettagli in [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md).
 
 ### 8.2 Terminale ANSI 24-Bit TrueColor (`Terminal`)

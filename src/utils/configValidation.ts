@@ -65,6 +65,7 @@ export const RENDER_STYLE_IDS = enumOf<RenderStyleId>()([
   'contour_ink',
   'risograph',
   'stipple_dither',
+  'edge',
 ]);
 export const BLEND_MODE_IDS = enumOf<BlendModeId>()(['normal', 'add', 'screen', 'difference', 'mask']);
 export const ASPECT_RATIO_IDS = enumOf<AspectRatioId>()([

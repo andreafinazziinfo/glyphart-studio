@@ -65,10 +65,10 @@ describe('Color Utilities & Preset Integrity', () => {
     expect(lerpHex('#000000', '#fe00fe', 0.5)).toBe('#7f007f');
   });
 
-  it('has valid non-empty scenes, fonts, ramps, 11 render styles, and 4-stop palettes', () => {
+  it('has valid non-empty scenes, fonts, ramps, 12 render styles, and 4-stop palettes', () => {
     expect(SCENES.length).toBeGreaterThanOrEqual(9);
     expect(Object.keys(ASCII_FONTS).length).toBeGreaterThanOrEqual(4);
-    expect(RENDER_STYLES.length).toBe(11);
+    expect(RENDER_STYLES.length).toBe(12);
     expect(PALETTE_PRESETS.length).toBeGreaterThanOrEqual(6);
     for (const pal of PALETTE_PRESETS) {
       expect(pal.colors).toHaveLength(4);

@@ -40,6 +40,7 @@ export const RENDER_STYLE_INDEX: Record<RenderStyleId, number> = {
   contour_ink: 8,
   risograph: 9,
   stipple_dither: 10,
+  edge: 11,
 };
 
 export const BLEND_MODE_INDEX: Record<BlendModeId, number> = {

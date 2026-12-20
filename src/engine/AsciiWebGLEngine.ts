@@ -14,11 +14,13 @@ import { AudioReactiveEngine } from './AudioReactiveEngine';
 import { ASCII_POST_ALPHA_FRAG, VERT_SHADER } from './shaders';
 import {
   type AsciiCaptureInput,
+  buildAsciiCellGrid,
   buildAsciiFrameSvg,
   buildAsciiFrameText,
 } from './asciiFrameCapture';
 import { premultipliedBottomUpToStraight } from './alphaReadback';
 import type { ExportFrameOptions } from '../utils/transparentExport';
+import { serializeCellGridJson } from '../utils/cellGridJson';
 import { EngineGLResources } from './EngineGLResources';
 import { BLEND_MODE_INDEX, RENDER_STYLE_INDEX, SCENE_INDEX, type ActiveOverlayLayer, type ExtendedThreeModelRenderer, type FBO } from './engineTables';
 
@@ -1461,9 +1463,10 @@ export class AsciiWebGLEngine extends EngineGLResources {
     return { cols: targetCols, rows: targetRows, chars, colors, bgColors };
   }
 
-  public captureAsciiFrame(format: 'txt' | 'svg', options?: ExportFrameOptions): string {
+  /** Shared CPU-capture input of the TXT, SVG and cell-grid JSON exports (null when no frame can be read). */
+  private buildAsciiCaptureInput(options?: ExportFrameOptions): AsciiCaptureInput | null {
     const readback = this.readCompositedScenePixels();
-    if (!readback) return '';
+    if (!readback) return null;
     const { pixels, width, height } = readback;
 
     const viewW = this.canvas.clientWidth || this.canvas.width || 640;
@@ -1491,6 +1494,19 @@ export class AsciiWebGLEngine extends EngineGLResources {
       config: this.config,
       ...(options?.transparent ? { transparent: true } : {}),
     };
+    return input;
+  }
+
+  public captureAsciiFrame(format: 'txt' | 'svg', options?: ExportFrameOptions): string {
+    const input = this.buildAsciiCaptureInput(options);
+    if (!input) return '';
     return format === 'txt' ? buildAsciiFrameText(input) : buildAsciiFrameSvg(input);
+  }
+
+  /** Current ASCII grid (glyph, fg, bg per cell) as JSON; same grid as the TXT export. '' when no frame. */
+  public captureCellGridJson(): string {
+    const input = this.buildAsciiCaptureInput();
+    if (!input) return '';
+    return serializeCellGridJson(buildAsciiCellGrid(input), this.config);
   }
 }
