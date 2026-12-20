@@ -6,6 +6,7 @@
  * characters, and unknown keys are discarded. Built-in templates must pass unchanged
  * (enforced by src/__tests__/security_hardening.test.ts).
  */
+import { TEXT_REVEAL_LIMITS, TEXT_REVEAL_PRESET_IDS } from '../animation/textReveal/types';
 import type {
   AsciiFontId,
   AsciiRampId,
@@ -172,6 +173,8 @@ export const NUMBER_RANGES: Record<string, [number, number]> = {
   vignette: [0, 2],
   splitPos: [0, 1],
   loopDuration: [0.5, 60],
+  kineticRevealDuration: [TEXT_REVEAL_LIMITS.minDuration, TEXT_REVEAL_LIMITS.maxDuration],
+  kineticRevealSeed: [0, TEXT_REVEAL_LIMITS.maxSeed],
 };
 
 const BOOLEAN_KEYS = [
@@ -191,6 +194,7 @@ const BOOLEAN_KEYS = [
   'seamlessLoop',
   'pbrEnvironment',
   'vrmLipSync',
+  'kineticRevealLoop',
 ] as const;
 
 const ENUM_KEYS: Record<string, readonly string[]> = {
@@ -201,6 +205,7 @@ const ENUM_KEYS: Record<string, readonly string[]> = {
   colorMode: COLOR_MODES,
   aspectRatio: ASPECT_RATIO_IDS,
   builtInSculpture: SCULPTURE_IDS,
+  kineticReveal: TEXT_REVEAL_PRESET_IDS,
 };
 
 /** Returns the trimmed hex color, or undefined when `raw` is not a valid #rgb/#rgba/#rrggbb/#rrggbbaa string. */

@@ -171,6 +171,13 @@ Nella scheda **`Inspector → Scene`**, puoi sovrapporre fino a **5 livelli indi
 ### Seamless Loop Armonico
 Attiva **Seamless Loop** nella scheda `Scene` e imposta la durata (`2s – 16s`): il motore sincronizza la fase temporale su un ciclo matematicamente chiuso, eliminando qualsiasi scatto o salto tra l'ultimo e il primo fotogramma nei tuoi export **GIF**, **MP4** e `<glyph-embed>`.
 
+### Animazione di comparsa del testo (`Kinetic Text`)
+Con la scena `kinetic_text` il riquadro **Testo Animato** ha un menu **Animazione di comparsa** con 13 preset: **Macchina da scrivere**, **Macchina da scrivere con cursore**, **Scramble**, **Decodifica**, **Rimescolamento**, **Onda**, **Cascata**, **Scorrimento**, **Pioggia**, **Dissolvenza per glifo**, **Neon che si accende**, **Zoom pop** e **Glitch**. Scelto un preset compaiono **Durata** (`0,2–10 s`), **Seme** (stesso seme = stessa animazione, sempre) e **Ripeti** (ricomincia dopo una pausa di 1 s sul testo finale). Alla fine il testo resta quello che hai scritto.
+- Vale anche per il testo usato in un **layer** della scena `kinetic_text`.
+- **Export**: MP4, GIF, sequenza PNG, WebM con alfa, ANSI e wallpaper partono dall'inizio dell'animazione al primo fotogramma e usano lo stesso calcolo dell'anteprima, quindi due export della stessa configurazione danno fotogrammi identici. Gli export ignorano di proposito "Riduci movimento": non devono dipendere dal computer che li produce.
+- **Movimento ridotto**: con "Riduci movimento" attivo nel sistema l'anteprima mostra subito il testo finale, senza animazione.
+- Senza preset (il valore di default) il testo è statico, come prima. Il campo è opzionale nei file `.glyph` (`kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`). L'embed `@glyphart/player` non supporta ancora questa animazione (vedi ledger).
+
 ### Modificatori UV No-Code & Stack Pro VFX
 - **Geometria UV (`Scene`):** `Wave Warp`, `Kaleidoscope (2..12×)`, `Twist (-2..+2)`, `Mirror X` e `Mirror Y` — applicabili a qualunque scena, modello 3D, video o shader GLSL.
 - **Pro VFX Multi-Pass (`FX`):**

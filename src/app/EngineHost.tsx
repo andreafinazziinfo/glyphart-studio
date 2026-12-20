@@ -6,6 +6,7 @@ import { activeSceneObject, type SceneState } from '../state/sceneStore';
 import type { UiState } from '../state/uiStore';
 import type { StudioRuntime } from './useStudioRuntime';
 import type { ShaderErrorState } from './useShaderActions';
+import { useKineticReveal } from './useKineticReveal';
 
 const selectConfig = (s: ConfigState) => s.config;
 const selectSceneObjects = (s: SceneState) => s.sceneObjects;
@@ -99,6 +100,9 @@ export function EngineHost({ runtime, onShaderError }: EngineHostProps) {
     const activeObj = config.scene === 'model_3d' ? activeSceneObject(sceneObjects) : null;
     engineRef.current?.setGizmoState(activeObj ? activeObj.id : null, activeObj ? gizmoMode : 'off');
   }, [config.scene, sceneObjects, gizmoMode, engineRef]);
+
+  // Optional text reveal (F5): after every existing effect, silent unless `kineticReveal` is set.
+  useKineticReveal(engineRef, config);
 
   return null;
 }

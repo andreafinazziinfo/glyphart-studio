@@ -1,3 +1,5 @@
+import type { TextRevealPresetId } from '../animation/textReveal/types';
+
 export type WorkspaceMode = 'studio' | 'nodes' | 'paint' | 'glsl';
 
 export type SceneId =
@@ -275,6 +277,14 @@ export interface StudioConfig {
   scale: number;
   interactive: boolean;
   kineticText: string;
+  /**
+   * Optional reveal animation of the kinetic text (Piano v10 F5). Absent = today's static text.
+   * Deliberately NOT in DEFAULT_CONFIG: files, templates and snapshots without it stay byte-identical.
+   */
+  kineticReveal?: TextRevealPresetId;
+  kineticRevealDuration?: number; // seconds, 0.2 .. 20 (default 2)
+  kineticRevealSeed?: number;     // integer 0 .. 999999 (default 1)
+  kineticRevealLoop?: boolean;    // replay forever (default false)
 
   // No-Code Geometry Modifiers (controllable from Studio OR Visual Node Graph)
   waveWarp: number;      // 0 .. 1
