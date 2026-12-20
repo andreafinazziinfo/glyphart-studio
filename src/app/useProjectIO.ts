@@ -7,6 +7,7 @@ import { GLYPH_FORMAT, GLYPH_PROJECT_VERSION, type GlyphProjectFile } from '../t
 import type { SavedPreset, StudioConfig, TemplateItem } from '../types/studio';
 import { bumpRevision } from '../utils/autosaveScope';
 import { LIMITS } from '../utils/configValidation';
+import { extractRawConfig, findDiscardedFields } from '../utils/importReport';
 import { logger } from '../utils/logger';
 import { downloadGlyphProject, mergeStudioConfig, parseGlyphProject } from '../utils/projectCodec';
 import type { ShaderActions } from './useShaderActions';
@@ -111,11 +112,20 @@ export function useProjectIO(runtime: StudioRuntime, shader: ShaderActions): Pro
         }
       }
       compileAppliedShader(proj.config.customShader);
-      showToast(
-        result.isLegacyConfig
-          ? t('app.presetLoaded')
-          : t('app.projectLoaded', { name: proj.name, version: String(proj.version) })
-      );
+      const base = result.isLegacyConfig
+        ? t('app.presetLoaded')
+        : t('app.projectLoaded', { name: proj.name, version: String(proj.version) });
+      // TD-049 d: report only. The import result above is unchanged; the validator is re-run to list what it dropped.
+      const discarded = findDiscardedFields(extractRawConfig(raw));
+      if (discarded.count > 0) {
+        log.warn(`Import ignored ${discarded.count} field(s)`, discarded.names.join(', '));
+        showToast(
+          t('app.importDiscarded', { base, count: discarded.count, fields: discarded.names.join(', ') }),
+          6000
+        );
+      } else {
+        showToast(base);
+      }
       return null;
     },
     [stores, updateConfig, showToast, compileAppliedShader]

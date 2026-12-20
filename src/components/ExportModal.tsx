@@ -1,6 +1,8 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useContext, useEffect, useId, useState } from 'react';
 import { encodeConfigToHash } from '../data/presets';
 import { useI18n } from '../i18n/i18n';
+import { assessExportLoad, type ExportLoad } from '../perf/exportLoad';
+import { AppStoresContext } from '../state/appStores';
 import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
 import { logger } from '../utils/logger';
@@ -10,6 +12,7 @@ import { CodeTab } from './export/CodeTab';
 import { describeCodeDownload, triggerDownload } from './export/codeDownload';
 import { ExportHeader } from './export/ExportHeader';
 import { ExportTabList } from './export/ExportTabList';
+import { HeavyExportNotice } from './export/HeavyExportNotice';
 import { MediaTab } from './export/MediaTab';
 import { TerminalTab } from './export/TerminalTab';
 import { WallpaperTab } from './export/WallpaperTab';
@@ -169,6 +172,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [wallpaperLoopDuration, setWallpaperLoopDuration] = useState<number>(6);
   const [wallpaperLoopFps, setWallpaperLoopFps] = useState<number>(30);
 
+  // TD-049 c: confirmation before a very heavy export (null context in isolated tests: default size).
+  const appStores = useContext(AppStoresContext);
+  const [heavyPending, setHeavyPending] = useState<{ kind: OfflineExportKind; load: ExportLoad } | null>(null);
+
   useEscapeToClose(open, busy, onClose);
   const webmAlpha = useWebmAlphaProbe(open, transparent, Boolean(onExportWebmAlpha));
   const { reactCode, htmlCode, embedCode, jsonCode, activeCode } = useExportCode(open, tab, config);
@@ -220,8 +227,24 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     }
   };
 
-  const runOfflineExport = (kind: OfflineExportKind) =>
-    run(kind, {
+  const runOfflineExport = (kind: OfflineExportKind, confirmedHeavy = false) => {
+    if (!confirmedHeavy && (kind === 'mp4' || kind === 'gif' || kind === 'zip' || kind === 'webm')) {
+      const size = appStores?.telemetry.store.getState().telemetry;
+      const load = assessExportLoad({
+        config,
+        kind,
+        durationSec: exportDuration,
+        fps: kind === 'gif' ? Math.min(exportFps, 24) : kind === 'zip' ? Math.min(exportFps, 30) : exportFps,
+        width: size?.width ?? 1280,
+        height: size?.height ?? 720,
+      });
+      if (load.heavy) {
+        setHeavyPending({ kind, load });
+        return Promise.resolve();
+      }
+    }
+    setHeavyPending(null);
+    return run(kind, {
       exportDuration,
       exportFps,
       frameOptions,
@@ -241,6 +264,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onExportWallpaperPng4K,
       onExportMobileLoopMp4,
     });
+  };
 
   const durationOptions = Array.from(
     new Set([2, 4, 6, 8, 12, Math.round(timelineDuration)])
@@ -269,6 +293,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           onClose={onClose}
         />
         <ExportTabList tab={tab} setTab={setTab} />
+        {heavyPending && !busy && (
+          <HeavyExportNotice
+            load={heavyPending.load}
+            onConfirm={() => void runOfflineExport(heavyPending.kind, true)}
+            onDismiss={() => setHeavyPending(null)}
+          />
+        )}
 
         {/* Body */}
         <div
