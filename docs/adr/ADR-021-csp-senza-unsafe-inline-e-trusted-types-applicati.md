@@ -1,4 +1,4 @@
-# ADR-XXX: CSP senza `'unsafe-inline'` e Trusted Types applicati dal `<meta>`
+# ADR-021: CSP senza `'unsafe-inline'` e Trusted Types applicati dal `<meta>`
 
 **Stato**: Accettato
 **Data**: 2026-12-20

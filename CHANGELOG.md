@@ -6,7 +6,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Security — CSP without `'unsafe-inline'` and Trusted Types enforced (Piano v10 Q9, TD-045 closed, TD-044 updated, ADR-XXX)
+### Security — CSP without `'unsafe-inline'` and Trusted Types enforced (Piano v10 Q9, TD-045 closed, TD-044 updated, ADR-021)
 - **`style-src 'self'`** in `index.html`: the Node Graph theme moved from an inline `<style>` (`graphStyles.ts`, removed) to `src/components/nodegraph/nodeGraph.css`. The single-file build allows its inlined CSS by sha256 hash (`build/singleFileCsp.ts`) instead of `'unsafe-inline'`.
 - **Trusted Types enforced** from the `<meta>`: `require-trusted-types-for 'script'; trusted-types default glyphart-sw`. The `default` policy now also accepts HTML for the inert `DOMParser.parseFromString` sink only (three's SVGLoader, SVG extrude), which the E2E suite did not cover before and which would have failed under enforcement. The single-file build (`file://`) drops the Trusted Types directives.
 - Tests: `csp_policy.test.ts` (negative tests: `'unsafe-inline'`/`'unsafe-hashes'` in any script/style directive fail; Trusted Types directives; per-sink `createHTML`), new `single_file_csp.test.ts`; E2E `security.spec.ts` (injected `<style>` and `style` attribute blocked, Node Graph theme applied) and `csp-trusted-types.spec.ts` (enforced: `innerHTML` throws, rogue policy refused, SVG extrude with zero violations).

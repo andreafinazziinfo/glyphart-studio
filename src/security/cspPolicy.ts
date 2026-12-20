@@ -133,6 +133,10 @@ export const INERT_HTML_PARSE_SINK = 'DOMParser parseFromString';
  * (scripting disabled, nothing is inserted in the page), so that one sink is allowed as is. Every
  * other HTML sink (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `srcdoc`...)
  * gets null: reported, and blocked once Trusted Types are enforced.
+ *
+ * Limit: the browser sets `sink` itself when it calls the policy, so it cannot be forged by page
+ * markup; but code that already runs scripts could call `trustedTypes.defaultPolicy.createHTML`
+ * with a made-up sink name. The policy guards the sink *path*, not the caller (ADR-021).
  */
 export function allowInertHtmlParse(input: string, _trustedTypeName?: string, sink?: string): string | null {
   return sink === INERT_HTML_PARSE_SINK ? input : null;
