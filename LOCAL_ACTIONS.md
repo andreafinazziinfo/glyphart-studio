@@ -284,6 +284,7 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 - [ ] Revisione umana indipendente del relay MCP con [docs/security/RELAY_REVIEW.md](./docs/security/RELAY_REVIEW.md)
 - [ ] Secret scanning e push protection verificati attivi nelle impostazioni GitHub
 - [ ] (Quando serve) decisione su altri host per modelli 3D o LLM
+- [ ] (Facoltativo, Piano v10 Q9) Header CSP reale con un proxy davanti a Pages
 
 **Perche**: la voce M8 del piano v9 chiede una revisione del relay fatta da una persona che non l'ha scritto: la PR #38 ha avuto solo la revisione di un secondo agente. Le impostazioni di sicurezza del repo rispondono 403 alle sessioni cloud (TD-025). La CSP ora elenca gli host uno per uno: un host nuovo va aggiunto a mano (TD-046).
 
@@ -291,6 +292,7 @@ Note: `fix/rename-and-functional-bugs` e `test/coverage-and-golden-frames` risul
 1. **Revisione del relay** (mezza giornata, dal PC; puo farla anche una persona di fiducia): segui la checklist in `docs/security/RELAY_REVIEW.md` sul commit di `main` dopo il merge della PR #38. Per un problema sfruttabile usa un *security advisory* privato (scheda Security del repo), altrimenti un'issue. Poi scrivi esito, data e commit nella tabella "Reviews" di `SECURITY.md` (o manda l'esito alla prossima sessione, che aggiorna il file e TD-047).
 2. **Secret scanning e push protection** (anche dal telefono, sito desktop): Settings, *Code security* (o *Advanced Security*), controlla che **Secret Protection** / *Secret scanning* e **Push protection** siano *Enabled*. Se non lo sono, attivali.
 3. **Host**: oggi sono consentiti `raw.githubusercontent.com` per i modelli e OpenAI, OpenRouter, Anthropic, Google Gemini, Groq, Mistral, Together, DeepSeek per il Copilot (piu localhost). Se ti serve un altro host (un CDN per i GLB, un altro provider, un Ollama su un altro PC della rete), dillo alla prossima sessione: va aggiunto a `index.html` e a `src/security/cspPolicy.ts`.
+4. **Header CSP reale (facoltativo, Piano v10 Q9, TD-044)**: la CSP e nel `<meta>` (gia senza `'unsafe-inline'` e con Trusted Types applicati), ma il `<meta>` non puo avere `frame-ancestors` ne inviare report. Se metti un proxy davanti a Pages (es. Cloudflare con il tuo dominio, voce W): aggiungi alle risposte HTML l'header `Content-Security-Policy` uguale al `<meta>` di `index.html` piu `frame-ancestors 'none'`, e un `Content-Security-Policy-Report-Only` con `report-to` verso un endpoint tuo. Poi dillo alla prossima sessione, che aggiorna `SECURITY.md` e TD-044.
 
 **Verifica**: riga "Live MCP relay" in `SECURITY.md` con esito e data; la pagina Settings mostra *Secret scanning: Enabled* e *Push protection: Enabled*.
 

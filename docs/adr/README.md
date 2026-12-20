@@ -26,3 +26,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-018](./ADR-018-guard-glsl-e-tool-mcp-live-shader.md) | Guard statico GLSL e tool MCP `live_studio_set_shader` con diagnostica di compilazione |
 | [ADR-019](./ADR-019-wallpaper-studio-e-export-wallpaper-engine-lively.md) | Wallpaper Studio ed export Wallpaper Engine / Lively (.zip), PNG 4K e loop MP4 9:16 |
 | [ADR-020](./ADR-020-scene-elementi-naturali-gpu-glsl-es100.md) | Scene GPU di elementi naturali (`fire_embers`, `water_caustics`, `wind_flow`) in GLSL ES 1.00 |
+| [ADR-XXX](./ADR-XXX-csp-senza-unsafe-inline-e-trusted-types-applicati.md) | CSP senza `'unsafe-inline'` (`style-src 'self'`) e Trusted Types applicati dal `<meta>` (Piano v10 Q9) |

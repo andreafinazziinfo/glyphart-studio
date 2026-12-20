@@ -7,14 +7,16 @@ import tailwindcss from '@tailwindcss/vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { colorMixSupportsPlugin } from './build/colorMixSupportsPlugin.ts';
 import { dracoSingleDecoderPlugin } from './build/dracoSingleDecoderPlugin.ts';
+import { addInlineHashesToCsp } from './build/singleFileCsp.ts';
 import { UI_LOCALE } from './src/i18n/locale.ts';
 
 const CSP_META = /<meta http-equiv="Content-Security-Policy"[^>]*>\s*/i;
 
 /**
  * index.html carries a strict CSP <meta>. The dev server needs inline scripts (React refresh
- * preamble), so the meta is removed there; in the single-file build the inlined bundle is allowed
- * by adding its sha256 hash to script-src (no 'unsafe-inline' for scripts).
+ * preamble), so the meta is removed there; in the single-file build the inlined bundle and the
+ * inlined CSS are allowed by adding their sha256 hashes to script-src / style-src (no
+ * 'unsafe-inline' anywhere) and the Trusted Types directives are dropped (`file://` origin is null).
  */
 function cspPlugin(isSingleFile: boolean): Plugin[] {
   let outDir = 'dist';
@@ -38,18 +40,13 @@ function cspPlugin(isSingleFile: boolean): Plugin[] {
       configResolved(config) {
         outDir = path.resolve(config.root, config.build.outDir);
       },
-      closeBundle() {
+      async closeBundle() {
         if (!isSingleFile) return;
         const file = path.join(outDir, 'index.html');
         if (!existsSync(file)) return;
-        let html = readFileSync(file, 'utf8');
-        const hashes = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(
-          (m) => `'sha256-${createHash('sha256').update(m[1], 'utf8').digest('base64')}'`
-        );
-        if (hashes.length > 0) {
-          html = html.replace(/(script-src[^;"]*)/, `$1 ${hashes.join(' ')}`);
-          writeFileSync(file, html);
-        }
+        const original = readFileSync(file, 'utf8');
+        const html = await addInlineHashesToCsp(original);
+        if (html !== original) writeFileSync(file, html);
       },
     },
   ];
