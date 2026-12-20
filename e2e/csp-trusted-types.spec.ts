@@ -4,13 +4,14 @@ import path from 'node:path';
 import { callApi, expectState, openStudio, pauseRendering, trackPageErrors } from './helpers/studio';
 
 /**
- * Piano v9 M8: CSP without generic `https:` and Trusted Types in report-only mode.
+ * Piano v9 M8 + Piano v10 Q9: CSP without generic `https:` and Trusted Types **enforced** by the
+ * `<meta>` of index.html (`require-trusted-types-for 'script'; trusted-types default glyphart-sw`).
  *
- * GitHub Pages cannot send headers and browsers ignore a report-only policy in `<meta>`, so the
- * spec adds `Content-Security-Policy-Report-Only: require-trusted-types-for 'script'` to the HTML
- * response itself (page.route) and records every `securitypolicyviolation` event. The main flows
- * (3D + Draco worker, GLSL, Copilot, Asset Library, MP4/GIF export workers, service worker) must
- * produce none, enforced or reported.
+ * The spec also adds the same Trusted Types directive as a `Content-Security-Policy-Report-Only`
+ * header to the HTML response (page.route; browsers ignore report-only in `<meta>`), so a sink is
+ * seen twice: blocked by the meta, reported by the header. Every `securitypolicyviolation` event is
+ * recorded. The main flows (3D + Draco worker, SVG extrude, GLSL, Copilot, Asset Library, MP4/GIF
+ * export workers, service worker) must produce none, enforced or reported.
  */
 
 const FIXTURES = path.join(path.dirname(new URL(import.meta.url).pathname), 'fixtures');
@@ -52,8 +53,8 @@ async function withTrustedTypesReportOnly(page: Page): Promise<() => Promise<Vio
   return () => page.evaluate(() => (window as unknown as { __violations: Violation[] }).__violations);
 }
 
-test.describe('CSP: exact origins and Trusted Types (report-only)', () => {
-  test('the HTML really carries the report-only Trusted Types header in this spec', async ({ page }) => {
+test.describe('CSP: exact origins and Trusted Types (enforced)', () => {
+  test('Trusted Types are enforced by the meta (and reported by the header of this spec)', async ({ page }) => {
     await withTrustedTypesReportOnly(page);
     const seen: string[] = [];
     page.on('response', (r) => {
@@ -61,16 +62,34 @@ test.describe('CSP: exact origins and Trusted Types (report-only)', () => {
     });
     await openStudio(page);
     expect(seen[0]).toContain("require-trusted-types-for 'script'");
-    // sanity: a raw innerHTML string is reported (proves the listener sees TT reports)
+    const meta = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    expect(meta).toContain("require-trusted-types-for 'script'; trusted-types default glyphart-sw");
+    // a raw innerHTML string is blocked (enforced) and the listener sees the violation
     const probe = await page.evaluate(() => {
       const div = document.createElement('div');
-      div.innerHTML = '<b>x</b>';
-      return div.textContent;
+      try {
+        div.innerHTML = '<b>x</b>';
+        return `allowed:${div.textContent}`;
+      } catch (e) {
+        return `blocked:${(e as Error).name}`;
+      }
     });
-    expect(probe).toBe('x'); // report-only: still allowed
+    expect(probe).toBe('blocked:TypeError');
+    // only the two app policies may be created
+    const rogue = await page.evaluate(() => {
+      try {
+        (window as unknown as { trustedTypes: { createPolicy: (n: string, r: object) => unknown } }).trustedTypes.createPolicy('rogue', {});
+        return 'created';
+      } catch (e) {
+        return `refused:${(e as Error).name}`;
+      }
+    });
+    expect(rogue).toBe('refused:TypeError');
     await expect
-      .poll(async () => (await page.evaluate(() => (window as unknown as { __violations: Violation[] }).__violations)).map((v) => v.directive))
-      .toContain('require-trusted-types-for');
+      .poll(async () =>
+        (await page.evaluate(() => (window as unknown as { __violations: Violation[] }).__violations)).map((v) => `${v.directive} ${v.disposition}`)
+      )
+      .toEqual(expect.arrayContaining(["require-trusted-types-for enforce", "trusted-types enforce"]));
   });
 
   test('main flows produce zero CSP and zero Trusted Types violations', async ({ page }) => {
@@ -88,6 +107,12 @@ test.describe('CSP: exact origins and Trusted Types (report-only)', () => {
     expect(shader.ok).toBe(true);
     await callApi(page, 'selectSculpture', 'wolf_lowpoly');
     await expectState(page, (s) => s.config.builtInSculpture, 'wolf_lowpoly');
+
+    // SVG -> 3D extrude: three's SVGLoader parses the markup with DOMParser.parseFromString, a
+    // TrustedHTML sink (default policy: allowed for that sink only, Piano v10 Q9)
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><path d="M1 1 L9 1 L5 9 Z"/></svg>';
+    expect(await callApi<boolean>(page, 'extrudeSvg', 'tt-probe', svg, '#38bdf8')).toBe(true);
+    await expectState(page, (s) => s.sceneObjects.some((o) => (o as { kind?: string }).kind === 'svg3d'), true);
 
     // Draco GLB: three's DRACOLoader starts a blob: worker (TT default policy)
     await page.locator('input[type="file"][accept*=".glb"]').first().setInputFiles(path.join(FIXTURES, 'tiny-pyramid-draco.glb'));

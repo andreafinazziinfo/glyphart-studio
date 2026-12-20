@@ -80,7 +80,10 @@ interface TrustedTypePolicyLike {
 interface TrustedTypesFactoryLike {
   createPolicy(
     name: string,
-    rules: { createScriptURL: (input: string) => string | null }
+    rules: {
+      createScriptURL: (input: string) => string | null;
+      createHTML?: (input: string, trustedTypeName?: string, sink?: string) => string | null;
+    }
   ): TrustedTypePolicyLike;
 }
 
@@ -100,9 +103,9 @@ export function appBasePath(baseURI = document.baseURI): string {
  * Script URL check of the Trusted Types `default` policy: blob URLs minted by this page
  * (`blob:<own origin>/...`, the Draco decoder and mediabunny workers) and http(s) URLs of the
  * page's origin under the app's own base path. Anything else returns null, which the browser
- * reports (and blocks once TT is enforced). Note: the single-file build opened from `file://` has
- * origin `null` and mints `blob:null/...` URLs, which this check rejects; that matters only once
- * Trusted Types are enforced (TD-044).
+ * blocks (Trusted Types are enforced by index.html since Piano v10 Q9). Note: the single-file build
+ * opened from `file://` has origin `null` and mints `blob:null/...` URLs, which this check rejects:
+ * that build ships without the Trusted Types directives (build/singleFileCsp.ts).
  */
 export function allowWorkerScriptUrl(
   input: string,
@@ -121,19 +124,42 @@ export function allowWorkerScriptUrl(
   }
 }
 
+/** The only TrustedHTML sink the `default` policy lets through (Chromium's sink name). */
+export const INERT_HTML_PARSE_SINK = 'DOMParser parseFromString';
+
+/**
+ * HTML check of the Trusted Types `default` policy. Three's SVGLoader (SVG -> 3D extrude) parses
+ * the markup with `DOMParser.parseFromString`, a TrustedHTML sink; a DOMParser document is inert
+ * (scripting disabled, nothing is inserted in the page), so that one sink is allowed as is. Every
+ * other HTML sink (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `srcdoc`...)
+ * gets null: reported, and blocked once Trusted Types are enforced.
+ *
+ * Limit: the browser sets `sink` itself when it calls the policy, so it cannot be forged by page
+ * markup; but code that already runs scripts could call `trustedTypes.defaultPolicy.createHTML`
+ * with a made-up sink name. The policy guards the sink *path*, not the caller (ADR-021).
+ */
+export function allowInertHtmlParse(input: string, _trustedTypeName?: string, sink?: string): string | null {
+  return sink === INERT_HTML_PARSE_SINK ? input : null;
+}
+
 let defaultPolicyInstalled = false;
 
 /**
- * Installs the Trusted Types `default` policy, needed because third-party code (three's
- * DRACOLoader, mediabunny) builds `new Worker(blobUrl)` itself. Only script URLs are handled:
- * no HTML or script string is ever converted, so `innerHTML` / `eval`-style sinks stay violations.
+ * Installs the Trusted Types `default` policy, needed because third-party code builds sinks itself:
+ * `new Worker(blobUrl)` (three's DRACOLoader, mediabunny) and `DOMParser.parseFromString` (three's
+ * SVGLoader). Script URLs go through `allowWorkerScriptUrl`, HTML only for the inert DOMParser sink
+ * (`allowInertHtmlParse`); no script string is ever converted, so `innerHTML` / `eval`-style sinks
+ * stay violations.
  * Safe without TT support (no-op) and when called twice; harmless if another script won the name.
  */
 export function installTrustedTypesDefaultPolicy(): void {
   const tt = trustedTypesFactory();
   if (!tt || defaultPolicyInstalled) return;
   try {
-    tt.createPolicy('default', { createScriptURL: (input) => allowWorkerScriptUrl(input) });
+    tt.createPolicy('default', {
+      createScriptURL: (input) => allowWorkerScriptUrl(input),
+      createHTML: (input, trustedTypeName, sink) => allowInertHtmlParse(input, trustedTypeName, sink),
+    });
     defaultPolicyInstalled = true;
   } catch (err) {
     console.warn('[GlyphArt Studio] Trusted Types default policy not installed:', err);
