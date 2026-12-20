@@ -6,7 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Fixed — Natural scenes follow-up: surface parity, deterministic smoke, ADR-020 precision (F11 review, TD-XXX)
+### Refactor — Architecture closing pass (Piano v10 Q7, TD-001 updated, ADR-008 updated, ADR-022)
+- **No file in `src` above 1,500 lines**, by pure moves along existing seams (no logic change): `data/templates.ts` 2,491 -> 11 (data in `data/templates/`), `engine/AsciiWebGLEngine.ts` 2,255 -> 1,496 (GPU resource layer in the abstract base class `EngineGLResources`, tables in `engineTables.ts`; `renderStep` and the passes untouched), `engine/ProceduralSculptures.ts` 2,185 -> 737 (`engine/sculptures/`), `engine/ThreeModelRenderer.ts` 2,106 -> 1,460 (`engine/three/`, same lazy chunk), `components/MultiTrackTimeline.tsx` 1,552 -> 1,044 (`components/timeline/timelineEasing.tsx`).
+- **Fan-out** (GitNexus file dependencies): `App.tsx` 16 -> 8 (hook wiring in `src/app/useStudioActions.ts`, same call order), `GalleryModal.tsx` 22 -> 7 (`useGalleryController` + `GalleryDialogHost`; the dependencies moved into the controller hook).
+- **Direct engine subscription to the config store: tried again and not done.** A synchronous subscription changes 14 `config_import_paths` snapshots and a microtask-coalesced one changes 27 (call order and count). The only gain would be one render of a leaf component that returns `null`. The effect stays, see ADR-008 and TD-001.
+- Characterization snapshots (engine, `config_import_paths`, Paint) unchanged, with no `-u`. Local golden frames are byte-identical to `origin/main` (`UPDATE_GOLDEN=1` in both worktrees). ESLint complexity ratchet 18 extended to the new engine files.
+
+### Fixed — Natural scenes follow-up: surface parity, deterministic smoke, ADR-020 precision (F11 review, TD-061)
 - **Public/AI surfaces know `fire_embers`, `water_caustics`, `wind_flow`**: MCP `list_scenes` catalog, `cli-render.mjs` scene set, `AI_AGENT_GUIDE.md`, `AUTOMATION_API.md`, both user manuals, `packages/mcp-bridge/README.md` counts. Existing ids unchanged.
 - **`cli-render.mjs`: an unknown top-level `scene` is now an explicit error** (it used to fall back to `humanoid_3d` with a warning nobody printed); a missing scene still defaults; an unknown layer scene adds a warning; the CLI prints summary warnings to stderr. New `scene_surface_parity.test.ts` locks Studio <-> catalog/docs/CLI parity.
 - **`@glyphart/player`** still renders the 3 scenes as humanoid: recorded as TD-061 (separate PR, bundle budget).

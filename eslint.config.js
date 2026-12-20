@@ -52,7 +52,13 @@ export default tseslint.config(
   {
     // Complexity ratchet for the render/export engine (TD-003): renderStep was 86 and
     // captureAsciiFrame 85 before the pass extraction. Set at the current max; lower it, never raise it.
-    files: ['src/engine/AsciiWebGLEngine.ts', 'src/engine/asciiFrameCapture.ts'],
+    // EngineGLResources / engineTables hold code moved out of AsciiWebGLEngine (Piano v10 Q7).
+    files: [
+      'src/engine/AsciiWebGLEngine.ts',
+      'src/engine/EngineGLResources.ts',
+      'src/engine/engineTables.ts',
+      'src/engine/asciiFrameCapture.ts',
+    ],
     rules: {
       complexity: ['error', 18],
     },
