@@ -181,6 +181,30 @@ export const SCENES: SceneMeta[] = [
     description: 'Carica immagini, video MP4/WebM con scrub o Webcam in tempo reale.',
     accent: 'from-purple-400 via-sky-400 to-blue-500',
   },
+  {
+    id: 'fire_embers',
+    name: 'Fire & Embers',
+    category: 'Fluid & Sim',
+    tag: 'FIRE',
+    description: 'Fiamme volumetriche FBM con gradiente corpo nero, scintille ascendenti e vento reattivo.',
+    accent: 'from-white via-purple-400 to-blue-600',
+  },
+  {
+    id: 'water_caustics',
+    name: 'Water & Caustics',
+    category: 'Fluid & Sim',
+    tag: 'H2O',
+    description: 'Caustiche subacquee Voronoi a doppio strato, riflessi Fresnel e onde interattive.',
+    accent: 'from-sky-300 via-sky-400 to-blue-600',
+  },
+  {
+    id: 'wind_flow',
+    name: 'Wind Flow-Field',
+    category: 'Fluid & Sim',
+    tag: 'WIND',
+    description: 'Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso.',
+    accent: 'from-white via-sky-300 to-sky-500',
+  },
 ];
 
 export const RENDER_STYLES: { id: import('../types/studio').RenderStyleId; name: string; tag: string; desc: string }[] = [

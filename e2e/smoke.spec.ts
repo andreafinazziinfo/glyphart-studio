@@ -197,7 +197,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     });
 
     expect(apiReport.present).toBe(true);
-    expect(apiReport.scenes).toBe(9);
+    expect(apiReport.scenes).toBe(12);
     expect(apiReport.templates).toBeGreaterThanOrEqual(60);
     expect(apiReport.sculptures).toBe(16);
     expect(apiReport.methods).toBe(25);

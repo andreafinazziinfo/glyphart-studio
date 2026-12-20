@@ -256,7 +256,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
     // 1. listCapabilities()
     const caps = api!.listCapabilities();
     expect(caps.version).toBe('5.7.0');
-    expect(caps.scenes).toHaveLength(9);
+    expect(caps.scenes).toHaveLength(12);
     expect(caps.renderStyles).toHaveLength(11);
     expect(caps.blendModes).toHaveLength(5);
     expect(caps.sculptures).toHaveLength(16);
