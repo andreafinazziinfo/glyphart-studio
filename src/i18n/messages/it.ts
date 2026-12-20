@@ -408,7 +408,7 @@ export const it = {
   "community.retry": "Riprova",
   "community.byAuthor": "di {author}",
   "community.source": "Sorgente",
-  "community.sourceNamed": "Apri il file di {name} su GitHub (nuova scheda)",
+  "community.sourceNamed": "Sorgente: apri il file di {name} su GitHub (nuova scheda)",
   "community.errNotFound": "La galleria della community non è ancora disponibile.",
   "community.errHttp": "La galleria della community ha risposto con un errore. Riprova più tardi.",
   "community.errNetwork": "Impossibile raggiungere la galleria della community (rete assente o bloccata).",

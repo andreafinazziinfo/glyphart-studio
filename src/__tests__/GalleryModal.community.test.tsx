@@ -91,7 +91,7 @@ describe('GalleryModal community tab', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(1);
     expect(within(list).getByText('di octocat')).toBeTruthy();
     expect(document.querySelector('img[src^="javascript:"]')).toBeNull();
-    expect(within(list).getByRole('link', { name: /Apri il file di Neon rain su GitHub/ }).getAttribute('href')).toBe(
+    expect(within(list).getByRole('link', { name: /Sorgente: apri il file di Neon rain su GitHub/ }).getAttribute('href')).toBe(
       'https://github.com/andreafinazziinfo/glyphart-gallery/blob/main/works/neon-rain.glyph'
     );
   });

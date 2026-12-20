@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Accessibility — axe on the newer views, forced-colors contrast measured (Piano v10 Q12, TD-024 updated; TD-062 closed)
+- **axe ratchet: 29 -> 53 scenarios, all with an empty baseline**: Community tab (list, error, empty, after Remix), Paint import notices (done, error), cost estimator HUD with an expensive config, heavy-export notice, API export banner, runtime-error fallback, 3 English scenarios, 12 forced-colors scenarios (dark and light colour scheme).
+- **Forced-colors contrast is now measured** (`forcedColorsFailures` in `e2e/a11y/axe.spec.ts`): text >= 4.5:1 against the composited background and a visible edge on controls, for the new views.
+- **Real violations fixed, no exceptions added**: the Community "Source" link's accessible name did not contain its visible text (WCAG 2.5.3; `community.sourceNamed` in it/en), and the dimmed Inspector style sections (font, ramp, Sobel, dithering) fell below 4.5:1 when the render style is not ASCII (opacity 45-50% -> 90%).
+- **Tests**: `config_import_paths` "relay batch: same calls in SEPARATE ticks" no longer depends on the real 350 ms undo-merge window (test-only fake `performance.now`; snapshots untouched).
+- Owner-only: LOCAL_ACTIONS O gets points 13-15 (Community, Paint import, estimator/heavy export) for NVDA and TalkBack.
+
 ### Refactor — Architecture closing pass (Piano v10 Q7, TD-001 updated, ADR-008 updated, ADR-022)
 - **No file in `src` above 1,500 lines**, by pure moves along existing seams (no logic change): `data/templates.ts` 2,491 -> 11 (data in `data/templates/`), `engine/AsciiWebGLEngine.ts` 2,255 -> 1,496 (GPU resource layer in the abstract base class `EngineGLResources`, tables in `engineTables.ts`; `renderStep` and the passes untouched), `engine/ProceduralSculptures.ts` 2,185 -> 737 (`engine/sculptures/`), `engine/ThreeModelRenderer.ts` 2,106 -> 1,460 (`engine/three/`, same lazy chunk), `components/MultiTrackTimeline.tsx` 1,552 -> 1,044 (`components/timeline/timelineEasing.tsx`).
 - **Fan-out** (GitNexus file dependencies): `App.tsx` 16 -> 8 (hook wiring in `src/app/useStudioActions.ts`, same call order), `GalleryModal.tsx` 22 -> 7 (`useGalleryController` + `GalleryDialogHost`; the dependencies moved into the controller hook).
