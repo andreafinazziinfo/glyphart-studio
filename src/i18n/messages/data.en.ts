@@ -28,6 +28,7 @@ export const enData: Readonly<Record<string, string>> = {
   "renderStyle.contour_ink.desc": "Sobel ink outlines and quantized luminance isolines",
   "renderStyle.risograph.desc": "Stochastic grain duotone print with misregistered inks",
   "renderStyle.stipple_dither.desc": "Organic blue-noise stipple dots and ordered Bayer dither",
+  "renderStyle.edge.desc": "Edges only: Sobel on luminance with direction-aware line glyphs",
   "ramp.detailed.name": "Detailed (16)",
   "ramp.letters_digits.name": "Letters & Digits",
   "ramp.symbols_only.name": "Symbols only",

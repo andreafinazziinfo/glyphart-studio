@@ -21,6 +21,7 @@ export const RENDER_STYLE_OPTIONS: { id: RenderStyleId; label: string }[] = [
   { id: 'contour_ink', label: 'Contour' },
   { id: 'risograph', label: 'Riso' },
   { id: 'stipple_dither', label: 'Stipple' },
+  { id: 'edge', label: 'Edge' },
 ];
 
 export const AsciiEngineNode: React.FC<NodeProps<StudioFlowNode>> = memo(({ selected }) => {

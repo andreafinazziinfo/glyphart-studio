@@ -40,6 +40,7 @@ export const STYLE_MS_PER_MP: Record<RenderStyleId, number> = {
   risograph: 0.95,
   crt_vhs: 1.0,
   contour_ink: 1.15,
+  edge: 1.05,
   liquid_glass: 1.25,
 };
 

@@ -74,6 +74,7 @@ export type ExportModalHandlers = Pick<
   | 'onDownloadPng'
   | 'onDownloadSvg'
   | 'onDownloadTxt'
+  | 'onDownloadCellGridJson'
   | 'onExportMp4'
   | 'onExportGif'
   | 'onExportPngZip'

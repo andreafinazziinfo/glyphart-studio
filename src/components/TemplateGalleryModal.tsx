@@ -61,6 +61,7 @@ const RENDER_STYLE_LABEL: Record<RenderStyleId, string> = {
   contour_ink: 'Contour Ink',
   risograph: 'Risograph',
   stipple_dither: 'Stipple',
+  edge: 'Edge',
 };
 
 interface TemplateCardProps {

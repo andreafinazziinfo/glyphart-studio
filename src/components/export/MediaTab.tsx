@@ -13,6 +13,7 @@ export const MediaTab: React.FC<MediaTabProps> = ({
   onDownloadPng,
   onDownloadSvg,
   onDownloadTxt,
+  onDownloadCellGridJson,
   ...card
 }) => (
   <div className="space-y-4">
@@ -28,6 +29,7 @@ export const MediaTab: React.FC<MediaTabProps> = ({
       onDownloadPng={onDownloadPng}
       onDownloadSvg={onDownloadSvg}
       onDownloadTxt={onDownloadTxt}
+      onDownloadCellGridJson={onDownloadCellGridJson}
     />
   </div>
 );

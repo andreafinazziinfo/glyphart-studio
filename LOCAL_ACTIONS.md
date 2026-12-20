@@ -575,3 +575,18 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 | N (galleria community) | **K** |
 | O (export video API) | **V** |
 | "Lighthouse" (senza lettera) | **I** |
+
+---
+
+## AA. Stile `edge` (ADR-024, Piano v10 F3): baseline golden di CI
+
+*Dove*: GitHub Actions dal browser (telefono ok)
+
+- [ ] Dopo il merge della PR F3 (o sul suo branch): GitHub -> Actions -> workflow **CI** -> *Run workflow*, `update_baselines` = `golden`, poi rivedi il commit di baseline: deve aggiungere **solo** `e2e/golden/baselines/edge-style.json` e lasciare invariati i 9 file esistenti
+- [ ] (opzionale, GPU reale) guarda `edge` con celle piccole (6-8 px) e bloom alto, annota se e leggibile (criterio (b) dell'ADR-024)
+
+**Perche**: le baseline golden si generano solo con il Chromium della CI (TD-022); in locale non si committano. Finche manca `edge-style.json`, `e2e/golden/edge-style.spec.ts` esegue solo i controlli di proprieta (frame non vuoto, diverso da `ascii`, deterministico) e annota `golden-baseline-missing`.
+
+**Verifica**: il job `e2e` verde con il file presente e nessuna annotazione `golden-baseline-missing`.
+
+---
