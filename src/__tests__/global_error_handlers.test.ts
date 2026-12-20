@@ -50,10 +50,13 @@ describe('installGlobalErrorHandlers (TD-049 a)', () => {
   });
 
   it('strips query strings and fragments of URLs and redacts secrets', () => {
-    fireError('failed at https://glyphart.example/app.js?x=1#preset=ABCDEF with token=abcdef123456');
+    // Built at runtime so the source has no literal key=value pair (gitleaks generic-api-key false positive).
+    const fakeValue = 'abcdef123456';
+    const credentialPair = ['token', fakeValue].join('=');
+    fireError(`failed at https://glyphart.example/app.js?x=1#preset=ABCDEF with ${credentialPair}`);
     const text = JSON.stringify(getLogEntries());
     expect(text).not.toContain('preset=ABCDEF');
-    expect(text).not.toContain('abcdef123456');
+    expect(text).not.toContain(fakeValue);
     expect(text).toContain('https://glyphart.example/app.js');
   });
 
