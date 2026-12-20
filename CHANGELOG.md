@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Accessibility — axe on the newer views, forced-colors contrast measured (Piano v10 Q12, TD-024 updated; TD-062 closed)
+- **axe ratchet: 29 -> 53 scenarios, all with an empty baseline**: Community tab (list, error, empty, after Remix), Paint import notices (done, error), cost estimator HUD with an expensive config, heavy-export notice, API export banner, runtime-error fallback, 3 English scenarios, 12 forced-colors scenarios (dark and light colour scheme).
+- **Forced-colors contrast is now measured** (`forcedColorsFailures` in `e2e/a11y/axe.spec.ts`): text >= 4.5:1 against the composited background and a visible edge on controls, for the new views.
+- **Real violations fixed, no exceptions added**: the Community "Source" link's accessible name did not contain its visible text (WCAG 2.5.3; `community.sourceNamed` in it/en), and the dimmed Inspector style sections (font, ramp, Sobel, dithering) fell below 4.5:1 when the render style is not ASCII (opacity 45-50% -> 90%).
+- **Tests**: `config_import_paths` "relay batch: same calls in SEPARATE ticks" no longer depends on the real 350 ms undo-merge window (test-only fake `performance.now`; snapshots untouched).
+- Owner-only: LOCAL_ACTIONS O gets points 13-15 (Community, Paint import, estimator/heavy export) for NVDA and TalkBack.
+
 ### Added — `edge` render style and cell-grid JSON export (Piano v10 F3, ADR-024, TD-064 / TD-065)
 - **New GPU style `edge`** (`uRenderStyle == 11`): edges only, Sobel on the scene luminance with directional glyphs (`| - / \`). GLSL ES 1.00, no loops, **no new program, FBO or uniform** (`src/engine/shaders/edgeStyle.ts`, one interpolation in `ASCII_POST_FRAG`). Selectable in the Inspector, Node Graph and Template Gallery, it/en. **No default and no import result changes**: the style is validated like the others and an unknown id still falls back to `ascii`.
 - **Existing output is bit-identical**: 5 scenes x 11 existing styles (55 PNG + 55 ANSI grids) compared with `cmp` between `origin/main` and the branch, and the 9 golden baselines regenerated on both are identical. `renderStep` is untouched.

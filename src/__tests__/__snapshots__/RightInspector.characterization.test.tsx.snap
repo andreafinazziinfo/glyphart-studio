@@ -4,7 +4,7 @@ exports[`RightInspector (characterization) > variant brailleDots: DOM and wiring
 {
   "ascii": {
     "dom": {
-      "hash": "1a87bb48",
+      "hash": "973d9f5a",
       "lines": 320,
     },
     "pokes": {
@@ -1227,7 +1227,7 @@ exports[`RightInspector (characterization) > variant halftone: DOM and wiring of
 {
   "ascii": {
     "dom": {
-      "hash": "b3d99d4b",
+      "hash": "81efd11d",
       "lines": 320,
     },
     "pokes": {

@@ -91,7 +91,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({ config, onChange, onUploadCu
   {/* ASCII-specific section: Font Selector + Ramp (dimmed when renderStyle !== 'ascii') */}
   <div
     className={`space-y-4 transition-opacity ${
-      isAsciiStyle ? 'opacity-100' : 'opacity-45 hover:opacity-80'
+      isAsciiStyle ? 'opacity-100' : 'opacity-90 hover:opacity-100'
     }`}
   >
     {/* Font Selector + Custom Font Upload (.ttf / .otf / .woff2) */}
@@ -235,7 +235,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({ config, onChange, onUploadCu
   <div className="pt-2 border-t border-white/10 space-y-2.5">
     <div
       className={`space-y-2.5 transition-opacity ${
-        isAsciiStyle ? 'opacity-100' : 'opacity-45 hover:opacity-80'
+        isAsciiStyle ? 'opacity-100' : 'opacity-90 hover:opacity-100'
       }`}
     >
       <ToggleRow
@@ -275,7 +275,7 @@ export const StyleTab: React.FC<StyleTabProps> = ({ config, onChange, onUploadCu
     />
     <div
       className={`transition-opacity ${
-        config.renderStyle === 'atkinson' ? 'opacity-50 hover:opacity-85' : 'opacity-100'
+        config.renderStyle === 'atkinson' ? 'opacity-90 hover:opacity-100' : 'opacity-100'
       }`}
     >
       <ToggleRow

@@ -408,7 +408,7 @@ export const en: Catalogue = {
   "community.retry": "Retry",
   "community.byAuthor": "by {author}",
   "community.source": "Source",
-  "community.sourceNamed": "Open the file of {name} on GitHub (new tab)",
+  "community.sourceNamed": "Source: open the file of {name} on GitHub (new tab)",
   "community.errNotFound": "The community gallery is not available yet.",
   "community.errHttp": "The community gallery answered with an error. Try again later.",
   "community.errNetwork": "Cannot reach the community gallery (offline or blocked).",

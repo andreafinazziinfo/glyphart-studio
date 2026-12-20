@@ -545,10 +545,19 @@ describe('import path 3: MCP / relay (window.__GLYPHART__, executeAllowlistedAct
       ['setConfig', [{ overlay: { enabled: true } }]],
       ['setConfig', [{ overlay: { opacity: 0.2 } }]],
     ];
-    for (const [method, args] of calls) {
-      act(() => {
-        executeAllowlistedAction(api(), method, args);
-      });
+    // TD-062: the undo-merge window (HISTORY_MERGE_MS) reads performance.now(). Drive it with a fake clock that
+    // advances 400 ms per read so every call is in its own window regardless of CPU load. Test-only; the spy is
+    // restored right after the loop so React and user-event keep the real clock.
+    let fakeNow = 10_000;
+    const clock = vi.spyOn(performance, 'now').mockImplementation(() => (fakeNow += 400));
+    try {
+      for (const [method, args] of calls) {
+        act(() => {
+          executeAllowlistedAction(api(), method, args);
+        });
+      }
+    } finally {
+      clock.mockRestore();
     }
     expect({ ...observe(before, mark), undo: await undoOutcome(before) }).toMatchSnapshot();
   });
