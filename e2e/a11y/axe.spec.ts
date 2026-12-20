@@ -378,7 +378,7 @@ async function openCommunity(page: Page, galleryName = 'Galleria', tabName = 'Co
   return dialog;
 }
 
-/** Heavy but cheap-to-run config: every post effect on, so the estimator HUD lands in the "heavy" band. */
+/** Heavy config: every post effect on plus six layers, so the HUD is "heavy" even at the 1280x720 canvas CI renders (14.4 ms vs the 12 ms limit). */
 const EXPENSIVE_CONFIG = {
   playing: false,
   renderStyle: 'braille_dots',
@@ -389,7 +389,8 @@ const EXPENSIVE_CONFIG = {
   particles: 1,
   edgeDetection: true,
   pbrEnvironment: true,
-  layers: ['sdf_torus', 'fluid_swirl', 'curl_aurora'].map((scene, i) => ({
+  cellSize: 6,
+  layers: ['sdf_torus', 'fluid_swirl', 'curl_aurora', 'sdf_torus', 'fluid_swirl', 'curl_aurora'].map((scene, i) => ({
     id: `q12-${i}`,
     name: scene,
     enabled: true,
@@ -404,7 +405,7 @@ const EXPENSIVE_CONFIG = {
 const ANS_FILE = { name: 'art.ans', mimeType: 'text/plain', buffer: Buffer.from('\x1b[38;2;255;0;0mHELLO\x1b[0m\n\x1b[44m  \x1b[0m') };
 
 async function showHud(page: Page) {
-  await page.setViewportSize({ width: 2560, height: 1440 }); // the estimate scales with the canvas size
+  await page.setViewportSize({ width: 2560, height: 1440 }); // the estimate scales with the canvas size (CI keeps it at 1280x720)
   // Keep rendering until the HUD has seen the new canvas size (an idle engine does not report telemetry).
   await callApi(page, 'setConfig', { ...EXPENSIVE_CONFIG, playing: true });
   // The HUD is on by default; only toggle it when a previous step switched it off.
