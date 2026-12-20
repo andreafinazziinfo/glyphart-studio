@@ -99,6 +99,9 @@ Puoi passare rapidamente da un workspace all'altro tramite la barra superiore op
 | `topo_waves` | **Topographic Ridge** | Curve di livello 3D animate con creste luminose ad alto contrasto |
 | `kinetic_text` | **Kinetic Text ASCII** | Trasforma qualsiasi parola o brand in un'onda tipografica ASCII animata |
 | `media_upload` | **Video / Foto / Cam** | Conversione GPU in tempo reale per immagini, video (con barra di scrub) o Webcam live |
+| `fire_embers` | **Fire & Embers** | Fiamme FBM domain-warped con gradiente corpo nero, scintille ascendenti e vento reattivo |
+| `water_caustics` | **Water & Caustics** | Caustiche subacquee Voronoi animate con riflessi Fresnel e onde interattive |
+| `wind_flow` | **Wind Flow-Field** | Campo vettoriale curl-noise con nastri fluidi, scia vorticosa e pulviscolo luminoso |
 
 ### 2.2 Visual Node Graph + Nodi LFO (`[2]`)
 Un editor a nodi visuale basato su `@xyflow/react` affiancato all'anteprima live a 60 FPS:

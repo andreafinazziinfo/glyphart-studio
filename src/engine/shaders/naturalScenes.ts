@@ -4,7 +4,7 @@ float natNoise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);return mix(m
 float natFbm(vec2 p){float v=0.0,a=0.5;mat2 m=mat2(0.8,-0.6,0.6,0.8);for(int i=0;i<4;i++){v+=a*natNoise(p);p=m*p*2.0+vec2(17.0,9.0);a*=0.5;}return v;}
 float natDither(vec2 p){return (hash21(p)-0.5)/255.0;}
 vec2 natUv(vec2 u){return (u-0.5)*vec2(u_resolution.x/max(u_resolution.y,1.0),1.0);}
-vec3 natTone(vec3 c){return c/(1.0+c*0.2)+natDither(gl_FragCoord.xy);}
+vec3 natTone(vec3 c){return max(c/(1.0+c*0.2)+natDither(gl_FragCoord.xy),0.0);}
 vec3 natSparks(vec2 p,float t,vec2 dr,float an,float th,vec3 a,vec3 b){
 vec3 s=vec3(0.0);
 for(int l=0;l<2;l++){

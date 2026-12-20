@@ -94,6 +94,9 @@ Switch with the toolbar or the keys **`1`**, **`2`**, **`3`**, **`4`** (the digi
 | `topo_waves` | Topographic Ridge | Animated 3D contour lines |
 | `kinetic_text` | Kinetic Text ASCII | Turns any word or brand into an animated typographic wave |
 | `media_upload` | Video / Photo / Cam | Real-time conversion of images, video (with scrub bar) or live webcam |
+| `fire_embers` | Fire & Embers | Domain-warped FBM flames with a blackbody ramp, rising embers and reactive wind |
+| `water_caustics` | Water & Caustics | Animated Voronoi underwater caustics with Fresnel reflections and interactive ripples |
+| `wind_flow` | Wind Flow-Field | Curl-noise flow field with silk ribbons, vortex wake and drifting motes |
 
 ### 2.2 Visual Node Graph and LFOs (`2`)
 

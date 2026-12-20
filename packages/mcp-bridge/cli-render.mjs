@@ -31,6 +31,9 @@ const SCENE_IDS = new Set([
   'topo_waves',
   'kinetic_text',
   'media_upload',
+  'fire_embers',
+  'water_caustics',
+  'wind_flow',
 ]);
 
 const STYLE_IDS = new Set(['ascii', 'halftone', 'pixel', 'atkinson', 'braille_dots']);
@@ -208,10 +211,13 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
   const rawCfg = isGlyphV5 && parsed.config && typeof parsed.config === 'object' ? parsed.config : parsed;
   const warnings = [];
 
-  const scene = typeof rawCfg.scene === 'string' && SCENE_IDS.has(rawCfg.scene) ? rawCfg.scene : 'humanoid_3d';
+  // An unknown scene id is an explicit error (never a silent humanoid_3d fallback). A missing scene still defaults.
   if (typeof rawCfg.scene === 'string' && !SCENE_IDS.has(rawCfg.scene)) {
-    warnings.push(`Unknown scene "${rawCfg.scene}", defaulted to "${scene}".`);
+    throw new Error(
+      `Unknown scene "${stripControlChars(rawCfg.scene).slice(0, 64)}". Valid scenes: ${[...SCENE_IDS].join(', ')}.`
+    );
   }
+  const scene = typeof rawCfg.scene === 'string' ? rawCfg.scene : 'humanoid_3d';
 
   const renderStyle =
     typeof rawCfg.renderStyle === 'string' && STYLE_IDS.has(rawCfg.renderStyle)
@@ -228,6 +234,11 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
 
   const colors = normalizeColors(rawCfg.colors);
   const layers = Array.isArray(rawCfg.layers) ? rawCfg.layers.slice(0, 5) : [];
+  layers.forEach((l, i) => {
+    if (typeof l?.scene === 'string' && !SCENE_IDS.has(l.scene)) {
+      warnings.push(`Unknown scene "${stripControlChars(l.scene).slice(0, 64)}" in layer ${i + 1}, shown as "curl_aurora".`);
+    }
+  });
   const keyframes =
     isGlyphV5 && parsed.timeline && Array.isArray(parsed.timeline.keyframes)
       ? parsed.timeline.keyframes
@@ -871,6 +882,7 @@ const isDirectExecution =
 if (isDirectExecution) {
   try {
     const result = renderGlyphCli(process.argv.slice(2));
+    for (const w of result.summary?.warnings ?? []) console.error(`Warning: ${w}`);
     if (result.outPath) {
       console.log(`Rendered (${result.format}) -> ${result.outPath} (${Buffer.byteLength(result.output, 'utf8')} bytes)`);
     } else {

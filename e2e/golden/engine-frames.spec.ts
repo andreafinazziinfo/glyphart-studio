@@ -250,6 +250,23 @@ test('smoke: 6 new GPU render styles (ADR-017) render cleanly with non-empty pix
   expect(pageErrors, `page errors: ${pageErrors.join('; ')}`).toEqual([]);
 });
 
+/**
+ * Presents frames under the fake clock until two consecutive captures are identical (the engine has caught up
+ * with the React-applied config), same mechanism as the golden tests above.
+ */
+async function settledFrame(page: Page) {
+  let frame = await captureFrame(page);
+  for (let attempt = 0; attempt < 8; attempt++) {
+    await page.waitForTimeout(150);
+    await page.clock.runFor(100);
+    const next = await captureFrame(page);
+    const settled = next.ansi === frame.ansi && next.png === frame.png;
+    frame = next;
+    if (settled && attempt >= 1) break;
+  }
+  return frame;
+}
+
 test('smoke: 3 natural-element GPU scenes (ADR-020) compile and render non-black animated frames', async ({ page }) => {
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
@@ -258,8 +275,25 @@ test('smoke: 3 natural-element GPU scenes (ADR-020) compile and render non-black
   });
   page.on('pageerror', (err) => pageErrors.push(String(err)));
 
+  // Deterministic: controlled clock (rAF fires only in exact 16 ms steps from runFor) + seeded Math.random,
+  // identical to the golden tests, so "t0" really is simTime 0 and "t1" is a known amount of fake time later.
+  await page.clock.install({ time: 0 });
+  await page.addInitScript(() => {
+    let a = 0x9e3779b9;
+    Math.random = () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  });
+  await page.clock.pauseAt(1000);
   await page.goto('/');
   await waitForApi(page);
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(500);
+  await callApi(page, 'setConfig', { playing: false });
+  await expectState(page, (s) => s.config.playing, false);
 
   const countLitPixels = (png: string) =>
     page.evaluate(async (src) => {
@@ -283,7 +317,7 @@ test('smoke: 3 natural-element GPU scenes (ADR-020) compile and render non-black
     }, png);
 
   for (const scene of NATURAL_SCENES) {
-    // 1. Rich non-black output immediately at t = 0.0 (paused) in native source mode
+    // 1. Rich non-black output at simTime 0 (paused), native source mode, settled on THIS scene.
     await callApi(page, 'setConfig', {
       scene,
       renderStyle: 'native',
@@ -295,32 +329,22 @@ test('smoke: 3 natural-element GPU scenes (ADR-020) compile and render non-black
       (s) => `${s.config.scene}|${s.config.renderStyle}|${s.config.playing}`,
       `${scene}|native|false`
     );
-    await page.waitForTimeout(120);
-    const frame0 = await captureFrame(page);
-    expect(frame0.png, `${scene}: capturePng returned null at t=0`).not.toBeNull();
-    expect(await countLitPixels(frame0.png!), `${scene} rendered empty frame at t=0`).toBeGreaterThan(200);
+    const frame0 = await settledFrame(page);
+    expect(frame0.png, `${scene}: capturePng returned null at t0`).not.toBeNull();
+    expect(await countLitPixels(frame0.png!), `${scene} rendered empty frame at t0`).toBeGreaterThan(200);
 
-    // 2. Advances cleanly when playing (animated frames differ) — run 3 rAF steps then pause to avoid SwiftShader backlog
-    await callApi(page, 'setConfig', { scene, renderStyle: 'native', colorMode: 'source', playing: true });
+    // 2. Advance the fake clock by a known amount while playing, pause, settle again: the SAME scene must
+    //    look different at the two clock values.
+    await callApi(page, 'setConfig', { playing: true });
     await expectState(page, (s) => s.config.playing, true);
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          let frames = 0;
-          const tick = () => {
-            if (++frames >= 3) resolve();
-            else requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        })
-    );
+    await page.clock.runFor(800);
     await callApi(page, 'setConfig', { playing: false });
     await expectState(page, (s) => s.config.playing, false);
-    const frame1 = await captureFrame(page);
-    expect(frame1.png, `${scene}: capturePng returned null while playing`).not.toBeNull();
-    expect(await countLitPixels(frame1.png!), `${scene} rendered empty animated frame`).toBeGreaterThan(200);
+    const frame1 = await settledFrame(page);
+    expect(frame1.png, `${scene}: capturePng returned null at t1`).not.toBeNull();
+    expect(await countLitPixels(frame1.png!), `${scene} rendered empty frame at t1`).toBeGreaterThan(200);
     const diff = await pngMeanDiff(page, frame0.png!, frame1.png!);
-    expect(diff, `${scene} did not animate between frames`).toBeGreaterThan(0.2);
+    expect(diff, `${scene} did not animate between t0 and t1 (same scene)`).toBeGreaterThan(0.2);
   }
 
   expect(consoleErrors, `console errors: ${consoleErrors.join('; ')}`).toEqual([]);

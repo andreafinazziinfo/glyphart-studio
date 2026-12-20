@@ -20,7 +20,7 @@
 ## Alternative scartate
 
 - **Simulazione fluidodinamica multi-pass dedicata (FBO ping-pong per fuoco/acqua/vento).** Avrebbe introdotto nuovi FBO persistenti (VRAM aggiuntiva), reso i frame dipendenti dallo storico (incompatibile con determinismo a `t = 0.0` e seeking immediato della timeline) e complicato `AsciiWebGLEngine.renderStep`.
-- **Tre programmi WebGL separati, uno per ciascun elemento naturale.** Avrebbe aumentato i tempi di inizializzazione/context-restore e introdotto nuove diramazioni nella gestione dei programmi e degli uniform cache di `AsciiWebGLEngine` (violando il ratchet di complessita `<= 18`).
+- **Tre programmi WebGL separati, uno per ciascun elemento naturale.** Avrebbe aumentato i tempi di inizializzazione/context-restore e introdotto nuove diramazioni nella gestione dei programmi e degli uniform cache di `AsciiWebGLEngine` (violando il ratchet di complessita globale `<= 20` di `eslint.config.js`; `<= 18` e solo il ratchet piu stretto di `AsciiWebGLEngine.ts`).
 - **Pre-render di texture video/sprite animate nel repository.** Avrebbe gonfiato il bundle/asset statici, perso la risoluzione infinita in Native 4K e rinunciato a interattivita in tempo reale con cursore, orbita e audio.
 
 ## Conseguenze e trade-off
@@ -34,4 +34,4 @@ La scelta va rivista se: (a) la compilazione di `SCENE_FRAG` supera 120 ms su di
 
 ## Reversibilita
 
-Si annulla eliminando `src/engine/shaders/naturalScenes.ts`, rimuovendo l'import e i rami `9..11` da `src/engine/shaders.ts` (ripristinando `else col = renderTexturedSource(uv, u_time, false);`), e rimuovendo `'fire_embers'`, `'water_caustics'` e `'wind_flow'` da `SceneId`, `SCENE_INDEX`, `SCENES`, `SCENE_IDS`, `SCENE_MS_PER_MP`, `SCENE_NUM` e `data.en.ts`. I progetti `.glyph` o link `#preset=` salvati con una delle 3 scene ricadono automaticamente sul default (`humanoid_3d`) grazie a `configValidation.ts` senza errori di caricamento. Costo: basso (meno di mezza giornata con aggiornamento test e snapshot).
+Si annulla eliminando `src/engine/shaders/naturalScenes.ts`, rimuovendo l'import e i rami `9..11` da `src/engine/shaders.ts` (ripristinando `else col = renderTexturedSource(uv, u_time, false);`), e rimuovendo `'fire_embers'`, `'water_caustics'` e `'wind_flow'` da `SceneId`, `SCENE_INDEX`, `SCENES`, `SCENE_IDS`, `SCENE_MS_PER_MP`, `SCENE_NUM` e `data.en.ts`. Dopo un revert, per i progetti `.glyph` o i link `#preset=` salvati con una delle 3 scene: la `scene` di primo livello torna a `humanoid_3d` (`sanitizeStudioConfigPatch` + `mergeStudioConfig` sopra `DEFAULT_CONFIG`), senza errori di caricamento; i **layer** del compositore N-Layer che usano una delle 3 scene vengono **scartati** (`sanitizeLayer` restituisce `null` in `configValidation.ts`) e l'overlay torna alla scena di default dell'overlay. Le patch live (MCP / `setConfig`) mantengono invece la scena corrente finche non sono rivalidate. Costo: basso (meno di mezza giornata con aggiornamento test e snapshot).
