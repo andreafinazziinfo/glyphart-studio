@@ -23,9 +23,10 @@ export default defineConfig({
       exclude: ['src/__tests__/**', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
       reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',
-      // Ratchet: just under the measured values (83.36 lines / 82.04 statements / 73.48 functions / 73.48 branches,
-      // Piano v9 M4, with `packages/player` now inside the perimeter). Raise when coverage grows, never lower.
-      thresholds: { lines: 82.8, statements: 81.5, functions: 72.9, branches: 72.9 },
+      // Ratchet (Piano v10 Q8): measured 91.85 lines / 90.46 statements / 89.12 functions / 84.26 branches
+      // (`packages/player` and `src/pwa/register.ts` inside the perimeter). Raise when coverage grows, never lower.
+      // `src/pwa/sw.template.js` is plain JS outside the perimeter; its logic is pinned by `pwaServiceWorker.test.ts`.
+      thresholds: { lines: 88, statements: 87, functions: 85, branches: 80 },
     },
   },
 });

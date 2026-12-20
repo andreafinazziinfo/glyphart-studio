@@ -25,7 +25,7 @@
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:i18n": "node scripts/i18n-scan.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run check:bundle",
+    "check": "npm run typecheck && npm run lint && npm run check:i18n && npm test && npm run build && npm run check:bundle",
     "preview": "vite preview"
   },
   "dependencies": {

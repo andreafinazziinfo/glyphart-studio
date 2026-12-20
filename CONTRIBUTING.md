@@ -85,7 +85,7 @@ The UI ships in English and Italian ([ADR-014](./docs/adr/ADR-014-interfaccia-mu
 4. Display texts of the data files (`src/data/`: scene, template, asset descriptions) stay in Italian in the data file; add the English text to `src/i18n/messages/data.en.ts` (`kind.id.field`) and render it with `dataText(...)`.
 5. Technical log messages (`logger`, `console`) stay in English and are not translated. Do not translate automation API / MCP identifiers, file formats or exported file names.
 
-`npm run check:i18n` (also part of `npm test`) flags Italian text left outside the catalogues; mark an intentional exception with an `i18n-ignore` comment on the same line or the line above. Unit tests run in Italian (`src/__tests__/setup/global.ts`); switch with `setLoadedLocale('en')`. Playwright specs run with `locale: 'it-IT'`; English specs use `test.use({ locale: 'en-US' })`.
+`npm run check:i18n` (part of `npm run check`, a dedicated CI step, and `npm test`) flags Italian text left outside the catalogues; mark an intentional exception with an `i18n-ignore` comment on the same line or the line above. Unit tests run in Italian (`src/__tests__/setup/global.ts`); switch with `setLoadedLocale('en')`. Playwright specs run with `locale: 'it-IT'`; English specs use `test.use({ locale: 'en-US' })`.
 
 Adding a language: extend `UiLocale` / `SUPPORTED_LOCALES` in `src/i18n/locale.ts`, add `messages/<code>.ts` typed `Catalogue` (and a `data.<code>.ts` if needed), register its loader in `src/i18n/i18n.ts`, add its native name to `LOCALE_NATIVE_NAMES` in `LanguageSwitcher.tsx`. Right-to-left languages already get `dir="rtl"` from `locale.ts`.
 

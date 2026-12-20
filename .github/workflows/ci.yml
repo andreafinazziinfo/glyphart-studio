@@ -53,6 +53,9 @@ jobs:
       - name: ESLint static analysis
         run: npm run lint
 
+      - name: i18n scan (no hard-coded Italian strings in the UI)
+        run: npm run check:i18n
+
       - name: Run Vitest suite (unit, components, App shell, shader, ZIP CRC-32, assets & MCP stdio)
         run: npm test
 
