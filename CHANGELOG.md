@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — Detection gaps (Piano v10 Q6, TD-049 a-e)
+- **Global error handlers (`src/utils/globalErrorHandlers.ts`, `main.tsx`)**: `error` and `unhandledrejection` feed the logger ring buffer (scope `window`), URLs lose query/fragment, non-Error values are never serialised, repeats are capped; no network, CSP unchanged.
+- **One-time reload on a stale lazy chunk (`src/utils/staleChunkReload.ts`, `reloadGuard.ts`, `app/useReloadGuard.ts`)**: `vite:preloadError` and dynamic-import rejections reload once per 10 min (`sessionStorage` loop guard), never during an offline/API export, a recording or with timeline keyframes in memory.
+- **Heavy export warning (`src/perf/exportLoad.ts`, `HeavyExportNotice`)**: MP4/GIF/ZIP/WebM ask for confirmation above ~1 GB retained memory or ~150 s estimated; IT/EN strings.
+- **Import report (`src/utils/importReport.ts`, `useProjectIO`)**: the load toast names the fields the validator dropped. Report only: `mergeStudioConfig` is untouched. `config_import_paths.characterization` snapshots change only in the `toast` text of 9 cases whose input carries ignored fields.
+- **Relay rate limit (`useRelayConnection`)**: a close with code 1008 / `rate limit` shows an explicit message. No change to `packages/mcp-bridge`.
+
 ### Refactor — Engine complexity split & global ESLint ratchet `25 -> 20` (Piano v10 Q3, TD-048 closed)
 - **Engine hot-path & geometry splits (0 behavioral / snapshot changes)**: refactored all 7 legacy engine functions above CC 20 into focused helpers — `WebcamVisionEngine` (`estimatePose`, `computeSegmentationMask`), `ThreeModelRenderer` (`createExtrudedText3DGroup`, `syncSceneObjects`), `AudioReactiveEngine` (`sample` with zero per-frame allocations, `extractOfflineAudioBands`), and `ProceduralSculptures` (`buildSvgExtrudedGroup`).
 - **Remaining `src/` functions brought to `<= 20`**: extracted small pure/UI helpers in `MidiEngine`, `paint/exporters`, `ui/roving`, `costEstimator`, `projectCodec`, `sceneDescription`, `GlslLabEditor`, `MultiTrackTimeline`, `SceneBuilder3DPanel`, and 3 test files (`WebcamVisionEngine.test.ts`, `v5_e2e_and_assets.test.ts`, `ai_and_mcp.test.ts`).
