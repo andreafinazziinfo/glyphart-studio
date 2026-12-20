@@ -6,6 +6,9 @@ const readLogs = (page: import('@playwright/test').Page) =>
   page.evaluate(() => (window as unknown as { __GLYPHART__: { getLogs(): LogEntry[] } }).__GLYPHART__.getLogs());
 
 /** TD-049 a/b: errors outside React reach the ring buffer under the production CSP; a stale chunk reloads once. */
+// The PWA service worker would answer the chunk from its cache and bypass page.route: block it here.
+test.use({ serviceWorkers: 'block' });
+
 test.describe('global error handlers and stale-chunk reload', () => {
   test('uncaught errors and unhandled rejections land in the ring buffer, without network calls', async ({ page }) => {
     const outbound: string[] = [];
