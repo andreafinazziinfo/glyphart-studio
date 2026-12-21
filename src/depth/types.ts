@@ -1,5 +1,5 @@
 /**
- * Image depth + parallax (Piano v10 F7, ADR-XXX).
+ * Image depth + parallax (Piano v10 F7, ADR-026).
  *
  * Depth is an 8-bit grayscale plane: 0 = far, 255 = near. It comes either from a user-supplied depth map
  * (same aspect as the source image) or from the built-in heuristic (`heuristicDepth`). Everything in this

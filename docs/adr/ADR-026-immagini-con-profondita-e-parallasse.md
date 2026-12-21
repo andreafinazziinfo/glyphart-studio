@@ -1,4 +1,4 @@
-# ADR-XXX: Immagini con profondità e parallasse lato CPU, senza toccare motore e shader
+# ADR-026: Immagini con profondità e parallasse lato CPU, senza toccare motore e shader
 
 **Stato**: Accettato (parti 1-4 implementate; stima ML e uso della profondità nello stile `edge` rimandati)
 **Data**: 2026-12-21
@@ -39,7 +39,7 @@
 
 - **Stima ML opzionale** (es. Depth Anything V2 Small con ONNX Runtime Web/WASM): **non aggiunta**. Richiede una dipendenza (`@huggingface/transformers` o `onnxruntime-web`) e il download del modello (decine di MB) da un host che il sandbox del proxy blocca; licenza e CVE vanno verificate dall'owner prima (regola del repo, vedi LOCAL_ACTIONS AB). Forma prevista: `import()` in un chunk separato (budget del bundle iniziale invariato), stima su richiesta («Stima con modello»), `DepthEstimator` sopra, ripiego silenzioso sull'euristica se il modello non si scarica (offline, CSP `connect-src`, memoria) con avviso nel pannello. La CSP andrà aperta in modo mirato all'host del modello (ADR-021) e il service worker non deve metterlo in cache senza limite.
 - **`edge` che legge la profondità** (TD-064 (3)): servirebbe una texture o un uniform in più in `ASCII_POST_FRAG` e nel binding di `renderStep` (CRITICO, «ferma e segnala»). Oggi `edge` lavora sulla luminanza della scena già spostata dal warp; non usa il piano di profondità direttamente.
-- API/MCP per caricare una mappa, supporto in `@glyphart/player`, inpainting dei bordi scoperti: righe nel ledger (TD-XXX).
+- API/MCP per caricare una mappa, supporto in `@glyphart/player`, inpainting dei bordi scoperti: righe nel ledger (TD-067).
 
 ## Alternative scartate
 
@@ -59,7 +59,7 @@
 
 Da rivedere se: (a) un export di un progetto **senza** `depthParallax` cambia di un byte (golden, ANSI, snapshot); (b) il costo CPU del warp supera ~12 ms a 768 × 432 su un portatile medio (misura in LOCAL_ACTIONS P) e va spostato in un worker o a risoluzione minore; (c) gli utenti chiedono la profondità dentro lo shader (relight, `edge` guidato dalla profondità): allora serve una PR CRITICA su `renderStep`.
 
-## Reversibilità
+## Reversibilita
 
 - **Come si annulla**: `git revert` della PR. Si tolgono `src/depth/`, `useDepthParallax`, `depthStore`, `DepthPanel`, il 7° parametro di `createTimelineBakedStep`, le 3 righe di `configValidation` e le chiavi i18n `left.depth.*`. I file con `depthParallax` restano caricabili: i campi sconosciuti vengono scartati dalla validazione e l'immagine torna piatta.
 - **Costo**: **basso**. Nessuna modifica a `renderStep`, shader, default o formato `.glyph`.

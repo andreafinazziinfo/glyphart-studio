@@ -6,9 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Added — Image depth and parallax for uploaded images (Piano v10 F7, ADR-XXX, TD-XXX)
+### Added — Image depth and parallax for uploaded images (Piano v10 F7, ADR-026, TD-067)
 - **New "Image depth" panel** under the media upload (scene `media_upload`, still images): *Parallax strength* (0 = off), *Motion* (slow sway or follow pointer), *Invert depth*, *Load depth map*. Near and far parts of the picture shift by a few percent of the width (at most 2.5 %), and the ASCII follows.
-- **Depth source**: a user-supplied grayscale **depth map** (same aspect ratio, any resolution; a map with another aspect ratio is refused with a notice) or a **built-in heuristic** (luminance, vertical position, edges) when none is loaded. No model, no new dependency, bundle unchanged. The optional ML estimator is **not** added: contract and owner steps in ADR-XXX / LOCAL_ACTIONS AB.
+- **Depth source**: a user-supplied grayscale **depth map** (same aspect ratio, any resolution; a map with another aspect ratio is refused with a notice) or a **built-in heuristic** (luminance, vertical position, edges) when none is loaded. No model, no new dependency, bundle unchanged. The optional ML estimator is **not** added: contract and owner steps in ADR-026 / LOCAL_ACTIONS AB.
 - **No engine change**: the parallax warps a <= 768 px working copy on the CPU and hands it over with the same `setMediaElement` call as a media upload (`src/depth/`, `useDepthParallax`). `renderStep`, every shader and every default are untouched; the new config fields (`depthParallax`, `depthMotion`, `depthInvert`) are optional and not in `DEFAULT_CONFIG`. Lazy: the pixel math is a separate chunk loaded on first use, and nothing is rasterized until the strength is above 0.
 - **Exports**: MP4, GIF, PNG ZIP, WebM alpha, ANSI and wallpaper drive the same warp with the export clock (two identical exports give identical frames, E2E); `prefers-reduced-motion` keeps the live image flat. Without 2D canvas the image simply stays flat and the panel says so.
 - Tests: 3 unit/integration files (pure modules, session + presenter + store, hook + baked export step), a panel test, an E2E smoke (`e2e/depth-parallax.spec.ts`), 2 new axe scenarios with an empty baseline. User manuals (it/en) updated.
