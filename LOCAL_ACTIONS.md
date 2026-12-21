@@ -590,3 +590,18 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 **Verifica**: il job `e2e` verde con il file presente e nessuna annotazione `golden-baseline-missing`.
 
 ---
+
+## AC. Player: scene naturali e animazioni di testo su schermo vero (TD-061 / TD-063, ADR-XXX)
+
+*Dove*: PC con GPU reale (o telefono) + un account Framer
+
+- [ ] Apri un sito di prova con `<glyph-player scene="fire_embers">` (poi `water_caustics`, `wind_flow`) dalla build locale (`npm run build:player`, poi la pagina di `docs/EMBED.md`): le 3 scene devono muoversi fluide (>= 30 fps) e assomigliare a quelle dello Studio (senza audio)
+- [ ] Prova `<glyph-player scene="kinetic_text" kinetic-text="CIAO" kinetic-reveal="typewriter" kinetic-reveal-loop>` con 2-3 preset diversi; con "riduci movimento" attivo nel sistema deve comparire subito il testo finale
+- [ ] Framer (voce U, TD-050): incolla `framer/GlyphPlayer.tsx` e controlla che i nuovi controlli (scene naturali, "Text reveal", "Reveal secs", "Reveal loop") compaiano e funzionino
+- [ ] Dopo il merge e prima della release del player (voce E): `npm run build:player` e `cd packages/player && npm pack --dry-run` devono elencare 23 file
+
+**Perche**: il cloud usa SwiftShader (non una GPU reale) e Framer non e raggiungibile da qui: la parita dei pixel e provata contro lo Studio, ma fps e resa nei builder no.
+
+**Verifica**: 3 scene fluide, almeno 2 reveal visti dal vivo, Framer mostra i controlli; annota l'esito qui.
+
+---

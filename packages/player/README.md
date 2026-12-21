@@ -5,7 +5,7 @@ Lightweight, zero-dependency WebGL1 runtime (`~41.6 kB` raw / `~12.4 kB` gzip fo
 ## Features
 
 - **Zero dependencies** — pure TypeScript + WebGL1 + Canvas2D glyph atlas
-- **7 procedural scenes**: `humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`. The Studio scene ids `model_3d` and `media_upload` are accepted (so a Studio config can be passed through) but the player has no Three.js, model loader or media input: `model_3d` renders `humanoid_3d` and `media_upload` renders `ribbons`.
+- **10 procedural scenes**: `humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `fire_embers`, `water_caustics`, `wind_flow` (the last three use the Studio's own GLSL; they have no audio input in the player). The Studio scene ids `model_3d` and `media_upload` are accepted (so a Studio config can be passed through) but the player has no Three.js, model loader or media input: `model_3d` renders `humanoid_3d` and `media_upload` renders `ribbons`.
 - **All 5 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`)
 - **Multi-pass VFX** — motion trails FBO, separable bloom, RGB chromatic split, ASCII glitch, seamless looping
 - **Runtime preset variables (`vars` & `setVars()`)** — override uniforms, single palette stops (`c0`..`c3`), or kinetic `text` live with **0 WebGL re-init**
@@ -64,7 +64,7 @@ npm install @glyphart/player   # available after the first npm publish
 ></glyph-player>
 ```
 
-Attributes (all observed, so changing one at runtime updates the player): `preset`, `vars`, `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`, `ignore-reduced-motion`.
+Attributes (all observed, so changing one at runtime updates the player): `preset`, `vars`, `scene`, `render-style`, `colors` (exactly 4 comma-separated hex values), `cell-size`, `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch`, `seamless-loop`, `loop-duration`, `auto-pause`, `scroll-reactive`, `hover-boost`, `kinetic-text`, `kinetic-reveal`, `kinetic-reveal-duration`, `kinetic-reveal-seed`, `kinetic-reveal-loop`, `ignore-reduced-motion`.
 
 Boolean attributes are true when present with no value (or any value other than `false` / `0`). `auto-pause`, `scroll-reactive` and `hover-boost` default to **on**, so to turn one off write `auto-pause="false"`; removing the attribute does not disable it. `seamless-loop` defaults to off. The element also exposes `setOptions(patch)`, `setVars(vars)`, `play()` and `pause()`. If WebGL is unavailable the player does nothing (no error is thrown).
 
@@ -176,7 +176,7 @@ export function Hero() {
 }
 ```
 
-Props mirror the attributes (`preset`, `vars`, `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `ignoreReducedMotion`) plus `label`, `className`, `style` and any HTML attribute. `preset` and `vars` also accept objects. If you need full control of the canvas, `mountGlyphPlayer` in a `useEffect` still works.
+Props mirror the attributes (`preset`, `vars`, `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`, `ignoreReducedMotion`) plus `label`, `className`, `style` and any HTML attribute. `preset` and `vars` also accept objects. If you need full control of the canvas, `mountGlyphPlayer` in a `useEffect` still works.
 
 ---
 
@@ -295,6 +295,10 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 | `scrollReactive` | `boolean` | `true` | Couples page scroll to phase & 3D orbit yaw |
 | `hoverBoost` | `boolean` | `true` | Boosts speed, intensity & bloom on pointer hover |
 | `kineticText` | `string` | `'GLYPHART'` | Text displayed when `scene: 'kinetic_text'` |
+| `kineticReveal` | `'none'` or one of `typewriter`, `blink_cursor`, `scramble`, `decode`, `shuffle_in`, `wave`, `cascade`, `slide_in`, `rain_in`, `fade_glyph`, `flicker_on`, `zoom_pop`, `glitch` | `'none'` | Reveal animation of the `kinetic_text` text (same presets as the Studio). `<glyph-player>` shows the final text when the visitor prefers reduced motion |
+| `kineticRevealDuration` | `number` | `2` | Seconds the reveal takes (0.2 to 20) |
+| `kineticRevealSeed` | `number` | `1` | Seed of the reveal's random choices (0 to 999999) |
+| `kineticRevealLoop` | `boolean` | `false` | Replay the reveal forever (with a 1 s hold on the final text) |
 | `ramp` | `string` | 64-level default ramp | Characters ordered from dark to light |
 | `fontStack` | `string` | system monospace stack | CSS font stack used to build the glyph atlas |
 | `interactive` | `boolean` | `true` | Pointer drag orbits the camera / drives fluid scenes |
