@@ -7,6 +7,7 @@
  * (enforced by src/__tests__/security_hardening.test.ts).
  */
 import { TEXT_REVEAL_LIMITS, TEXT_REVEAL_PRESET_IDS } from '../animation/textReveal/types';
+import { DEPTH_MOTION_IDS } from '../depth/types';
 import type {
   AsciiFontId,
   AsciiRampId,
@@ -175,6 +176,7 @@ export const NUMBER_RANGES: Record<string, [number, number]> = {
   loopDuration: [0.5, 60],
   kineticRevealDuration: [TEXT_REVEAL_LIMITS.minDuration, TEXT_REVEAL_LIMITS.maxDuration],
   kineticRevealSeed: [0, TEXT_REVEAL_LIMITS.maxSeed],
+  depthParallax: [0, 1],
 };
 
 const BOOLEAN_KEYS = [
@@ -195,6 +197,7 @@ const BOOLEAN_KEYS = [
   'pbrEnvironment',
   'vrmLipSync',
   'kineticRevealLoop',
+  'depthInvert',
 ] as const;
 
 const ENUM_KEYS: Record<string, readonly string[]> = {
@@ -206,6 +209,7 @@ const ENUM_KEYS: Record<string, readonly string[]> = {
   aspectRatio: ASPECT_RATIO_IDS,
   builtInSculpture: SCULPTURE_IDS,
   kineticReveal: TEXT_REVEAL_PRESET_IDS,
+  depthMotion: DEPTH_MOTION_IDS,
 };
 
 /** Returns the trimmed hex color, or undefined when `raw` is not a valid #rgb/#rgba/#rrggbb/#rrggbbaa string. */

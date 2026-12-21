@@ -1,4 +1,5 @@
 import type { TextRevealPresetId } from '../animation/textReveal/types';
+import type { DepthMotionId } from '../depth/types';
 
 export type WorkspaceMode = 'studio' | 'nodes' | 'paint' | 'glsl';
 
@@ -285,6 +286,13 @@ export interface StudioConfig {
   kineticRevealDuration?: number; // seconds, 0.2 .. 20 (default 2)
   kineticRevealSeed?: number;     // integer 0 .. 999999 (default 1)
   kineticRevealLoop?: boolean;    // replay forever (default false)
+  /**
+   * Optional depth parallax of the uploaded image (Piano v10 F7). Absent or 0 = today's flat image.
+   * Deliberately NOT in DEFAULT_CONFIG (same reason as `kineticReveal`). Only used by `media_upload`.
+   */
+  depthParallax?: number;         // strength 0 .. 1 (0 = off)
+  depthMotion?: DepthMotionId;    // 'sway' (default, clock) | 'pointer'
+  depthInvert?: boolean;          // swap near and far (depth maps differ in convention)
 
   // No-Code Geometry Modifiers (controllable from Studio OR Visual Node Graph)
   waveWarp: number;      // 0 .. 1

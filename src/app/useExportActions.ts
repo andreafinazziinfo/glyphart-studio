@@ -1,5 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react';
 import { hasKineticReveal, kineticRevealFrames, usesKineticText } from '../animation/textReveal/kineticReveal';
+import { createDepthExportDriver, hasDepthParallax } from '../depth/presenter';
+import type { DepthSession } from '../depth/depthSession';
 import type { AsciiWebGLEngine } from '../engine/AsciiWebGLEngine';
 import { extractOfflineAudioBands, type OfflineAudioBandFrame } from '../engine/AudioReactiveEngine';
 import { sampleTimelineAt } from '../hooks/useTimeline';
@@ -58,7 +60,7 @@ export type BakeableEngine = Pick<
   | 'renderDeterministicFrame'
 > &
   /** Optional so older test doubles stay valid; only used when the config has a text reveal. */
-  Partial<Pick<AsciiWebGLEngine, 'setKineticRevealFrame'>>;
+  Partial<Pick<AsciiWebGLEngine, 'setKineticRevealFrame' | 'setMediaElement'>>;
 
 /**
  * Deterministic `stepFrame` that bakes the multi-track timeline AND offline audio FFT bands into
@@ -70,7 +72,9 @@ export function createTimelineBakedStep(
   timeline: { keyframes: TimelineKeyframe[]; duration: number },
   offlineAudioFrames?: OfflineAudioBandFrame[] | null,
   frameOptions?: ExportFrameOptions,
-  getRestoreConfig?: () => StudioConfig
+  getRestoreConfig?: () => StudioConfig,
+  /** Depth pixels of the uploaded image (F7); only used when the config has `depthParallax` > 0. */
+  depthSession?: DepthSession
 ) {
   const baseOrbit = engine.getOrbit();
   const baseSimTime = engine.getSimTime();
@@ -79,6 +83,10 @@ export function createTimelineBakedStep(
   let elapsed = 0;
   let frameIdx = 0;
   const revealOn = hasKineticReveal(baseCfg) && usesKineticText(baseCfg);
+  // Same warp as the live preview, driven by the export clock; null (no calls at all) when the feature is off.
+  const depthDriver = engine.setMediaElement
+    ? createDepthExportDriver(depthSession, { setMediaElement: engine.setMediaElement.bind(engine) }, baseCfg)
+    : null;
 
   const stepFrame = (dt: number) => {
     if (kfs.length >= 2) {
@@ -97,6 +105,7 @@ export function createTimelineBakedStep(
       // an export must not depend on the machine that renders it).
       engine.setKineticRevealFrame?.(kineticRevealFrames(baseCfg, elapsed));
     }
+    depthDriver?.frame(elapsed);
     if (offlineAudioFrames && offlineAudioFrames.length > 0) {
       engine.setOfflineAudioOverride(offlineAudioFrames[Math.min(frameIdx, offlineAudioFrames.length - 1)]);
     }
@@ -112,6 +121,7 @@ export function createTimelineBakedStep(
     // TD-058: resync from the live config store when available, never a stale export-start snapshot.
     engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg);
     if (revealOn) engine.setKineticRevealFrame?.(null);
+    depthDriver?.restore();
   };
 
   return { stepFrame, restore };
@@ -271,6 +281,10 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
       bakingRef.current = true;
       try {
         await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
+        // Depth parallax (F7): its pixel math is a separate chunk; it must be in before frame 0 (no-op otherwise).
+        if (hasDepthParallax(configOverride ? { ...latestConfig(), ...configOverride } : latestConfig())) {
+          await stores.depth.session.ensureCompute().catch((err: unknown) => log.warn('Depth chunk unavailable', err));
+        }
         engine.stop();
         const offlineAudio = await extractOfflineAudio(durationSec, fps);
         const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
@@ -281,7 +295,8 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           stores.timeline.store.getState(),
           offlineAudio,
           frameOptions,
-          latestConfig
+          latestConfig,
+          stores.depth.session
         );
         try {
           await body(stepFrame);

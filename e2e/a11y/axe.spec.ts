@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { callApi, expectState, nextFrames, openStudio } from '../helpers/studio';
+import { png } from '../helpers/png';
 
 /**
  * Accessibility ratchet (TD-013, extended in TD-024 to open modals, every workspace state and error states). The app has known critical/serious violations today, so this suite does
@@ -404,6 +405,16 @@ const EXPENSIVE_CONFIG = {
 
 const ANS_FILE = { name: 'art.ans', mimeType: 'text/plain', buffer: Buffer.from('\x1b[38;2;255;0;0mHELLO\x1b[0m\n\x1b[44m  \x1b[0m') };
 
+async function loadDepthPhoto(page: Page) {
+  await callApi(page, 'setConfig', { scene: 'media_upload', playing: false });
+  await page.locator('input[type="file"][accept="image/*,video/*"]').setInputFiles({
+    name: 'photo.png',
+    mimeType: 'image/png',
+    buffer: png(16, 9, (x, y) => [x * 15, y * 28, 128]),
+  });
+  await expect(page.getByRole('slider', { name: /Intensità parallasse/ })).toBeVisible();
+}
+
 async function showHud(page: Page) {
   test.setTimeout(120_000); // heavy config on a 2560x1440 viewport: SwiftShader on CI needs well over the default 45 s
   await page.setViewportSize({ width: 2560, height: 1440 }); // the estimate scales with the canvas size (CI keeps it at 1280x720)
@@ -496,6 +507,25 @@ test.describe('axe-core ratchet: Piano v10 Q12 views', () => {
     await page.getByTestId('paint-import-input').setInputFiles({ name: 'bad.xp', mimeType: 'application/octet-stream', buffer: Buffer.from('not gzip') });
     await expect(page.getByText(/File non riconosciuto o danneggiato|non può decomprimere|non puo decomprimere/)).toBeVisible();
     await scan(page, 'paint-import-error');
+  });
+
+  test('Image depth panel: strength, motion and the estimated-depth state', async ({ page }) => {
+    await loadDepthPhoto(page);
+    await page.getByRole('slider', { name: /Intensità parallasse/ }).fill('0.6');
+    await expect(page.getByRole('combobox', { name: 'Movimento' })).toBeVisible();
+    await scan(page, 'depth-panel');
+  });
+
+  test('Image depth panel: refused depth map notice', async ({ page }) => {
+    await loadDepthPhoto(page);
+    await page.getByRole('slider', { name: /Intensità parallasse/ }).fill('0.6');
+    await page.locator('input[type="file"][aria-label="Carica mappa di profondità"]').setInputFiles({
+      name: 'tall.png',
+      mimeType: 'image/png',
+      buffer: png(9, 16, () => [128, 128, 128]),
+    });
+    await expect(page.getByRole('status').filter({ hasText: /stesse proporzioni/ })).toBeVisible();
+    await scan(page, 'depth-panel-notice');
   });
 
   test('cost estimator HUD with an expensive config', async ({ page }) => {
