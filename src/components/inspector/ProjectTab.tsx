@@ -33,7 +33,7 @@ function SceneList({ scenes, activeIndex, h }: { scenes: ProjectScene[]; activeI
                 : 'border-white/15 bg-white/[0.03] text-white/80 hover:bg-white/[0.07]'
             }`}
           >
-            {i + 1}. {scene.name}
+            {scene.name}
           </button>
           <button type="button" className={`${BUTTON} p-1.5`} aria-label={t('scenes.exportScene', { name: scene.name })} title={t('scenes.exportScene', { name: scene.name })} onClick={() => h.exportScene(i)}>
             <Download className="w-3.5 h-3.5" aria-hidden="true" />

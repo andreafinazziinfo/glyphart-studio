@@ -11,7 +11,6 @@ import type { AsciiPaintRestoredSnapshot, AsciiPaintSnapshot } from './AsciiPain
 import type { GlslLabEditorProps } from './GlslLabEditor';
 import type { NodeGraphRestoredSnapshot, NodeGraphSnapshot } from './NodeGraphEditor';
 import type { ProjectScenesHandlers } from '../app/useProjectScenesActions';
-import { ProjectTab } from './inspector/ProjectTab';
 import { RightInspector } from './RightInspector';
 import { StudioLeftSidebar, type StudioLeftSidebarProps } from './StudioLeftSidebar';
 import { StudioTimelineDock, type StudioTimelineDockProps } from './StudioTimelineDock';
@@ -24,6 +23,8 @@ const NodeGraphEditor = lazy(() =>
 const AsciiPaintStudio = lazy(() =>
   import('./AsciiPaintStudio').then((m) => ({ default: m.AsciiPaintStudio }))
 );
+// Inspector "Project" tab (Piano v10 F4): only loaded when the tab is opened (bundle budget, TD-040).
+const ProjectTab = lazy(() => import('./inspector/ProjectTab').then((m) => ({ default: m.ProjectTab })));
 const GlslLabEditor = lazy(() =>
   import('./GlslLabEditor').then((m) => ({ default: m.GlslLabEditor }))
 );
@@ -235,7 +236,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
               onOpenGlslLab={() => stores.ui.actions.switchWorkspace('glsl')}
               showLockscreenGuide={showLockscreenGuide}
               onToggleLockscreenGuide={() => stores.ui.actions.setShowLockscreenGuide((v) => !v)}
-              projectPanel={<ProjectTab handlers={props.projectScenes} />}
+              projectPanel={
+                <Suspense fallback={null}>
+                  <ProjectTab handlers={props.projectScenes} />
+                </Suspense>
+              }
             />
           </div>
         )}

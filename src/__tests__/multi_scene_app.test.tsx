@@ -86,8 +86,10 @@ async function mount() {
   return utils;
 }
 
-function openProjectTab() {
+/** Opens the inspector "Project" tab; its panel is a lazy chunk, so wait for it. */
+async function openProjectTab() {
   fireEvent.click(screen.getByRole('tab', { name: 'Progetto' }));
+  await screen.findByRole('heading', { name: 'Scene del progetto' });
 }
 
 async function save(): Promise<unknown> {
@@ -138,7 +140,7 @@ describe('multi-scene projects in the Studio', () => {
     expect(state.timelineDuration).toBe(6);
     expect(document.body.textContent).toContain('Progetto "Two scenes" caricato (.glyph v7.0, 2 scene)');
 
-    openProjectTab();
+    await openProjectTab();
     const list = screen.getByRole('list', { name: 'Elenco delle scene' });
     expect(within(list).getAllByRole('button', { name: /^Apri la scena/ })).toHaveLength(2);
     expect(within(list).getByRole('button', { name: 'Apri la scena Outro' })).toHaveAttribute('aria-current', 'true');
@@ -153,7 +155,7 @@ describe('multi-scene projects in the Studio', () => {
     await act(async () => {
       api().setConfig({ speed: 3.5 });
     });
-    openProjectTab();
+    await openProjectTab();
     fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Intro' }));
     let state = api().getState();
     expect(state.config.scene).toBe('sdf_torus');
@@ -176,7 +178,7 @@ describe('multi-scene projects in the Studio', () => {
     await act(async () => {
       api().loadGlyphProject(JSON.stringify(V7));
     });
-    openProjectTab();
+    await openProjectTab();
     fireEvent.click(screen.getByRole('button', { name: 'Aggiungi scena' }));
     expect(screen.getAllByRole('button', { name: /^Apri la scena/ })).toHaveLength(3);
     const saved = (await save()) as GlyphMultiSceneProjectFile;
@@ -197,7 +199,7 @@ describe('multi-scene projects in the Studio', () => {
     await act(async () => {
       api().loadGlyphProject(JSON.stringify(V7));
     });
-    openProjectTab();
+    await openProjectTab();
     fireEvent.click(screen.getByRole('button', { name: 'Esporta la scena Intro come .glyph' }));
     await waitFor(() => expect(downloads).toHaveLength(1));
     const single = JSON.parse(downloads[0]) as Record<string, { bloom?: number; scene?: string }>;
@@ -208,7 +210,7 @@ describe('multi-scene projects in the Studio', () => {
 
   it('adding a variable turns a single-scene project into v7; deleting it removes its bindings', async () => {
     await mount();
-    openProjectTab();
+    await openProjectTab();
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome della nuova variabile' }), { target: { value: '9bad' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aggiungi variabile' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Nome non valido');
@@ -236,7 +238,7 @@ describe('multi-scene projects in the Studio', () => {
     await act(async () => {
       api().loadGlyphProject(JSON.stringify({ format: 'glyphart-project', version: '5.0', config: { scene: 'topo_waves' } }));
     });
-    openProjectTab();
+    await openProjectTab();
     expect(screen.queryByRole('list', { name: 'Elenco delle scene' })).toBeNull();
     expect(api().getState().config.scene).toBe('topo_waves');
   });

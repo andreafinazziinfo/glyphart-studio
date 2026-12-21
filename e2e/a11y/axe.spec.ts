@@ -216,6 +216,23 @@ test.describe('axe-core ratchet', () => {
     await scan(page, 'timeline-expanded');
   });
 
+  test('inspector: Project tab with two scenes and a variable (Piano v10 F4)', async ({ page }) => {
+    const scene = (id: string, name: string, cfg: Record<string, unknown>) => ({
+      id, name, config: { ...cfg, playing: false }, timeline: { duration: 4, keyframes: [] }, sceneObjects: [],
+      bindings: {}, transition: { kind: 'fade', duration: 1 },
+    });
+    const project = {
+      format: 'glyphart-multiscene', version: '7.0', name: 'A11y', savedAt: 1, activeScene: 0,
+      variables: [{ name: 'accent', type: 'color', value: '#ff00aa' }, { name: 'amount', type: 'number', value: 1 }],
+      scenes: [scene('a', 'Intro', { scene: 'sdf_torus' }), scene('b', 'Outro', { scene: 'topo_waves' })],
+      paint: null, nodeGraph: null,
+    };
+    await callApi(page, 'loadGlyphProject', JSON.stringify(project));
+    await page.getByRole('tablist', { name: 'Sezioni ispettore' }).getByRole('tab', { name: 'Progetto' }).click();
+    await expect(page.getByRole('list', { name: 'Elenco delle scene' })).toBeVisible();
+    await scan(page, 'inspector-project');
+  });
+
   test('main view: scene description region', async ({ page }) => {
     await page.getByRole('button', { name: 'Descrivi la scena' }).focus();
     await page.keyboard.press('Enter');
