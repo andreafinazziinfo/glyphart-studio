@@ -591,7 +591,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 
 ---
 
-## AC. Player: scene naturali e animazioni di testo su schermo vero (TD-061 / TD-063, ADR-XXX)
+## AC. Player: scene naturali e animazioni di testo su schermo vero (TD-061 / TD-063, ADR-025)
 
 *Dove*: PC con GPU reale (o telefono) + un account Framer
 

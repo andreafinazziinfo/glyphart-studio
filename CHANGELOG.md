@@ -6,7 +6,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Added — `@glyphart/player`: natural scenes and text reveal (Piano v10, TD-061 + TD-063 closed, ADR-XXX)
+### Added — `@glyphart/player`: natural scenes and text reveal (Piano v10, TD-061 + TD-063 closed, ADR-025)
 - **Natural scenes in the player**: `fire_embers`, `water_caustics`, `wind_flow` (`u_scene` 9..11) now render instead of falling back to `humanoid_3d`. The GLSL is the Studio's own: `packages/player/naturalScenes.ts` is the single source, `src/engine/shaders/naturalScenes.ts` re-exports it (the Studio `SCENE_FRAG` sha256 is unchanged). The player has no audio input, so the audio terms are 0.
 - **Text reveal in the player**: the 13 pure presets moved to `packages/player/textReveal/` (re-exported from `src/animation/textReveal/`, same functions). New options `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop` (all optional, default `'none'`: no behaviour change without them), `kinetic-reveal*` attributes, wrapper props (React, Vue, Svelte, Framer) and `glyphart-player encode` support. `<glyph-player>` shows the final text under `prefers-reduced-motion`. Texture re-uploads only while a reveal runs.
 - **Bundle** (`npm run build:player`, budget 30 kB gzip): `index.mjs` 12.39 -> 17.02 kB, `index.cjs` 11.71 -> 16.07 kB, `glyph-player.global.js` 11.72 -> 16.06 kB; wrappers: Vue 1.74 -> 1.81 kB, React 0.95 -> 1.00, Svelte 1.15 -> 1.20 (budget 2 kB). `npm pack` lists 23 files (the new ones are `dist/textReveal/*.d.ts` and `dist/naturalScenes.d.ts`).

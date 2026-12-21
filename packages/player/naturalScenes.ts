@@ -1,7 +1,7 @@
 /**
  * GLSL ES 1.00 natural scenes (u_scene 9..11, ADR-020). 0 new uniforms/FBOs/programs.
  * Single source of truth shared by the Studio engine (`src/engine/shaders/naturalScenes.ts` re-exports it)
- * and the standalone player (ADR-XXX, TD-061). The strings must stay byte-identical: the Studio golden frames
+ * and the standalone player (ADR-025, TD-061). The strings must stay byte-identical: the Studio golden frames
  * and `SCENE_FRAG` depend on them. Expects `rot2`, `hash21` and the uniforms `u_resolution`, `u_time`,
  * `u_mouse`, `u_orbit`, `u_audio`, `u_intensity`, `u_scale` from the host shader.
  */

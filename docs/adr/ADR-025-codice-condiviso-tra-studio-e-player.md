@@ -1,4 +1,4 @@
-# ADR-XXX: Codice condiviso tra Studio e `@glyphart/player` (scene naturali e animazioni di testo)
+# ADR-025: Codice condiviso tra Studio e `@glyphart/player` (scene naturali e animazioni di testo)
 
 **Stato**: Accettato
 **Data**: 2026-12-21
@@ -20,7 +20,7 @@
 
 ## Trade-off
 
-- **Peso**: `dist/index.mjs` 12,39 -> 17,02 kB gzip (+4,63 kB; scene naturali ~+2,1, reveal ~+2,5); `dist/index.cjs` 11,71 -> 16,07; `glyph-player.global.js` 11,72 -> 16,06. Budget 30 kB invariato. I wrapper restano sotto 2 kB (Vue 1,74 -> 1,81 kB: il margine e quasi finito, vedi TD-XXX).
+- **Peso**: `dist/index.mjs` 12,39 -> 17,02 kB gzip (+4,63 kB; scene naturali ~+2,1, reveal ~+2,5); `dist/index.cjs` 11,71 -> 16,07; `glyph-player.global.js` 11,72 -> 16,06. Budget 30 kB invariato. I wrapper restano sotto 2 kB (Vue 1,74 -> 1,81 kB: il margine e quasi finito, vedi TD-066).
 - Il pacchetto pubblica anche `dist/textReveal/*.d.ts` e `dist/naturalScenes.d.ts` (referenziati o prodotti dalla build dei tipi).
 - Una modifica a `naturalScenes.ts` o ai preset tocca ora anche il player (pubblico): il test di parita e quello di identita lo segnalano, ma una modifica al GLSL va trattata come modifica a una superficie pubblica.
 - Le 3 scene nel player non reagiscono all'audio (`u_audio` = 0) e il player non ha l'overlay di particelle.
