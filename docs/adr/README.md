@@ -32,3 +32,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-023](./ADR-023-animazioni-di-comparsa-del-testo.md) | Animazioni di comparsa del testo: moduli puri, campo di config opzionale, texture pilotata da fuori dal motore (Piano v10 F5) |
 | [ADR-025](./ADR-025-codice-condiviso-tra-studio-e-player.md) | Codice condiviso tra Studio e `@glyphart/player`: scene naturali e animazioni di testo (TD-061, TD-063) |
 | [ADR-026](./ADR-026-immagini-con-profondita-e-parallasse.md) | Immagini con profondità e parallasse lato CPU, senza toccare motore e shader (Piano v10 F7) |
+| [ADR-XXX](./ADR-XXX-render-headless-da-riga-di-comando.md) | Render headless da riga di comando con un browser vero, fuori dai pacchetti pubblicati (Piano v10 F6) |

@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     testTimeout: 20_000,
-    include: ['src/**/*.test.{ts,tsx}', 'packages/player/test/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'packages/player/test/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     setupFiles: ['src/__tests__/setup/global.ts'],
     css: false,
     coverage: {

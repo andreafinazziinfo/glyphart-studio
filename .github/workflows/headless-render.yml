@@ -1,0 +1,131 @@
+# Headless render of a .glyph project to video (Piano v10 F6, TD-056, ADR-XXX).
+# Manual only (workflow_dispatch): not a required check, never runs on push or pull_request.
+# Renders twice in fresh browsers and fails if the per-frame RGBA hashes differ (reproducibility).
+# MP4 needs Google Chrome (H.264): the ubuntu runner image ships it, Playwright's Chromium does not.
+name: Headless render (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      glyph:
+        description: 'Path of the .glyph file in this repository'
+        required: true
+        default: examples/headless/ribbons-loop.glyph
+        type: string
+      format:
+        description: 'Output format'
+        required: true
+        default: webm-alpha
+        type: choice
+        options:
+          - webm-alpha
+          - mp4
+          - png-sequence
+      duration:
+        description: 'Duration in seconds (0.5-20)'
+        required: true
+        default: '2'
+        type: string
+      fps:
+        description: 'Frames per second (1-60, duration x fps <= 600)'
+        required: true
+        default: '24'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: headless-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render ${{ inputs.format }} (twice, frame hashes compared)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Inputs reach the shell only through env (never interpolated into scripts).
+    env:
+      GLYPH: ${{ inputs.glyph }}
+      FORMAT: ${{ inputs.format }}
+      DURATION: ${{ inputs.duration }}
+      FPS: ${{ inputs.fps }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the Studio (served by the CLI on 127.0.0.1)
+        run: npm run build
+
+      - name: Validate inputs
+        run: |
+          set -euo pipefail
+          case "$FORMAT" in
+            mp4) EXT=mp4 ;; webm-alpha) EXT=webm ;; png-sequence) EXT=zip ;;
+            *) echo "::error::unknown format"; exit 1 ;;
+          esac
+          [[ "$DURATION" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::duration must be a number"; exit 1; }
+          [[ "$FPS" =~ ^[0-9]+$ ]] || { echo "::error::fps must be an integer"; exit 1; }
+          # The .glyph must be a regular file inside the checkout.
+          REAL="$(realpath -e -- "$GLYPH")" || { echo "::error::glyph file not found"; exit 1; }
+          case "$REAL" in "$GITHUB_WORKSPACE"/*) ;; *) echo "::error::glyph must be inside the repository"; exit 1 ;; esac
+          [ -f "$REAL" ] || { echo "::error::glyph is not a regular file"; exit 1; }
+          echo "GLYPH_REAL=$REAL" >> "$GITHUB_ENV"
+          echo "EXT=$EXT" >> "$GITHUB_ENV"
+          if [ "$FORMAT" = mp4 ]; then echo "CHANNEL_ARGS=--channel chrome" >> "$GITHUB_ENV"; else echo "CHANNEL_ARGS=" >> "$GITHUB_ENV"; fi
+
+      - name: Install Playwright's Chromium (WebM / PNG)
+        if: ${{ inputs.format != 'mp4' }}
+        run: npx playwright install chromium --with-deps
+
+      - name: Check Google Chrome (MP4)
+        if: ${{ inputs.format == 'mp4' }}
+        run: google-chrome --version
+
+      - name: Render twice
+        run: |
+          set -euo pipefail
+          mkdir -p render-out
+          for run in 1 2; do
+            # CHANNEL_ARGS is either empty or the fixed string "--channel chrome" (set above).
+            # shellcheck disable=SC2086
+            node scripts/glyphart-render.mjs render "$GLYPH_REAL" \
+              -o "render-out/render-$run.$EXT" --duration "$DURATION" --fps "$FPS" \
+              --frame-hashes "render-out/frame-hashes-$run.json" $CHANNEL_ARGS
+          done
+
+      - name: Compare frame hashes
+        run: |
+          node --input-type=module -e '
+            import { readFileSync, appendFileSync } from "node:fs";
+            import { diffFrameHashes } from "./scripts/headless-render/core.mjs";
+            const a = JSON.parse(readFileSync("render-out/frame-hashes-1.json", "utf8"));
+            const b = JSON.parse(readFileSync("render-out/frame-hashes-2.json", "utf8"));
+            const diff = diffFrameHashes(a, b);
+            const line = diff.length === 0
+              ? `Reproducible: ${a.frames.length} frames, combined ${a.combined}`
+              : `NOT reproducible: ${diff.length} of ${a.frames.length} frames differ (${diff.slice(0, 5).join(", ")})`;
+            console.log(line);
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Headless render\n\n${line}\n`);
+            process.exit(diff.length === 0 ? 0 : 1);
+          '
+
+      - name: Upload render and frame hashes
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: headless-render-${{ inputs.format }}
+          path: render-out/
+          retention-days: 14
+          if-no-files-found: error

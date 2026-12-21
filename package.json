@@ -22,6 +22,7 @@
     "build:player": "node packages/player/build.mjs",
     "mcp:relay": "node packages/mcp-bridge/live-relay.mjs",
     "cli:render": "node packages/mcp-bridge/cli-render.mjs",
+    "render": "node scripts/glyphart-render.mjs",
     "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "check:i18n": "node scripts/i18n-scan.mjs",
