@@ -51,6 +51,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
   const { latestConfig, updateConfig, showToast } = runtime;
   const media = stores.media.actions;
   const audio = stores.audio.actions;
+  const depth = stores.depth.actions;
   // App reads the webcam flags (they start/stop the video poll and the vision loop) and the audio
   // mode (starts/stops the telemetry poll); everything else is read by the left panel only.
   const webcamActive = useStore(stores.media.store, selectWebcamActive);
@@ -82,7 +83,10 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
     }
     media.setWebcamActive(false);
     media.setVideoInfo(null);
-  }, [media, streamRef, videoElRef]);
+    // Every media change (new file, webcam, paint frame, clear) starts here: the previous still image
+    // and its depth map no longer belong to the source (F7). A no-op until a depth source existed.
+    depth.sourceCleared();
+  }, [media, depth, streamRef, videoElRef]);
 
   useEffect(() => () => stopMediaStreams(), [stopMediaStreams]);
 
@@ -112,6 +116,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
         const img = new Image();
         img.onload = () => {
           engineRef.current?.setMediaElement(img, img.naturalWidth, img.naturalHeight);
+          depth.sourceLoaded(img, img.naturalWidth, img.naturalHeight);
           media.setMediaLabel(file.name);
           updateConfig({ scene: 'media_upload', colorMode: 'source' });
           URL.revokeObjectURL(url);
@@ -119,7 +124,7 @@ export function useMediaActions(runtime: StudioRuntime): MediaActions {
         img.src = url;
       }
     },
-    [stopMediaStreams, updateConfig, media, engineRef, videoElRef]
+    [stopMediaStreams, updateConfig, media, depth, engineRef, videoElRef]
   );
 
   const sendPaintToGpu = useCallback(

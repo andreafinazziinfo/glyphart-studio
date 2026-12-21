@@ -31,3 +31,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-024](./ADR-024-stile-edge-export-griglia-json-e-contratto-renderer-per-cella.md) | Stile GPU `edge`, export JSON della griglia di celle e contratto del renderer per cella (Piano v10 F3) |
 | [ADR-023](./ADR-023-animazioni-di-comparsa-del-testo.md) | Animazioni di comparsa del testo: moduli puri, campo di config opzionale, texture pilotata da fuori dal motore (Piano v10 F5) |
 | [ADR-025](./ADR-025-codice-condiviso-tra-studio-e-player.md) | Codice condiviso tra Studio e `@glyphart/player`: scene naturali e animazioni di testo (TD-061, TD-063) |
+| [ADR-026](./ADR-026-immagini-con-profondita-e-parallasse.md) | Immagini con profondità e parallasse lato CPU, senza toccare motore e shader (Piano v10 F7) |

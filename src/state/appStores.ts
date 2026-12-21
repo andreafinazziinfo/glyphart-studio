@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import { createAudioSlice, type AudioSlice } from './audioStore';
 import { createConfigSlice, type ConfigSlice, type InitialConfigLoad } from './configStore';
+import { createDepthSlice, type DepthSlice } from './depthStore';
 import { createExportSlice, type ExportSlice } from './exportStore';
 import { createGallerySlice, type GallerySlice } from './galleryStore';
 import { createMediaSlice, type MediaSlice } from './mediaStore';
@@ -30,6 +31,7 @@ export interface AppStores {
   media: MediaSlice;
   midi: MidiSlice;
   gallery: GallerySlice;
+  depth: DepthSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -47,6 +49,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     media: createMediaSlice(),
     midi: createMidiSlice(),
     gallery: createGallerySlice(),
+    depth: createDepthSlice(),
   };
 }
 

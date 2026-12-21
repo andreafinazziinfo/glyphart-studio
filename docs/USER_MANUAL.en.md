@@ -165,6 +165,16 @@ With the `kinetic_text` scene the **Animated text** box has a **Reveal animation
 - **Reduced motion**: with "Reduce motion" on in the operating system the preview shows the final text at once, with no animation.
 - With no preset (the default) the text is static, as before. The field is optional in `.glyph` files (`kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`). The `@glyphart/player` embed does not support it yet (see the ledger).
 
+### Image depth and parallax (`Video / Photo / Cam`)
+
+With the `media_upload` scene and **a still image** loaded (not video, webcam or a Paint frame) the **Image depth** box appears. Raise **Parallax strength** above 0: near and far parts shift differently, only a little (at most 2.5 % of the width), and the ASCII follows.
+
+- **Depth map**: *Load depth map* takes a grayscale image with the **same aspect ratio** as the photo (white = near, any resolution). A map with another aspect ratio is refused with a notice. *Invert depth* swaps near and far, for maps that use the opposite convention.
+- **Without a map** a built-in estimate is used (luminance, position in the frame and edges). It is a simple heuristic, not a model: good on photos with a clear foreground subject, weaker on flat scenes. A real (optional) estimation model is described in ADR-026 and in the ledger.
+- **Motion**: *Slow sway* (clock) or *Follow pointer*. With "Reduce motion" on the image stays flat.
+- **Exports**: MP4, GIF, PNG, WebM with alpha, ANSI and wallpaper use the same calculation with the export clock, so two identical exports give identical frames (with *Follow pointer* the export uses the centred position).
+- The field is optional in `.glyph` files (`depthParallax`, `depthMotion`, `depthInvert`); the image and the map are **not** stored in the file, like any other media: load them again after reopening. The `@glyphart/player` embed does not support parallax yet (see the ledger).
+
 ### UV modifiers and VFX
 
 `Wave Warp`, `Kaleidoscope`, `Twist`, `Mirror X/Y` apply to any scene, model, video or shader. VFX: **Unreal bloom** (separable two-pass), **motion trails** and **temporal anti-flicker**, **RGB split**, **ASCII glitch**, **GPU particles**, **4×4 Bayer dither**, **CRT scanlines**, **vignette**.

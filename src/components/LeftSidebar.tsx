@@ -15,6 +15,7 @@ import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
 import { useI18n } from '../i18n/i18n';
 import { AudioPanel } from './left/AudioPanel';
 import { KineticTextPanel } from './left/KineticTextPanel';
+import { DepthPanel, type DepthPanelProps } from './left/DepthPanel';
 import { MediaPanel } from './left/MediaPanel';
 import { MidiPanel } from './left/MidiPanel';
 import { SceneList } from './left/SceneList';
@@ -24,6 +25,8 @@ export interface LeftSidebarProps {
   onChange: (patch: Partial<StudioConfig>) => void;
   /** Show the text reveal controls (Piano v10 F5) in the kinetic text panel; the Studio workspace sets it. */
   showTextReveal?: boolean;
+  /** Depth parallax controls (Piano v10 F7) under the media panel; the Studio workspace passes them. */
+  depth?: Omit<DepthPanelProps, 'config' | 'onChange'>;
   onMediaFile: (file: File) => void;
   onToggleWebcam: () => void;
   webcamActive: boolean;
@@ -74,6 +77,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   config,
   onChange,
   showTextReveal,
+  depth,
   onMediaFile,
   onToggleWebcam,
   webcamActive,
@@ -189,6 +193,8 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
             onVideoSeek={onVideoSeek}
           />
         )}
+
+        {config.scene === 'media_upload' && depth && <DepthPanel config={config} onChange={onChange} {...depth} />}
 
         {/* v5.0 Audio-Reactive FFT 2048 + Auto-BPM + Transport */}
         <AudioPanel

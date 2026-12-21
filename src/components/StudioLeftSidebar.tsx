@@ -12,6 +12,7 @@ const selectAudioTelemetry = (s: AudioState) => s.telemetry;
 /** Props the container reads from the stores itself. */
 type StoreFedProps =
   | 'config'
+  | 'depth'
   | 'sceneObjects'
   | 'onSceneObjectsChange'
   | 'modelLabel'
@@ -50,10 +51,20 @@ export function StudioLeftSidebar(props: StudioLeftSidebarProps) {
   // Media slice, including the 200 ms video position poll.
   const { webcamActive, webcamVisionMode, webcamSensitivity, mediaLabel, videoInfo } = useStore(stores.media.store);
   const midi = useStore(stores.midi.store);
+  const depthState = useStore(stores.depth.store);
+  const depthActions = stores.depth.actions;
   return (
     <LeftSidebar
       {...props}
       showTextReveal
+      depth={{
+        hasSource: depthState.hasSource,
+        kind: depthState.kind,
+        mapLabel: depthState.mapLabel,
+        notice: depthState.notice,
+        onMapFile: (file) => void depthActions.loadMapFile(file),
+        onClearMap: depthActions.clearMap,
+      }}
       config={config}
       sceneObjects={sceneObjects}
       onSceneObjectsChange={stores.scene.actions.setSceneObjects}

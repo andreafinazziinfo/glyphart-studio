@@ -6,6 +6,7 @@ import { activeSceneObject, type SceneState } from '../state/sceneStore';
 import type { UiState } from '../state/uiStore';
 import type { StudioRuntime } from './useStudioRuntime';
 import type { ShaderErrorState } from './useShaderActions';
+import { useDepthParallax } from './useDepthParallax';
 import { useKineticReveal } from './useKineticReveal';
 
 const selectConfig = (s: ConfigState) => s.config;
@@ -103,6 +104,8 @@ export function EngineHost({ runtime, onShaderError }: EngineHostProps) {
 
   // Optional text reveal (F5): after every existing effect, silent unless `kineticReveal` is set.
   useKineticReveal(engineRef, config);
+  // Optional depth parallax of the uploaded image (F7): silent unless `depthParallax` > 0.
+  useDepthParallax(engineRef, config, stores.depth);
 
   return null;
 }

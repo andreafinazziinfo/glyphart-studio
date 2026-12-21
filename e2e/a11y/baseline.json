@@ -34,6 +34,8 @@
   "community-remix-toast": [],
   "paint-import-done": [],
   "paint-import-error": [],
+  "depth-panel": [],
+  "depth-panel-notice": [],
   "hud-perf-estimate": [],
   "export-heavy-notice": [],
   "api-export-banner": [],
