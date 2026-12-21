@@ -155,6 +155,16 @@ describe('parseGlyphDocument: v7', () => {
     expect(parseGlyphDocument(JSON.stringify(v7({ scenes: 'nope' }))).ok).toBe(false);
   });
 
+  it('a v7 file carries nothing that a pre-v7 reader would open partially (contract for old Studio, mcp-bridge, cli-render)', () => {
+    // Pre-v7 readers accept `format: glyphart-project|glyphforge-project` or a bare config with one of
+    // these keys at the top level; anything else is "unknown format" and nothing is applied.
+    const saved = JSON.parse(serializeGlyphProject(parseMulti(v7()))) as Record<string, unknown>;
+    expect(['glyphart-project', 'glyphforge-project']).not.toContain(saved.format);
+    for (const key of ['scene', 'colors', 'cellSize', 'renderStyle', 'config', 'timeline', 'sceneObjects']) {
+      expect(saved).not.toHaveProperty(key);
+    }
+  });
+
   it('a v7 file is not a v5 project: parseGlyphProject (gallery, community) refuses it clearly', () => {
     const res = parseGlyphProject(JSON.stringify(v7()));
     expect(res).toEqual({ ok: false, error: expect.stringContaining('v7') });
