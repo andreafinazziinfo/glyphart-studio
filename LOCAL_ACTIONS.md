@@ -590,3 +590,19 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 **Verifica**: il job `e2e` verde con il file presente e nessuna annotazione `golden-baseline-missing`.
 
 ---
+
+## AB. Immagini con profondità (ADR-XXX, Piano v10 F7): prova con foto vere ed eventuale stima ML
+
+*Dove*: il tuo PC (Chrome con GPU) e, per la stima ML, una macchina con rete libera
+
+- [ ] Carica 3-4 foto tue (ritratto, paesaggio, oggetto su sfondo chiaro, scena piatta) con la scena **Video / Foto / Cam**, porta **Intensità parallasse** a 0,5 e 1 e guarda se l'effetto con la sola stima integrata è accettabile; annota quali foto sono «tirate» (bordi sfilacciati) o piatte
+- [ ] Carica una **mappa di profondità** vera (es. generata da un servizio o da un modello esterno, stesse proporzioni) e confronta con la stima; prova **Inverti profondità** se vicino e lontano sembrano scambiati
+- [ ] Misura il costo del warp: DevTools -> Performance, 5 s con *Oscillazione lenta* a intensità 1 su una foto 16:9; il criterio di falsificazione (b) dell'ADR chiede <= ~12 ms per fotogramma (copia di lavoro 768 x 432). Annota il numero in `README` accanto alla tabella FPS (voce P)
+- [ ] Prova un export MP4/GIF con la parallasse accesa e controlla che il movimento sia fluido e uguale a due esportazioni consecutive
+- [ ] **Decisione sulla stima ML (opzionale)**: se la stima integrata non basta, decidi se aggiungere un modello. Candidato: Depth Anything V2 Small (ONNX, ~25 MB) con `@huggingface/transformers` o `onnxruntime-web`. Prima di aggiungere qualunque cosa: verifica **licenza** del pacchetto e del modello (il progetto e MIT; i pesi *Small* risultano Apache-2.0, *Base/Large* no: da controllare sulla scheda del modello), **CVE** (`npm audit`), dimensione del chunk (deve restare lazy, bundle iniziale invariato) e apri la CSP (`connect-src`) solo verso l'host che serve il modello. Poi chiedi la PR (TD-XXX (1)); non va fatto dal sandbox, dove l'host del modello e bloccato
+
+**Perche**: il sandbox non ha foto reali, GPU ne rete verso i modelli: la qualita dell'euristica e il costo su hardware vero si giudicano solo da te. Nessuna di queste azioni blocca il merge.
+
+**Verifica**: annotazioni nel ledger (TD-XXX) con l'esito; se decidi per il modello, una PR dedicata con ADR.
+
+---
