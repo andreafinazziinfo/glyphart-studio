@@ -1,0 +1,265 @@
+import { useId, useMemo, useState } from 'react';
+import { Download, Plus, Trash2 } from 'lucide-react';
+import type { ProjectScenesHandlers } from '../../app/useProjectScenesActions';
+import { useI18n } from '../../i18n/i18n';
+import { useAppStores } from '../../state/appStores';
+import { useStore } from '../../state/createStore';
+import type { ProjectScene, ProjectVariable, ProjectVariableType } from '../../types/project';
+import { BINDABLE_FIELDS, resolveVariables } from '../../utils/projectVariables';
+import { buildSequence, sequenceDuration } from '../../utils/sceneSequence';
+
+const BUTTON =
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-mono text-white/85 transition-colors';
+const INPUT =
+  'w-full rounded-lg border border-white/15 bg-black/40 px-2 py-1.5 text-[11px] font-mono text-white focus:border-sky-400/60';
+const LABEL = 'block text-[11px] text-white/75 mb-1';
+
+const HEX6 = /^#[0-9a-f]{6}$/i;
+
+function SceneList({ scenes, activeIndex, h }: { scenes: ProjectScene[]; activeIndex: number; h: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  return (
+    <ul aria-label={t('scenes.list')} className="space-y-1">
+      {scenes.map((scene, i) => (
+        <li key={scene.id} className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-current={i === activeIndex ? 'true' : undefined}
+            aria-label={t('scenes.open', { name: scene.name })}
+            onClick={() => h.switchScene(i)}
+            className={`flex-1 min-w-0 truncate text-left rounded-lg border px-2 py-1.5 text-[11px] font-mono transition-colors ${
+              i === activeIndex
+                ? 'border-sky-400/50 bg-sky-500/20 text-white'
+                : 'border-white/15 bg-white/[0.03] text-white/80 hover:bg-white/[0.07]'
+            }`}
+          >
+            {i + 1}. {scene.name}
+          </button>
+          <button type="button" className={`${BUTTON} p-1.5`} aria-label={t('scenes.exportScene', { name: scene.name })} title={t('scenes.exportScene', { name: scene.name })} onClick={() => h.exportScene(i)}>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <button type="button" className={`${BUTTON} p-1.5 disabled:opacity-40`} disabled={scenes.length <= 1} aria-label={t('scenes.delete', { name: scene.name })} title={t('scenes.delete', { name: scene.name })} onClick={() => h.deleteScene(i)}>
+            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ActiveSceneFields({ scene, index, h }: { scene: ProjectScene; index: number; h: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  const nameId = useId();
+  const transitionId = useId();
+  const durationId = useId();
+  return (
+    <div className="space-y-2">
+      <div>
+        <label htmlFor={nameId} className={LABEL}>{t('scenes.name')}</label>
+        <input
+          id={nameId}
+          key={`${scene.id}:${scene.name}`}
+          className={INPUT}
+          defaultValue={scene.name}
+          maxLength={60}
+          onBlur={(e) => h.renameScene(index, e.currentTarget.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
+      </div>
+      <div>
+        <label htmlFor={transitionId} className={LABEL}>{t('scenes.transition')}</label>
+        <select
+          id={transitionId}
+          className={INPUT}
+          value={scene.transition.kind}
+          onChange={(e) =>
+            h.setTransition(index, {
+              kind: e.target.value === 'fade' ? 'fade' : 'cut',
+              duration: e.target.value === 'fade' ? Math.max(0.5, scene.transition.duration) : 0,
+            })
+          }
+        >
+          <option value="cut">{t('scenes.transitionCut')}</option>
+          <option value="fade">{t('scenes.transitionFade')}</option>
+        </select>
+      </div>
+      {scene.transition.kind === 'fade' && (
+        <div>
+          <label htmlFor={durationId} className={LABEL}>{t('scenes.transitionDuration')}</label>
+          <input
+            id={durationId}
+            type="number"
+            min={0}
+            max={10}
+            step={0.1}
+            className={INPUT}
+            value={scene.transition.duration}
+            onChange={(e) => h.setTransition(index, { kind: 'fade', duration: Number(e.target.value) })}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SequenceStrip({ scenes, activeIndex }: { scenes: ProjectScene[]; activeIndex: number }) {
+  const { t } = useI18n();
+  const segments = useMemo(() => buildSequence(scenes), [scenes]);
+  const total = sequenceDuration(segments);
+  return (
+    <div className="space-y-1">
+      <div className="flex h-3 w-full overflow-hidden rounded border border-white/15" aria-hidden="true">
+        {segments.map((seg) => (
+          <div
+            key={scenes[seg.index].id}
+            className={`relative h-full ${seg.index === activeIndex ? 'bg-sky-500/60' : 'bg-white/20'} border-r border-black/60`}
+            style={{ width: `${total > 0 ? ((seg.end - seg.start) / total) * 100 : 0}%` }}
+          >
+            {seg.fadeOut > 0 && (
+              <div
+                className="absolute right-0 top-0 h-full bg-gradient-to-r from-transparent to-black/80"
+                style={{ width: `${((seg.fadeOut / Math.max(0.001, seg.end - seg.start)) * 100).toFixed(1)}%` }}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-white/75 font-mono">
+        {t('scenes.sequence', { count: scenes.length, seconds: total.toFixed(1) })}
+      </p>
+    </div>
+  );
+}
+
+function VariableValueInput({ variable, h }: { variable: ProjectVariable; h: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  const label = t('vars.value', { name: variable.name });
+  if (typeof variable.value === 'object') {
+    return <span className="text-[11px] font-mono text-white/75">{t('vars.refersTo', { ref: variable.value.ref })}</span>;
+  }
+  if (variable.type === 'number') {
+    return (
+      <input type="number" aria-label={label} className={INPUT} value={Number(variable.value)} step={0.1}
+        onChange={(e) => {
+          if (e.target.value !== '') h.setVariableValue(variable.name, Number(e.target.value));
+        }}
+      />
+    );
+  }
+  if (variable.type === 'color') {
+    const value = String(variable.value);
+    return (
+      <input type="color" aria-label={label} className="h-7 w-full rounded border border-white/15 bg-transparent"
+        value={HEX6.test(value) ? value : '#000000'} onChange={(e) => h.setVariableValue(variable.name, e.target.value)} />
+    );
+  }
+  return (
+    <input type="text" aria-label={label} className={INPUT} value={String(variable.value)} maxLength={200}
+      onChange={(e) => h.setVariableValue(variable.name, e.target.value)} />
+  );
+}
+
+function VariableRow({ variable, scene, unresolved, h }: { variable: ProjectVariable; scene: ProjectScene | undefined; unresolved: boolean; h: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  const bound = scene ? Object.entries(scene.bindings).find(([, v]) => v === variable.name)?.[0] ?? '' : '';
+  const fields = Object.entries(BINDABLE_FIELDS).filter(([, type]) => type === variable.type).map(([f]) => f);
+  return (
+    <li className="space-y-1 rounded-lg border border-white/10 p-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[11px] font-mono text-white">{variable.name}</span>
+        <button type="button" className={`${BUTTON} p-1.5`} aria-label={t('vars.remove', { name: variable.name })} title={t('vars.remove', { name: variable.name })} onClick={() => h.removeVariable(variable.name)}>
+          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+        </button>
+      </div>
+      <VariableValueInput variable={variable} h={h} />
+      {unresolved && <p className="text-[11px] text-amber-200">{t('vars.unresolved', { name: variable.name })}</p>}
+      {scene && (
+        <select aria-label={t('vars.bind', { name: variable.name })} className={INPUT} value={bound}
+          onChange={(e) => h.bindVariable(variable.name, e.target.value || null)}>
+          <option value="">{t('vars.unbound')}</option>
+          {fields.map((f) => <option key={f} value={f}>{f}</option>)}
+        </select>
+      )}
+    </li>
+  );
+}
+
+function NewVariableForm({ h }: { h: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  const [name, setName] = useState('');
+  const [type, setType] = useState<ProjectVariableType>('number');
+  const [invalid, setInvalid] = useState(false);
+  const errorId = useId();
+  return (
+    <form
+      className="space-y-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const ok = h.addVariable(name, type);
+        setInvalid(!ok);
+        if (ok) setName('');
+      }}
+    >
+      <div className="flex gap-1">
+        <input aria-label={t('vars.newName')} placeholder={t('vars.newName')} className={INPUT} value={name} maxLength={32}
+          aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
+          onChange={(e) => setName(e.target.value)} />
+        <select aria-label={t('vars.newType')} className={`${INPUT} w-24`} value={type} onChange={(e) => setType(e.target.value as ProjectVariableType)}>
+          <option value="number">{t('vars.typeNumber')}</option>
+          <option value="color">{t('vars.typeColor')}</option>
+          <option value="text">{t('vars.typeText')}</option>
+        </select>
+      </div>
+      {invalid && <p id={errorId} role="alert" className="text-[11px] text-amber-200">{t('vars.invalidName')}</p>}
+      <button type="submit" className={`${BUTTON} w-full py-1.5`}>
+        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+        {t('vars.add')}
+      </button>
+    </form>
+  );
+}
+
+/**
+ * Inspector "Project" tab (ADR-XXX, Piano v10 F4): scenes of a multi-scene project, the transition
+ * of the open scene, the sequence strip, per-scene `.glyph` export and the shared variables.
+ */
+export function ProjectTab({ handlers: h }: { handlers: ProjectScenesHandlers }) {
+  const { t } = useI18n();
+  const stores = useAppStores();
+  const { scenes, activeIndex, variables } = useStore(stores.projectScenes.store);
+  const unresolved = useMemo(() => new Set(resolveVariables(variables).issues.map((i) => i.name)), [variables]);
+  const scene = scenes[activeIndex];
+  return (
+    <div className="space-y-5">
+      <section aria-labelledby="project-scenes-title" className="space-y-2">
+        <h3 id="project-scenes-title" className="text-xs font-semibold text-white">{t('scenes.title')}</h3>
+        {scenes.length === 0 ? (
+          <p className="text-[11px] text-white/75">{t('scenes.single')}</p>
+        ) : (
+          <SceneList scenes={scenes} activeIndex={activeIndex} h={h} />
+        )}
+        <button type="button" className={`${BUTTON} w-full py-1.5`} onClick={h.addScene}>
+          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+          {t('scenes.add')}
+        </button>
+        {scene && <ActiveSceneFields scene={scene} index={activeIndex} h={h} />}
+        {scenes.length > 1 && <SequenceStrip scenes={scenes} activeIndex={activeIndex} />}
+      </section>
+      <section aria-labelledby="project-vars-title" className="space-y-2">
+        <h3 id="project-vars-title" className="text-xs font-semibold text-white">{t('vars.title')}</h3>
+        {variables.length === 0 ? (
+          <p className="text-[11px] text-white/75">{t('vars.empty')}</p>
+        ) : (
+          <ul className="space-y-2">
+            {variables.map((v) => (
+              <VariableRow key={v.name} variable={v} scene={scene} unresolved={unresolved.has(v.name)} h={h} />
+            ))}
+          </ul>
+        )}
+        <NewVariableForm h={h} />
+      </section>
+    </div>
+  );
+}

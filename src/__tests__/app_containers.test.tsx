@@ -116,6 +116,7 @@ describe('StudioWorkspace layout', () => {
       paint: { snapshotGetterRef: { current: null }, restored: null, onContentChange: noop, onSendToGpu: noop },
       inspector: { onReset: noop, onUploadCustomFont: asyncNoop },
       timeline: { onSeek: noop, onAddKeyframe: noop, onLoadPreset: noop },
+      projectScenes: {} as StudioWorkspaceProps['projectScenes'],
     };
   }
 
@@ -156,6 +157,7 @@ describe('StudioWorkspace panels', () => {
           paint: { snapshotGetterRef: { current: null }, restored: null, onContentChange: noop, onSendToGpu: noop },
           inspector: { onReset: noop, onUploadCustomFont: asyncNoop },
           timeline: { onSeek: noop, onAddKeyframe: noop, onLoadPreset: noop },
+          projectScenes: {} as StudioWorkspaceProps['projectScenes'],
         };
       })(),
     };

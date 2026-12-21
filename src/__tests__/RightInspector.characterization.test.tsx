@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { RightInspector } from '../components/RightInspector';
 import type { CompositorLayer, InspectorTab, StudioConfig } from '../types/studio';
+/** The tabs pinned before Piano v10 F4; the "Project" tab exists only with a `projectPanel` (tested in multi_scene_ui). */
+type CharacterizedTab = Exclude<InspectorTab, 'project'>;
 import { makeConfig } from './helpers/fixtures';
 import { serializeDom } from './helpers/domSnapshot';
 
@@ -32,7 +34,7 @@ interface Variant {
   expandLayer?: number;
   props?: Partial<Props>;
   /** Tabs where this variant is observed (default: all). */
-  tabs?: InspectorTab[];
+  tabs?: CharacterizedTab[];
 }
 
 const VARIANTS: Record<string, Variant> = {
@@ -93,7 +95,7 @@ const VARIANTS: Record<string, Variant> = {
   layersFull: { config: { layers: Array.from({ length: 5 }, (_, i) => layer(`l${i}`)) }, tabs: ['scene'] },
 };
 
-const TABS: Record<InspectorTab, string> = { scene: 'Scena', ascii: 'Stile', color: 'Colori', fx: 'VFX' };
+const TABS: Record<CharacterizedTab, string> = { scene: 'Scena', ascii: 'Stile', color: 'Colori', fx: 'VFX' };
 
 function mkProps(v: Variant): Props {
   return {
@@ -104,7 +106,7 @@ function mkProps(v: Variant): Props {
   };
 }
 
-function open(v: Variant, tab: InspectorTab) {
+function open(v: Variant, tab: CharacterizedTab) {
   const props = mkProps(v);
   const utils = render(<RightInspector {...props} />);
   fireEvent.click(utils.getByRole('tab', { name: TABS[tab] }));
@@ -179,7 +181,7 @@ describe('RightInspector (characterization)', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1_700_000_000_000);
     const v = VARIANTS[name];
     const out: Record<string, unknown> = {};
-    for (const tab of v.tabs ?? (Object.keys(TABS) as InspectorTab[])) {
+    for (const tab of v.tabs ?? (Object.keys(TABS) as CharacterizedTab[])) {
       const base = open(v, tab);
       const dom = serializeDom(base.container);
       const baseHash = hash(dom);

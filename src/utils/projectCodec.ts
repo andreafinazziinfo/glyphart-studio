@@ -2,7 +2,9 @@ import { DEFAULT_CONFIG } from '../data/presets';
 import {
   GLYPH_PROJECT_VERSION,
   GLYPH_FORMAT,
+  GLYPH_MULTI_FORMAT,
   LEGACY_GLYPH_FORMAT,
+  type AnyGlyphProjectFile,
   type GlyphProjectFile,
   type NodeGraphProjectSnapshot,
   type PaintProjectSnapshot,
@@ -282,7 +284,7 @@ function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
-function normalizePaintSnapshot(raw: unknown): PaintSnapshotWithDimensions | null {
+export function normalizePaintSnapshot(raw: unknown): PaintSnapshotWithDimensions | null {
   if (!isRecord(raw) || !Array.isArray(raw.frames)) return null;
   const frames = raw.frames.slice(0, PROJECT_LIMITS.MAX_PAINT_FRAMES);
   const fps =
@@ -309,7 +311,7 @@ function normalizePaintSnapshot(raw: unknown): PaintSnapshotWithDimensions | nul
   return snapshot;
 }
 
-function normalizeNodeGraphSnapshot(raw: unknown): NodeGraphProjectSnapshot | null {
+export function normalizeNodeGraphSnapshot(raw: unknown): NodeGraphProjectSnapshot | null {
   if (!isRecord(raw) || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) {
     return null;
   }
@@ -378,7 +380,7 @@ export function mergeStudioConfig(
   };
 }
 
-export function serializeGlyphProject(project: GlyphProjectFile): string {
+export function serializeGlyphProject(project: AnyGlyphProjectFile): string {
   return JSON.stringify(project, null, 2);
 }
 
@@ -457,6 +459,12 @@ export function parseGlyphProject(
     };
   }
 
+  if (parsed.format === GLYPH_MULTI_FORMAT) {
+    // A v7 multi-scene project is opened only by the Studio import (`parseGlyphDocument`); callers that
+    // need one v5 project (gallery, community) get a clear message instead of "unknown format".
+    return { ok: false, error: t('codec.multiSceneNotHere') };
+  }
+
   const isLegacyStudioConfig =
     'scene' in parsed || 'colors' in parsed || 'cellSize' in parsed;
 
@@ -493,7 +501,7 @@ export function parseGlyphProject(
 }
 
 export function downloadGlyphProject(
-  project: GlyphProjectFile,
+  project: AnyGlyphProjectFile,
   filename?: string
 ): void {
   const safeName = sanitizeProjectFilename(filename ?? project.name ?? 'glyphart-project');

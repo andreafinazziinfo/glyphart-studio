@@ -55,6 +55,7 @@ describe('StudioWorkspace wiring', () => {
       paint: { snapshotGetterRef: { current: null }, restored: null, onContentChange: vi.fn(), onSendToGpu: vi.fn() },
       inspector: { onReset: vi.fn(), onUploadCustomFont: failing },
       timeline: { onSeek: vi.fn(), onAddKeyframe: vi.fn(), onLoadPreset: vi.fn() },
+      projectScenes: {} as StudioWorkspaceProps['projectScenes'],
     };
     const wrapper = ({ children }: { children: ReactNode }) => (
       <AppStoresContext.Provider value={runtime.stores}>{children}</AppStoresContext.Provider>

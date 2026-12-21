@@ -236,7 +236,7 @@ describe('v6.0 Sprint 1–4 Complete Verification Suite', () => {
       const loaded = await loadAutosaveProject();
       expect(loaded).not.toBeNull();
       expect(loaded?.project.name).toBe('AutosaveCheck');
-      expect(loaded?.project.config.renderStyle).toBe('braille_dots');
+      expect((loaded?.project as GlyphProjectFile | undefined)?.config.renderStyle).toBe('braille_dots');
 
       await clearAutosaveProject();
       const afterClear = await loadAutosaveProject();

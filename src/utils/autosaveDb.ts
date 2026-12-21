@@ -1,4 +1,10 @@
-import { GLYPH_FORMAT, LEGACY_GLYPH_FORMAT, type GlyphProjectFile } from '../types/project';
+import {
+  GLYPH_FORMAT,
+  GLYPH_MULTI_FORMAT,
+  LEGACY_GLYPH_FORMAT,
+  type AnyGlyphProjectFile,
+  type GlyphProjectFile,
+} from '../types/project';
 import { logger } from './logger';
 
 const log = logger.scope('autosave');
@@ -14,7 +20,8 @@ const LOCAL_STORAGE_KEY = 'glyphart_autosave_v1:latest';
 
 export interface AutosaveEntry {
   savedAt: number;
-  project: GlyphProjectFile;
+  /** v5 single-scene project, or v7 multi-scene (ADR-XXX); restored through the `.glyph` import. */
+  project: AnyGlyphProjectFile;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -27,6 +34,7 @@ function isValidAutosaveEntry(value: unknown): value is AutosaveEntry {
     return false;
   }
   if (!isRecord(value.project)) return false;
+  if (value.project.format === GLYPH_MULTI_FORMAT) return Array.isArray(value.project.scenes);
   return (
     (value.project.format === GLYPH_FORMAT ||
       (value.project.format as unknown) === LEGACY_GLYPH_FORMAT) &&
@@ -62,8 +70,9 @@ function getLocalStorage(): Storage | null {
 
 /** Normalises an entry written by an older version (legacy `format` identifier) to the current shape. */
 function normalizeAutosaveEntry(entry: AutosaveEntry): AutosaveEntry {
-  if (entry.project.format === GLYPH_FORMAT) return entry;
-  return { ...entry, project: { ...entry.project, format: GLYPH_FORMAT } };
+  const format: string = entry.project.format;
+  if (format === GLYPH_FORMAT || format === GLYPH_MULTI_FORMAT) return entry;
+  return { ...entry, project: { ...(entry.project as GlyphProjectFile), format: GLYPH_FORMAT } };
 }
 
 function openAutosaveDb(
@@ -253,7 +262,7 @@ function clearFromLocalStorage(): void {
  * Persists the latest GlyphProjectFile snapshot to IndexedDB (`glyphart_autosave_v1` / `projects` / `'latest'`),
  * automatically falling back to `localStorage` when IndexedDB is unavailable or fails.
  */
-export async function saveAutosaveProject(project: GlyphProjectFile): Promise<boolean> {
+export async function saveAutosaveProject(project: AnyGlyphProjectFile): Promise<boolean> {
   const entry: AutosaveEntry = {
     savedAt: Date.now(),
     project,

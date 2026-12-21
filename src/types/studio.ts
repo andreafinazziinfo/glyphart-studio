@@ -50,7 +50,7 @@ export type AspectRatioId = 'full' | '16:9' | '1:1' | '9:16' | '21:9' | '32:9' |
 
 export type ColorMode = 'palette' | 'source';
 
-export type InspectorTab = 'scene' | 'ascii' | 'color' | 'fx';
+export type InspectorTab = 'scene' | 'ascii' | 'color' | 'fx' | 'project';
 
 export type AudioTarget = 'none' | 'intensity' | 'bloom' | 'glitch' | 'rgbSplit' | 'scale' | 'kaleidoscope';
 

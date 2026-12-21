@@ -1,5 +1,6 @@
 import { useShaderActions } from './useShaderActions';
 import { useProjectIO } from './useProjectIO';
+import { useProjectScenesActions } from './useProjectScenesActions';
 import { useMediaActions } from './useMediaActions';
 import { useSceneAssetActions } from './useSceneAssetActions';
 import { useMidiActions } from './useMidiActions';
@@ -35,5 +36,6 @@ export function useStudioActions(runtime: StudioRuntime) {
     updateConfig: runtime.updateConfig,
   });
   useStudioAutomation(runtime, { shader, project, assets, exports });
-  return { shader, project, media, midi, assets, exports, timeline };
+  const scenes = useProjectScenesActions(runtime, shader, project);
+  return { shader, project, media, midi, assets, exports, timeline, scenes };
 }

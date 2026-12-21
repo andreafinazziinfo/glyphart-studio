@@ -1,0 +1,263 @@
+// @vitest-environment jsdom
+/**
+ * Integration of `.glyph` v7 multi-scene projects in the Studio (ADR-XXX, Piano v10 F4): import
+ * through the real `loadGlyphRaw`, scene switch and variables from the inspector "Project" tab,
+ * "Save .glyph" (v5 for single-scene projects, v7 otherwise), per-scene export and autosave.
+ */
+import 'fake-indexeddb/auto';
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import App from '../App';
+import { GLYPH_MULTI_FORMAT, type GlyphMultiSceneProjectFile } from '../types/project';
+import type { GlyphArtPublicApi } from '../utils/aiAutomationApi';
+import { loadAutosaveProject, saveAutosaveProject } from '../utils/autosaveDb';
+import { parseGlyphDocument } from '../utils/multiSceneCodec';
+
+vi.mock('../engine/AsciiWebGLEngine', async () => {
+  const { createAutoMockClass: make } = await import('./helpers/engineMocks');
+  return {
+    AsciiWebGLEngine: make({
+      compileCustomShader: () => ({ ok: true, error: null, line: null }),
+      capturePNG: () => 'data:image/png;base64,AAAA',
+      getOrbit: () => ({ yaw: 0, pitch: 0 }),
+      getSimTime: () => 0,
+    }).AutoMock,
+  };
+});
+vi.mock('../engine/AudioReactiveEngine', async () => {
+  const { createAutoMockClass: make } = await import('./helpers/engineMocks');
+  return { AudioReactiveEngine: make().AutoMock, extractOfflineAudioBands: vi.fn(async () => []) };
+});
+vi.mock('../engine/MidiEngine', async () => {
+  const { createAutoMockClass: make } = await import('./helpers/engineMocks');
+  return { MidiEngine: make({ isSupported: () => false }).AutoMock };
+});
+vi.mock('../engine/WebcamVisionEngine', async () => {
+  const { createAutoMockClass: make } = await import('./helpers/engineMocks');
+  return { WebcamVisionEngine: make().AutoMock };
+});
+
+const api = () => window.__GLYPHART__ as GlyphArtPublicApi;
+
+function kf(id: string, time: number) {
+  return { id, time, easing: 'linear', label: id, values: { speed: 1, colors: ['#000000', '#ff0000', '#00ff00', '#ffffff'] } };
+}
+
+const V7 = {
+  format: GLYPH_MULTI_FORMAT,
+  version: '7.0',
+  name: 'Two scenes',
+  savedAt: 1,
+  activeScene: 1,
+  variables: [
+    { name: 'glowAmount', type: 'number', value: 1.5 },
+    { name: 'title', type: 'text', value: 'SHARED' },
+  ],
+  scenes: [
+    {
+      id: 'a',
+      name: 'Intro',
+      config: { scene: 'sdf_torus', kineticText: 'A' },
+      timeline: { duration: 4, keyframes: [kf('a1', 1)] },
+      sceneObjects: [{ id: 'o1', name: 'Torus', kind: 'torus', position: [0, 0, 0] }],
+      bindings: { bloom: 'glowAmount' },
+      transition: { kind: 'fade', duration: 1 },
+    },
+    {
+      id: 'b',
+      name: 'Outro',
+      config: { scene: 'fluid_swirl' },
+      timeline: { duration: 6, keyframes: [kf('b1', 2), kf('b2', 3)] },
+      sceneObjects: [],
+      bindings: { kineticText: 'title' },
+      transition: { kind: 'cut', duration: 0 },
+    },
+  ],
+  paint: null,
+  nodeGraph: null,
+};
+
+let downloads: string[] = [];
+
+async function mount() {
+  const utils = render(<App />);
+  await waitFor(() => expect(window.__GLYPHART__).toBeTruthy());
+  return utils;
+}
+
+function openProjectTab() {
+  fireEvent.click(screen.getByRole('tab', { name: 'Progetto' }));
+}
+
+async function save(): Promise<unknown> {
+  const before = downloads.length;
+  await act(async () => {
+    fireEvent.keyDown(window, { key: 's', ctrlKey: true });
+  });
+  await waitFor(() => expect(downloads.length).toBe(before + 1));
+  return JSON.parse(downloads.at(-1)!);
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  window.location.hash = '';
+  globalThis.indexedDB = new IDBFactory();
+  downloads = [];
+  URL.createObjectURL = vi.fn((blob: Blob) => {
+    void blob.text().then((text) => downloads.push(text));
+    return 'blob:test';
+  }) as typeof URL.createObjectURL;
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('multi-scene projects in the Studio', () => {
+  it('a single-scene project still saves as v5, unchanged', async () => {
+    await mount();
+    const saved = (await save()) as Record<string, unknown>;
+    expect(saved.format).toBe('glyphart-project');
+    expect(saved.version).toBe('5.0');
+    expect(saved).not.toHaveProperty('scenes');
+  });
+
+  it('imports a v7 file: opens the saved scene with variables applied, lists both scenes', async () => {
+    await mount();
+    let res: unknown;
+    await act(async () => {
+      res = api().loadGlyphProject(JSON.stringify(V7));
+    });
+    expect(res).toMatchObject({ ok: true });
+    const state = api().getState();
+    expect(state.config.scene).toBe('fluid_swirl');
+    expect(state.config.kineticText).toBe('SHARED');
+    expect(state.keyframes.map((k) => k.id)).toEqual(['b1', 'b2']);
+    expect(state.timelineDuration).toBe(6);
+    expect(document.body.textContent).toContain('Progetto "Two scenes" caricato (.glyph v7.0, 2 scene)');
+
+    openProjectTab();
+    const list = screen.getByRole('list', { name: 'Elenco delle scene' });
+    expect(within(list).getAllByRole('button', { name: /^Apri la scena/ })).toHaveLength(2);
+    expect(within(list).getByRole('button', { name: 'Apri la scena Outro' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('switches scenes keeping the edits of the scene left, and applies variables on change', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    // Edit the open scene (Outro), then switch to Intro and back.
+    await act(async () => {
+      api().setConfig({ speed: 3.5 });
+    });
+    openProjectTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Intro' }));
+    let state = api().getState();
+    expect(state.config.scene).toBe('sdf_torus');
+    expect(state.config.bloom).toBe(1.5);
+    expect(state.keyframes.map((k) => k.id)).toEqual(['a1']);
+    expect(state.sceneObjects.map((o) => o.id)).toEqual(['o1']);
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valore di glowAmount' }), { target: { value: '0.25' } });
+    expect(api().getState().config.bloom).toBe(0.25);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Outro' }));
+    state = api().getState();
+    expect(state.config.scene).toBe('fluid_swirl');
+    expect(state.config.speed).toBe(3.5);
+    expect(state.sceneObjects).toEqual([]);
+  });
+
+  it('saves the whole project as v7 and the file opens again to the same state', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    openProjectTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiungi scena' }));
+    expect(screen.getAllByRole('button', { name: /^Apri la scena/ })).toHaveLength(3);
+    const saved = (await save()) as GlyphMultiSceneProjectFile;
+    expect(saved.format).toBe(GLYPH_MULTI_FORMAT);
+    expect(saved.version).toBe('7.0');
+    expect(saved.scenes.map((s) => s.name)).toEqual(['Intro', 'Outro', 'Scena 3']);
+    expect(saved.activeScene).toBe(2);
+    expect(saved.variables.map((v) => v.name)).toEqual(['glowAmount', 'title']);
+    expect(saved.scenes[0].transition).toEqual({ kind: 'fade', duration: 1 });
+
+    const reparsed = parseGlyphDocument(JSON.stringify(saved));
+    expect(reparsed.ok && reparsed.kind).toBe('multi');
+    expect(JSON.stringify(reparsed.ok && reparsed.project)).toBe(JSON.stringify(saved));
+  });
+
+  it('exports one scene as a standalone v5 file with the variables applied', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    openProjectTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Esporta la scena Intro come .glyph' }));
+    await waitFor(() => expect(downloads).toHaveLength(1));
+    const single = JSON.parse(downloads[0]) as Record<string, { bloom?: number; scene?: string }>;
+    expect(single.format).toBe('glyphart-project');
+    expect(single.config.scene).toBe('sdf_torus');
+    expect(single.config.bloom).toBe(1.5);
+  });
+
+  it('adding a variable turns a single-scene project into v7; deleting it removes its bindings', async () => {
+    await mount();
+    openProjectTab();
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome della nuova variabile' }), { target: { value: '9bad' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiungi variabile' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Nome non valido');
+    fireEvent.change(screen.getByRole('textbox', { name: 'Nome della nuova variabile' }), { target: { value: 'amount' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiungi variabile' }));
+    fireEvent.change(screen.getByRole('combobox', { name: 'Campo della scena collegato a amount' }), { target: { value: 'glow' } });
+    expect(api().getState().config.glow).toBe(1);
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valore di amount' }), { target: { value: '2.5' } });
+    expect(api().getState().config.glow).toBe(2.5);
+    let saved = (await save()) as GlyphMultiSceneProjectFile;
+    expect(saved.format).toBe(GLYPH_MULTI_FORMAT);
+    expect(saved.scenes[0].bindings).toEqual({ glow: 'amount' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Elimina la variabile amount' }));
+    saved = (await save()) as GlyphMultiSceneProjectFile;
+    // One scene, no variables: back to v5.
+    expect((saved as unknown as Record<string, unknown>).format).toBe('glyphart-project');
+  });
+
+  it('a v5 import after a v7 one resets the project to a single scene', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify({ format: 'glyphart-project', version: '5.0', config: { scene: 'topo_waves' } }));
+    });
+    openProjectTab();
+    expect(screen.queryByRole('list', { name: 'Elenco delle scene' })).toBeNull();
+    expect(api().getState().config.scene).toBe('topo_waves');
+  });
+
+  it('a newer v8 file is refused and nothing changes', async () => {
+    await mount();
+    const before = JSON.stringify(api().getState().config);
+    let res: unknown;
+    await act(async () => {
+      res = api().loadGlyphProject(JSON.stringify({ ...V7, version: '8.0' }));
+    });
+    expect(res).toMatchObject({ ok: false, error: expect.stringContaining('v8.0') });
+    expect(JSON.stringify(api().getState().config)).toBe(before);
+  });
+
+  it('autosave keeps a v7 project and restores it', async () => {
+    const parsed = parseGlyphDocument(JSON.stringify(V7));
+    if (!parsed.ok || parsed.kind !== 'multi') throw new Error('fixture');
+    expect(await saveAutosaveProject(parsed.project)).toBe(true);
+    const entry = await loadAutosaveProject();
+    expect(entry?.project.format).toBe(GLYPH_MULTI_FORMAT);
+    expect((entry?.project as GlyphMultiSceneProjectFile).scenes).toHaveLength(2);
+  });
+});

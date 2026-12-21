@@ -8,7 +8,7 @@ import type { ExportState } from '../state/exportStore';
 import type { SceneState } from '../state/sceneStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { UiState } from '../state/uiStore';
-import type { GlyphProjectFile } from '../types/project';
+import type { AnyGlyphProjectFile } from '../types/project';
 import { buildAutosaveChangeKey } from '../utils/autosaveScope';
 
 const selectConfig = (s: ConfigState) => s.config;
@@ -108,11 +108,11 @@ export function PendingShaderBanner({ onEnable, onIgnore }: PendingShaderBannerP
 }
 
 export interface AutosaveRecoveryProps {
-  buildProject: () => GlyphProjectFile;
+  buildProject: () => AnyGlyphProjectFile;
   /** Paint and Node Graph own their data: their edits arrive as revision counters. */
   paintRevision: number;
   nodeGraphRevision: number;
-  onRestore: (project: GlyphProjectFile) => void;
+  onRestore: (project: AnyGlyphProjectFile) => void;
 }
 
 /**
