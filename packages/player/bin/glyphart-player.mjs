@@ -71,6 +71,10 @@ const ATTR_NAMES = {
   scrollReactive: 'scroll-reactive',
   hoverBoost: 'hover-boost',
   kineticText: 'kinetic-text',
+  kineticReveal: 'kinetic-reveal',
+  kineticRevealDuration: 'kinetic-reveal-duration',
+  kineticRevealSeed: 'kinetic-reveal-seed',
+  kineticRevealLoop: 'kinetic-reveal-loop',
 };
 /** Options that exist only through `mountGlyphPlayer` / `setOptions` (or the preset), not as attributes. */
 const NON_ATTRIBUTE = ['scale', 'interactive', 'edgeDetection'];

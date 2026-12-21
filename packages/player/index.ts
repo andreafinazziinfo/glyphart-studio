@@ -4,6 +4,16 @@
  * and <glyph-player> Custom Element for GlyphArt Studio.
  */
 
+import { NATURAL_SCENE_HELPERS } from './naturalScenes';
+import {
+  evaluateTextReveal,
+  isRevealComplete,
+  isTextRevealPresetId,
+  normalizeTextRevealParams,
+  type GlyphFrame,
+  type TextRevealPresetId,
+} from './textReveal/index';
+
 export type GlyphSceneId =
   | 'humanoid_3d'
   | 'ribbons'
@@ -13,7 +23,13 @@ export type GlyphSceneId =
   | 'curl_aurora'
   | 'topo_waves'
   | 'kinetic_text'
-  | 'media_upload';
+  | 'media_upload'
+  | 'fire_embers'
+  | 'water_caustics'
+  | 'wind_flow';
+
+/** Text reveal presets of the `kinetic_text` scene (same ids and pure code as the Studio, ADR-023). */
+export type GlyphTextRevealId = TextRevealPresetId;
 
 export type GlyphRenderStyle =
   | 'ascii'
@@ -39,6 +55,14 @@ export interface GlyphPlayerOptions {
   scrollReactive: boolean;
   hoverBoost: boolean;
   kineticText?: string;
+  /** Reveal animation of `kineticText` (`kinetic_text` scene only); `'none'` shows the static text. */
+  kineticReveal?: GlyphTextRevealId | 'none';
+  /** Seconds the reveal takes (0.2 .. 20). */
+  kineticRevealDuration?: number;
+  /** Integer seed of the reveal's random choices (0 .. 999999). */
+  kineticRevealSeed?: number;
+  /** Replay the reveal forever (with a short hold on the final text). */
+  kineticRevealLoop?: boolean;
   ramp?: string;
   fontStack?: string;
   interactive?: boolean;
@@ -107,6 +131,10 @@ export const DEFAULT_GLYPH_PLAYER_OPTIONS: Required<GlyphPlayerOptions> = {
   scrollReactive: true,
   hoverBoost: true,
   kineticText: 'GLYPHART',
+  kineticReveal: 'none',
+  kineticRevealDuration: 2,
+  kineticRevealSeed: 1,
+  kineticRevealLoop: false,
   ramp: DEFAULT_RAMP,
   fontStack: DEFAULT_FONT,
   interactive: true,
@@ -124,6 +152,9 @@ const SCENE_INDEX: Record<GlyphSceneId, number> = {
   topo_waves: 6,
   kinetic_text: 7,
   media_upload: 1,
+  fire_embers: 9,
+  water_caustics: 10,
+  wind_flow: 11,
 };
 
 const STYLE_INDEX: Record<GlyphRenderStyle, number> = {
@@ -227,6 +258,14 @@ float fbm(vec2 p) {
   }
   return v;
 }
+
+// Natural scenes (u_scene 9..11): the Studio's own GLSL (shared module), adapted through these aliases.
+// hash / rot are the same maths as the Studio's hash21 / rot2; the player has no audio input.
+#define u_resolution u_res
+const vec3 u_audio = vec3(0.0);
+float hash21(vec2 p) { return hash(p); }
+mat2 rot2(float a) { return rot(a); }
+${NATURAL_SCENE_HELPERS}
 
 float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
@@ -351,6 +390,10 @@ void main() {
     vec3 bg = vec3(0.06, 0.18, 0.45) * (0.25 + 0.35 * wave) * exp(-length(uv) * 0.8);
     vec3 fg = mix(vec3(0.25, 0.80, 1.0), vec3(0.85, 0.45, 1.0), wave) + vec3(0.45);
     col = bg + fg * txt * (1.15 * u_intensity);
+  } else if (u_scene >= 9) {
+    // Natural scenes: same UV space and 0..1 clamp as the Studio scene pass
+    col = u_scene == 9 ? renderFireEmbers(v_uv, t) : (u_scene == 10 ? renderWaterCaustics(v_uv, t) : renderWindFlow(v_uv, t));
+    col = min(col, vec3(1.0));
   } else {
     // Scene 1: Liquid Ribbons 3D
     vec2 p = uv * u_scale;
@@ -638,6 +681,40 @@ function createTextCanvas(text: string): HTMLCanvasElement {
   return c;
 }
 
+/**
+ * Same white-on-black layout as `createTextCanvas`, glyph by glyph, so a reveal can hide, swap, offset and
+ * scale each glyph. Offsets are in em (font size) units; `slot` places the `blink_cursor` cursor.
+ */
+function createRevealCanvas(text: string, frames: readonly GlyphFrame[]): HTMLCanvasElement {
+  const label = text.trim() || 'GLYPHART';
+  const glyphs = Array.from(label);
+  const c = document.createElement('canvas');
+  c.width = 1024;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  if (!ctx) return c;
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 1024, 512);
+  ctx.fillStyle = '#fff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const size = Math.max(72, Math.min(220, Math.floor(860 / Math.max(label.length * 0.62, 1))));
+  ctx.font = `900 ${size}px -apple-system, BlinkMacSystemFont, Inter, sans-serif`;
+  // Slot centres from the advance of each prefix of the final label (kerning-aware, the text stays centred).
+  const left = 512 - ctx.measureText(label).width / 2;
+  const centres = glyphs.map((g, i) => left + ctx.measureText(glyphs.slice(0, i).join('')).width + ctx.measureText(g).width / 2);
+  frames.forEach((f, i) => {
+    if (f.alpha <= 0 || f.char.trim() === '') return;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, Math.max(0, f.alpha));
+    ctx.translate((centres[f.slot ?? i] ?? centres[centres.length - 1] ?? 512) + f.dx * size, 266 + f.dy * size);
+    ctx.scale(f.scale, f.scale);
+    ctx.fillText(f.char, 0, 0);
+    ctx.restore();
+  });
+  return c;
+}
+
 function mergeOptions(
   base: Required<GlyphPlayerOptions>,
   patch?: Partial<GlyphPlayerOptions>
@@ -661,6 +738,12 @@ function mergeOptions(
     glitch: Math.max(0, Math.min(1, Number(patch.glitch ?? base.glitch))),
     loopDuration: Math.max(2, Number(patch.loopDuration ?? base.loopDuration) || 6),
     scale: Math.max(0.25, Math.min(4, Number.isFinite(rawScale) ? rawScale : base.scale)),
+    kineticReveal: isTextRevealPresetId(patch.kineticReveal ?? base.kineticReveal)
+      ? (patch.kineticReveal ?? base.kineticReveal)
+      : 'none',
+    kineticRevealDuration: normalizeTextRevealParams({ duration: patch.kineticRevealDuration ?? base.kineticRevealDuration }).duration,
+    kineticRevealSeed: normalizeTextRevealParams({ seed: patch.kineticRevealSeed ?? base.kineticRevealSeed }).seed,
+    kineticRevealLoop: (patch.kineticRevealLoop ?? base.kineticRevealLoop) === true,
   };
 }
 
@@ -808,6 +891,40 @@ export function mountGlyphPlayer(
   uploadAtlases();
   uploadText();
 
+  // Text reveal (ADR-023): the pure presets give glyph frames for the reveal clock; the texture is re-uploaded
+  // per frame only while a reveal is running, and the static text comes back once it has settled.
+  let revealClock = 0;
+  let revealShown = false;
+  const revealParams = () => ({ duration: opts.kineticRevealDuration, seed: opts.kineticRevealSeed, loop: opts.kineticRevealLoop });
+  const stepReveal = (dt: number): void => {
+    const preset = opts.kineticReveal;
+    const active = opts.scene === 'kinetic_text' && isTextRevealPresetId(preset);
+    if (active) revealClock += dt;
+    if (active && !isRevealComplete(revealClock, revealParams())) {
+      const frames = evaluateTextReveal(preset, (opts.kineticText ?? '').trim() || 'GLYPHART', revealClock, revealParams());
+      gl.bindTexture(gl.TEXTURE_2D, textTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, createRevealCanvas(opts.kineticText ?? '', frames));
+      revealShown = true;
+    } else if (revealShown) {
+      revealShown = false;
+      uploadText();
+    }
+  };
+  /** The reveal restarts when its inputs change. */
+  const restartReveal = (prev: Required<GlyphPlayerOptions>): void => {
+    if (
+      opts.kineticReveal !== prev.kineticReveal ||
+      opts.kineticRevealDuration !== prev.kineticRevealDuration ||
+      opts.kineticRevealSeed !== prev.kineticRevealSeed ||
+      opts.kineticRevealLoop !== prev.kineticRevealLoop ||
+      opts.kineticText !== prev.kineticText ||
+      opts.scene !== prev.scene
+    ) {
+      revealClock = 0;
+      stepReveal(0);
+    }
+  };
+
   let sceneFbo = createFbo(640, 480);
   let trailFbos: [Fbo, Fbo] = [createFbo(640, 480), createFbo(640, 480)];
   const bloomFbos: [Fbo, Fbo] = [createFbo(256, 256), createFbo(256, 256)];
@@ -893,6 +1010,7 @@ export function mountGlyphPlayer(
 
     const dt = Math.min((now - lastTime) * 0.001, 0.05);
     lastTime = now;
+    stepReveal(dt);
     const damp = 1 - Math.exp(-dt * 6.5);
 
     hoverSmooth += ((opts.hoverBoost ? hoverTarget : 0) - hoverSmooth) * damp;
@@ -1122,6 +1240,7 @@ export function mountGlyphPlayer(
       if (opts.kineticText !== prev.kineticText) {
         uploadText();
       }
+      restartReveal(prev);
       if (
         opts.autoPause !== prev.autoPause ||
         opts.scrollReactive !== prev.scrollReactive ||
@@ -1147,6 +1266,7 @@ export function mountGlyphPlayer(
       if (opts.kineticText !== prev.kineticText) {
         uploadText();
       }
+      restartReveal(prev);
     },
     play(): void {
       if (destroyed) return;
@@ -1277,6 +1397,14 @@ export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
     if (typeof src[from] === 'boolean' && typeof src[to] !== 'boolean') o[to] = src[from];
   }
   if (typeof src.kineticText === 'string') out.kineticText = src.kineticText.slice(0, 200);
+  if (isTextRevealPresetId(src.kineticReveal)) out.kineticReveal = src.kineticReveal;
+  if (typeof src.kineticRevealDuration === 'number' && Number.isFinite(src.kineticRevealDuration)) {
+    out.kineticRevealDuration = normalizeTextRevealParams({ duration: src.kineticRevealDuration }).duration;
+  }
+  if (typeof src.kineticRevealSeed === 'number' && Number.isFinite(src.kineticRevealSeed)) {
+    out.kineticRevealSeed = normalizeTextRevealParams({ seed: src.kineticRevealSeed }).seed;
+  }
+  if (typeof src.kineticRevealLoop === 'boolean') out.kineticRevealLoop = src.kineticRevealLoop;
   return out;
 }
 
@@ -1505,6 +1633,10 @@ const OBSERVED_ATTRIBUTES = [
   'scroll-reactive',
   'hover-boost',
   'kinetic-text',
+  'kinetic-reveal',
+  'kinetic-reveal-duration',
+  'kinetic-reveal-seed',
+  'kinetic-reveal-loop',
   'preset',
   'vars',
   'ignore-reduced-motion',
@@ -1532,6 +1664,7 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
     /** Reduced motion: show one still frame and stop the loop; otherwise keep (or resume) playing. */
     private applyMotionPreference(): void {
       if (!this.handle) return;
+      this.handle.setOptions({ kineticReveal: this.readOptions().kineticReveal });
       cancelAnimationFrame(this.frameTimer);
       this.frameTimer = 0;
       const reduce = this.reduceMotion();
@@ -1578,6 +1711,11 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
         scrollReactive: parseBoolAttr(this, 'scroll-reactive', base.scrollReactive),
         hoverBoost: parseBoolAttr(this, 'hover-boost', base.hoverBoost),
         kineticText: this.getAttribute('kinetic-text') ?? base.kineticText,
+        // Reduced motion: no animation, the final text is shown (the attribute stays, the preference decides)
+        kineticReveal: this.reduceMotion() ? 'none' : ((this.getAttribute('kinetic-reveal') ?? base.kineticReveal) as GlyphTextRevealId | 'none'),
+        kineticRevealDuration: parseNumAttr(this, 'kinetic-reveal-duration', base.kineticRevealDuration),
+        kineticRevealSeed: parseNumAttr(this, 'kinetic-reveal-seed', base.kineticRevealSeed),
+        kineticRevealLoop: parseBoolAttr(this, 'kinetic-reveal-loop', base.kineticRevealLoop),
         ...(preset.scale !== undefined ? { scale: preset.scale } : {}),
         ...(preset.interactive !== undefined ? { interactive: preset.interactive } : {}),
         ...(preset.edgeDetection !== undefined ? { edgeDetection: preset.edgeDetection } : {}),

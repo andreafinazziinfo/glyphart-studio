@@ -67,7 +67,7 @@ Override individual uniforms or palette stops at runtime with **zero WebGL re-in
 
 ### What the player can render
 
-The player runs the **7 procedural scenes** (`humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`) in the 5 render styles, with palette, bloom, trails, RGB split, glitch, seamless loop and the three behaviour switches. It is a small runtime, not the Studio: **not supported** are imported 3D models (`model_3d` renders `humanoid_3d`), image/video/webcam sources (`media_upload` renders `ribbons`), custom GLSL, layers, Paint frames, the node graph and the timeline. The preset is **untrusted input** and is sanitised: unknown keys are dropped, values are type-checked and clamped, and a preset can never carry code. `encode` prints a `note:` for everything it dropped.
+The player runs the **10 procedural scenes** (`humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `fire_embers`, `water_caustics`, `wind_flow`) in the 5 render styles, with palette, bloom, trails, RGB split, glitch, seamless loop and the three behaviour switches. It is a small runtime, not the Studio: **not supported** are imported 3D models (`model_3d` renders `humanoid_3d`), image/video/webcam sources (`media_upload` renders `ribbons`), custom GLSL, layers, Paint frames, the node graph and the timeline. The preset is **untrusted input** and is sanitised: unknown keys are dropped, values are type-checked and clamped, and a preset can never carry code. `encode` prints a `note:` for everything it dropped.
 
 ### Attribute reference
 
@@ -81,6 +81,7 @@ The player runs the **7 procedural scenes** (`humanoid_3d`, `ribbons`, `sdf_toru
 | `speed`, `intensity`, `bloom`, `trails`, `rgb-split`, `glitch` | see README | numbers, clamped |
 | `seamless-loop`, `loop-duration` | off, `6` | seamless loop of N seconds |
 | `kinetic-text` | `GLYPHART` | text of the `kinetic_text` scene |
+| `kinetic-reveal`, `kinetic-reveal-duration`, `kinetic-reveal-seed`, `kinetic-reveal-loop` | none, `2`, `1`, off | text reveal animation of the `kinetic_text` scene (13 presets, see the package README); a visitor who prefers reduced motion sees the final text |
 | `auto-pause` | **on** | pauses the GPU loop while the element is offscreen or the tab is hidden |
 | `scroll-reactive` | **on** | page scroll drives phase and camera orbit |
 | `hover-boost` | **on** | pointer hover boosts speed, intensity and bloom |
@@ -125,7 +126,7 @@ export function Hero() {
 // ref.current?.pause() / .play() / .setOptions({ speed: 2 }) / .setVars({ bloom: 1.1 })
 ```
 
-- **Props** mirror the attributes in camelCase: `preset`, `vars` (object or string), `scene`, `renderStyle`, `colors` (array or string), `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `ignoreReducedMotion`, plus `label`, `className`, `style` and any other HTML attribute (`id`, `data-*`, `aria-*`, handlers). All typed; `GlyphPlayerOptions`, `GlyphPlayerVars`, `parseVars`, `GlyphSceneId` and `GlyphRenderStyle` are re-exported.
+- **Props** mirror the attributes in camelCase: `preset`, `vars` (object or string), `scene`, `renderStyle`, `colors` (array or string), `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`, `ignoreReducedMotion`, plus `label`, `className`, `style` and any other HTML attribute (`id`, `data-*`, `aria-*`, handlers). All typed; `GlyphPlayerOptions`, `GlyphPlayerVars`, `parseVars`, `GlyphSceneId` and `GlyphRenderStyle` are re-exported.
 - **SSR-safe.** Importing touches no `window` or `document`. On the server the component renders the labelled `<glyph-player>` tag with its attributes; the browser upgrades it when the component mounts. Tested without a DOM (`react_ssr.test.tsx`).
 - **Next.js App Router.** `dist/react.mjs` starts with `'use client'`, so you can import it from a Server Component. Hydration is safe because the server and client markup are identical.
 - **Ref** points at the custom element (`GlyphPlayerHTMLElement`), which has `play()`, `pause()`, `setOptions(patch)` and `setVars(vars)`.
