@@ -51,6 +51,11 @@ export interface GlyphPlayerSvelteParams {
   scrollReactive?: boolean;
   hoverBoost?: boolean;
   kineticText?: string;
+  /** Reveal animation of the `kinetic_text` scene (13 presets, e.g. `'typewriter'`); `'none'` = static text. Skipped under reduced motion. */
+  kineticReveal?: GlyphPlayerOptions['kineticReveal'];
+  kineticRevealDuration?: number;
+  kineticRevealSeed?: number;
+  kineticRevealLoop?: boolean;
   scale?: number;
   interactive?: boolean;
   edgeDetection?: boolean;
@@ -85,6 +90,10 @@ const OPTION_KEYS = [
   'scrollReactive',
   'hoverBoost',
   'kineticText',
+  'kineticReveal',
+  'kineticRevealDuration',
+  'kineticRevealSeed',
+  'kineticRevealLoop',
   'scale',
   'interactive',
   'edgeDetection',
@@ -141,6 +150,10 @@ export function glyphPlayerAttributes(props: GlyphPlayerSvelteParams): Record<st
   set('scroll-reactive', props.scrollReactive);
   set('hover-boost', props.hoverBoost);
   set('kinetic-text', props.kineticText);
+  set('kinetic-reveal', props.kineticReveal);
+  set('kinetic-reveal-duration', props.kineticRevealDuration);
+  set('kinetic-reveal-seed', props.kineticRevealSeed);
+  set('kinetic-reveal-loop', props.kineticRevealLoop);
   if (props.label !== undefined) set('aria-label', props.label);
   if (props.ignoreReducedMotion) set('ignore-reduced-motion', '');
   return out;

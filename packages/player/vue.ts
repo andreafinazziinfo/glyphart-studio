@@ -62,6 +62,11 @@ export interface GlyphPlayerProps {
   /** Default on: pointer hover boosts the animation. */
   hoverBoost?: boolean;
   kineticText?: string;
+  /** Reveal animation of the `kinetic_text` scene (13 presets, e.g. `'typewriter'`); `'none'` = static text. Skipped under reduced motion. */
+  kineticReveal?: GlyphPlayerOptions['kineticReveal'];
+  kineticRevealDuration?: number;
+  kineticRevealSeed?: number;
+  kineticRevealLoop?: boolean;
   /** Accessible name of the artwork (same as `aria-label`). */
   label?: string;
   /** Keep animating even when `prefers-reduced-motion: reduce` is active. */
@@ -106,6 +111,10 @@ export function glyphPlayerAttributes(props: GlyphPlayerProps): Record<string, s
   set('scroll-reactive', props.scrollReactive);
   set('hover-boost', props.hoverBoost);
   set('kinetic-text', props.kineticText);
+  set('kinetic-reveal', props.kineticReveal);
+  set('kinetic-reveal-duration', props.kineticRevealDuration);
+  set('kinetic-reveal-seed', props.kineticRevealSeed);
+  set('kinetic-reveal-loop', props.kineticRevealLoop);
   if (props.ignoreReducedMotion) set('ignore-reduced-motion', '');
   return out;
 }
@@ -134,6 +143,10 @@ export const GlyphPlayer = defineComponent({
     scrollReactive: optBool,
     hoverBoost: optBool,
     kineticText: String,
+    kineticReveal: String as PropType<GlyphPlayerOptions['kineticReveal']>,
+    kineticRevealDuration: Number,
+    kineticRevealSeed: Number,
+    kineticRevealLoop: optBool,
     label: String,
     ignoreReducedMotion: optBool,
   },
@@ -194,6 +207,10 @@ const OPTION_KEYS = [
   'scrollReactive',
   'hoverBoost',
   'kineticText',
+  'kineticReveal',
+  'kineticRevealDuration',
+  'kineticRevealSeed',
+  'kineticRevealLoop',
   'scale',
   'interactive',
   'edgeDetection',

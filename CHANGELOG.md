@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — `@glyphart/player`: natural scenes and text reveal (Piano v10, TD-061 + TD-063 closed, ADR-025)
+- **Natural scenes in the player**: `fire_embers`, `water_caustics`, `wind_flow` (`u_scene` 9..11) now render instead of falling back to `humanoid_3d`. The GLSL is the Studio's own: `packages/player/naturalScenes.ts` is the single source, `src/engine/shaders/naturalScenes.ts` re-exports it (the Studio `SCENE_FRAG` sha256 is unchanged). The player has no audio input, so the audio terms are 0.
+- **Text reveal in the player**: the 13 pure presets moved to `packages/player/textReveal/` (re-exported from `src/animation/textReveal/`, same functions). New options `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop` (all optional, default `'none'`: no behaviour change without them), `kinetic-reveal*` attributes, wrapper props (React, Vue, Svelte, Framer) and `glyphart-player encode` support. `<glyph-player>` shows the final text under `prefers-reduced-motion`. Texture re-uploads only while a reveal runs.
+- **Bundle** (`npm run build:player`, budget 30 kB gzip): `index.mjs` 12.39 -> 17.02 kB, `index.cjs` 11.71 -> 16.07 kB, `glyph-player.global.js` 11.72 -> 16.06 kB; wrappers: Vue 1.74 -> 1.81 kB, React 0.95 -> 1.00, Svelte 1.15 -> 1.20 (budget 2 kB). `npm pack` lists 23 files (the new ones are `dist/textReveal/*.d.ts` and `dist/naturalScenes.d.ts`).
+- **Tests**: `e2e/player-scenes-parity.spec.ts` (pixel parity of the built player shader vs the Studio `SCENE_FRAG`, fixed uniforms, <= 1/255), `src/__tests__/glyph_player_scenes_reveal.test.ts` (18), CLI test. No golden or snapshot changed.
+- Docs: player README and `docs/EMBED.md` (10 scenes, new attributes/props).
+
 ### Accessibility — axe on the newer views, forced-colors contrast measured (Piano v10 Q12, TD-024 updated; TD-062 closed)
 - **axe ratchet: 29 -> 53 scenarios, all with an empty baseline**: Community tab (list, error, empty, after Remix), Paint import notices (done, error), cost estimator HUD with an expensive config, heavy-export notice, API export banner, runtime-error fallback, 3 English scenarios, 12 forced-colors scenarios (dark and light colour scheme).
 - **Forced-colors contrast is now measured** (`forcedColorsFailures` in `e2e/a11y/axe.spec.ts`): text >= 4.5:1 against the composited background and a visible edge on controls, for the new views.
@@ -27,7 +34,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - **Wiring without touching `renderStep`**: new `EngineGLResources.setKineticRevealFrame(frames | null)` re-uploads the text texture glyph by glyph (`buildKineticRevealCanvas`; `buildKineticTextCanvas` untouched). Live: `useKineticReveal` (called from `EngineHost`, silent without a preset, `prefers-reduced-motion` = final text). Exports: `createTimelineBakedStep` feeds the same `kineticRevealFrames` with the export clock before each `renderDeterministicFrame` and restores the static text afterwards, so MP4 / GIF / PNG ZIP / WebM alpha / ANSI / wallpaper / API exports share the path.
 - **UI**: preset selector, duration, seed and loop in the kinetic text panel (it/en).
 - Tests: 103 pure-module (every preset at t=0, midpoint, end, loop, reduced motion), 15 integration (validation, two baked exports at the same times give identical frames and GL calls for every preset), 6 hook, 3 panel; E2E `text-reveal.spec.ts` (two PNG-sequence exports byte-identical).
-- **Not done**: `@glyphart/player` support (TD-063).
+- Player support: done in a follow-up (see the `@glyphart/player` entry above).
 
 ### Refactor — Architecture closing pass (Piano v10 Q7, TD-001 updated, ADR-008 updated, ADR-022)
 - **No file in `src` above 1,500 lines**, by pure moves along existing seams (no logic change): `data/templates.ts` 2,491 -> 11 (data in `data/templates/`), `engine/AsciiWebGLEngine.ts` 2,255 -> 1,496 (GPU resource layer in the abstract base class `EngineGLResources`, tables in `engineTables.ts`; `renderStep` and the passes untouched), `engine/ProceduralSculptures.ts` 2,185 -> 737 (`engine/sculptures/`), `engine/ThreeModelRenderer.ts` 2,106 -> 1,460 (`engine/three/`, same lazy chunk), `components/MultiTrackTimeline.tsx` 1,552 -> 1,044 (`components/timeline/timelineEasing.tsx`).
@@ -38,7 +45,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 ### Fixed — Natural scenes follow-up: surface parity, deterministic smoke, ADR-020 precision (F11 review, TD-061)
 - **Public/AI surfaces know `fire_embers`, `water_caustics`, `wind_flow`**: MCP `list_scenes` catalog, `cli-render.mjs` scene set, `AI_AGENT_GUIDE.md`, `AUTOMATION_API.md`, both user manuals, `packages/mcp-bridge/README.md` counts. Existing ids unchanged.
 - **`cli-render.mjs`: an unknown top-level `scene` is now an explicit error** (it used to fall back to `humanoid_3d` with a warning nobody printed); a missing scene still defaults; an unknown layer scene adds a warning; the CLI prints summary warnings to stderr. New `scene_surface_parity.test.ts` locks Studio <-> catalog/docs/CLI parity.
-- **`@glyphart/player`** still renders the 3 scenes as humanoid: recorded as TD-061 (separate PR, bundle budget).
+- **`@glyphart/player`** rendered the 3 scenes as humanoid: recorded as TD-061, fixed in the `@glyphart/player` entry above.
 - **E2E smoke of the 3 scenes is deterministic**: fake clock + seeded `Math.random` like the golden tests, settle loop, and the "animates" check compares two frames of the same scene at two clock values.
 - **Shader**: `natTone` clamps the signed dither with `max(..., 0.0)` (no slightly negative blacks), scenes 9..11 only; the `CodeExporter` characterization snapshot (embeds `SCENE_FRAG`) changes in sha/len only.
 - **ADR-020**: reversibility now says that compositor layers using the 3 scenes are discarded after a revert; ratchet reference corrected to the global 20.

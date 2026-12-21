@@ -38,6 +38,9 @@ interface Props {
   rgbSplit: number;
   glitch: number;
   kineticText: string;
+  kineticReveal: string;
+  kineticRevealDuration: number;
+  kineticRevealLoop: boolean;
   autoPause: boolean;
   scrollReactive: boolean;
   hoverBoost: boolean;
@@ -93,6 +96,9 @@ export default function GlyphPlayer(props: Props) {
     'rgb-split': String(props.rgbSplit),
     glitch: String(props.glitch),
     'kinetic-text': props.kineticText,
+    'kinetic-reveal': props.kineticReveal,
+    'kinetic-reveal-duration': String(props.kineticRevealDuration),
+    'kinetic-reveal-loop': String(props.kineticRevealLoop),
     'auto-pause': String(props.autoPause),
     'scroll-reactive': String(props.scrollReactive),
     'hover-boost': String(props.hoverBoost),
@@ -128,6 +134,9 @@ GlyphPlayer.defaultProps = {
   rgbSplit: 0.12,
   glitch: 0,
   kineticText: 'GLYPHART',
+  kineticReveal: 'none',
+  kineticRevealDuration: 2,
+  kineticRevealLoop: false,
   autoPause: true,
   scrollReactive: true,
   hoverBoost: true,
@@ -151,8 +160,8 @@ addPropertyControls(GlyphPlayer, {
     type: ControlType.Enum,
     title: 'Scene',
     defaultValue: 'humanoid_3d',
-    options: ['humanoid_3d', 'ribbons', 'sdf_torus', 'fluid_swirl', 'curl_aurora', 'topo_waves', 'kinetic_text'],
-    optionTitles: ['Humanoid 3D', 'Ribbons', 'SDF torus', 'Fluid swirl', 'Curl aurora', 'Topo waves', 'Kinetic text'],
+    options: ['humanoid_3d', 'ribbons', 'sdf_torus', 'fluid_swirl', 'curl_aurora', 'topo_waves', 'kinetic_text', 'fire_embers', 'water_caustics', 'wind_flow'],
+    optionTitles: ['Humanoid 3D', 'Ribbons', 'SDF torus', 'Fluid swirl', 'Curl aurora', 'Topo waves', 'Kinetic text', 'Fire embers', 'Water caustics', 'Wind flow'],
     hidden: hasPreset,
   },
   renderStyle: {
@@ -164,6 +173,15 @@ addPropertyControls(GlyphPlayer, {
     hidden: hasPreset,
   },
   kineticText: { type: ControlType.String, title: 'Text', defaultValue: 'GLYPHART', hidden: (p: Props) => hasPreset(p) || p.scene !== 'kinetic_text' },
+  kineticReveal: {
+    type: ControlType.Enum,
+    title: 'Text reveal',
+    defaultValue: 'none',
+    options: ['none', 'typewriter', 'blink_cursor', 'scramble', 'decode', 'shuffle_in', 'wave', 'cascade', 'slide_in', 'rain_in', 'fade_glyph', 'flicker_on', 'zoom_pop', 'glitch'],
+    hidden: (p: Props) => hasPreset(p) || p.scene !== 'kinetic_text',
+  },
+  kineticRevealDuration: { type: ControlType.Number, title: 'Reveal secs', defaultValue: 2, min: 0.2, max: 20, step: 0.1, hidden: (p: Props) => hasPreset(p) || p.scene !== 'kinetic_text' || p.kineticReveal === 'none' },
+  kineticRevealLoop: { type: ControlType.Boolean, title: 'Reveal loop', defaultValue: false, hidden: (p: Props) => hasPreset(p) || p.scene !== 'kinetic_text' || p.kineticReveal === 'none' },
   color1: { type: ControlType.Color, title: 'Color 1', defaultValue: '#1638b8', hidden: hasPreset },
   color2: { type: ControlType.Color, title: 'Color 2', defaultValue: '#38bdf8', hidden: hasPreset },
   color3: { type: ControlType.Color, title: 'Color 3', defaultValue: '#a855f7', hidden: hasPreset },

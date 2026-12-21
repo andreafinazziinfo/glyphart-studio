@@ -80,6 +80,16 @@ describe('glyphart-player CLI', () => {
     expect(r.out).toContain('kinetic-text="a&quot;b&lt;c&amp;d"');
   });
 
+  it('keeps the natural scenes and the text reveal of a Studio config (TD-061, TD-063)', async () => {
+    const cfg = { scene: 'fire_embers', kineticText: 'HI', kineticReveal: 'typewriter', kineticRevealDuration: 3, kineticRevealSeed: 4, kineticRevealLoop: true };
+    const r = await cli(['encode', JSON.stringify(cfg)]);
+    expect(r.out).toContain('scene="fire_embers"');
+    expect(r.out).toContain('kinetic-reveal="typewriter"');
+    expect(r.out).toContain('kinetic-reveal-duration="3"');
+    expect(r.out).toContain('kinetic-reveal-loop="true"');
+    expect(JSON.parse((await cli(['decode', JSON.stringify(cfg)])).out)).toMatchObject({ scene: 'fire_embers', kineticReveal: 'typewriter', kineticRevealSeed: 4 });
+  });
+
   it('fails clearly on bad usage', async () => {
     expect((await cli([])).code).toBe(1);
     expect((await cli(['--help'])).code).toBe(0);
