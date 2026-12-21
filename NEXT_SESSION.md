@@ -1,30 +1,32 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-20 (`main` dopo le PR #56-#74, Piano v10 in corso) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-20 (`main` dopo le PR #56-#77, Piano v10 in corso) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
 ## Stato al 20 dicembre 2026
 
-**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#74 del Piano v10; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
+**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#77 del Piano v10; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
 
-Misurato su `main` il 20 dic (`npm run check`): **134 file / 1.698 test**, ESLint 0 warning, `check:docs` e `check:bundle` verdi; JS iniziale circa 625 kB (185 kB gzip). La CI e verde su tutte le PR unite, E2E e golden compresi. Soglie vitest ora righe 88 / statement 87 / funzioni 85 / branch 80.
+Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLint 0 warning, `check:docs` e `check:bundle` verdi; JS iniziale circa 625 kB (185 kB gzip). La CI e verde su tutte le PR unite, E2E e golden compresi. Soglie vitest ora righe 88 / statement 87 / funzioni 85 / branch 80.
 
 **Piano v10: fatto dal cloud**
 - Qualita: **Q3** (TD-048, 4 eccezioni ESLint tolte), **Q4** + **Q5** (flake E2E, lock dell'export API TD-058/057), **Q6** (rilevazione errori: handler globali, ricarico su chunk obsoleto, avviso export pesante, report dei campi scartati; resta TD-049 voce f), **Q7** (App 16 -> 8 dipendenze, Gallery 22 -> 7, nessun file di `src` sopra 1.500 righe; ADR-022), **Q8** (soglie e `check:i18n` in CI), **Q9** (CSP senza `unsafe-inline`, Trusted Types applicati, ADR-021), **Q10** + **Q11** (guardie anti-drift, export modale lazy).
 - Prodotto: **F1** (wrapper Vue/Svelte, preset a variabili), **F2** (shader via MCP con diagnostica), **F9** (stili GPU, 4K nativo), **F10** (wallpaper studio), **F11** (scene naturali GPU, ADR-020) + follow-up #69 (scene nelle superfici pubbliche, smoke deterministico).
 - **Q12** (#73: axe 29 -> 53 scenari con baseline vuota, forced colors misurati, 2 violazioni reali corrette, TD-062 chiuso con orologio finto), **F5** (#72: 13 animazioni di comparsa del testo, ADR-023), **F3** (#74: stile `edge` Sobel, export JSON della griglia, contratto del renderer per cella, ADR-024; resta TD-064/065).
+- **Player** (#76, ADR-025): le 3 scene naturali e i reveal del testo nel player (TD-061 e TD-063 chiusi; `index.mjs` 17,3 kB su 30, Vue 1,85 su 2 kB; codice condiviso Studio/player, resta TD-066). **F7** (#77, ADR-026): profondita e parallasse per le immagini (mappa utente o euristica integrata, warp CPU in chunk lazy, nessun ML; resta TD-067).
 - Dependabot #67 e #68 unite; jsdom tenuto a 31.1 (la 31.3 rompe i test dei Blob, regola `ignore` in `dependabot.yml`).
 
 **Cosa NON e chiuso**
 - **Q7**: il subscribe diretto del motore allo store (TD-001) e stato provato e **annullato** (rompeva 14 e poi 27 snapshot di import, guadagno minimo): decisione in ADR-008. `AsciiWebGLEngine.ts` e a 1.496 righe (margine 4): il prossimo codice li va in un modulo nuovo. `packages/player/index.ts` (1.669 righe) non e diviso.
 - **Q8**: `sw.template.js` resta fuori dal perimetro di copertura (TD-060).
 - **Q11**: tabella FPS su GPU reale e asserzioni Lighthouse su LCP/TBT non fatte. **TD-024**: resta solo la prova reale con NVDA/TalkBack (owner, sezione O).
-- **TD-061 / TD-063**: `@glyphart/player` non conosce le 3 scene naturali (mostrate come `humanoid`) ne le animazioni di comparsa del testo (serve GLSL/logica nel player, budget 30 kB: PR a parte).
-- **TD-064 / TD-065**: `edge` solo su luminanza (niente profondita, serve F7), metodo API per l'export della griglia non aggiunto (cambia la superficie pubblica, ADR-016), cataloghi stili di MCP/CLI fermi a 5.
+- **TD-066**: nel player il reveal non e raggiungibile da `vars`/`setVars`, il suo orologio e tempo reale (non `speed`), le 3 scene non hanno audio ne particelle, Vue e a 1,85 di 2 kB.
+- **TD-067**: F7 senza stima ML (decisione owner, sezione AB), senza metodo API/MCP per caricare la mappa, senza supporto nel player e senza inpainting dei bordi scoperti.
+- **TD-064 / TD-065**: `edge` solo su luminanza (niente lettura diretta della profondita (F7 non la espone allo shader: servirebbe una texture o un uniform in `ASCII_POST_FRAG`)), metodo API per l'export della griglia non aggiunto (cambia la superficie pubblica, ADR-016), cataloghi stili di MCP/CLI fermi a 5.
 - **TD-059** (flake E2E): cause corrette, resta la verifica nel container golden Docker (owner, T).
 
-## Cosa resta solo a te (`LOCAL_ACTIONS.md`, lettere A-Z e AA)
+## Cosa resta solo a te (`LOCAL_ACTIONS.md`, lettere A-Z e AA-AC)
 
 - **A** (urgente) organizzazione npm `glyphart`; poi **B, C, D, F, G** token, environment, bootstrap, Trusted Publisher, prima release (+0,13).
 - **H, I, J** ruleset `.github/rulesets/main.json`, check richiesti, auto-delete e pulizia dei branch gia uniti (+0,09). I branch esistenti al 20 dic sono 59 (main compresa): l'elenco della sezione J copre solo quelli del 14 dic: per i nuovi c'e un comando generico dal PC nella stessa sezione.
@@ -36,7 +38,7 @@ Misurato su `main` il 20 dic (`npm run check`): **134 file / 1.698 test**, ESLin
 ## Lezioni
 
 - Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree; mai `pkill -f playwright`; ricostruire (`npm run build`) prima dell'E2E. La macchina ha 2 core: con 3 agenti in parallelo compaiono test instabili solo per il carico (rilancia da solo prima di indagare). Il limite delle 5 ore ferma gli agenti: riprendili con `SendMessage`, il lavoro e salvato.
-- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-024, TD-065**.
+- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-026, TD-067**.
 - Golden frame: fa fede la CI (TD-022); in locale `GOLDEN_LOCAL_TOLERANT=1`. Un refactor puro si prova confrontando le baseline `UPDATE_GOLDEN=1` di `origin/main` e del branch (`cmp`).
 - gitleaks in CI scansiona **tutti i branch remoti**: una stringa che sembra un segreto in un commit di un branch fa fallire anche le altre PR. Evita coppie `chiave=valore` letterali nelle fixture; se serve, allowlist per commit in `.gitleaks.toml`.
 - CodeQL segnala regex sull'HTML (`js/bad-tag-filter`): per leggere tag, scansione lineare con `indexOf`, non `replace` con regex.
@@ -46,8 +48,8 @@ Misurato su `main` il 20 dic (`npm run check`): **134 file / 1.698 test**, ESLin
 ## Prossimi passi: Piano v10 (`docs/audits/08-audit-finale-v9.md` sezione 8)
 
 1. **Owner**: A, poi B-D, H-J (+0,22 in 20-40 minuti da telefono).
-2. **Cloud, STANDARD**: **F7** (profondita), TD-061/TD-063 (player: scene naturali e animazioni di testo, budget 30 kB), TD-065 (cataloghi stili MCP/CLI, pacchetto pubblico: PR dedicata), metodo API per l'export della griglia (ADR-016, relay CRITICO).
-3. **Cloud, CRITICO**: **F4** (multi-scena nel formato `.glyph`, `mergeStudioConfig`), **F6** (render headless da riga di comando, TD-056).
+2. **Cloud, STANDARD**: TD-065 (cataloghi stili MCP/CLI, pacchetto pubblico: PR dedicata), metodo API per l'export della griglia (ADR-016, relay CRITICO), metodo API/MCP per la mappa di profondita (TD-067).
+3. **Cloud, CRITICO** (F4 e F6 in corso al momento della scrittura, branch `feat/f4-multiscene` e `feat/f6-headless-render`: controlla le PR aperte prima di rilanciarli): **F4** (multi-scena nel formato `.glyph`, `mergeStudioConfig`), **F6** (render headless da riga di comando, TD-056).
 4. Dopo la pubblicazione npm: **Q1** (release con SBOM) e **F8** (marketplace).
 5. Rifare l'audit (stesso metodo del v9) a blocco chiuso.
 
@@ -57,7 +59,7 @@ Misurato su `main` il 20 dic (`npm run check`): **134 file / 1.698 test**, ESLin
 Lavoriamo sulla mia repo GitHub andreafinazziinfo/glyphart-studio (studio ASCII/3D nel browser).
 Riprendi da dove si e fermata la sessione precedente.
 Prima di tutto:
-1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md (lettere A-Z e AA), TECHNICAL_DEBT_LEDGER.md,
+1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md (lettere A-Z e AA-AC), TECHNICAL_DEBT_LEDGER.md,
    docs/adr/README.md e docs/audits/08-audit-finale-v9.md (sezione 8, Piano v10).
 2. Verifica lo stato reale su GitHub (non fidarti dei file): PR aperte e unite (usa gh api, GraphQL e bloccato),
    esito CI su main, branch ancora esistenti, ruleset, release, se @glyphart/player e @glyphart/mcp-bridge sono su npm,
@@ -69,7 +71,7 @@ Come lavorare (mie preferenze):
   leggi i diff). Numeri di ADR e TD assegnati da te al merge. Puoi unire tu le PR quando la CI e tutta verde;
   mai push su main.
 - Documentazione per me in italiano, codice e commit in inglese.
-Cosa fare: cio che resta del Piano v10 (vedi "Prossimi passi" in NEXT_SESSION.md: F7, TD-061, TD-063, TD-065, poi i
+Cosa fare: cio che resta del Piano v10 (vedi "Prossimi passi" in NEXT_SESSION.md: TD-065, il metodo API per griglia e profondita, poi i
 CRITICO F4 e F6); poi un nuovo audit con lo stesso metodo (12 settori, stessi pesi)
 e aggiorna NEXT_SESSION.md, ledger e LOCAL_ACTIONS.md.
 ```
