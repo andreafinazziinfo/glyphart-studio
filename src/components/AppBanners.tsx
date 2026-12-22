@@ -126,6 +126,7 @@ export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevisio
   const keyframes = useStore(stores.timeline.store, selectKeyframes);
   const timelineDuration = useStore(stores.timeline.store, selectDuration);
   const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
+  const projectScenes = useStore(stores.projectScenes.store);
   const zenMode = useStore(stores.ui.store, selectZenMode);
   const changeKey = useMemo(
     () =>
@@ -136,8 +137,9 @@ export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevisio
         sceneObjects,
         paintRevision,
         nodeGraphRevision,
+        projectScenes,
       }),
-    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision]
+    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision, projectScenes]
   );
   const { recoverableEntry, dismissRecovery, consumeRecovery } = useAutosave({ buildProject, changeKey });
 

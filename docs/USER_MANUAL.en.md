@@ -338,7 +338,7 @@ All three generate dependency-free production code with full 5-layer support and
 - **Scenes**: *Add scene* copies the open scene; each scene has its own configuration, timeline and 3D objects. Click a scene to open it: the edits of the one you leave stay in the project. Paint Pro and the Node Graph are shared by the whole project.
 - **Transitions**: per scene, choose how it goes to the next one (*Cut* or *Fade*, 0 to 10 s); the *Sequence* strip shows the total length and the fades. The sequence cannot be played or exported as one video yet: export one scene at a time.
 - **Project variables**: numbers, colors or texts shared by every scene (name: letters, digits and `_`, max 32). In each scene you can bind a variable to a field (e.g. `bloom`, `colors.1`, `kineticText`): changing the value updates every bound scene.
-- **Publish one scene**: the download icon next to a scene saves only that scene as a classic `.glyph` (v5, variables applied), readable by any Studio version, the player and the CLI.
+- **Publish one scene**: the download icon next to a scene saves only that scene as a classic `.glyph` (v5, variables applied), readable by any Studio version and the CLI. The **Gallery** also saves only the open scene: use *Save .glyph* to keep the whole project.
 - **Format**: while the project has one scene and no variables, *Save .glyph* writes the usual v5. With more scenes or a variable it writes `format: "glyphart-multiscene"`, `version: "7.0"`. An older Studio refuses that file with "Unrecognised format" and leaves the open project untouched: to share with someone on an older version, export the scenes one by one.
 
 ---

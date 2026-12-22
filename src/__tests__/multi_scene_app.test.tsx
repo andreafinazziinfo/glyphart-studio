@@ -254,6 +254,25 @@ describe('multi-scene projects in the Studio', () => {
     expect(JSON.stringify(api().getState().config)).toBe(before);
   });
 
+  it('an edit that only touches scenes or variables triggers the autosave, which stores the whole v7 project', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await waitFor(async () => expect((await loadAutosaveProject())?.project.format).toBe(GLYPH_MULTI_FORMAT), { timeout: 5000 });
+    await openProjectTab();
+    const name = screen.getByRole('textbox', { name: 'Nome della scena' });
+    fireEvent.change(name, { target: { value: 'Finale' } });
+    fireEvent.blur(name);
+    await waitFor(
+      async () => {
+        const entry = await loadAutosaveProject();
+        expect((entry?.project as GlyphMultiSceneProjectFile).scenes.map((s) => s.name)).toEqual(['Intro', 'Finale']);
+      },
+      { timeout: 5000 }
+    );
+  }, 15_000);
+
   it('autosave keeps a v7 project and restores it', async () => {
     const parsed = parseGlyphDocument(JSON.stringify(V7));
     if (!parsed.ok || parsed.kind !== 'multi') throw new Error('fixture');

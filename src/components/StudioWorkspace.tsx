@@ -237,9 +237,11 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
               showLockscreenGuide={showLockscreenGuide}
               onToggleLockscreenGuide={() => stores.ui.actions.setShowLockscreenGuide((v) => !v)}
               projectPanel={
-                <Suspense fallback={null}>
-                  <ProjectTab handlers={props.projectScenes} />
-                </Suspense>
+                <PanelErrorBoundary name="Project">
+                  <Suspense fallback={null}>
+                    <ProjectTab handlers={props.projectScenes} />
+                  </Suspense>
+                </PanelErrorBoundary>
               }
             />
           </div>

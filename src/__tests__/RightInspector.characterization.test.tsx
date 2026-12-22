@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { RightInspector } from '../components/RightInspector';
 import type { CompositorLayer, InspectorTab, StudioConfig } from '../types/studio';
-/** The tabs pinned before Piano v10 F4; the "Project" tab exists only with a `projectPanel` (tested in multi_scene_ui). */
+/** The tabs pinned before Piano v10 F4; the "Project" tab exists only with a `projectPanel` (tested in multi_scene_app). */
 type CharacterizedTab = Exclude<InspectorTab, 'project'>;
 import { makeConfig } from './helpers/fixtures';
 import { serializeDom } from './helpers/domSnapshot';
