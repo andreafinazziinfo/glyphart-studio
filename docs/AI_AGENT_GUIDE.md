@@ -87,7 +87,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 | # | Tool Name | Key Arguments | Returns |
 | :-: | :--- | :--- | :--- |
-| 1 | **`list_scenes`** | *(none)* — Lists all 9 GPU scenes, 5 render styles, 5 blend modes, and 6 built-in 4-stop palettes. | `{ scenes, renderStyles, blendModes, palettes }` |
+| 1 | **`list_scenes`** | *(none)* — Lists all GPU scenes, the 12 render styles, 5 blend modes, and 6 built-in 4-stop palettes. | `{ scenes, renderStyles, blendModes, palettes }` |
 | 2 | **`list_sculptures_and_assets`** | Optional: `sculptureCategory`, `svgCategory`, `onlineCategory` — Lists the 16 offline 3D sculptures, 16 `SVG → 3D` emblems, and 12 Khronos sample `.glb`/`.gltf` models (each with its own license, not all CC0). | `{ counts, catalogTotals, sculptures, svgIcons, onlineModels }` |
 | 3 | **`list_templates`** | Optional: `category`, `renderStyle`, `scene`, `search` — Searches and filters all 60 curated live-preview templates across 8 categories. | `{ total, matched, categories, templates }` |
 | 4 | **`compose_glyph_project`** | Optional: `name`, `scene`, `builtInSculpture`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `scale`, `kineticText`, `bloom`, `trails`, `glitch`, `rgbSplit`, `scanlines`, `seamlessLoop`, `loopDuration`, `layers` (up to 5), `sceneObjects`, `keyframes`, `timelineDuration`, `customShaderCode`, `baseUrl` — Composes a validated `.glyph` v5.0 project + live share URL. | `{ project, projectJson, hash, url, validation }` |
@@ -510,7 +510,7 @@ interface GlyphProjectFile {
 
 **Valid Enumeration Values (Verified Against `src/types/studio.ts`):**
 - **`scene`:** `'humanoid_3d' | 'model_3d' | 'ribbons' | 'sdf_torus' | 'fluid_swirl' | 'curl_aurora' | 'topo_waves' | 'kinetic_text' | 'media_upload' | 'fire_embers' | 'water_caustics' | 'wind_flow'`
-- **`renderStyle`:** `'ascii' | 'halftone' | 'pixel' | 'atkinson' | 'braille_dots' | 'native' | 'crt_vhs' | 'liquid_glass' | 'contour_ink' | 'risograph' | 'stipple_dither' | 'edge'` (browser API and `.glyph` import; the offline MCP tools `list_scenes` / `compose_glyph_project` / `create_preset_url` and `glyphart render` still know only the first 5, see the ledger)
+- **`renderStyle`:** `'ascii' | 'halftone' | 'pixel' | 'atkinson' | 'braille_dots' | 'native' | 'crt_vhs' | 'liquid_glass' | 'contour_ink' | 'risograph' | 'stipple_dither' | 'edge'` (browser API, `.glyph` import, MCP `list_scenes` / `compose_glyph_project` / `create_preset_url` / `generate_embed_tag` and `glyphart render` all accept the full set; the offline CLI draws the last 7 with the `ascii` glyph ramp and prints a warning, since they are GPU looks)
 - **`rampId`:** `'full_ascii_64' | 'detailed' | 'letters_digits' | 'symbols_only' | 'binary_hex' | 'tech' | 'blocks' | 'braille' | 'custom'`
 - **`fontId`:** `'mono' | 'condensed' | 'slab' | 'retro'`
 - **`blendMode`:** `'normal' | 'add' | 'screen' | 'difference' | 'mask'`
