@@ -255,7 +255,7 @@ describe('AI Automation Browser API (window.__GLYPHART__ & postMessage RPC)', ()
 
     // 1. listCapabilities()
     const caps = api!.listCapabilities();
-    expect(caps.version).toBe('5.7.0');
+    expect(caps.version).toBe('5.8.0');
     expect(caps.scenes).toHaveLength(12);
     expect(caps.renderStyles).toHaveLength(12);
     expect(caps.blendModes).toHaveLength(5);
@@ -746,8 +746,8 @@ function assertComposedProjectRoundTrip(composed: {
   expect(decodedHash?.builtInSculpture).toBe('dragon_coil');
 }
 
-describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => {
-  it('exposes all 14 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
+describe('@glyphart/mcp-bridge (16 Tools + Resources) Stdio Integration', () => {
+  it('exposes all 16 tools, MCP resources, and executes the tools via real JSON-RPC stdio', async () => {
     const cpSpecifier = 'node:child_process';
     const { spawn } = (await import(/* @vite-ignore */ cpSpecifier)) as ChildProcessModule;
     const serverPath = decodeURIComponent(
@@ -842,13 +842,13 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
         (initRes.result?.capabilities as { resources?: unknown } | undefined)?.resources
       ).toBeDefined();
 
-      // 2. tools/list -> all 14 tools (v6.0 live_studio_status & live_studio_call, API 5.7.0 live_studio_export, F2 live_studio_set_shader)
+      // 2. tools/list -> all 16 tools (v6.0 live_studio_status & live_studio_call, API 5.7.0 live_studio_export, F2 live_studio_set_shader, API 5.8.0 live_studio_capture_cells & live_studio_depth_map)
       const toolsRes = await rpcCall('tools/list');
       const tools =
         (toolsRes.result?.tools as
           | Array<{ name: string; inputSchema?: { properties?: Record<string, unknown>; required?: string[] } }>
           | undefined) ?? [];
-      expect(tools).toHaveLength(14);
+      expect(tools).toHaveLength(16);
       const toolNames = tools.map((t) => t.name);
       expect(toolNames).toEqual(
         expect.arrayContaining([
@@ -866,6 +866,8 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
           'live_studio_call',
           'live_studio_export',
           'live_studio_set_shader',
+          'live_studio_capture_cells',
+          'live_studio_depth_map',
         ])
       );
       assertSetShaderToolSchema(tools);
@@ -1027,10 +1029,10 @@ describe('@glyphart/mcp-bridge (14 Tools + Resources) Stdio Integration', () => 
       }>('get_ai_automation_guide', { topic: 'all' });
       expect(guide.version).toBe('6.0.0');
       expect(guide.browserApi.globalObject).toBe('window.__GLYPHART__');
-      expect(guide.browserApi.methods.length).toBe(25);
+      expect(guide.browserApi.methods.length).toBe(28);
       expect(guide.postMessageRpc.requestFormat.type).toBe('glyphart:call');
       expect(guide.glyphSchema.format).toBe('glyphart-project');
-      expect(guide.mcpTools).toHaveLength(14);
+      expect(guide.mcpTools).toHaveLength(16);
       expect(guide.recipes.length).toBeGreaterThanOrEqual(3);
 
       // 10. live_studio_set_shader local guard short-circuit (no relay needed)

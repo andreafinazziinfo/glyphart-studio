@@ -56,7 +56,7 @@ test.describe('automation API exports (API 5.7.0)', () => {
       const api = await w.__GLYPHART_READY__;
       return { version: api?.version, same: api === w.__GLYPHART__ };
     });
-    expect(info).toEqual({ version: '5.7.0', same: true });
+    expect(info).toEqual({ version: '5.8.0', same: true });
   });
 
   test('embedded in a same-origin iframe: the parent gets glyphart:ready and a call sent on load is answered', async ({ page }) => {
@@ -82,7 +82,7 @@ test.describe('automation API exports (API 5.7.0)', () => {
       })
       .toEqual(expect.arrayContaining(['glyphart:ready', 'early']));
     const log = await page.evaluate(() => (window as unknown as { __log: Array<Record<string, unknown>> }).__log);
-    expect(log.find((m) => m.type === 'glyphart:ready')).toMatchObject({ version: '5.7.0' });
+    expect(log.find((m) => m.type === 'glyphart:ready')).toMatchObject({ version: '5.8.0' });
     expect(log.find((m) => m.id === 'early')).toMatchObject({ type: 'glyphart:result', ok: true, result: { busy: false } });
   });
 

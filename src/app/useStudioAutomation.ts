@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useAiBridge } from '../hooks/useAiBridge';
 import { getLoadedCatalog } from './automationCatalog';
+import { hasDepthParallax } from '../depth/presenter';
 import { usePauseOnReducedMotion } from '../hooks/usePrefersReducedMotion';
 import type { SceneObject3D } from '../types/studio';
 import type { GlyphArtAutomationHooks } from '../utils/aiAutomationApi';
+import type { CellGridFrameRequest } from '../utils/automationGridDepth';
 import { sanitizeStudioConfigPatch } from '../utils/configValidation';
 import { normalizeTimeline } from '../utils/projectCodec';
 import type { ExportActions } from './useExportActions';
@@ -145,6 +147,29 @@ export function useAutomationHooks(runtime: StudioRuntime, deps: StudioAutomatio
         if (!grid) return null;
         const { frameToAnsi24Bit } = await import('../utils/ansiAndZipExporter');
         return frameToAnsi24Bit(grid, includeBg);
+      },
+      captureCellGridJson: async (request: CellGridFrameRequest | null) => {
+        if (request) return exportRender.cellGridFrame(request.frame, request.fps, request.timeoutMs);
+        await engineRef.current?.whenAssetsReady();
+        return engineRef.current?.captureCellGridJson() ?? null;
+      },
+      setDepthMap: async (map, beforeApply) => {
+        const { applyApiDepthMap } = await import('./automationDepth');
+        await applyApiDepthMap(stores.depth, map, beforeApply);
+      },
+      getDepthState: () => {
+        const cfg = latestConfig();
+        const { session } = stores.depth;
+        const source = session.original();
+        return {
+          hasSource: source !== null,
+          source: source ? { width: source.width, height: source.height } : null,
+          kind: session.kind(),
+          active: source !== null && hasDepthParallax(cfg),
+          depthParallax: cfg.depthParallax ?? 0,
+          depthMotion: cfg.depthMotion ?? 'sway',
+          depthInvert: cfg.depthInvert === true,
+        };
       },
       // Same pipeline as the Export Center buttons; the API runner adds caps, timeout and cancel.
       isExportPipelineBusy: () => exportRender.isBusy(),

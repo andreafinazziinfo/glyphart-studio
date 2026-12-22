@@ -647,3 +647,18 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 **Verifica**: run verde con `mp4`, video che si apre; annota qui la data e il link del run. Se fallisce con codice 3 ("no H.264 encoder"), scrivilo qui: la prossima sessione aggiunge l'installazione di Chrome al workflow.
 
 ---
+
+## AF. API 5.8.0: griglia e mappa di profondità da un client MCP vero (ADR-030)
+
+*Dove*: il tuo PC (Chrome con GPU + Claude Desktop, Cursor o Claude Code) · *Dopo*: merge della PR e deploy di Pages
+
+- [ ] Riavvia il relay (`npm run mcp:relay`) e il server MCP nel client: le versioni già in esecuzione non conoscono i metodi nuovi e rispondono `not in the 25-method ... allowlist`
+- [ ] Con lo Studio collegato chiedi al client di usare `live_studio_capture_cells`, prima senza argomenti e poi con `frame: 48`: deve restituire un percorso; apri il JSON e controlla che `chars` somigli a quello che vedi
+- [ ] Carica una foto nello Studio (scena **Video / Foto / Cam**), porta **Intensità parallasse** a 0,5 e applica una mappa PNG con `setDepthMap` (console della pagina o `POST /rpc`): il pannello deve mostrare «Mappa di profondità: API»; con `live_studio_depth_map` e `action: clear` deve tornare la stima
+- [ ] Annota quanto impiega `frame: 599, fps: 60`: se supera 25 s risponde `[EXPORT_TIMEOUT]` (criterio di falsificazione (c) dell'ADR)
+
+**Perche**: nel cloud relay, server MCP e Studio sono provati con i test, ma non con un client MCP reale ne con una GPU vera. Nessuna di queste azioni blocca il merge.
+
+**Verifica**: file JSON scritto, mappa visibile e rimossa, tempo del fotogramma 599 annotato qui.
+
+---

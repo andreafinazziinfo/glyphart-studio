@@ -15,12 +15,14 @@ Updated for Piano v9 N4 (2026-12-13): 7 export methods in the allowlist (API 5.7
 Reviewed for TD-071 (2026-12-22, ADR-029): exports start from a fixed engine state and restore the
 preview. No new input, entry point, network access or trust boundary; same limits and export lock. An
 export holds one extra pair of trail and fluid buffers while it runs, bounded by the canvas size.
+Updated for ADR-030 (2026-12-22): `captureCellGridJson`, `setDepthMap`, `getDepthStatus` in the allowlist
+(API 5.8.0) and the MCP tools `live_studio_capture_cells` / `live_studio_depth_map` (section 3.5.3).
 
 ## 1. Assets
 
 | Asset | Why it matters |
 |---|---|
-| The open Studio tab (`window.__GLYPHART__`, 25 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
+| The open Studio tab (`window.__GLYPHART__`, 28 methods) | Whoever can call it can change scenes, compile GLSL on the user's GPU, read the project, capture frames |
 | User's project data (`.glyph`, autosave, captures, local gallery) | Read via `exportGlyphProject` / `capturePng`; gallery works persist in IndexedDB `glyphart_gallery_v1` |
 | User's machine (CPU/GPU, terminal) | GPU hangs from hostile shaders; terminal escape injection via CLI output |
 | Exported artifacts (HTML / JSX / `<glyph-embed>`) | Published on third-party sites: an XSS in an export is an XSS on the user's site |
@@ -46,12 +48,12 @@ export holds one extra pair of trail and fluid buffers while it runs, bounded by
 |---|---|---|
 | Spoofing | Malicious site opens `ws://127.0.0.1:4179`, registers as the Studio tab (last connection wins) and forges results / intercepts MCP calls | Origin allowlist (403) **and** per-start 192-bit token required on upgrade (401); results are accepted only from the tab the call was sent to |
 | Spoofing | Page POSTs `/rpc` with `text/plain` (no CORS preflight) | `/rpc` accepts only `application/json` (415); token + Origin checked first |
-| Tampering | Cross-origin page drives the tab (`setGlslShader`, `loadGlyphProject`) | Same controls as above; method allowlist (25 since API 5.7.0) |
+| Tampering | Cross-origin page drives the tab (`setGlslShader`, `loadGlyphProject`) | Same controls as above; method allowlist (28 since API 5.8.0) |
 | Information disclosure | `/status` and `/rpc` answered with `Access-Control-Allow-Origin: *` | No wildcard CORS; header echoed only for allowlisted origins; token required on every endpoint |
 | Information disclosure | DNS rebinding (attacker hostname -> 127.0.0.1) | `Host` must be a loopback name (403) |
 | Information disclosure | Token leaks via process list / logs | Token not passed on the command line; printed once to the relay's own terminal; file `0600` in a `0700` dir; sent in a header / WS subprotocol, not logged |
 | Denial of service | Unlimited sockets, 32 MB frames, message floods, dead peers | HTTP responses close their socket (`Connection: close`), so pooled idle keep-alive sockets never occupy the 64-socket cap (`server.maxConnections`) and a burst cannot lock out a reconnecting tab (found via a Node 24 CI failure on PR #38); max 4 tabs (503), 64 KB frame cap before hello / 16 MB after, 60 msg/s per connection, 1 MB HTTP body, ping/pong heartbeat with eviction, `server.maxConnections` |
-| Tampering / Repudiation | A retried mutating call (MCP client or script retrying after a network error or a timeout) applies twice, e.g. two `add3DObject` objects | Per-method semantics declared (`LIVE_METHOD_SEMANTICS`, exposed on `/status`): 7 read, 9 idempotent, 2 non-idempotent. Optional `requestId` / `Idempotency-Key` on `POST /rpc`: at-most-once dispatch per id in a 10-minute window counted from completion (256 completed ids, 256 KB per stored answer, in-flight ids never evicted or expired), canonical argument fingerprint, `409` on reuse with other arguments; a non-idempotent call that failed after dispatch (timeout 504, tab disconnect 502, socket error 500) stays remembered as `outcomeUnknown`; the cache is checked before the "no tab" `503`, so a retry during a tab reload gets the stored answer (fixes from the independent review of PR #38) |
+| Tampering / Repudiation | A retried mutating call (MCP client or script retrying after a network error or a timeout) applies twice, e.g. two `add3DObject` objects | Per-method semantics declared (`LIVE_METHOD_SEMANTICS`, exposed on `/status`): 11 read, 12 idempotent, 5 non-idempotent. Optional `requestId` / `Idempotency-Key` on `POST /rpc`: at-most-once dispatch per id in a 10-minute window counted from completion (256 completed ids, 256 KB per stored answer, in-flight ids never evicted or expired), canonical argument fingerprint, `409` on reuse with other arguments; a non-idempotent call that failed after dispatch (timeout 504, tab disconnect 502, socket error 500) stays remembered as `outcomeUnknown`; the cache is checked before the "no tab" `503`, so a retry during a tab reload gets the stored answer (fixes from the independent review of PR #38) |
 | Denial of service | Idempotency cache used to exhaust memory | Bounded: 256 completed ids (oldest evicted; in-flight ids are not evicted, so the map can briefly hold more while many calls are pending), answers above 256 KB stored as `resultOmitted`, read methods never cached, ids validated (`[A-Za-z0-9._:-]{8,128}`) before use, cache cleared on `close()`; only token holders can fill it |
 | Elevation | Token + Origin bypass via reflected headers | `Origin` parsed with `URL` and compared by scheme+host(+port); `null`/lookalike hosts rejected |
 
@@ -65,7 +67,7 @@ export holds one extra pair of trail and fluid buffers while it runs, bounded by
 
 #### 3.2.1 Custom GLSL static guard & MCP `live_studio_set_shader` (Piano v10 F2, ADR-018)
 
-New surface: the 14th MCP tool `live_studio_set_shader` (`packages/mcp-bridge/server.mjs`) and the static GLSL safety guard enforced both in the MCP server (`packages/mcp-bridge/glsl-guard.mjs`) and directly inside `AsciiWebGLEngine.compileCustomShader` (`src/engine/glslGuard.ts`, parity-tested in `src/__tests__/glslGuard.test.ts`). The RPC allowlist stays at 25 methods (`setGlslShader` is reused; no new browser RPC entry point).
+New surface: the 14th MCP tool `live_studio_set_shader` (`packages/mcp-bridge/server.mjs`) and the static GLSL safety guard enforced both in the MCP server (`packages/mcp-bridge/glsl-guard.mjs`) and directly inside `AsciiWebGLEngine.compileCustomShader` (`src/engine/glslGuard.ts`, parity-tested in `src/__tests__/glslGuard.test.ts`). The RPC allowlist stayed at 25 methods (`setGlslShader` is reused; no new browser RPC entry point).
 
 | STRIDE | Threat | Mitigation |
 |---|---|---|
@@ -80,7 +82,7 @@ Residual: nested `for` loops that each stay `<= 256` iterations (e.g., `256 x 25
 
 | Threat | Mitigation |
 |---|---|
-| Any frame/window can call the 25 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
+| Any frame/window can call the 28 methods and read replies | Only same-origin events (and an explicit opt-in allowlist stored in `localStorage` / passed as an option) are processed; opaque origins (`null`) never; replies use `postMessage(..., event.origin)` instead of `'*'` |
 | Hostile `setConfig` / `setLayers` payloads | Same schema validation as imports (section 3.4) |
 | Batches of calls in one tick (relay, Copilot, LLM) composing state the app did not expect (TD-032) | Since TD-032 each call merges into the latest config from the store, so a batch is the plain composition of its individually validated calls: no new input reaches the config, every patch still goes through `sanitizeStudioConfigPatch` / the import validation, and custom GLSL still compiles only through `setGlslShader` (engine compile check). The change removes an integrity bug (silently dropped fields), it does not widen the API |
 
@@ -181,6 +183,27 @@ New surface (F10, ADR-019): client-side PKZIP generation for Wallpaper Engine (`
 | Hostile or malformed Wallpaper Engine / Lively runtime properties (`NaN`, `Infinity`, huge numbers, non-hex color strings, prototype keys) crashing or corrupting the WebGL wallpaper | `buildWallpaperRuntimeBridgeScript` inspects only an explicit property allowlist (`speed`, `bloom`, `scale`, `intensity`, `color_accent`) via `hasOwnProperty`, rejects non-finite values/booleans/objects, clamps numeric ranges (`speed` `[0, 4]`, `bloom` `[0, 2]`, `scale` `[0.25, 4]`, `intensity` `[0, 2]`), validates `#rrggbb` hex or normalized `[0, 1]` RGB triplets, and clamps every 128-bin FFT sample to finite `[0, 1]` |
 | GPU OOM or WebGL context loss from oversized 4K/5K export targets (`5120x1440`, invalid numbers) | All high-res PNG and mobile MP4 exports execute inside `engine.withExportSize(w, h, fn)` under the single `useExportActions` export lock: dimensions are clamped to `[64, maxTextureSize]` (hardware `GL_MAX_TEXTURE_SIZE`, capped at `4096`), and canvas dimensions, `dpr`, and FBOs are always restored in `finally` |
 | Lockscreen safe-area composition guide leaking into exported media or `.glyph` files | `showLockscreenGuide` lives exclusively in `uiStore` (never in `StudioConfig` / `.glyph`), and `LockscreenSafeAreaOverlay` renders as a `pointer-events-none` / `aria-hidden="true"` DOM sibling outside the WebGL canvas |
+
+### 3.5.3 Cell grid and depth map through the API (API 5.8.0, ADR-030)
+
+New surface: `captureCellGridJson`, `setDepthMap`, `getDepthStatus` on every route (window, postMessage, relay, Copilot) and the MCP tools `live_studio_capture_cells` (writes a file) and `live_studio_depth_map`. Callers, origin checks, token, relay frame / body / rate limits are unchanged. New: an untrusted caller can hand an image to the browser's decoder, and can ask for one rendered timeline frame.
+
+| STRIDE | Threat | Mitigation |
+|---|---|---|
+| Denial of service | Decompression bomb or oversized image as depth map | String length checked before scanning or decoding (700 KiB raw); width and height read from the only IHDR (a second one is refused) and capped at 2048 px **before** the decoder runs, then compared with the decoded size and capped again; one decode at a time (`[DEPTH_BUSY]`), 8 s deadline after which a late decode cannot apply. The working copy stays at 768 px (ADR-026); the decoded bitmap is closed once read, replaced or cleared |
+| Denial of service | Bomb hidden outside the pixels (`iCCP`, `zTXt`, `iTXt` inflate without any declared size) | Chunk allowlist before the decoder: IHDR, PLTE, tRNS, IDAT, IEND, plus fixed-size numbers (`gAMA`, `cHRM`, `sRGB`, `sBIT`, `bKGD`, `pHYs`, `tIME`) and uncompressed `tEXt`, each with a maximum length and at most 4 KiB of metadata in total. Everything else is refused, `eXIf` and animation chunks included |
+| Tampering / SSRF | The image argument makes the tab fetch a URL or run markup (http, blob, file, SVG) | Only the exact prefix `data:image/png;base64,` or bare base64; signature, IHDR fields, chunk order and the chunk allowlist are checked (no bytes after IEND). The bytes go to `createImageBitmap` as an in-memory `Blob` typed `image/png` (no URL at all); it also rejects corrupt image data, which an `<img>` load accepts as a blank picture. CSP unchanged |
+| Tampering | A map lands on another picture, or changes the frames of a running export | Aspect checked before decoding; after it, the store revision must be unchanged (`[DEPTH_SOURCE_CHANGED]`) and the export lock is checked again (`[EXPORT_BUSY]`) |
+| Tampering | A missing or wrong argument silently removes the user's map | Only an explicit `null` clears; `undefined` is refused |
+| Spoofing | The user does not notice a map set from outside | The depth panel shows it as "API"; it can be removed there |
+| Denial of service | Timeline frame N used for an endless render | Integer frame 0-599, fps 1-60, at most 20 s; unknown options refused; 25 s wall clock with restore, checked **between frames only** (see Residual); the shared export lock (one at a time, mutations refused meanwhile). The loop yields, so the tab stays responsive between frames |
+| Information disclosure | `getDepthStatus` reveals local file names | The map's file name is never returned; only sizes, settings and limits |
+| Tampering | A hostile or fake tab makes the MCP server write arbitrary content or paths | `parseTabCellGrid` caps the answer at 1 Mi characters and 400x400, checks row lengths and colours and rebuilds the document from known fields; nothing is written otherwise. File name made by the server; same private-folder checks, `0600`, `wx` as 3.5.1 |
+| Information disclosure | A prompt-injected MCP client sends local files as "depth map" | The tool takes base64 only: no path or URL argument, the server reads no file |
+
+Tests: `api_grid_depth.test.tsx`, `relay_grid_depth.test.ts` (parity of the three allowlists included), `e2e/api-grid-depth.spec.ts`.
+
+Residual: the pixels are parsed by the browser's own PNG decoder (as for any uploaded image); an allowed caller can loop 25 s frame renders, as it can already loop exports; the 25 s budget is checked only inside the frame loop, so asset loading (`whenAssetsReady`), audio decoding and a single slow frame are not covered, and one that never settles keeps the export lock until the tab is reloaded (as for the exports); a relay call that times out first (10 s by default) leaves the tab busy for the rest of the budget and `cancelExport` does not stop it (TD-073); after the 8 s decode deadline the slot is free but the native decode may still finish in the background; the UI shows no indicator during a frame render; grid files are not cleaned automatically (TD-057).
 
 ### 3.6 CLI renderer and app shell
 

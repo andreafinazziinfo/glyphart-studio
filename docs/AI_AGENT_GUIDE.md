@@ -6,7 +6,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 | Integration Path | Best For | Requirements |
 | :--- | :--- | :--- |
-| **Path 1 — Local MCP Server (14 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status`, `live_studio_call`, `live_studio_export` & `live_studio_set_shader`** | Node.js `>= 20` (zero npm dependencies) |
+| **Path 1 — Local MCP Server (16 Tools)** (`@glyphart/mcp-bridge`) | Exploring catalogs, composing `.glyph` projects, linting GLSL, generating `#preset=` URLs, `<glyph-player>` embeds (`@glyphart/player`), ANSI banners, **and driving live open browser tabs via `live_studio_status`, `live_studio_call`, `live_studio_export` & `live_studio_set_shader`** | Node.js `>= 20` (zero npm dependencies) |
 | **Path 2 — Two-Way Live WebSocket Relay** (`npm run mcp:relay`) | Controlling the user's open browser tab live from Cursor, Claude Code, or Antigravity over `ws://127.0.0.1:4179` (connected with 1 click in the `AI Copilot` drawer) | `node packages/mcp-bridge/live-relay.mjs` |
 | **Path 3 — Direct Browser Control** (`window.__GLYPHART__` & `postMessage`) | Live WebGL rendering, compiling custom shaders in GPU, loading sculptures / extruding SVGs, setting N-Layers & Timeline, capturing PNG / SVG / TXT / ANSI (`window.__GLYPHFORGE__` alias retained) | Any browser or Playwright session |
 | **Path 4 — Headless CLI Batch Renderer** (`npm run cli:render`) | Rendering `.glyph` files in CI/scripts directly to `ansi`, `svg`, `html`, `url`, or `json` | `node packages/mcp-bridge/cli-render.mjs` |
@@ -83,7 +83,7 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 
 ---
 
-### Complete Reference of All 14 MCP tools
+### Complete Reference of All 16 MCP tools
 
 | # | Tool Name | Key Arguments | Returns |
 | :-: | :--- | :--- | :--- |
@@ -96,11 +96,13 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | 7 | **`generate_embed_tag`** | Optional: `scene`, `renderStyle`, `colors`, `cellSize`, `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `seamlessLoop`, `loopDuration`, `autoPause`, `scrollReactive`, `hoverBoost`, `kineticText`, `width`, `height`, `cdnUrl` — Generates a `<glyph-player>` HTML snippet + `@glyphart/player` ESM loader. | `{ tag, htmlSnippet }` |
 | 8 | **`generate_ansi_banner`** | Optional: `text`, `pattern`, `colors`, `paletteId`, `width`, `height`, `includeBg`, `ramp` — Renders a 24-bit TrueColor ANSI terminal banner + plain-text fallback. | `{ ansi, plainText, cols, rows, pattern, colors, includeBg, byteLength }` |
 | 9 | **`inspect_glyph_project`** | **Required:** `rawJson` — Parses and validates an existing `.glyph` (or legacy `StudioConfig`) JSON string with detailed structural summary. | `{ valid, format, version, name, errors, warnings, summary }` |
-| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 14 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
+| 10 | **`get_ai_automation_guide`** | Optional: `topic` — Returns a live machine-readable automation guide covering `window.__GLYPHART__` (`window.__GLYPHFORGE__` alias), `postMessage` RPC, `.glyph` schema, 16 MCP tools, resources, and recipes. | `{ version, browserApi, postMessageRpc, glyphSchema, mcpTools, resources, recipes }` |
 | 11 | **`live_studio_status`** | Optional: `port` (default `4179`) — Checks whether the local Two-Way Live WebSocket Relay is running and how many live GlyphArt Studio browser tabs are connected. | `{ relayReachable, connectedClients, relayUrl, clients }` |
-| 12 | **`live_studio_call`** | **Required:** `method` (one of the 25 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` (500-30000; export methods up to 180000), `requestId` (idempotency key: a mutating call with the same id is dispatched at most once) — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures, export metadata and base64 chunks). | `{ ok, method, result, error, semantics, outcomeUnknown? }` |
+| 12 | **`live_studio_call`** | **Required:** `method` (one of the 28 allowlisted API methods); Optional: `args`, `port` (default `4179`), `timeoutMs` (500-30000; export methods up to 180000), `requestId` (idempotency key: a mutating call with the same id is dispatched at most once) — Executes a live command inside the user's open GlyphArt Studio tab via the relay and returns live results (state, GLSL compile status, PNG/SVG/ANSI captures, export metadata and base64 chunks). | `{ ok, method, result, error, semantics, outcomeUnknown? }` |
 | 13 | **`live_studio_export`** | **Required:** `format` (mp4, webm-alpha or png-sequence); Optional: `durationSec` (0.5-20, default 2), `fps` (1-60, default 24, at most 600 frames), `transparent` (PNG sequence only), `port`, `timeoutMs` (5000-180000) — API 5.7.0: renders the live scene with the Export Center pipeline, reads the file back in chunks and writes it to `GLYPHART_EXPORT_DIR` (default `<tmp>/glyphart-exports-<uid>`, mode 0600). Returns the path, never the bytes. | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent }` |
 | 14 | **`live_studio_set_shader`** | **Required:** `code`; Optional: `enable` (default true), `port` (default 4179), `timeoutMs` (500-30000) — Runs the static GLSL safety guard locally (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) and compiles/applies the shader in the connected Studio tab via the relay with structured 1-based line diagnostics and warnings (ADR-018). | `{ ok, compiled, enabled, stage, error, line, warnings, raw? }` |
+| 15 | **`live_studio_capture_cells`** | Optional: `frame` (0-599; default: the frame on screen), `fps` (1-60, default 24, only with a frame), `port` (default 4179) — API 5.8.0: captures the ASCII cell grid as `glyphart-cell-grid` v1 JSON, validates it and writes it to the folder of `live_studio_export`. | `{ ok, path, bytes, sha256, format, version, cols, rows, renderStyle, configHash }` |
+| 16 | **`live_studio_depth_map`** | **Required:** `action` (set, clear or status); Optional: `pngBase64` (with set), `port` (default 4179) — API 5.8.0: depth map of the still image loaded in the Studio (PNG, at most 700 KiB and 2048 px per side, base64 only: no path, no URL). | `{ ok, result }` (depth status) or `{ ok: false, error }` |
 
 ---
 
@@ -130,7 +132,7 @@ If you configure the MCP server in a client where the relay token file is not re
 
 When **GlyphArt Studio** runs in a browser, `src/utils/aiAutomationApi.ts` installs:
 1. **`window.__GLYPHART__`** (with backward-compatible alias **`window.__GLYPHFORGE__`**) for direct JS / Playwright evaluation.
-2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 25-method allowlist.
+2. **`window.postMessage` Structured RPC** (same-origin only by default; other origins must be opted in from AI Copilot -> Live MCP; replies are sent to the caller's origin, never `*`) supporting both **`glyphart:call` / `glyphart:result`** and backward-compatible **`glyphforge:call` / `glyphforge:result`** envelopes with a strict 28-method allowlist.
 
 ### 3.1 Complete `window.__GLYPHART__` API Reference
 
@@ -165,8 +167,20 @@ export interface AutomationExportResult {
   expiresAt: number; // the result is held 10 minutes, or until the next export / releaseExport
 }
 
+/** API 5.8.0. */
+export interface DepthStatus {
+  hasSource: boolean; // a still image is loaded in the Studio
+  source: { width: number; height: number } | null; // a depth map needs this aspect ratio (3 % tolerance)
+  kind: 'none' | 'heuristic' | 'map';
+  active: boolean;
+  depthParallax: number; // 0-1, change it with setConfig
+  depthMotion: 'sway' | 'pointer';
+  depthInvert: boolean;
+  limits: { maxBytes: number; maxSide: number; mimeType: string; aspectTolerance: number };
+}
+
 export interface GlyphArtPublicApi {
-  readonly version: '5.7.0';
+  readonly version: '5.8.0';
 
   // Discovery & State
   listCapabilities(): GlyphArtCapabilities;
@@ -215,6 +229,11 @@ export interface GlyphArtPublicApi {
   cancelExport(exportId?: string): boolean;
   releaseExport(exportId?: string): boolean;
 
+  // Cell grid and image depth (API 5.8.0)
+  captureCellGridJson(options?: { frame?: number; fps?: number }): MaybePromise<string | null>; // glyphart-cell-grid v1 JSON
+  setDepthMap(image: string | null): Promise<DepthStatus>; // PNG data URL / base64, or null = built-in estimate
+  getDepthStatus(): DepthStatus;
+
   // Diagnostics only (not an RPC method): last ~200 log entries, secrets redacted.
   getLogs?(): readonly LogEntry[];
 }
@@ -249,6 +268,9 @@ export interface GlyphArtPublicApi {
 | `readExportChunk(exportId, index)` | `string, integer` | **Async.** `{ exportId, index, chunkCount, bytes, base64 }`, 4 MiB raw per chunk: read `0 .. chunkCount-1` and concatenate. |
 | `cancelExport(exportId?)` | `string?` | Aborts the running export (only that one when an id is given; `true` if it was cancelled); the awaiting call rejects with `[EXPORT_CANCELLED]`. |
 | `releaseExport(exportId?)` | `string?` | Frees the held result and revokes its `blobUrl` (`true` if it existed). |
+| `captureCellGridJson(options?)` | `{ frame?, fps? }` | **Async (API 5.8.0).** `glyphart-cell-grid` v1 JSON (glyph, fg, bg per cell, at most 140x80; `chars` = `captureTxt()`). `{ frame: 0-599, fps: 1-60 }` renders that timeline frame like an offline export (at most 20 s of timeline, about 25 s of rendering). |
+| `setDepthMap(image)` | `string \| null` | **Async (API 5.8.0).** Grayscale PNG (white = near, same aspect as the loaded image, at most 700 KiB and 2048 px per side) as data URL or base64; `null` goes back to the built-in estimate. Refusals start with a `[DEPTH_*]` code. The image itself is loaded by the user in the Studio. |
+| `getDepthStatus()` | — | **API 5.8.0.** Depth settings, size of the loaded image, `kind` (`none`, `heuristic`, `map`) and the map limits. |
 
 **Transparent captures (API 5.6.0, ADR-011).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`; omitted, or any value other than the boolean `true`, returns exactly the previous opaque output. Over `postMessage` and the relay (`live_studio_call`) pass it as the first argument: `args: [{ "transparent": true }]`. `captureTxt` / `captureAnsi` have no background to remove. Transparent video and sequence exports are in the API since 5.7.0 (`exportWebmAlpha`, `exportPngSequence({ transparent: true })`, see below); GIF with 1-bit transparency is in the Export Center UI only. Full details: [AUTOMATION_API.md](./AUTOMATION_API.md).
 
@@ -292,7 +314,7 @@ When embedding GlyphArt inside an `<iframe>` or driving it from a parent orchest
 }
 ```
 
-Only the **25 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`) can be invoked over `postMessage`.
+Only the **28 allowlisted methods** in `ALLOWED_RPC_METHODS` (`listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`, `captureCellGridJson`, `setDepthMap`, `getDepthStatus`) can be invoked over `postMessage`.
 
 #### Minimal Parent-Frame RPC Helper
 ```ts
