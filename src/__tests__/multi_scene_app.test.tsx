@@ -230,6 +230,28 @@ describe('multi-scene projects in the Studio', () => {
     expect((saved as unknown as Record<string, unknown>).format).toBe('glyphart-project');
   });
 
+  it('deletes scenes: the open one hands over to its neighbour, another one leaves the open scene alone, the last one stays', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await openProjectTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Aggiungi scena' })); // opens "Scena 3", a copy of Outro
+    // A scene before the open one: the open scene and its live config do not change.
+    fireEvent.click(screen.getByRole('button', { name: 'Elimina la scena Intro' }));
+    expect(screen.getByRole('button', { name: 'Apri la scena Scena 3' })).toHaveAttribute('aria-current', 'true');
+    expect(api().getState().config.scene).toBe('fluid_swirl');
+    // The open scene: the neighbour is loaded with its own timeline.
+    await act(async () => {
+      api().setConfig({ scene: 'topo_waves' });
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Elimina la scena Scena 3' }));
+    expect(screen.getByRole('button', { name: 'Apri la scena Outro' })).toHaveAttribute('aria-current', 'true');
+    expect(api().getState().config.scene).toBe('fluid_swirl');
+    expect(api().getState().keyframes.map((k) => k.id)).toEqual(['b1', 'b2']);
+    expect(screen.getByRole('button', { name: 'Elimina la scena Outro' })).toBeDisabled();
+  });
+
   it('a v5 import after a v7 one resets the project to a single scene', async () => {
     await mount();
     await act(async () => {
