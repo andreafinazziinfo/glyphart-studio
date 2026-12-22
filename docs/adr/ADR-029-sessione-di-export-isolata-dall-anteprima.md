@@ -13,12 +13,14 @@ Un nuovo metodo del motore, `AsciiWebGLEngine.beginExportSession()`, chiamato da
 | Tempo di simulazione, contatore dei frame (`iFrame`) | 0 | valore di prima |
 | Buffer di scie/smoothing e del fluido (coppie ping-pong) | coppia nuova, pulita | tornano gli stessi buffer, mai toccati |
 | Puntatore smussato | centro (0,5; 0,5) | posizione dal vivo, compresi i movimenti fatti durante l'export |
-| Orbita | l'inquadratura scelta dall'utente, gia assestata | orbita dal vivo, compresi i trascinamenti fatti durante l'export |
+| Orbita | l'inquadratura scelta dall'utente, gia assestata | orbita dal vivo, compresi i gesti fatti durante l'export (mouse e tastiera, anche con «riduci movimento») |
 | Livelli audio senza bande offline | silenzio (un microfono resta dal vivo) | dal vivo |
-| 3D: clip, dissolvenza tra clip, molle e UV dei VRM, rotazione automatica degli oggetti, focale | come appena caricati (`three/modelExportState.ts`) | valori di prima |
+| 3D: clip, dissolvenza tra clip, molle e UV dei VRM, rotazione automatica degli oggetti, focale | come appena caricati (`three/modelExportState.ts`) | valori di prima, tranne una dissolvenza tra clip in corso (vedi Trade-off) |
 
 - **Scambio dei buffer invece di una copia**: nessuna lettura dalla GPU e nessuna perdita di precisione, quindi l'anteprima riprende identica al byte. Costo: una seconda coppia di buffer per la durata dell'export (stima: al massimo circa 30 MB; con lo stile `native` segue la risoluzione del canvas, circa 37 MB a 1080p).
 - **Casi limite**: canvas ridimensionato o contesto WebGL perso durante l'export: i vecchi buffer non servono piu e quelli usati dall'export vengono puliti, cosi l'anteprima non mostra scie dell'export. Se la GPU non riesce ad allocare i buffer, l'export fallisce con un errore e l'anteprima resta com'era e riparte.
+- **Due inquadrature distinte**: durante l'export `setOrbit`, `addOrbitDelta`, `resetOrbit` e `getOrbit` riguardano solo l'anteprima; la timeline dell'export usa `setExportOrbit`.
+- **Errori**: se l'apertura, la chiusura o il ripristino della configurazione lanciano un errore, tutti gli altri passi vengono eseguiti lo stesso (`utils/runAll.ts`) e l'errore arriva a chi ha chiesto l'export. L'anteprima riprende il suo stato e gli export successivi non restano bloccati.
 - **PNG 4K** (`withExportSize`): cattura l'istante che l'utente vede, quindi non riparte da 0, ma ora restituisce le scie all'anteprima.
 
 ## Cosa cambia nei file esportati
@@ -42,11 +44,13 @@ Un nuovo metodo del motore, `AsciiWebGLEngine.beginExportSession()`, chiamato da
 
 - Chi usava l'export per "catturare da questo momento in poi" ora ottiene l'animazione dall'inizio.
 - Le molle dei VRM si salvano leggendo due campi privati di `@pixiv/three-vrm` (`_currentTail`, `_prevTail`): non esiste un getter pubblico. Se un aggiornamento li rinomina, l'export resta riproducibile e solo il movimento delle molle in anteprima riparte; il test `model_export_state` lo segnala.
-- Restano fuori, per natura o per scelta (TD-072): microfono, webcam e video caricati, catture e modifiche alla configurazione fatte mentre un export e in corso.
+- **Dissolvenza tra clip 3D**: se al click e in corso una dissolvenza (al massimo 0,25 s), dopo l'export l'anteprima riprende con la clip nuova a peso pieno, non a meta dissolvenza. I file esportati non ne risentono.
+- **La registrazione WebM dal vivo non passa dalla sessione**: registra il canvas in tempo reale, compresi scie e gesti, ed e il suo scopo. Due registrazioni non sono uguali.
+- Restano fuori, per natura o per scelta (TD-072): registrazione WebM dal vivo, microfono, webcam e video caricati, catture e modifiche alla configurazione fatte mentre un export e in corso.
 
 ## Criterio di falsificazione
 
-La scelta e sbagliata se: (a) due export uguali dalla stessa scheda, senza le sorgenti elencate sopra, danno frame diversi (`e2e/export-reproducible.spec.ts`); (b) dopo un export il frame successivo dell'anteprima e diverso da quello di una scheda che non ha esportato (stesso file); (c) cambia un golden o uno snapshot di caratterizzazione del rendering dal vivo; (d) cambiano gli hash del render headless a parita di build e browser; (e) export falliscono per memoria GPU su macchine dove prima riuscivano.
+La scelta e sbagliata se: (a) due export uguali dalla stessa scheda, senza le eccezioni elencate sopra, danno frame diversi (`e2e/export-reproducible.spec.ts`); (b) dopo un export il frame successivo dell'anteprima e diverso da quello di una scheda che non ha esportato (stesso file), dissolvenza tra clip a parte; (c) cambia un golden o uno snapshot di caratterizzazione del rendering dal vivo; (d) cambiano gli hash del render headless a parita di build e browser; (e) export falliscono per memoria GPU su macchine dove prima riuscivano.
 
 ## Reversibilita
 

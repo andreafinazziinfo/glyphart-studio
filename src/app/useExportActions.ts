@@ -10,6 +10,7 @@ import type { StudioConfig, TimelineKeyframe } from '../types/studio';
 import type { AsciiGridFrame } from '../utils/ansiAndZipExporter';
 import { EncoderLoadError } from '../utils/exportCodecs';
 import { logger } from '../utils/logger';
+import { runAll } from '../utils/runAll';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 import { getWallpaperPreset, type WallpaperPresetId } from '../utils/wallpaperPresets';
 import type { StudioRuntime } from './useStudioRuntime';
@@ -52,7 +53,7 @@ async function captureCanvasPngBytes(
 export type BakeableEngine = Pick<
   AsciiWebGLEngine,
   | 'beginExportSession'
-  | 'setOrbit'
+  | 'setExportOrbit'
   | 'updateConfig'
   | 'setOfflineAudioOverride'
   | 'renderDeterministicFrame'
@@ -75,23 +76,29 @@ export function createTimelineBakedStep(
   /** Depth pixels of the uploaded image (F7); only used when the config has `depthParallax` > 0. */
   depthSession?: DepthSession
 ) {
-  const endSession = engine.beginExportSession();
   const kfs = timeline.keyframes;
   const dur = Math.max(0.5, timeline.duration);
   let elapsed = 0;
   let frameIdx = 0;
   const revealOn = hasKineticReveal(baseCfg) && usesKineticText(baseCfg);
   // Same warp as the live preview, driven by the export clock; null (no calls at all) when the feature is off.
-  const depthDriver = engine.setMediaElement
-    ? createDepthExportDriver(depthSession, { setMediaElement: engine.setMediaElement.bind(engine) }, baseCfg)
-    : null;
+  let depthDriver: ReturnType<typeof createDepthExportDriver> = null;
+  const endSession = engine.beginExportSession();
+  try {
+    if (engine.setMediaElement) {
+      depthDriver = createDepthExportDriver(depthSession, { setMediaElement: engine.setMediaElement.bind(engine) }, baseCfg);
+    }
+  } catch (err) {
+    endSession();
+    throw err;
+  }
 
   const stepFrame = (dt: number) => {
     if (kfs.length >= 2) {
       const sample = sampleTimelineAt(kfs, elapsed % dur);
       if (sample) {
         if (sample.orbitYaw !== undefined && sample.orbitPitch !== undefined) {
-          engine.setOrbit(sample.orbitYaw, sample.orbitPitch);
+          engine.setExportOrbit(sample.orbitYaw, sample.orbitPitch);
         }
         if (Object.keys(sample.patch).length > 0) {
           engine.updateConfig({ ...baseCfg, ...sample.patch });
@@ -112,14 +119,18 @@ export function createTimelineBakedStep(
     frameIdx += 1;
   };
 
-  const restore = () => {
-    engine.setOfflineAudioOverride(null);
-    // TD-058: resync from the live config store when available, never a stale export-start snapshot.
-    engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg);
-    if (revealOn) engine.setKineticRevealFrame?.(null);
-    depthDriver?.restore();
-    endSession(); // last: updateConfig above may resize the scene buffers back to the preview size
-  };
+  // Every step runs even if one throws: an unclosed session would refuse all later exports.
+  const restore = () =>
+    runAll([
+      () => engine.setOfflineAudioOverride(null),
+      // TD-058: resync from the live config store when available, never a stale export-start snapshot.
+      () => engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg),
+      () => {
+        if (revealOn) engine.setKineticRevealFrame?.(null);
+      },
+      () => depthDriver?.restore(),
+      endSession, // last: updateConfig above may resize the scene buffers back to the preview size
+    ]);
 
   return { stepFrame, restore };
 }

@@ -12,6 +12,17 @@ import type { StudioConfig } from '../types/studio';
 import { installFakeCanvasEnv, summarizePasses, type FakeEnv, type FakeGlOptions } from './helpers/fakeWebGL';
 
 const three = vi.hoisted(() => ({ begin: vi.fn(), end: vi.fn() }));
+const depth = vi.hoisted(() => ({ fail: false }));
+vi.mock('../depth/presenter', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../depth/presenter')>();
+  return {
+    ...actual,
+    createDepthExportDriver: (...args: Parameters<typeof actual.createDepthExportDriver>) => {
+      if (depth.fail) throw new Error('depth failed');
+      return actual.createDepthExportDriver(...args);
+    },
+  };
+});
 vi.mock('../engine/ThreeModelRenderer', () => ({
   ThreeModelRenderer: class {
     canvas = { width: 768, height: 768 };
@@ -132,7 +143,8 @@ describe('AsciiWebGLEngine export session (TD-071)', () => {
     expect(priv().trailFBOs.map((f) => [f.width, f.height])).toEqual(trailFBOs.map((f) => [f.width, f.height]));
     expect(priv().fluidFBOs).not.toBe(fluidFBOs);
 
-    engine.setOrbit(1, 0.3);
+    engine.setExportOrbit(1, 0.3);
+    expect(priv().orbit).toMatchObject({ yaw: 1, syaw: 1, spitch: 0.3 });
     engine.renderDeterministicFrame(0.5);
     end();
     end(); // idempotent
@@ -153,6 +165,75 @@ describe('AsciiWebGLEngine export session (TD-071)', () => {
     expect(disturbed).toBe(reference);
     expect(priv().mouse.x).toBeCloseTo(0.3);
     expect(priv().orbit.yaw).toBeCloseTo(0.6);
+  });
+
+  it('reduced-motion keyboard orbit (setOrbit / getOrbit) during an export stays in the preview', () => {
+    make();
+    const reference = bake();
+    const disturbed = bake(4, (i) => {
+      if (i === 0) engine.setOrbit(0, 0); // reset key
+      engine.addOrbitDelta(0.2, 0.1); // arrow key, then settled at once
+      const o = engine.getOrbit();
+      engine.setOrbit(o.yaw, o.pitch);
+    });
+    expect(disturbed).toBe(reference);
+    expect(engine.getOrbit().yaw).toBeCloseTo(0.8);
+    expect(priv().orbit).toMatchObject({ syaw: priv().orbit.yaw, spitch: priv().orbit.pitch });
+  });
+
+  describe('an error never locks the exports nor leaves the preview on the export state', () => {
+    const cases: [string, () => void][] = [
+      [
+        'the 3D renderer fails to rewind',
+        () => {
+          three.begin.mockImplementationOnce(() => {
+            throw new Error('3D begin failed');
+          });
+          expect(() => bake()).toThrow('3D begin failed');
+        },
+      ],
+      [
+        'the 3D renderer fails to restore',
+        () => {
+          three.end.mockImplementationOnce(() => {
+            throw new Error('3D end failed');
+          });
+          expect(() => bake()).toThrow('3D end failed');
+        },
+      ],
+      [
+        'updateConfig fails while restoring',
+        () => {
+          vi.spyOn(engine, 'updateConfig').mockImplementationOnce(() => {
+            throw new Error('no 3D context');
+          });
+          expect(() => bake()).toThrow('no 3D context');
+          expect(three.end).toHaveBeenCalledTimes(1);
+        },
+      ],
+      [
+        'the depth driver fails to start',
+        () => {
+          depth.fail = true;
+          expect(() => bake()).toThrow('depth failed');
+          depth.fail = false;
+        },
+      ],
+    ];
+    it.each(cases)('%s', (_name, failingExport) => {
+      make({ scene: 'model_3d' });
+      playLive(3);
+      const before = snapshot();
+      const { trailFBOs, fluidFBOs } = priv();
+      failingExport();
+      expect(snapshot()).toEqual(before);
+      expect(priv().trailFBOs).toBe(trailFBOs);
+      expect(priv().fluidFBOs).toBe(fluidFBOs);
+      expect(priv().offlineAudioOverride).toBeNull();
+      expect(priv().liveInput).toBeNull();
+      expect(() => bake()).not.toThrow(); // the next export works
+      expect(snapshot()).toEqual(before);
+    });
   });
 
   it('silences stale live audio levels, but keeps a microphone live', () => {

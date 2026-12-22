@@ -8,10 +8,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ### Fixed — Reproducible Studio exports (TD-071 closed, ADR-029)
 - **Two identical exports from the same open Studio now give identical frames** (Export Center, API 5.7.0, MCP `live_studio_export`), whatever the live preview drew before. Every animated export (MP4, GIF, WebM alpha, PNG sequence, ANSI animation, 9:16 loop) starts from a fixed state: time 0, empty trails / temporal smoothing / fluid, pointer at the centre, 3D clips, VRM springs and auto-spinning objects at their start. The orbit you chose is kept.
-- **The preview resumes exactly where it was** after an export, trails included; the 4K wallpaper PNG no longer wipes them. Pointer and orbit gestures made during an export reach the preview, not the exported frames.
+- **The preview resumes where it was** after an export, trails included (a 3D clip cross-fade still running, 0.25 s at most, comes back finished); the 4K wallpaper PNG no longer wipes them. Pointer and orbit gestures made during an export reach the preview, not the exported frames.
 - **What changes in exported files**: the first frame is the beginning of the animation, not the moment shown by the preview when you clicked. Live preview, single-frame captures and headless render output are unchanged (golden frames byte-identical, same headless frame hashes).
 - If the GPU cannot allocate the export buffers the export fails with an error and the preview restarts, instead of staying frozen.
-- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam and uploaded video (TD-072). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (11), `model_export_state.test.ts` (4).
+- An error while an export opens or closes gives the preview state back and never blocks the next exports.
+- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam, uploaded video and live WebM recording (TD-072). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (16), `model_export_state.test.ts` (5).
 
 ### Fixed — Follow-ups of the F4 review (TD-070)
 - A **failed autosave restore** is no longer silent: an error toast (it/en) explains it, the banner and the stored autosave stay, and autosave writes are suspended until the user dismisses the entry or a later restore succeeds.

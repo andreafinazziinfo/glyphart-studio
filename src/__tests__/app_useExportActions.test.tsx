@@ -91,7 +91,8 @@ describe('createTimelineBakedStep', () => {
     const second = engine.updateConfig.mock.calls[1][0] as typeof base;
     expect(second.speed).toBeCloseTo(1.5);
     expect(second.scene).toBe(base.scene);
-    expect(engine.setOrbit).toHaveBeenCalledWith(expect.any(Number), expect.any(Number));
+    expect(engine.setExportOrbit).toHaveBeenCalledWith(expect.any(Number), expect.any(Number));
+    expect(engine.setOrbit).not.toHaveBeenCalled();
     expect(engine.setOfflineAudioOverride.mock.calls.map((c) => c[0])).toEqual([bands[0], bands[1], bands[1]]);
     expect(engine.renderDeterministicFrame).toHaveBeenCalledTimes(3);
 

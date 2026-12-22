@@ -114,6 +114,23 @@ describe('beginModelExport', () => {
     long.after.flat().forEach((v, i) => expect(v).toBeCloseTo(undisturbed[i], 12));
   });
 
+  it('VRM: a failed rewind reports its own error and puts pose, springs and UV back', () => {
+    const rig = springRig();
+    for (let i = 0; i < 5; i++) rig.step();
+    const state = () => [...rig.bone.quaternion.toArray(), rig.root.rotation.y];
+    const before = state();
+    const { mixer, walk } = clipRig();
+    vi.spyOn(walk, 'reset').mockImplementation(() => {
+      throw new Error('mixer broken'); // fails the rewind and the first restore step
+    });
+    expect(() => beginModelExport({ root: rig.root, model: rig.model, vrm: rig.vrm, mixer, action: walk })).toThrow('mixer broken');
+    state().forEach((v, i) => expect(v).toBeCloseTo(before[i], 12));
+    const next = rig.step();
+    const untouched = springRig();
+    for (let i = 0; i < 5; i++) untouched.step();
+    untouched.step().forEach((v, i) => expect(next[i]).toBeCloseTo(v, 12));
+  });
+
   it('does nothing for models posed from the clock alone', () => {
     const root = new THREE.Group();
     root.rotation.y = 1;

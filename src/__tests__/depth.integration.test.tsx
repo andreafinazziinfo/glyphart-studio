@@ -61,7 +61,7 @@ describe('offline export (createTimelineBakedStep)', () => {
     const m = mediaEngine();
     const engine = {
       beginExportSession: () => vi.fn(),
-      setOrbit: vi.fn(),
+      setExportOrbit: vi.fn(),
       updateConfig: vi.fn(),
       setOfflineAudioOverride: vi.fn(),
       renderDeterministicFrame: vi.fn(),

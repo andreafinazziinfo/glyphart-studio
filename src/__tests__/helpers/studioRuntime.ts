@@ -26,6 +26,7 @@ export function createFakeEngine(overrides: Record<string, unknown> = {}) {
     start: vi.fn(),
     getOrbit: vi.fn(() => ({ yaw: 0.1, pitch: 0.2 })),
     setOrbit: vi.fn(),
+    setExportOrbit: vi.fn(),
     endExportSession,
     beginExportSession: vi.fn(() => endExportSession),
     getSimTime: vi.fn(() => 3),

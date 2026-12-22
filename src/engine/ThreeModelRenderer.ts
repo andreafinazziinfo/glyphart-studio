@@ -13,6 +13,7 @@ import {
   SCULPTURE_LABELS,
 } from './ProceduralSculptures';
 import { logger } from '../utils/logger';
+import { runAll } from '../utils/runAll';
 import { createExtrudedText3DGroup, createPrimitiveGeometry } from './three/sceneGeometry';
 import { createViewportGizmo, GIZMO_AXIS_BASE_COLORS, GIZMO_AXIS_HIGHLIGHT_COLORS, type GizmoAxis } from './three/viewportGizmo';
 import { beginModelExport } from './three/modelExportState';
@@ -1451,13 +1452,17 @@ export class ThreeModelRenderer {
     this.setCameraFov(DEFAULT_POSE.cameraFov);
 
     return () => {
-      // Skip what the user replaced while the export was running.
-      if (this.activeModel === model && this.currentAction === action) restoreModel();
-      for (const [id, entry] of this.customObjectMap) {
-        entry.spinOffset = entry.autoSpin === 0 ? 0 : (spins.get(id) ?? 0);
-        entry.object.rotation.y = entry.baseRotationY + entry.spinOffset;
-      }
-      this.setCameraFov(fov);
+      runAll([
+        // Skip what the user replaced while the export was running.
+        this.activeModel === model && this.currentAction === action ? restoreModel : null,
+        () => {
+          for (const [id, entry] of this.customObjectMap) {
+            entry.spinOffset = entry.autoSpin === 0 ? 0 : (spins.get(id) ?? 0);
+            entry.object.rotation.y = entry.baseRotationY + entry.spinOffset;
+          }
+          this.setCameraFov(fov);
+        },
+      ]);
     };
   }
 

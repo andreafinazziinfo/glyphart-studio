@@ -19,6 +19,7 @@ import {
   buildAsciiFrameText,
 } from './asciiFrameCapture';
 import { premultipliedBottomUpToStraight } from './alphaReadback';
+import { runAll } from '../utils/runAll';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 import { serializeCellGridJson } from '../utils/cellGridJson';
 import { EngineGLResources } from './EngineGLResources';
@@ -464,14 +465,25 @@ export class AsciiWebGLEngine extends EngineGLResources {
   }
 
   public getOrbit(): { yaw: number; pitch: number } {
-    return { yaw: this.orbit.yaw, pitch: this.orbit.pitch };
+    const orbit = this.liveInput?.orbit ?? this.orbit;
+    return { yaw: orbit.yaw, pitch: orbit.pitch };
   }
 
+  /** Orbit of the preview, applied at once. During an export session it never reaches the exported frames. */
   public setOrbit(yaw: number, pitch: number) {
-    this.orbit.yaw = yaw;
-    this.orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
-    this.orbit.syaw = yaw;
-    this.orbit.spitch = this.orbit.pitch;
+    this.applyOrbit(this.liveInput?.orbit ?? this.orbit, yaw, pitch);
+  }
+
+  /** Orbit of the frames being exported (timeline keyframes); the preview keeps its own. */
+  public setExportOrbit(yaw: number, pitch: number) {
+    this.applyOrbit(this.orbit, yaw, pitch);
+  }
+
+  private applyOrbit(orbit: EngineGLResources['orbit'], yaw: number, pitch: number): void {
+    orbit.yaw = yaw;
+    orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
+    orbit.syaw = yaw;
+    orbit.spitch = orbit.pitch;
     this.markDirty();
   }
 
@@ -569,7 +581,8 @@ export class AsciiWebGLEngine extends EngineGLResources {
    * Isolates an offline export from the live preview (TD-071). From here on frames start from the
    * state of a freshly opened Studio: clock and frame counter at 0, cleared trail and fluid buffers,
    * pointer at the centre, orbit already settled on its target, 3D animations at their start. The
-   * returned function puts the preview back exactly where it was. The caller stops the live loop first.
+   * returned function puts the preview back where it was. The caller stops the live loop first.
+   * If opening or closing fails, the error is thrown but the preview state and the lock are given back.
    */
   public beginExportSession(): () => void {
     if (this.liveInput) throw new Error('An export session is already active.');
@@ -582,6 +595,16 @@ export class AsciiWebGLEngine extends EngineGLResources {
       throw err;
     }
     const { simTime, frameIndex, mouse, orbit } = this;
+    const giveBack = () => {
+      this.offlineAudioOverride = null;
+      this.simTime = simTime;
+      this.frameIndex = frameIndex;
+      this.mouse = mouse;
+      this.orbit = orbit;
+      this.liveInput = null;
+      this.markDirty();
+      runAll([releaseFluid, releaseTrails]);
+    };
     this.liveInput = { mouse, orbit };
     this.simTime = 0;
     this.frameIndex = 0;
@@ -592,22 +615,19 @@ export class AsciiWebGLEngine extends EngineGLResources {
     if (this.audioEngine.mode !== 'mic') {
       this.offlineAudioOverride = { bass: 0, mid: 0, treble: 0, level: 0, beat: 0 };
     }
-    const restoreThree = this.threeRenderer?.beginExportSession?.();
+    let restoreThree: (() => void) | undefined;
+    try {
+      restoreThree = this.threeRenderer?.beginExportSession?.();
+    } catch (err) {
+      giveBack();
+      throw err;
+    }
 
     let ended = false;
     return () => {
       if (ended) return;
       ended = true;
-      restoreThree?.();
-      this.offlineAudioOverride = null;
-      this.simTime = simTime;
-      this.frameIndex = frameIndex;
-      this.mouse = mouse;
-      this.orbit = orbit;
-      this.liveInput = null;
-      releaseFluid();
-      releaseTrails();
-      this.markDirty();
+      runAll([restoreThree, giveBack]);
     };
   }
 
