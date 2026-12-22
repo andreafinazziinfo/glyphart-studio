@@ -1,12 +1,12 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-20 (`main` dopo le PR #56-#77, Piano v10 in corso) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-22 (`main` dopo le PR #56-#80, Piano v10 chiuso per la parte cloud) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
-## Stato al 20 dicembre 2026
+## Stato al 22 dicembre 2026
 
-**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#77 del Piano v10; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
+**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#80 del Piano v10; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
 
 Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLint 0 warning, `check:docs` e `check:bundle` verdi; JS iniziale circa 625 kB (185 kB gzip). La CI e verde su tutte le PR unite, E2E e golden compresi. Soglie vitest ora righe 88 / statement 87 / funzioni 85 / branch 80.
 
@@ -17,6 +17,8 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 - **Player** (#76, ADR-025): le 3 scene naturali e i reveal del testo nel player (TD-061 e TD-063 chiusi; `index.mjs` 17,3 kB su 30, Vue 1,85 su 2 kB; codice condiviso Studio/player, resta TD-066). **F7** (#77, ADR-026): profondita e parallasse per le immagini (mappa utente o euristica integrata, warp CPU in chunk lazy, nessun ML; resta TD-067).
 - Dependabot #67 e #68 unite; jsdom tenuto a 31.1 (la 31.3 rompe i test dei Blob, regola `ignore` in `dependabot.yml`).
 
+- **F4** (#79, `.glyph` v7 multi-scena) e **F6** (#80, `npm run render` headless, workflow manuale) uniti con review Opus indipendente; ultimi numeri ADR-028 / TD-071.
+
 **Cosa NON e chiuso**
 - **Q7**: il subscribe diretto del motore allo store (TD-001) e stato provato e **annullato** (rompeva 14 e poi 27 snapshot di import, guadagno minimo): decisione in ADR-008. `AsciiWebGLEngine.ts` e a 1.496 righe (margine 4): il prossimo codice li va in un modulo nuovo. `packages/player/index.ts` (1.669 righe) non e diviso.
 - **Q8**: `sw.template.js` resta fuori dal perimetro di copertura (TD-060).
@@ -26,7 +28,7 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 - **TD-064 / TD-065**: `edge` solo su luminanza (niente lettura diretta della profondita (F7 non la espone allo shader: servirebbe una texture o un uniform in `ASCII_POST_FRAG`)), metodo API per l'export della griglia non aggiunto (cambia la superficie pubblica, ADR-016), cataloghi stili di MCP/CLI fermi a 5.
 - **TD-059** (flake E2E): cause corrette, resta la verifica nel container golden Docker (owner, T).
 
-## Cosa resta solo a te (`LOCAL_ACTIONS.md`, lettere A-Z e AA-AC)
+## Cosa resta solo a te (`LOCAL_ACTIONS.md`, lettere A-Z e AA-AE)
 
 - **A** (urgente) organizzazione npm `glyphart`; poi **B, C, D, F, G** token, environment, bootstrap, Trusted Publisher, prima release (+0,13).
 - **H, I, J** ruleset `.github/rulesets/main.json`, check richiesti, auto-delete e pulizia dei branch gia uniti (+0,09). I branch esistenti al 20 dic sono 59 (main compresa): l'elenco della sezione J copre solo quelli del 14 dic: per i nuovi c'e un comando generico dal PC nella stessa sezione.
@@ -49,7 +51,7 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 
 1. **Owner**: A, poi B-D, H-J (+0,22 in 20-40 minuti da telefono).
 2. **Cloud, STANDARD**: TD-065 (cataloghi stili MCP/CLI, pacchetto pubblico: PR dedicata), metodo API per l'export della griglia (ADR-016, relay CRITICO), metodo API/MCP per la mappa di profondita (TD-067).
-3. **Cloud, CRITICO** (F4 e F6 in corso al momento della scrittura, branch `feat/f4-multiscene` e `feat/f6-headless-render`: controlla le PR aperte prima di rilanciarli): **F4** (multi-scena nel formato `.glyph`, `mergeStudioConfig`), **F6** (render headless da riga di comando, TD-056).
+3. **Cloud, CRITICO** (F4 #79 e F6 #80 **uniti**, ADR-027/028, TD-068-071): restano TD-071 (riproducibilita dell'export nel motore, tocca `renderStep`), riproduzione/export delle transizioni multi-scena (TD-068) e i follow-up di TD-070.
 4. Dopo la pubblicazione npm: **Q1** (release con SBOM) e **F8** (marketplace).
 5. Rifare l'audit (stesso metodo del v9) a blocco chiuso.
 
@@ -59,7 +61,7 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 Lavoriamo sulla mia repo GitHub andreafinazziinfo/glyphart-studio (studio ASCII/3D nel browser).
 Riprendi da dove si e fermata la sessione precedente.
 Prima di tutto:
-1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md (lettere A-Z e AA-AC), TECHNICAL_DEBT_LEDGER.md,
+1. Clona la repo e leggi AGENTS.md, NEXT_SESSION.md, LOCAL_ACTIONS.md (lettere A-Z e AA-AE), TECHNICAL_DEBT_LEDGER.md,
    docs/adr/README.md e docs/audits/08-audit-finale-v9.md (sezione 8, Piano v10).
 2. Verifica lo stato reale su GitHub (non fidarti dei file): PR aperte e unite (usa gh api, GraphQL e bloccato),
    esito CI su main, branch ancora esistenti, ruleset, release, se @glyphart/player e @glyphart/mcp-bridge sono su npm,
@@ -71,7 +73,6 @@ Come lavorare (mie preferenze):
   leggi i diff). Numeri di ADR e TD assegnati da te al merge. Puoi unire tu le PR quando la CI e tutta verde;
   mai push su main.
 - Documentazione per me in italiano, codice e commit in inglese.
-Cosa fare: cio che resta del Piano v10 (vedi "Prossimi passi" in NEXT_SESSION.md: TD-065, il metodo API per griglia e profondita, poi i
-CRITICO F4 e F6); poi un nuovo audit con lo stesso metodo (12 settori, stessi pesi)
+Cosa fare: cio che resta del Piano v10 (vedi "Prossimi passi" in NEXT_SESSION.md: TD-065, il metodo API per griglia e profondita, TD-070/071); poi un nuovo audit con lo stesso metodo (12 settori, stessi pesi)
 e aggiorna NEXT_SESSION.md, ledger e LOCAL_ACTIONS.md.
 ```
