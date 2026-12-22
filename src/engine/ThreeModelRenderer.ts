@@ -1466,6 +1466,29 @@ export class ThreeModelRenderer {
     };
   }
 
+  public hasExternalModel(): boolean {
+    return this.isExternalModel;
+  }
+
+  /**
+   * Takes the custom objects out of the scene without disposing them, so other scenes can be drawn
+   * (TD-068). The returned function drops the objects added meanwhile and puts these back as they
+   * were, spin included.
+   */
+  public holdSceneObjects(): () => void {
+    const held = [...this.customObjectMap];
+    for (const [, entry] of held) this.customObjectsGroup.remove(entry.object);
+    this.customObjectMap.clear();
+    return () => {
+      this.pruneRemovedSceneObjects(new Set());
+      for (const [id, entry] of held) {
+        this.customObjectMap.set(id, entry);
+        this.customObjectsGroup.add(entry.object);
+      }
+      this.updateGizmoTransform();
+    };
+  }
+
   private setCameraFov(fov: number): void {
     this.camera.fov = fov;
     this.camera.updateProjectionMatrix();
