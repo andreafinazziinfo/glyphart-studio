@@ -536,3 +536,50 @@ describe('ThreeModelRenderer: context states and dispose', () => {
     expect(states).toEqual([]);
   });
 });
+
+describe('beginExportSession (TD-071)', () => {
+  const spinOf = (id: string) => priv(r).customObjectMap.get(id)!;
+
+  it('exports objects from their authored rotation and the default lens, then restores the live ones', () => {
+    r.syncSceneObjects([obj({ autoSpin: 2 }), obj({ id: 'b' })]);
+    draw(r, pose({ cameraFov: 50 }), 1, 0.5);
+    expect(spinOf('a').spinOffset).toBeCloseTo(1);
+
+    const end = r.beginExportSession();
+    expect(spinOf('a').object.rotation.y).toBeCloseTo(0.5);
+    expect(priv(r).camera.fov).toBe(36);
+    draw(r, pose({ cameraFov: 50 }), 0.1, 0.1);
+    expect(spinOf('a').object.rotation.y).toBeCloseTo(0.7);
+    end();
+    expect(spinOf('a').spinOffset).toBeCloseTo(1);
+    expect(spinOf('a').object.rotation.y).toBeCloseTo(1.5);
+    expect(spinOf('b').object.rotation.y).toBeCloseTo(0.5);
+    expect(priv(r).camera.fov).toBe(50);
+  });
+
+  it('rewinds the active clip and leaves a model replaced during the export alone', async () => {
+    const mount = async () => {
+      const scene = new THREE.Group();
+      const node = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+      node.name = 'n';
+      scene.add(node);
+      const clip = new THREE.AnimationClip('c', 1, [new THREE.VectorKeyframeTrack('n.position', [0, 1], [0, 0, 0, 1, 0, 0])]);
+      fake.gltf = { scene, animations: [clip], userData: {} };
+      await r.loadModelFile(new File(['x'], 'm.glb'));
+      return node;
+    };
+    const node = await mount();
+    draw(r, pose(), 1, 0.6);
+    const end = r.beginExportSession();
+    draw(r, pose(), 0.1, 0.1);
+    expect(node.position.x).toBeCloseTo(0.1);
+    end();
+    expect(node.position.x).toBeCloseTo(0.6);
+
+    const endReplaced = r.beginExportSession();
+    const other = await mount();
+    draw(r, pose(), 1, 0.3);
+    endReplaced();
+    expect(other.position.x).toBeCloseTo(0.3);
+  });
+});

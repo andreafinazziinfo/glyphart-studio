@@ -19,6 +19,7 @@ vi.mock('../engine/AsciiWebGLEngine', async () => {
     capturePNG: () => 'data:image/png;base64,AAAA',
     getOrbit: () => ({ yaw: 0, pitch: 0 }),
     getSimTime: () => 0,
+    beginExportSession: () => () => {},
     getAudioTelemetry: () => ({ bpm: 0, beatPulse: 0, spectrum: [], bass: 0, mid: 0, treble: 0 }),
   });
   return { AsciiWebGLEngine: engineMock.ctor.AutoMock };

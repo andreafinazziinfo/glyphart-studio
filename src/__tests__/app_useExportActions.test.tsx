@@ -97,9 +97,18 @@ describe('createTimelineBakedStep', () => {
 
     restore();
     expect(engine.setOfflineAudioOverride).toHaveBeenLastCalledWith(null);
-    expect(engine.setOrbit).toHaveBeenLastCalledWith(0.1, 0.2);
-    expect(engine.setSimTime).toHaveBeenCalledWith(3);
     expect(engine.updateConfig).toHaveBeenLastCalledWith(base);
+    // TD-071: orbit, clock and buffers belong to the export session, opened first and closed last.
+    expect(callOrder(engine, ['beginExportSession', 'renderDeterministicFrame', 'endExportSession'])).toEqual([
+      'beginExportSession',
+      'renderDeterministicFrame',
+      'renderDeterministicFrame',
+      'renderDeterministicFrame',
+      'endExportSession',
+    ]);
+    expect(engine.endExportSession.mock.invocationCallOrder[0]).toBeGreaterThan(
+      engine.updateConfig.mock.invocationCallOrder.at(-1)!
+    );
   });
 
   it('without keyframes or audio only renders (minimum loop 0.5 s, frame options forwarded)', () => {
@@ -143,11 +152,12 @@ describe('useExportActions: offline exports', () => {
     expect(exporters.mp4).toHaveBeenCalledWith(
       expect.objectContaining({ durationSec: 2, fps: 24, audioFile: runtime.audioFileRef.current, signal })
     );
-    expect(callOrder(engine!, ['whenAssetsReady', 'stop', 'getOrbit', 'updateConfig', 'start'])).toEqual([
+    expect(callOrder(engine!, ['whenAssetsReady', 'stop', 'beginExportSession', 'updateConfig', 'endExportSession', 'start'])).toEqual([
       'whenAssetsReady',
       'stop',
-      'getOrbit',
+      'beginExportSession',
       'updateConfig',
+      'endExportSession',
       'start',
     ]);
     expect(downloads).toEqual(['glyphart_sdf_torus_24fps.mp4']);
@@ -160,6 +170,20 @@ describe('useExportActions: offline exports', () => {
     expect(runtime.toast).toHaveBeenCalledWith(expect.any(String), 6000, 'error');
     expect(engine!.start).toHaveBeenCalled();
     expect(downloads).toEqual([]);
+  });
+
+  it('TD-071: the preview restarts and the lock is released when the export session cannot start', async () => {
+    const engine = createFakeEngine({
+      beginExportSession: vi.fn(() => {
+        throw new Error('no export buffers');
+      }),
+    });
+    const { actions } = setup(engine);
+    const signal = new AbortController().signal;
+    await expect(actions().onExportMp4(1, 12, vi.fn(), signal)).rejects.toThrow('no export buffers');
+    expect(engine.start).toHaveBeenCalledTimes(1);
+    expect(exporters.mp4).not.toHaveBeenCalled();
+    expect(actions().render.isBusy()).toBe(false);
   });
 
   it('GIF: transparent frames come from the export canvas; other errors are not toasted', async () => {

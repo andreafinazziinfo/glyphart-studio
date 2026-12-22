@@ -6,6 +6,13 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed — Reproducible Studio exports (TD-071 closed, ADR-XXX)
+- **Two identical exports from the same open Studio now give identical frames** (Export Center, API 5.7.0, MCP `live_studio_export`), whatever the live preview drew before. Every animated export (MP4, GIF, WebM alpha, PNG sequence, ANSI animation, 9:16 loop) starts from a fixed state: time 0, empty trails / temporal smoothing / fluid, pointer at the centre, 3D clips, VRM springs and auto-spinning objects at their start. The orbit you chose is kept.
+- **The preview resumes exactly where it was** after an export, trails included; the 4K wallpaper PNG no longer wipes them. Pointer and orbit gestures made during an export reach the preview, not the exported frames.
+- **What changes in exported files**: the first frame is the beginning of the animation, not the moment shown by the preview when you clicked. Live preview, single-frame captures and headless render output are unchanged (golden frames byte-identical, same headless frame hashes).
+- If the GPU cannot allocate the export buffers the export fails with an error and the preview restarts, instead of staying frozen.
+- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam and uploaded video (TD-XXX). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (12), `model_export_state.test.ts` (4).
+
 ### Added — Headless render from the command line (Piano v10 F6, ADR-028, TD-056 closed, TD-071 new)
 - **`npm run render -- scene.glyph -o out.webm|out.mp4|frames.zip`** (`scripts/glyphart-render.mjs`): opens the built Studio (served by the script on `127.0.0.1`, or `--studio-url` on loopback only) in a headless browser, imports the file with `loadGlyphProject` (the Studio's own validation) and writes the result of the API 5.7.0 `exportWebmAlpha` / `exportMp4` / `exportPngSequence`. Options `--duration`, `--fps`, `--channel chrome` (MP4: Playwright's Chromium normally has no H.264 encoder; checked before rendering, exit 3 with a hint), `--frame-hashes`. Exit codes 0-4. HTTP(S) and WebSocket traffic to anything but the local Studio is cut off by a dead browser proxy (WebRTC is not covered). Output paths that would overwrite the input or each other are refused. Docs: `docs/HEADLESS_RENDER.md`.
 - **Reproducible**: fresh page per export, fixed viewport, paused virtual clock, no live preview frame. `--frame-hashes` writes the SHA-256 of every frame's RGBA pixels (decoded from the lossless PNG frames of the same request); two renders give identical hashes (video container bytes are not compared: encoders differ run to run).

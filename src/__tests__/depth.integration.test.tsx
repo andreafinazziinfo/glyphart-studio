@@ -60,10 +60,8 @@ describe('offline export (createTimelineBakedStep)', () => {
     slice.actions.sourceLoaded(IMG, 96, 54);
     const m = mediaEngine();
     const engine = {
-      getOrbit: () => ({ yaw: 0, pitch: 0 }),
+      beginExportSession: () => vi.fn(),
       setOrbit: vi.fn(),
-      getSimTime: () => 0,
-      setSimTime: vi.fn(),
       updateConfig: vi.fn(),
       setOfflineAudioOverride: vi.fn(),
       renderDeterministicFrame: vi.fn(),

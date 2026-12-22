@@ -15,6 +15,7 @@ import {
 import { logger } from '../utils/logger';
 import { createExtrudedText3DGroup, createPrimitiveGeometry } from './three/sceneGeometry';
 import { createViewportGizmo, GIZMO_AXIS_BASE_COLORS, GIZMO_AXIS_HIGHLIGHT_COLORS, type GizmoAxis } from './three/viewportGizmo';
+import { beginModelExport } from './three/modelExportState';
 import { DEFAULT_POSE, disposeObject3DResources, enableShadowsOnObject, type CustomSceneObjectEntry } from './three/objectResources';
 
 const log = logger.scope('three');
@@ -1422,6 +1423,47 @@ export class ThreeModelRenderer {
     this.rootGroup.scale.setScalar(Math.max(0.4, scale * (1 + bass * 0.08)));
 
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /**
+   * Starts an export from the state of a freshly loaded scene (clip at 0, springs at rest, objects at
+   * their authored rotation) instead of the live one, and returns the function that restores the
+   * preview (TD-071). Everything else `render` draws is a pure function of its arguments.
+   */
+  public beginExportSession(): () => void {
+    const model = this.activeModel;
+    const action = this.currentAction;
+    const restoreModel = beginModelExport({
+      root: this.rootGroup,
+      model,
+      vrm: this.activeVrm,
+      mixer: this.mixer,
+      action,
+    });
+    const spins = new Map<string, number>();
+    for (const [id, entry] of this.customObjectMap) {
+      spins.set(id, entry.spinOffset);
+      entry.spinOffset = 0;
+      entry.object.rotation.y = entry.baseRotationY;
+    }
+    // `updateLightingAndCamera` ignores changes under 0.05 degrees: start from the constructor value.
+    const fov = this.camera.fov;
+    this.setCameraFov(DEFAULT_POSE.cameraFov);
+
+    return () => {
+      // Skip what the user replaced while the export was running.
+      if (this.activeModel === model && this.currentAction === action) restoreModel();
+      for (const [id, entry] of this.customObjectMap) {
+        entry.spinOffset = entry.autoSpin === 0 ? 0 : (spins.get(id) ?? 0);
+        entry.object.rotation.y = entry.baseRotationY + entry.spinOffset;
+      }
+      this.setCameraFov(fov);
+    };
+  }
+
+  private setCameraFov(fov: number): void {
+    this.camera.fov = fov;
+    this.camera.updateProjectionMatrix();
   }
 
   public dispose() {

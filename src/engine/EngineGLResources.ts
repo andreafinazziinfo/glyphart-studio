@@ -54,6 +54,8 @@ export abstract class EngineGLResources {
   protected maxTextureSize = 4096;
   protected exportSizeActive = false;
   protected contextLost = false;
+  /** Counts context losses: GPU handles kept aside by `holdFeedback` are dead once it changes. */
+  protected contextGeneration = 0;
   protected wasRunningBeforeLoss = false;
   protected quadBuf: WebGLBuffer | null = null;
   protected uniformCache = new WeakMap<WebGLProgram, Map<string, WebGLUniformLocation | null>>();
@@ -122,6 +124,8 @@ export abstract class EngineGLResources {
   protected dpr = 1;
   protected mouse = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, vx: 0, vy: 0 };
   protected orbit = { yaw: 0, pitch: 0, syaw: 0, spitch: 0 };
+  /** Preview pointer and orbit while an export session runs; user input goes here, not into the export. */
+  protected liveInput: { mouse: EngineGLResources['mouse']; orbit: EngineGLResources['orbit'] } | null = null;
   protected rafId = 0;
   protected lastTs = 0;
   protected fpsFrames = 0;
@@ -438,6 +442,57 @@ export abstract class EngineGLResources {
     if (!fbo || !this.gl) return;
     this.gl.deleteFramebuffer(fbo.framebuffer);
     this.gl.deleteTexture(fbo.texture);
+  }
+
+  /**
+   * Keeps a ping-pong feedback pair (trails or fluid) of the live preview aside, untouched, and
+   * returns the function that puts it back. With `fresh` the engine gets a cleared pair to draw on
+   * meanwhile; otherwise the pair is left empty for `allocateSceneFBOs`. Throws, with the live pair
+   * still in place, when the GPU cannot allocate the fresh pair.
+   */
+  protected holdFeedback(kind: 'trail' | 'fluid', fresh: boolean): () => void {
+    const fbos = kind === 'trail' ? 'trailFBOs' : 'fluidFBOs';
+    const ping = kind === 'trail' ? 'trailPing' : 'fluidPing';
+    const held = this[fbos];
+    const heldPing = this[ping];
+    const [a, b] = held;
+    if (!a || !b) return () => {};
+    const generation = this.contextGeneration;
+    if (fresh) {
+      const next: [FBO | null, FBO | null] = [this.createFBO(a.width, a.height), this.createFBO(b.width, b.height)];
+      if (!next[0] || !next[1]) {
+        next.forEach((fbo) => this.destroyFBO(fbo));
+        throw new Error('Export unavailable: the GPU could not allocate the export buffers.');
+      }
+      this[fbos] = next;
+      this[ping] = 0;
+    } else {
+      this[fbos] = [null, null];
+    }
+    return () => {
+      const current = this[fbos];
+      const alive = generation === this.contextGeneration;
+      const sameSize = current[0]?.width === a.width && current[0]?.height === a.height;
+      if (alive && sameSize && !this.disposed) {
+        current.forEach((fbo) => this.destroyFBO(fbo));
+        this[fbos] = held;
+        this[ping] = heldPing;
+        return;
+      }
+      // Context lost, canvas resized or engine disposed meanwhile: the live history is gone, but
+      // exported frames must not show up as trails in the preview either.
+      if (alive) held.forEach((fbo) => this.destroyFBO(fbo));
+      if (!this.disposed) current.forEach((fbo) => this.clearFBO(fbo));
+    };
+  }
+
+  protected clearFBO(fbo: FBO | null): void {
+    const gl = this.gl;
+    if (!fbo || !gl || this.contextLost) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo.framebuffer);
+    gl.clearColor(0, 0, 0, 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
   protected initGL() {

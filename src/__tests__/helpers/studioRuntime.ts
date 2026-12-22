@@ -18,6 +18,7 @@ export function createFakeEngine(overrides: Record<string, unknown> = {}) {
     setVolume: vi.fn(),
     tapTempo: vi.fn(),
   };
+  const endExportSession = vi.fn();
   const engine = {
     audioEngine,
     whenAssetsReady: vi.fn(async () => undefined),
@@ -25,6 +26,8 @@ export function createFakeEngine(overrides: Record<string, unknown> = {}) {
     start: vi.fn(),
     getOrbit: vi.fn(() => ({ yaw: 0.1, pitch: 0.2 })),
     setOrbit: vi.fn(),
+    endExportSession,
+    beginExportSession: vi.fn(() => endExportSession),
     getSimTime: vi.fn(() => 3),
     setSimTime: vi.fn(),
     updateConfig: vi.fn(),
