@@ -6,11 +6,20 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed — Reproducible Studio exports (TD-071 closed, ADR-029)
+- **Two identical exports from the same open Studio now give identical frames** (Export Center, API 5.7.0, MCP `live_studio_export`), whatever the live preview drew before. Every animated export (MP4, GIF, WebM alpha, PNG sequence, ANSI animation, 9:16 loop) starts from a fixed state: time 0, empty trails / temporal smoothing / fluid, pointer at the centre, 3D clips, VRM springs and auto-spinning objects at their start. The orbit you chose is kept.
+- **The preview resumes where it was** after an export, trails included (a 3D clip cross-fade still running, 0.25 s at most, comes back finished); the 4K wallpaper PNG no longer wipes them. Pointer and orbit gestures made during an export reach the preview, not the exported frames.
+- **What changes in exported files**: the first frame is the beginning of the animation, not the moment shown by the preview when you clicked. Live preview, single-frame captures and headless render output are unchanged (golden frames byte-identical, same headless frame hashes).
+- If the GPU cannot allocate the export buffers the export fails with an error and the preview restarts, instead of staying frozen.
+- An error while an export opens or closes gives the preview state back and never blocks the next exports.
+- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam, uploaded video and live WebM recording (TD-072). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (17), `model_export_state.test.ts` (5).
+
 ### Fixed — Follow-ups of the F4 review (TD-070)
 - A **failed autosave restore** is no longer silent: an error toast (it/en) explains it, the banner and the stored autosave stay, and autosave writes are suspended until the user dismisses the entry or a later restore succeeds.
 - **"Save .glyph" / scene export / gallery export** refuse output larger than the 16 MB import limit with a clear message instead of writing a file the Studio cannot re-open (`downloadGlyphProject` now returns an error string or `null`).
 - Project tab: a note on variable-bound scene fields says a manual edit lasts only until the file is re-opened or the scene is revisited. The colour picker of a colour variable now shows `#rgb`, `#rgba` and `#rrggbbaa` values correctly and keeps the alpha when a new colour is picked.
 - Tests: restore by click, failed restore (entry kept, later edit does not overwrite it), undo/redo after a scene switch (documented behaviour pinned, not changed), save size guard, `splitHexColor`. Still open: layer cap per Paint frame (TD-070 item 6).
+
 ### Fixed — MCP / CLI style catalogs aligned with the Studio (TD-065 closed)
 - `@glyphart/mcp-bridge`: the 12 render styles of the Studio (ADR-017 styles + `edge`) are now accepted by `list_scenes`, `compose_glyph_project`, `create_preset_url`, `generate_embed_tag` and `glyphart render`; before, only the first 5 were known and the others were rejected or silently turned into `ascii`. Single zero-dependency source: `RENDER_STYLES` in `constants.mjs` (already in the published file list, no new file). `list_scenes` output shape is unchanged (`{ id, name, tag, description }`, now 12 entries).
 - The offline CLI cannot draw the 7 GPU-only looks (`native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`): it keeps the style id in the config and draws ANSI/SVG/HTML with the `ascii` ramp, with an explicit warning (no silent fallback). An unknown id still defaults to `ascii` with a warning.

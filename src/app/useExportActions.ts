@@ -10,6 +10,7 @@ import type { StudioConfig, TimelineKeyframe } from '../types/studio';
 import type { AsciiGridFrame } from '../utils/ansiAndZipExporter';
 import { EncoderLoadError } from '../utils/exportCodecs';
 import { logger } from '../utils/logger';
+import { runAll } from '../utils/runAll';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 import { getWallpaperPreset, type WallpaperPresetId } from '../utils/wallpaperPresets';
 import type { StudioRuntime } from './useStudioRuntime';
@@ -51,10 +52,8 @@ async function captureCanvasPngBytes(
 /** The engine methods the timeline baking needs (a real engine or a test double). */
 export type BakeableEngine = Pick<
   AsciiWebGLEngine,
-  | 'getOrbit'
-  | 'setOrbit'
-  | 'getSimTime'
-  | 'setSimTime'
+  | 'beginExportSession'
+  | 'setExportOrbit'
   | 'updateConfig'
   | 'setOfflineAudioOverride'
   | 'renderDeterministicFrame'
@@ -64,7 +63,8 @@ export type BakeableEngine = Pick<
 
 /**
  * Deterministic `stepFrame` that bakes the multi-track timeline AND offline audio FFT bands into
- * offline exports; `restore` puts orbit, simulation time and config back afterwards.
+ * offline exports. It opens an export session on the engine (TD-071), so the frames never depend on
+ * what the live preview drew before; `restore` puts config and preview state back afterwards.
  */
 export function createTimelineBakedStep(
   engine: BakeableEngine,
@@ -76,24 +76,29 @@ export function createTimelineBakedStep(
   /** Depth pixels of the uploaded image (F7); only used when the config has `depthParallax` > 0. */
   depthSession?: DepthSession
 ) {
-  const baseOrbit = engine.getOrbit();
-  const baseSimTime = engine.getSimTime();
   const kfs = timeline.keyframes;
   const dur = Math.max(0.5, timeline.duration);
   let elapsed = 0;
   let frameIdx = 0;
   const revealOn = hasKineticReveal(baseCfg) && usesKineticText(baseCfg);
   // Same warp as the live preview, driven by the export clock; null (no calls at all) when the feature is off.
-  const depthDriver = engine.setMediaElement
-    ? createDepthExportDriver(depthSession, { setMediaElement: engine.setMediaElement.bind(engine) }, baseCfg)
-    : null;
+  let depthDriver: ReturnType<typeof createDepthExportDriver> = null;
+  const endSession = engine.beginExportSession();
+  try {
+    if (engine.setMediaElement) {
+      depthDriver = createDepthExportDriver(depthSession, { setMediaElement: engine.setMediaElement.bind(engine) }, baseCfg);
+    }
+  } catch (err) {
+    endSession();
+    throw err;
+  }
 
   const stepFrame = (dt: number) => {
     if (kfs.length >= 2) {
       const sample = sampleTimelineAt(kfs, elapsed % dur);
       if (sample) {
         if (sample.orbitYaw !== undefined && sample.orbitPitch !== undefined) {
-          engine.setOrbit(sample.orbitYaw, sample.orbitPitch);
+          engine.setExportOrbit(sample.orbitYaw, sample.orbitPitch);
         }
         if (Object.keys(sample.patch).length > 0) {
           engine.updateConfig({ ...baseCfg, ...sample.patch });
@@ -114,15 +119,18 @@ export function createTimelineBakedStep(
     frameIdx += 1;
   };
 
-  const restore = () => {
-    engine.setOfflineAudioOverride(null);
-    engine.setOrbit(baseOrbit.yaw, baseOrbit.pitch);
-    engine.setSimTime(baseSimTime);
-    // TD-058: resync from the live config store when available, never a stale export-start snapshot.
-    engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg);
-    if (revealOn) engine.setKineticRevealFrame?.(null);
-    depthDriver?.restore();
-  };
+  // Every step runs even if one throws: an unclosed session would refuse all later exports.
+  const restore = () =>
+    runAll([
+      () => engine.setOfflineAudioOverride(null),
+      // TD-058: resync from the live config store when available, never a stale export-start snapshot.
+      () => engine.updateConfig(getRestoreConfig ? getRestoreConfig() : baseCfg),
+      () => {
+        if (revealOn) engine.setKineticRevealFrame?.(null);
+      },
+      () => depthDriver?.restore(),
+      endSession, // last: updateConfig above may resize the scene buffers back to the preview size
+    ]);
 
   return { stepFrame, restore };
 }
@@ -286,26 +294,29 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
           await stores.depth.session.ensureCompute().catch((err: unknown) => log.warn('Depth chunk unavailable', err));
         }
         engine.stop();
-        const offlineAudio = await extractOfflineAudio(durationSec, fps);
-        const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
-        if (configOverride) engine.updateConfig(startCfg);
-        const { stepFrame, restore } = createTimelineBakedStep(
-          engine,
-          startCfg,
-          stores.timeline.store.getState(),
-          offlineAudio,
-          frameOptions,
-          latestConfig,
-          stores.depth.session
-        );
         try {
-          await body(stepFrame);
+          const offlineAudio = await extractOfflineAudio(durationSec, fps);
+          const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
+          const { stepFrame, restore } = createTimelineBakedStep(
+            engine,
+            startCfg,
+            stores.timeline.store.getState(),
+            offlineAudio,
+            frameOptions,
+            latestConfig,
+            stores.depth.session
+          );
+          try {
+            if (configOverride) engine.updateConfig(startCfg);
+            await body(stepFrame);
+          } finally {
+            restore();
+          }
         } catch (err) {
           if (toastEncoderErrors && err instanceof EncoderLoadError) showToast(err.message, 6000, 'error');
           throw err;
         } finally {
-          restore();
-          engine.start();
+          engine.start(); // also when the export session could not start: the preview must not stay frozen
         }
       } finally {
         bakingRef.current = false;
