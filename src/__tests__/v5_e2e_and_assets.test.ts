@@ -324,7 +324,7 @@ describe('Live @glyphart/mcp-bridge Stdio JSON-RPC Integration', () => {
         renderStyles: unknown[];
       }>(scenesRes);
       expect(scenesData.scenes.length).toBeGreaterThanOrEqual(9);
-      expect(scenesData.renderStyles).toHaveLength(5);
+      expect(scenesData.renderStyles).toHaveLength(12); // TD-065: full Studio enum (parity test checks the ids)
 
       // 4. tools/call -> create_preset_url
       const presetRes = await rpcCall(4, 'tools/call', {

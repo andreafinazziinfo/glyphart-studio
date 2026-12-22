@@ -30,7 +30,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { readRelayTokenSync } from './live-relay.mjs';
-import { DEFAULT_SHARE_URL } from './constants.mjs';
+import { DEFAULT_SHARE_URL, RENDER_STYLES } from './constants.mjs';
 import { validateGlslSource } from './glsl-guard.mjs';
 
 const SERVER_NAME = '@glyphart/mcp-bridge';
@@ -175,13 +175,6 @@ const SCENES = [
   },
 ];
 
-const RENDER_STYLES = [
-  { id: 'ascii', name: 'ASCII HD 64', tag: 'GLYPH', description: '64-glyph 8x8 atlas with directional Sobel edge detection' },
-  { id: 'halftone', name: 'Halftone Dots', tag: 'PRINT', description: 'Circular typographic CMYK/neon print halftone screen' },
-  { id: 'pixel', name: 'Pixel / Mosaic', tag: '8-BIT', description: 'Crisp pixel-art mosaic tiles with micro-bevel shading' },
-  { id: 'atkinson', name: 'Atkinson Dither', tag: 'MAC', description: 'Classic 1984 Macintosh high-contrast error-diffusion dither' },
-  { id: 'braille_dots', name: 'Braille Matrix', tag: 'DOTS', description: 'High-density 2x4 sub-cell Braille dot matrix' },
-];
 
 const BLEND_MODES = ['normal', 'add', 'screen', 'difference', 'mask'];
 
@@ -892,7 +885,7 @@ function normalizeVec3(raw, fallback) {
 function handleListScenes() {
   return {
     scenes: SCENES,
-    renderStyles: RENDER_STYLES,
+    renderStyles: RENDER_STYLES.map(({ cpuRamp, cpuExact, ...pub }) => pub),
     blendModes: BLEND_MODES,
     palettes: PALETTES,
   };
