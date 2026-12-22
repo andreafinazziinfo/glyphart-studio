@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { handleRovingKeyDown } from './ui/roving';
-import { Palette, RotateCcw, Sliders, Sparkles, Terminal } from 'lucide-react';
+import { Clapperboard, Palette, RotateCcw, Sliders, Sparkles, Terminal } from 'lucide-react';
 import { DEFAULT_CONFIG } from '../data/presets';
 import { InspectorTab, StudioConfig } from '../types/studio';
 import { useI18n } from '../i18n/i18n';
@@ -19,6 +19,8 @@ interface RightInspectorProps {
   onOpenGlslLab?: () => void;
   showLockscreenGuide?: boolean;
   onToggleLockscreenGuide?: () => void;
+  /** Content of the "Project" tab (multi-scene project, Piano v10 F4); the tab exists only when given. */
+  projectPanel?: React.ReactNode;
 }
 
 export const RightInspector: React.FC<RightInspectorProps> = ({
@@ -30,6 +32,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
   onOpenGlslLab,
   showLockscreenGuide,
   onToggleLockscreenGuide,
+  projectPanel,
 }) => {
   const { t } = useI18n();
   const [tab, setTab] = useState<InspectorTab>('ascii');
@@ -40,6 +43,9 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
     { id: 'ascii', label: t('inspector.tabStyle'), icon: <Terminal className="w-3.5 h-3.5" /> },
     { id: 'color', label: t('inspector.tabColor'), icon: <Palette className="w-3.5 h-3.5" /> },
     { id: 'fx', label: 'VFX', icon: <Sparkles className="w-3.5 h-3.5" /> },
+    ...(projectPanel
+      ? [{ id: 'project' as const, label: t('inspector.tabProject'), icon: <Clapperboard className="w-3.5 h-3.5" /> }]
+      : []),
   ];
 
   return (
@@ -48,7 +54,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         role="tablist"
         aria-label={t('inspector.sections')}
         onKeyDown={(e) => handleRovingKeyDown(e, { selector: '[role="tab"]', activate: true })}
-        className="p-2 border-b border-white/10 grid grid-cols-4 gap-1"
+        className={`p-2 border-b border-white/10 grid ${projectPanel ? 'grid-cols-5' : 'grid-cols-4'} gap-1`}
       >
         {tabs.map((t) => {
           const active = tab === t.id;
@@ -101,6 +107,7 @@ export const RightInspector: React.FC<RightInspectorProps> = ({
         )}
         {tab === 'color' && <ColorTab config={config} onChange={onChange} />}
         {tab === 'fx' && <FxTab config={config} onChange={onChange} />}
+        {tab === 'project' && projectPanel}
             </div>
 
       <div className="p-3 border-t border-white/10">

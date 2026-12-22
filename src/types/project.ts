@@ -51,3 +51,64 @@ export interface GlyphProjectFile {
   /** Remix attribution (gallery); absent on projects that are not remixes. */
   remixOf?: RemixAttribution;
 }
+
+/**
+ * Multi-scene projects (`.glyph` v7, ADR-027). A different magic identifier on purpose: every reader
+ * written before v7 (Studio <= 6.x, `@glyphart/mcp-bridge`, `cli-render`) rejects the file with its
+ * "unknown format" message instead of silently opening only part of it. Single-scene projects are
+ * still written as v5 (`GLYPH_FORMAT`), so nothing changes for them.
+ */
+export const GLYPH_MULTI_FORMAT = 'glyphart-multiscene' as const;
+export const GLYPH_MULTI_VERSION = '7.0' as const;
+/** Highest major version of `GLYPH_MULTI_FORMAT` this build understands. */
+export const GLYPH_MULTI_MAJOR = 7;
+
+export type ProjectVariableType = 'number' | 'color' | 'text';
+/** A literal value, or a reference to another variable of the same type. */
+export type ProjectVariableValue = number | string | { ref: string };
+
+/** Project variable shared by every scene (Piano v10 F4). */
+export interface ProjectVariable {
+  name: string;
+  type: ProjectVariableType;
+  value: ProjectVariableValue;
+}
+
+export type SceneTransitionKind = 'cut' | 'fade';
+
+/** Transition from a scene into the next one of the sequence (the last scene's one is unused). */
+export interface SceneTransition {
+  kind: SceneTransitionKind;
+  /** Seconds, taken from the end of the outgoing scene; 0 for `cut`. */
+  duration: number;
+}
+
+/** One scene of a multi-scene project: what a v5 file holds for its only scene, plus bindings. */
+export interface ProjectScene {
+  id: string;
+  name: string;
+  config: StudioConfig;
+  timeline: GlyphProjectFile['timeline'];
+  sceneObjects: SceneObject3D[];
+  /** Bindable config field (see `BINDABLE_FIELDS`) -> project variable name. */
+  bindings: Record<string, string>;
+  transition: SceneTransition;
+}
+
+export interface GlyphMultiSceneProjectFile {
+  format: typeof GLYPH_MULTI_FORMAT;
+  version: typeof GLYPH_MULTI_VERSION;
+  name: string;
+  savedAt: number;
+  /** Index into `scenes` of the scene open when the file was saved. */
+  activeScene: number;
+  scenes: ProjectScene[];
+  variables: ProjectVariable[];
+  /** Paint Pro and Node Graph stay project-wide, as in v5. */
+  paint: PaintProjectSnapshot | null;
+  nodeGraph: NodeGraphProjectSnapshot | null;
+  remixOf?: RemixAttribution;
+}
+
+/** What the Studio can store or load: a v5 single-scene project or a v7 multi-scene one. */
+export type AnyGlyphProjectFile = GlyphProjectFile | GlyphMultiSceneProjectFile;

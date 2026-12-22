@@ -12,6 +12,8 @@ export interface AutosaveChangeKey {
   sceneObjects: SceneObject3D[];
   paintRevision: number;
   nodeGraphRevision: number;
+  /** Multi-scene slice (scene list, names, transitions, variables; Piano v10 F4). */
+  projectScenes?: unknown;
 }
 
 export function buildAutosaveChangeKey(parts: AutosaveChangeKey): AutosaveChangeKey {

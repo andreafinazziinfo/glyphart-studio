@@ -7,6 +7,7 @@ import { createGallerySlice, type GallerySlice } from './galleryStore';
 import { createMediaSlice, type MediaSlice } from './mediaStore';
 import { createMidiSlice, type MidiSlice } from './midiStore';
 import { createPresetSlice, type PresetSlice } from './presetStore';
+import { createProjectScenesSlice, type ProjectScenesSlice } from './projectScenesStore';
 import { createSceneSlice, type SceneSlice } from './sceneStore';
 import { createTelemetrySlice, type TelemetrySlice } from './telemetryStore';
 import { createTimelineSlice, type TimelineSlice } from './timelineStore';
@@ -32,6 +33,8 @@ export interface AppStores {
   midi: MidiSlice;
   gallery: GallerySlice;
   depth: DepthSlice;
+  /** Multi-scene project (`.glyph` v7): scenes and shared variables. */
+  projectScenes: ProjectScenesSlice;
 }
 
 /** `initialConfig`: config (and pending #preset shader) to start from; defaults to DEFAULT_CONFIG. */
@@ -50,6 +53,7 @@ export function createAppStores(initialConfig?: InitialConfigLoad): AppStores {
     midi: createMidiSlice(),
     gallery: createGallerySlice(),
     depth: createDepthSlice(),
+    projectScenes: createProjectScenesSlice(),
   };
 }
 
