@@ -22,6 +22,12 @@ export interface UseAutosaveResult {
   recoverableEntry: AutosaveEntry | null;
   dismissRecovery: () => void;
   consumeRecovery: () => AnyGlyphProjectFile | null;
+  /**
+   * Applies the recoverable project through `apply` (which returns an error message or null).
+   * On failure the stored entry is kept and autosave writes are suspended, so the next edit cannot
+   * overwrite it, until the user dismisses it or a later restore succeeds (TD-070). Returns the error.
+   */
+  tryRecovery: (apply: (project: AnyGlyphProjectFile) => string | null) => string | null;
   lastSavedAt: number | null;
 }
 
@@ -39,6 +45,7 @@ export function useAutosave({
   const buildProjectRef = useRef(buildProject);
   const hydratedRef = useRef(false);
   const firstChangeSkippedRef = useRef(false);
+  const restoreFailedRef = useRef(false);
 
   useEffect(() => {
     buildProjectRef.current = buildProject;
@@ -69,7 +76,7 @@ export function useAutosave({
       return;
     }
     const timer = window.setTimeout(() => {
-      if (!hydratedRef.current) return;
+      if (!hydratedRef.current || restoreFailedRef.current) return;
       const proj = buildProjectRef.current();
       void saveAutosaveProject(proj).then((ok) => {
         if (ok) setLastSavedAt(Date.now());
@@ -83,6 +90,7 @@ export function useAutosave({
   }, [changeKey, debounceMs]);
 
   const dismissRecovery = useCallback(() => {
+    restoreFailedRef.current = false;
     setRecoverableEntry(null);
     void clearAutosaveProject();
   }, []);
@@ -94,10 +102,26 @@ export function useAutosave({
     return proj;
   }, [recoverableEntry]);
 
+  const tryRecovery = useCallback(
+    (apply: (project: AnyGlyphProjectFile) => string | null): string | null => {
+      if (!recoverableEntry) return null;
+      const error = apply(recoverableEntry.project);
+      if (error) {
+        restoreFailedRef.current = true;
+        return error;
+      }
+      restoreFailedRef.current = false;
+      setRecoverableEntry(null);
+      return null;
+    },
+    [recoverableEntry]
+  );
+
   return {
     recoverableEntry,
     dismissRecovery,
     consumeRecovery,
+    tryRecovery,
     lastSavedAt,
   };
 }

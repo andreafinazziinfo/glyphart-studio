@@ -12,6 +12,7 @@ import App from '../App';
 import { GLYPH_MULTI_FORMAT, type GlyphMultiSceneProjectFile } from '../types/project';
 import type { GlyphArtPublicApi } from '../utils/aiAutomationApi';
 import { loadAutosaveProject, saveAutosaveProject } from '../utils/autosaveDb';
+import type { AnyGlyphProjectFile } from '../types/project';
 import { parseGlyphDocument } from '../utils/multiSceneCodec';
 
 vi.mock('../engine/AsciiWebGLEngine', async () => {
@@ -302,5 +303,61 @@ describe('multi-scene projects in the Studio', () => {
     const entry = await loadAutosaveProject();
     expect(entry?.project.format).toBe(GLYPH_MULTI_FORMAT);
     expect((entry?.project as GlyphMultiSceneProjectFile).scenes).toHaveLength(2);
+  });
+
+  it('the Restore button re-applies the stored v7 project and consumes the entry', async () => {
+    const parsed = parseGlyphDocument(JSON.stringify(V7));
+    if (!parsed.ok || parsed.kind !== 'multi') throw new Error('fixture');
+    expect(await saveAutosaveProject(parsed.project)).toBe(true);
+    await mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ripristina' }));
+    await waitFor(() => expect(api().getState().config.scene).toBe('fluid_swirl'));
+    expect(screen.queryByRole('button', { name: 'Ripristina' })).toBeNull();
+    await openProjectTab();
+    expect(screen.getByRole('list', { name: 'Elenco delle scene' })).toBeTruthy();
+  });
+
+  it('a failed restore shows an error toast, keeps the banner and the stored autosave, and later edits do not overwrite it', async () => {
+    // A future-format file passes the autosave store but is refused by the importer.
+    const future = { ...V7, version: '8.0' } as unknown as AnyGlyphProjectFile;
+    expect(await saveAutosaveProject(future)).toBe(true);
+    await mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Ripristina' }));
+    expect(await screen.findByText(/Impossibile ripristinare la sessione precedente/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ripristina' })).toBeTruthy();
+    // An edit after the failure must not replace the stored entry (debounce is 1.8 s).
+    await act(async () => {
+      api().setConfig({ kineticText: 'EDIT AFTER FAILED RESTORE' });
+    });
+    await new Promise((r) => setTimeout(r, 2600));
+    const entry = await loadAutosaveProject();
+    expect(entry?.project.format).toBe(GLYPH_MULTI_FORMAT);
+    expect((entry?.project as { version?: string }).version).toBe('8.0');
+    // Dismissing discards it for good.
+    fireEvent.click(screen.getByRole('button', { name: 'Ignora' }));
+    await waitFor(async () => expect(await loadAutosaveProject()).toBeNull());
+  }, 15_000);
+
+  it('undo after a scene switch brings back the previous scene config on top of the new scene keyframes (TD-068 item 5, pinned)', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await openProjectTab();
+    expect(api().getState().config.scene).toBe('fluid_swirl'); // activeScene: 1 opens "Outro"
+    fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Intro' }));
+    await waitFor(() => expect(api().getState().config.scene).toBe('sdf_torus'));
+    const keyframesOfIntro = api().getState().keyframes.map((k: { id: string }) => k.id);
+    expect(keyframesOfIntro).toEqual(['a1']);
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    });
+    // Documented behaviour: config history is not scene-aware, keyframes stay those of the open scene.
+    expect(api().getState().config.scene).toBe('fluid_swirl');
+    expect(api().getState().keyframes.map((k: { id: string }) => k.id)).toEqual(['a1']);
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, shiftKey: true });
+    });
+    expect(api().getState().config.scene).toBe('sdf_torus');
   });
 });

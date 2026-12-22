@@ -183,7 +183,7 @@ describe('StudioShell', () => {
         onDropFile={onDropFile}
         onEnablePendingShader={vi.fn()}
         onDismissPendingShader={vi.fn()}
-        autosave={{ buildProject: vi.fn(), paintRevision: 0, nodeGraphRevision: 0, onRestore: vi.fn() }}
+        autosave={{ buildProject: vi.fn(), paintRevision: 0, nodeGraphRevision: 0, onRestore: vi.fn(() => null) }}
         onToggleRecord={vi.fn()}
         onSaveGlyphProject={vi.fn()}
       >

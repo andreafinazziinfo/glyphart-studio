@@ -42,6 +42,8 @@ export const en: Catalogue = {
   "app.pendingShaderBody": "The link contains a custom shader ({count} characters). Enable it only if you trust the source.",
   "app.enable": "Enable",
   "app.ignore": "Ignore",
+  "app.restoreFailed": "Could not restore the previous session: {error} The autosave is kept: dismiss it to discard it.",
+  "app.saveTooLarge": "Project too large to save ({mb} MB, max {max} MB): it could not be re-opened. Remove scenes, keyframes or large images and try again.",
   "app.restore": "Restore",
   "app.previousSession": "Previous session found",
   "app.autosaveAt": "Autosave: {time}",
@@ -1029,5 +1031,6 @@ export const en: Catalogue = {
   "vars.unbound": "No field",
   "vars.remove": "Delete variable {name}",
   "vars.refersTo": "same as {ref}",
+  "vars.boundNote": "A manual edit of \"{field}\" lasts only until the file is re-opened or you return to this scene: the variable value wins.",
   "vars.unresolved": "{name}: unresolved reference (unknown or circular)",
 };
