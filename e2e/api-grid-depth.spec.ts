@@ -1,3 +1,7 @@
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { callApi, expectState, getState, openStudio } from './helpers/studio';
 import { png } from './helpers/png';
@@ -53,6 +57,30 @@ async function loadPhoto(page: Page) {
   await expectState(page, (s) => s.config.scene, 'media_upload');
   await page.locator('input[type="file"][accept="image/*,video/*"]').setInputFiles({ name: 'private-photo.png', mimeType: 'image/png', buffer: PHOTO });
   await expect(page.getByRole('slider', { name: /Intensità parallasse/ })).toBeVisible();
+}
+
+/** One `tools/call` against the real stdio MCP server. */
+async function mcpTool(name: string, args: Record<string, unknown>, env: Record<string, string>): Promise<Record<string, unknown>> {
+  const child = spawn(process.execPath, [path.resolve('packages/mcp-bridge/server.mjs')], {
+    stdio: ['pipe', 'pipe', 'ignore'],
+    env: { ...process.env, ...env },
+  });
+  try {
+    const line = await new Promise<string>((resolve, reject) => {
+      let out = '';
+      child.on('error', reject);
+      child.on('exit', () => reject(new Error('the MCP server exited without an answer')));
+      child.stdout.on('data', (d: Buffer) => {
+        out += d.toString();
+        if (out.includes('\n')) resolve(out.slice(0, out.indexOf('\n')));
+      });
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } })}\n`);
+    });
+    const res = JSON.parse(line) as { result: { content: { text: string }[] } };
+    return JSON.parse(res.result.content[0].text) as Record<string, unknown>;
+  } finally {
+    child.kill();
+  }
 }
 
 test.describe('automation API: cell grid and depth map (API 5.8.0)', () => {
@@ -113,5 +141,39 @@ test.describe('automation API: cell grid and depth map (API 5.8.0)', () => {
     await expect(page.getByText(/Profondità stimata/)).toBeVisible();
     const origin = new URL(page.url()).origin;
     expect(requests.filter((u) => !u.startsWith(origin))).toEqual([]);
+  });
+
+  test('full chain: MCP server -> relay -> this tab, for the grid file and the depth map', async ({ page }) => {
+    const { startLiveRelay } = (await import('../packages/mcp-bridge/live-relay.mjs')) as {
+      startLiveRelay: (o?: object) => Promise<{ port: number; token: string; close: () => Promise<void> }>;
+    };
+    const relay = await startLiveRelay({ port: 0 });
+    const dir = mkdtempSync(path.join(tmpdir(), 'glyphart-cells-e2e-'));
+    try {
+      await loadPhoto(page);
+      await page.locator('header').getByRole('button', { name: /AI Copilot|Copilot/i }).first().click();
+      await page.getByRole('dialog').getByRole('tab', { name: 'Live MCP' }).click();
+      await page.getByLabel(/Relay WebSocket URL/).fill(`ws://127.0.0.1:${relay.port}`);
+      await page.getByTestId('relay-token-input').fill(relay.token);
+      await page.getByRole('button', { name: /Connetti a Live MCP Relay/i }).click();
+      await expect(page.getByText('Connesso', { exact: true })).toBeVisible({ timeout: 10_000 });
+
+      const env = { GLYPHART_RELAY_TOKEN: relay.token, GLYPHART_EXPORT_DIR: dir };
+      const port = relay.port;
+      const cells = await mcpTool('live_studio_capture_cells', { port }, env);
+      expect(cells).toMatchObject({ ok: true, format: 'glyphart-cell-grid' });
+      expect(readFileSync(String(cells.path), 'utf8')).toBe(await value<string>(page, 'captureCellGridJson'));
+      expect(await mcpTool('live_studio_capture_cells', { port, frame: 3, fps: 4 }, env)).toMatchObject({ ok: true, cols: cells.cols });
+
+      const set = await mcpTool('live_studio_depth_map', { port, action: 'set', pngBase64: DEPTH.toString('base64') }, env);
+      expect(set).toMatchObject({ ok: true, result: { kind: 'map' } });
+      const broken = await mcpTool('live_studio_depth_map', { port, action: 'set', pngBase64: BROKEN.toString('base64') }, env);
+      expect(broken).toMatchObject({ ok: false, error: expect.stringMatching(/^\[DEPTH_DECODE_FAILED\]/) });
+      expect(await mcpTool('live_studio_depth_map', { port, action: 'status' }, env)).toMatchObject({ ok: true, result: { kind: 'map' } });
+      expect(await mcpTool('live_studio_depth_map', { port, action: 'clear' }, env)).toMatchObject({ ok: true, result: { kind: 'heuristic' } });
+    } finally {
+      await relay.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

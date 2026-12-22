@@ -1,8 +1,7 @@
-import { ALLOWED_RPC_METHODS } from '../../utils/aiAutomationApi';
 import React from 'react';
 import { AlertCircle, Check, CheckCircle2, Copy, Plug, Terminal, Trash2, Unplug } from 'lucide-react';
 import { useI18n } from '../../i18n/i18n';
-import { setPostMessageAllowedOrigins } from '../../utils/aiAutomationApi';
+import { ALLOWED_RPC_METHODS, setPostMessageAllowedOrigins } from '../../utils/aiAutomationApi';
 import type { RelayConnectionState } from './shared';
 import type { useRelayConnection } from './useRelayConnection';
 
