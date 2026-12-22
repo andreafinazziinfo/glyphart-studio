@@ -494,7 +494,7 @@ describe('useProjectIO', () => {
     Object.defineProperty(huge, 'size', { value: 1e10 });
     expect(await actions().loadGlyphFile(huge)).toEqual(expect.any(String));
 
-    act(() => actions().restoreProject({ ...proj, config: { ...proj.config, scene: 'curl_aurora' } } as never));
+    act(() => void actions().restoreProject({ ...proj, config: { ...proj.config, scene: 'curl_aurora' } } as never));
     expect(runtime.latestConfig().scene).toBe('curl_aurora');
     // A legacy config object (no .glyph envelope) goes through the same parser.
     act(() => {

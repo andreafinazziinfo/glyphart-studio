@@ -44,7 +44,11 @@ export function PublishDialog({ project, initialName, onCopyLink, onNotify, onCl
       report(t('community.publishOpened', { file: plan.fileName }));
       return;
     }
-    downloadGlyphProject(plan.project, plan.fileName);
+    const error = downloadGlyphProject(plan.project, plan.fileName);
+    if (error) {
+      report(error);
+      return;
+    }
     openGalleryRepoPage(plan.uploadUrl);
     report(t('community.publishUpload', { file: plan.fileName }));
   };

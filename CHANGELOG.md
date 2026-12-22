@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed — Follow-ups of the F4 review (TD-070)
+- A **failed autosave restore** is no longer silent: an error toast (it/en) explains it, the banner and the stored autosave stay, and autosave writes are suspended until the user dismisses the entry or a later restore succeeds.
+- **"Save .glyph" / scene export / gallery export** refuse output larger than the 16 MB import limit with a clear message instead of writing a file the Studio cannot re-open (`downloadGlyphProject` now returns an error string or `null`).
+- Project tab: a note on variable-bound scene fields says a manual edit lasts only until the file is re-opened or the scene is revisited. The colour picker of a colour variable now shows `#rgb`, `#rgba` and `#rrggbbaa` values correctly and keeps the alpha when a new colour is picked.
+- Tests: restore by click, failed restore (entry kept, later edit does not overwrite it), undo/redo after a scene switch (documented behaviour pinned, not changed), save size guard, `splitHexColor`. Still open: layer cap per Paint frame (TD-070 item 6).
+
 ### Added — Headless render from the command line (Piano v10 F6, ADR-028, TD-056 closed, TD-071 new)
 - **`npm run render -- scene.glyph -o out.webm|out.mp4|frames.zip`** (`scripts/glyphart-render.mjs`): opens the built Studio (served by the script on `127.0.0.1`, or `--studio-url` on loopback only) in a headless browser, imports the file with `loadGlyphProject` (the Studio's own validation) and writes the result of the API 5.7.0 `exportWebmAlpha` / `exportMp4` / `exportPngSequence`. Options `--duration`, `--fps`, `--channel chrome` (MP4: Playwright's Chromium normally has no H.264 encoder; checked before rendering, exit 3 with a hint), `--frame-hashes`. Exit codes 0-4. HTTP(S) and WebSocket traffic to anything but the local Studio is cut off by a dead browser proxy (WebRTC is not covered). Output paths that would overwrite the input or each other are refused. Docs: `docs/HEADLESS_RENDER.md`.
 - **Reproducible**: fresh page per export, fixed viewport, paused virtual clock, no live preview frame. `--frame-hashes` writes the SHA-256 of every frame's RGBA pixels (decoded from the lossless PNG frames of the same request); two renders give identical hashes (video container bytes are not compared: encoders differ run to run).

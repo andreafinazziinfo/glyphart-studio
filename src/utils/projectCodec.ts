@@ -500,12 +500,22 @@ export function parseGlyphProject(
   };
 }
 
+/**
+ * Saves the project as a .glyph download. Returns an error message (and saves nothing) when the
+ * output is larger than the import limit: such a file could not be re-opened (TD-070).
+ */
 export function downloadGlyphProject(
   project: AnyGlyphProjectFile,
   filename?: string
-): void {
+): string | null {
   const safeName = sanitizeProjectFilename(filename ?? project.name ?? 'glyphart-project');
   const json = serializeGlyphProject(project);
+  if (json.length > LIMITS.MAX_GLYPH_BYTES) {
+    return t('app.saveTooLarge', {
+      mb: Math.round(json.length / 1024 / 1024),
+      max: Math.round(LIMITS.MAX_GLYPH_BYTES / 1024 / 1024),
+    });
+  }
   const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -515,4 +525,5 @@ export function downloadGlyphProject(
   anchor.click();
   document.body.removeChild(anchor);
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return null;
 }

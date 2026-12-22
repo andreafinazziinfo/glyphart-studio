@@ -14,7 +14,19 @@ const INPUT =
   'w-full rounded-lg border border-white/15 bg-black/40 px-2 py-1.5 text-[11px] font-mono text-white focus:border-sky-400/60';
 const LABEL = 'block text-[11px] text-white/75 mb-1';
 
-const HEX6 = /^#[0-9a-f]{6}$/i;
+const HEX_PARTS = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+/**
+ * Splits a stored hex color (#rgb, #rgba, #rrggbb, #rrggbbaa) into the opaque `#rrggbb` that
+ * <input type="color"> can show and the alpha suffix to keep when the user picks a new color (TD-070).
+ */
+export function splitHexColor(value: string): { rgb: string; alpha: string } {
+  const m = HEX_PARTS.exec(value.trim());
+  if (!m) return { rgb: '#000000', alpha: '' };
+  let hex = m[1].toLowerCase();
+  if (hex.length <= 4) hex = hex.replace(/./g, (c) => c + c);
+  return { rgb: `#${hex.slice(0, 6)}`, alpha: hex.slice(6) };
+}
 
 function SceneList({ scenes, activeIndex, h }: { scenes: ProjectScene[]; activeIndex: number; h: ProjectScenesHandlers }) {
   const { t } = useI18n();
@@ -149,10 +161,10 @@ function VariableValueInput({ variable, h }: { variable: ProjectVariable; h: Pro
     );
   }
   if (variable.type === 'color') {
-    const value = String(variable.value);
+    const { rgb, alpha } = splitHexColor(String(variable.value));
     return (
       <input type="color" aria-label={label} className="h-7 w-full rounded border border-white/15 bg-transparent"
-        value={HEX6.test(value) ? value : '#000000'} onChange={(e) => h.setVariableValue(variable.name, e.target.value)} />
+        value={rgb} onChange={(e) => h.setVariableValue(variable.name, e.target.value + alpha)} />
     );
   }
   return (
@@ -175,6 +187,7 @@ function VariableRow({ variable, scene, unresolved, h }: { variable: ProjectVari
       </div>
       <VariableValueInput variable={variable} h={h} />
       {unresolved && <p className="text-[11px] text-amber-200">{t('vars.unresolved', { name: variable.name })}</p>}
+      {bound && <p className="text-[11px] text-white/75">{t('vars.boundNote', { field: bound })}</p>}
       {scene && (
         <select aria-label={t('vars.bind', { name: variable.name })} className={INPUT} value={bound}
           onChange={(e) => h.bindVariable(variable.name, e.target.value || null)}>

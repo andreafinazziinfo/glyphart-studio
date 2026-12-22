@@ -168,8 +168,8 @@ export function useGalleryController({ open, onClose, getProject, captureFrame, 
     rename: (work) => openDialog({ kind: 'rename', work }),
     exportGlyph: (work) =>
       void run(async () => {
-        downloadGlyphProject(await service.load(work.id), work.name);
-        announce(t('gallery.exported', { name: work.name }));
+        const error = downloadGlyphProject(await service.load(work.id), work.name);
+        announce(error ?? t('gallery.exported', { name: work.name }));
       }),
     share: (work) => void run(async () => copyLink((await service.load(work.id)).config, work.name)),
     publish: (work) => void run(async () => openDialog({ kind: 'publish', project: await service.load(work.id), name: work.name })),

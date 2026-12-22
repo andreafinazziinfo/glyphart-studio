@@ -43,7 +43,7 @@ export interface ProjectIO {
   loadGlyphRaw: (rawOrPartial: string | Partial<StudioConfig>) => string | null;
   loadGlyphFile: (file: File) => Promise<string | null>;
   /** Autosave recovery: re-applies a stored project through the same path as a .glyph file. */
-  restoreProject: (project: AnyGlyphProjectFile) => void;
+  restoreProject: (project: AnyGlyphProjectFile) => string | null;
   captureGalleryFrame: () => Promise<string | null>;
   applyTemplate: (tpl: TemplateItem) => void;
   /** Inspector "reset": default config, orbit reset, no toast. */
@@ -119,8 +119,8 @@ export function useProjectIO(runtime: StudioRuntime, shader: ShaderActions): Pro
 
   const saveGlyphProject = useCallback(() => {
     const project = buildProjectForSave();
-    downloadGlyphProject(project, project.name);
-    showToast(t('app.glyphSaved'));
+    const error = downloadGlyphProject(project, project.name);
+    showToast(error ?? t('app.glyphSaved'), error ? 7000 : undefined);
   }, [buildProjectForSave, showToast]);
 
   const exportSceneGlyph = useCallback(
@@ -128,8 +128,8 @@ export function useProjectIO(runtime: StudioRuntime, shader: ShaderActions): Pro
       const multi = buildMultiProject();
       if (index < 0 || index >= multi.scenes.length) return;
       const single = sceneToSingleProject(multi, index);
-      downloadGlyphProject(single, single.name);
-      showToast(t('scenes.exported', { name: multi.scenes[index].name }));
+      const error = downloadGlyphProject(single, single.name);
+      showToast(error ?? t('scenes.exported', { name: multi.scenes[index].name }), error ? 7000 : undefined);
     },
     [buildMultiProject, showToast]
   );
@@ -230,10 +230,16 @@ export function useProjectIO(runtime: StudioRuntime, shader: ShaderActions): Pro
   );
 
   const restoreProject = useCallback(
-    (project: AnyGlyphProjectFile) => {
-      loadGlyphRaw(JSON.stringify(project));
+    (project: AnyGlyphProjectFile): string | null => {
+      // A failed restore is reported to the user and the stored autosave is kept (TD-070).
+      const error = loadGlyphRaw(JSON.stringify(project));
+      if (error) {
+        log.warn('Autosave restore failed', error);
+        showToast(t('app.restoreFailed', { error }), 8000);
+      }
+      return error;
     },
-    [loadGlyphRaw]
+    [loadGlyphRaw, showToast]
   );
 
   const captureGalleryFrame = useCallback(async (): Promise<string | null> => {
