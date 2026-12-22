@@ -393,3 +393,20 @@ describe('scene sequence', () => {
     expect(sampleSequence([], 1)).toBeNull();
   });
 });
+
+describe('TD-070 follow-ups: save size guard', () => {
+  it('downloadGlyphProject refuses output larger than the import limit and saves nothing', async () => {
+    const { downloadGlyphProject } = await import('../utils/projectCodec');
+    const created: Blob[] = [];
+    const prev = URL.createObjectURL;
+    URL.createObjectURL = ((b: Blob) => (created.push(b), 'blob:x')) as typeof URL.createObjectURL;
+    try {
+      const huge = { format: GLYPH_FORMAT, version: '5.0', junk: 'a'.repeat(LIMITS.MAX_GLYPH_BYTES + 1) } as never;
+      const error = downloadGlyphProject(huge, 'x');
+      expect(error).toMatch(/16 MB/);
+      expect(created).toHaveLength(0);
+    } finally {
+      URL.createObjectURL = prev;
+    }
+  });
+});

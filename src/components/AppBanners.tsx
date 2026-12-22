@@ -112,7 +112,8 @@ export interface AutosaveRecoveryProps {
   /** Paint and Node Graph own their data: their edits arrive as revision counters. */
   paintRevision: number;
   nodeGraphRevision: number;
-  onRestore: (project: AnyGlyphProjectFile) => void;
+  /** Returns an error message when the project could not be applied (the autosave is then kept). */
+  onRestore: (project: AnyGlyphProjectFile) => string | null;
 }
 
 /**
@@ -141,12 +142,11 @@ export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevisio
       }),
     [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision, projectScenes]
   );
-  const { recoverableEntry, dismissRecovery, consumeRecovery } = useAutosave({ buildProject, changeKey });
+  const { recoverableEntry, dismissRecovery, tryRecovery } = useAutosave({ buildProject, changeKey });
 
   if (!recoverableEntry || zenMode) return null;
   const restore = () => {
-    const project = consumeRecovery();
-    if (project) onRestore(project);
+    tryRecovery(onRestore);
   };
   return (
     <div role="status" className="fixed bottom-4 right-4 z-40 max-w-sm rounded-xl bg-[#090d18]/95 border border-purple-400/40 shadow-[0_12px_36px_rgba(0,0,0,0.75)] px-3.5 py-2.5 flex items-center gap-3">

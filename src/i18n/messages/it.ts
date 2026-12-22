@@ -45,6 +45,8 @@ export const it = {
   "app.pendingShaderBody": "Il link contiene uno shader personalizzato ({count} caratteri). Attivalo solo se ti fidi della fonte.",
   "app.enable": "Attiva",
   "app.ignore": "Ignora",
+  "app.restoreFailed": "Impossibile ripristinare la sessione precedente: {error} L'autosave resta salvato: ignoralo per scartarlo.",
+  "app.saveTooLarge": "Progetto troppo grande per essere salvato ({mb} MB, max {max} MB): non si potrebbe riaprire. Elimina scene, keyframe o immagini pesanti e riprova.",
   "app.restore": "Ripristina",
   "app.previousSession": "Sessione precedente trovata",
   "app.autosaveAt": "Autosave: {time}",
@@ -1032,5 +1034,6 @@ export const it = {
   "vars.unbound": "Nessun campo",
   "vars.remove": "Elimina la variabile {name}",
   "vars.refersTo": "uguale a {ref}",
+  "vars.boundNote": "Una modifica manuale di \"{field}\" vale solo finche non riapri il file o torni su questa scena: vince il valore della variabile.",
   "vars.unresolved": "{name}: riferimento non risolto (sconosciuto o circolare)",
 } as const;
