@@ -5,10 +5,10 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { pngBytes, type PngSpec } from './helpers/pngBytes';
+import { ihdrBody, pngBytes, type PngSpec } from './helpers/pngBytes';
 import { createFakeEngine, createTestRuntime } from './helpers/studioRuntime';
 
-import { API_DEPTH_MAP_LABEL } from '../app/automationDepth';
+import { API_DEPTH_MAP_LABEL, applyApiDepthMap } from '../app/automationDepth';
 import { useExportActions } from '../app/useExportActions';
 import { useAutomationHooks } from '../app/useStudioAutomation';
 import { executeAllowlistedAction } from '../components/copilot/actionExecutor';
@@ -87,6 +87,46 @@ describe('parseDepthMapInput', () => {
     ['zero width', b64({ width: 0 })],
   ])('refuses %s as [DEPTH_INVALID_IMAGE]', (_name, raw) => {
     expect(() => parseDepthMapInput(raw)).toThrow(/^\[DEPTH_INVALID_IMAGE\]/);
+  });
+
+  it('N2: exactly one IHDR, and first: a second one cannot smuggle another size', () => {
+    const bomb = ihdrBody(30_000, 30_000);
+    for (const spec of [{ extra: [['IHDR', bomb]] }, { afterData: [['IHDR', bomb]] }, { extra: [['IHDR', ihdrBody(48, 27)]] }] as PngSpec[]) {
+      expect(() => parseDepthMapInput(b64(spec))).toThrow(/^\[DEPTH_INVALID_IMAGE\].*IHDR/);
+    }
+    // Image data, or an ancillary chunk, before the header.
+    expect(() => parseDepthMapInput(b64({ skip: ['IHDR'], extra: ['IDAT', ['IHDR', ihdrBody(48, 27)]] }))).toThrow(/missing header/);
+    expect(() => parseDepthMapInput(b64({ skip: ['IHDR'], extra: ['gAMA', ['IHDR', ihdrBody(48, 27)]] }))).toThrow(/missing header/);
+    expect(() => parseDepthMapInput(b64({ afterData: ['tEXt', 'IDAT'] }))).toThrow(/split image data/);
+    expect(() => parseDepthMapInput(b64({ afterData: ['PLTE'] }))).toThrow(/misplaced palette/);
+    expect(() => parseDepthMapInput(b64({ extra: ['PLTE', 'PLTE'] }))).toThrow(/misplaced palette/);
+  });
+
+  it('N3: only allowlisted chunks: compressed, animated, rotating or unknown ones are refused', () => {
+    // What a bomb looks like: a name, a NUL, method 0, then a deflate stream that inflates ~1000x.
+    const profile = new Uint8Array(300_000);
+    profile.set([0x70, 0, 0, 0x78, 0x9c]);
+    for (const type of ['iCCP', 'zTXt', 'iTXt']) {
+      expect(() => parseDepthMapInput(b64({ extra: [[type, profile]] })), type).toThrow(new RegExp(`^\\[DEPTH_INVALID_IMAGE\\].*${type}`));
+      expect(() => parseDepthMapInput(b64({ afterData: [type] })), type).toThrow(/not accepted/);
+    }
+    for (const type of ['acTL', 'fcTL', 'fdAT', 'eXIf', 'sPLT', 'hIST', 'cICP', 'prVt', 'idat']) {
+      expect(() => parseDepthMapInput(b64({ extra: [type] })), type).toThrow(/not accepted/);
+    }
+    // A type that is not four letters is not echoed back.
+    expect(() => parseDepthMapInput(b64({ extra: ['<b>\u0000'] }))).toThrow(/: chunk not accepted/);
+  });
+
+  it('N3: harmless metadata passes within its own length and 4 KiB in total', () => {
+    const harmless: PngSpec = {
+      extra: ['gAMA', ['cHRM', new Uint8Array(32)], ['sRGB', new Uint8Array(1)], 'sBIT', ['pHYs', new Uint8Array(9)], ['PLTE', new Uint8Array(768)], ['tRNS', new Uint8Array(256)], 'bKGD'],
+      afterData: ['tEXt', ['tIME', new Uint8Array(7)]],
+    };
+    expect(parseDepthMapInput(b64(harmless)).width).toBe(48);
+    expect(parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4096)]] })).width).toBe(48);
+    expect(() => parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4096)], 'tEXt'] }))).toThrow(/too much metadata/);
+    expect(() => parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4097)]] }))).toThrow(/oversized tEXt/);
+    expect(() => parseDepthMapInput(b64({ extra: [['gAMA', new Uint8Array(5)]] }))).toThrow(/oversized gAMA/);
   });
 
   it('refuses a chunk length that points past the end', () => {
@@ -257,7 +297,32 @@ describe('setDepthMap / getDepthStatus', () => {
     decode.mockResolvedValueOnce(huge);
     await expect(api.setDepthMap(b64())).rejects.toThrow(/^\[DEPTH_DECODE_FAILED\]/);
     expect(huge.close).toHaveBeenCalledTimes(1);
+    // The pixel cap also holds on the decoded bitmap, for a map that skipped the parser.
+    const big = bitmap(4096, 2304);
+    decode.mockResolvedValueOnce(big);
+    await expect(applyApiDepthMap(depth, { bytes: new Uint8Array(1), width: 4096, height: 2304 }, () => {})).rejects.toThrow(/^\[DEPTH_TOO_LARGE\]/);
+    expect(big.close).toHaveBeenCalledTimes(1);
     expect(depth.session.kind()).toBe('heuristic');
+  });
+
+  it('N7: the bitmap is closed when the map is cleared, replaced, or its image goes away', async () => {
+    const { api, depth, loadImage } = setup();
+    loadImage();
+    const maps = [bitmap(), bitmap(), bitmap(), bitmap()];
+    for (const m of maps) decode.mockResolvedValueOnce(m);
+    const closed = () => maps.map((m) => m.close.mock.calls.length);
+    await api.setDepthMap(b64());
+    expect(closed()).toEqual([0, 0, 0, 0]);
+    await api.setDepthMap(b64()); // replaced
+    expect(closed()).toEqual([1, 0, 0, 0]);
+    await api.setDepthMap(null); // cleared
+    expect(closed()).toEqual([1, 1, 0, 0]);
+    await api.setDepthMap(b64());
+    loadImage(); // another picture
+    expect(closed()).toEqual([1, 1, 1, 0]);
+    await api.setDepthMap(b64());
+    act(() => depth.actions.sourceCleared());
+    expect(closed()).toEqual([1, 1, 1, 1]);
   });
 
   /** A decode the test finishes by hand. */

@@ -1,7 +1,7 @@
 import { aspectMatches } from '../depth/depthGeometry';
 import type { DepthSlice } from '../state/depthStore';
 import { logger } from '../utils/logger';
-import { depthError, type ValidatedPng } from '../utils/automationGridDepth';
+import { DEPTH_MAP_INPUT_LIMITS, depthError, type ValidatedPng } from '../utils/automationGridDepth';
 
 /** Shown in the depth panel ("Depth map: API"), so the user can tell that a map came from automation. */
 export const API_DEPTH_MAP_LABEL = 'API';
@@ -22,8 +22,9 @@ async function decodePng(png: ValidatedPng): Promise<ImageBitmap | null> {
 
 /**
  * Applies a depth map sent through the automation API (ADR-030). `png` already passed the header checks;
- * here it is matched with the loaded picture, decoded by the browser and applied only if nothing changed meanwhile. A refusal throws and leaves store and session untouched
- * (no notice in the panel: the caller is remote, the user did nothing wrong).
+ * here it is matched with the loaded picture, decoded by the browser and applied only if nothing changed
+ * meanwhile. A refusal throws and leaves store and session untouched (no notice in the panel: the caller is
+ * remote, the user did nothing wrong). Once applied, the session owns the bitmap and closes it.
  */
 export async function applyApiDepthMap(
   depth: DepthSlice,
@@ -52,6 +53,10 @@ export async function applyApiDepthMap(
   try {
     if (bitmap.width !== png.width || bitmap.height !== png.height) {
       throw depthError('DEPTH_DECODE_FAILED', 'The decoded size differs from the PNG header.');
+    }
+    // Implied by the two checks above and the header cap; kept so the cap never rests on the parser alone.
+    if (Math.max(bitmap.width, bitmap.height) > DEPTH_MAP_INPUT_LIMITS.maxSide) {
+      throw depthError('DEPTH_TOO_LARGE', `The decoded map is larger than ${DEPTH_MAP_INPUT_LIMITS.maxSide} px per side.`);
     }
     beforeApply();
     if (depth.store.getState().revision !== revision) {

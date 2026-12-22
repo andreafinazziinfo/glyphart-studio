@@ -126,6 +126,18 @@ test.describe('automation API: cell grid and depth map (API 5.8.0)', () => {
     await expect(page.getByText('Mappa di profondità: API')).toBeVisible();
     expect(await value<string>(page, 'captureCellGridJson', { frame: 2, fps: 4 }), 'the map must change the frame').not.toBe(flat);
 
+    // The chunk allowlist must accept what the browser itself writes (the usual way a script makes a map).
+    const fromCanvas = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 96;
+      c.height = 54;
+      const ctx = c.getContext('2d')!;
+      ctx.fillStyle = '#888';
+      ctx.fillRect(20, 10, 40, 30);
+      return c.toDataURL('image/png');
+    });
+    expect(await value(page, 'setDepthMap', fromCanvas)).toMatchObject({ kind: 'map' });
+
     const refusals: Array<[unknown, RegExp]> = [
       [BROKEN.toString('base64'), /^\[DEPTH_DECODE_FAILED\]/],
       [png(27, 48, () => [9, 9, 9]).toString('base64'), /^\[DEPTH_ASPECT_MISMATCH\]/],

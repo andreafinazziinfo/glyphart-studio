@@ -95,14 +95,14 @@ gf.releaseExport(meta.exportId);
 | `frame` | integer 0-599, and `(frame + 1) / fps` at most 20 s | `[EXPORT_INVALID_OPTIONS]` |
 | `fps` | integer 1-60, default 24, only with `frame` | `[EXPORT_INVALID_OPTIONS]` |
 | unknown options | refused | `[EXPORT_INVALID_OPTIONS]` |
-| rendering time | about 25 s (pass `timeoutMs: 30000` to the relay: its default is 10 s) | `[EXPORT_TIMEOUT]` |
+| rendering time | about 25 s, checked between frames; a relay call that times out earlier leaves the tab busy until then (pass `timeoutMs: 30000` to the relay: its default is 10 s) | `[EXPORT_TIMEOUT]` |
 | concurrency | a timeline frame needs the export lock; the frame on screen does not | `[EXPORT_BUSY]` |
 
 **Depth map (API 5.8.0, ADR-026).** The parallax works on a still image the user loaded in the Studio (the API cannot load one). `setDepthMap(image)` takes `data:image/png;base64,...` or the bare base64; `null` removes the map (a missing argument is an error, not a clear). Strength, motion and inversion are the config fields `depthParallax` (0-1), `depthMotion` (`sway` or `pointer`) and `depthInvert`, set with `setConfig`.
 
 | Limit | Value | Error |
 | :--- | :--- | :--- |
-| format | PNG only (header and chunk list checked before decoding; no APNG, no appended data, no URL of any kind) | `[DEPTH_INVALID_IMAGE]` |
+| format | PNG only, checked before decoding: one IHDR, and only the chunks IHDR, PLTE, tRNS, IDAT, IEND, `gAMA`, `cHRM`, `sRGB`, `sBIT`, `bKGD`, `pHYs`, `tIME`, `tEXt` (4 KiB of metadata in total). Colour profiles (`iCCP`), EXIF, compressed text, animation, appended data and URLs are refused: save the map again without metadata | `[DEPTH_INVALID_IMAGE]` |
 | size | at most 700 KiB decoded and 2048 px per side | `[DEPTH_TOO_LARGE]` |
 | image | a still image must be loaded, with the same aspect ratio within 3 % | `[DEPTH_NO_SOURCE]`, `[DEPTH_ASPECT_MISMATCH]` |
 | decoding | one at a time, 8 s | `[DEPTH_BUSY]`, `[DEPTH_DECODE_FAILED]` |

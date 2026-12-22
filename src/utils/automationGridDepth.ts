@@ -165,41 +165,97 @@ const PNG_BIT_DEPTHS: Readonly<Record<number, readonly number[]>> = {
 };
 
 /**
- * Walks the chunk list without inflating anything: signature, a legal IHDR first, bounded chunks, image
- * data, IEND as the very last bytes (no appended payload), no animation. Returns the declared size.
+ * The only chunks a depth map may carry, with their largest legal length. Everything else is refused: the
+ * compressed ones (`iCCP`, `zTXt`, `iTXt`) are decompression bombs the pixel cap does not see, `eXIf` can
+ * rotate the picture, `acTL` / `fcTL` / `fdAT` animate it. The ancillary ones kept here are fixed-size
+ * numbers, plus uncompressed `tEXt`, which common writers (matplotlib, ImageMagick) always add.
+ */
+const PNG_CHUNK_MAX_BYTES: ReadonlyMap<string, number> = new Map([
+  ['PLTE', 768],
+  ['IDAT', Infinity], // bounded by the size cap of the whole file
+  ['IEND', 0],
+  ['tRNS', 256],
+  ['gAMA', 4],
+  ['cHRM', 32],
+  ['sRGB', 1],
+  ['sBIT', 4],
+  ['bKGD', 6],
+  ['pHYs', 9],
+  ['tIME', 7],
+  ['tEXt', 4096],
+]);
+/** All chunks other than IHDR, PLTE, IDAT and IEND together. */
+const MAX_PNG_ANCILLARY_BYTES = 4096;
+
+const invalidPng = (why: string) => depthError('DEPTH_INVALID_IMAGE', `Not a valid PNG: ${why}.`);
+
+/** Size declared by the header chunk (`body` = offset of its data). */
+function readIhdr(bytes: Uint8Array, view: DataView, type: string, length: number, body: number) {
+  if (type !== 'IHDR' || length !== 13) throw invalidPng('missing header');
+  const depths = PNG_BIT_DEPTHS[bytes[body + 9]];
+  if (!depths?.includes(bytes[body + 8]) || bytes[body + 10] !== 0 || bytes[body + 11] !== 0 || bytes[body + 12] > 1) {
+    throw invalidPng('unsupported header');
+  }
+  return { width: view.getUint32(body), height: view.getUint32(body + 4) };
+}
+
+/** Rules for every chunk after the header; the returned function throws on the first violation. */
+function createChunkRules(): (type: string, length: number) => void {
+  let ancillary = 0;
+  let previous = '';
+  const seen = new Set<string>();
+  return (type, length) => {
+    const max = PNG_CHUNK_MAX_BYTES.get(type);
+    if (max === undefined) {
+      // A second IHDR ends up here too. The type is echoed only when it is four letters.
+      const name = /^[A-Za-z]{4}$/.test(type) ? ` ${type}` : '';
+      throw invalidPng(`chunk${name} not accepted, save it again without colour profile and metadata`);
+    }
+    if (length > max) throw invalidPng(`oversized ${type} chunk`);
+    if (type === 'IDAT') {
+      if (seen.has('IDAT') && previous !== 'IDAT') throw invalidPng('split image data');
+    } else if (type === 'PLTE') {
+      if (seen.has('PLTE') || seen.has('IDAT')) throw invalidPng('misplaced palette');
+    } else if (type === 'IEND') {
+      if (!seen.has('IDAT')) throw invalidPng('no image data');
+    } else {
+      ancillary += length;
+      if (ancillary > MAX_PNG_ANCILLARY_BYTES) throw invalidPng('too much metadata');
+    }
+    seen.add(type);
+    previous = type;
+  };
+}
+
+/**
+ * Walks the chunk list without inflating anything: signature, exactly one legal IHDR and first, only
+ * allowlisted and bounded chunks, one run of IDAT, at most one PLTE and before it, IEND as the very last
+ * bytes (no appended payload). Returns the declared size.
  */
 function readPngHeader(bytes: Uint8Array): { width: number; height: number } {
-  const bad = (why: string) => depthError('DEPTH_INVALID_IMAGE', `Not a valid PNG: ${why}.`);
-  if (bytes.length < 8 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b)) throw bad('wrong signature');
+  if (bytes.length < 8 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b)) throw invalidPng('wrong signature');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let offset = 8;
+  const checkChunk = createChunkRules();
   let size: { width: number; height: number } | null = null;
-  let hasData = false;
+  let offset = 8;
   while (offset + 12 <= bytes.length) {
     const length = view.getUint32(offset);
     const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
     const body = offset + 8;
     const next = body + length + 4;
-    if (next > bytes.length) throw bad('truncated chunk');
-    if (!size) {
-      if (type !== 'IHDR' || length !== 13) throw bad('missing header');
-      const depths = PNG_BIT_DEPTHS[bytes[body + 9]];
-      if (!depths?.includes(bytes[body + 8]) || bytes[body + 10] !== 0 || bytes[body + 11] !== 0 || bytes[body + 12] > 1) {
-        throw bad('unsupported header');
+    if (next > bytes.length) throw invalidPng('truncated chunk');
+    if (size) {
+      checkChunk(type, length);
+      if (type === 'IEND') {
+        if (next !== bytes.length) throw invalidPng('data after the end');
+        return size;
       }
-      size = { width: view.getUint32(body), height: view.getUint32(body + 4) };
-    } else if (type === 'IDAT') {
-      hasData = true;
-    } else if (type === 'acTL') {
-      throw bad('animated PNG');
-    } else if (type === 'IEND') {
-      if (!hasData) throw bad('no image data');
-      if (next !== bytes.length) throw bad('data after the end');
-      return size;
+    } else {
+      size = readIhdr(bytes, view, type, length, body);
     }
     offset = next;
   }
-  throw bad('missing end');
+  throw invalidPng('missing end');
 }
 
 /**
