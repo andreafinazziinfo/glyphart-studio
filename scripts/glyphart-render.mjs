@@ -73,7 +73,7 @@ async function pumpUntil(page, promise) {
  * Opens the Studio in a fresh context and imports the .glyph. Reproducibility rules (ADR-028):
  * fixed viewport and scale, UTC, en-US, no service worker, requests outside the Studio origin aborted, and
  * a virtual clock paused before the first script runs, so the engine draws no live frame and its
- * simulation clock is 0 when the export starts. Since ADR-XXX the engine resets that state itself for
+ * simulation clock is 0 when the export starts. Since ADR-029 the engine resets that state itself for
  * every export, so the hidden page and the paused clock are a second, redundant guarantee.
  */
 async function openStudio(browser, opts, studioUrl, studioOrigin, glyphText, counters) {

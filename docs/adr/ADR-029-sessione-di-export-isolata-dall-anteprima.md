@@ -1,4 +1,4 @@
-# ADR-XXX: Sessione di export isolata dall'anteprima dal vivo
+# ADR-029: Sessione di export isolata dall'anteprima dal vivo
 
 **Stato**: Accettato
 **Data**: 2026-12-22
@@ -42,7 +42,7 @@ Un nuovo metodo del motore, `AsciiWebGLEngine.beginExportSession()`, chiamato da
 
 - Chi usava l'export per "catturare da questo momento in poi" ora ottiene l'animazione dall'inizio.
 - Le molle dei VRM si salvano leggendo due campi privati di `@pixiv/three-vrm` (`_currentTail`, `_prevTail`): non esiste un getter pubblico. Se un aggiornamento li rinomina, l'export resta riproducibile e solo il movimento delle molle in anteprima riparte; il test `model_export_state` lo segnala.
-- Restano fuori, per natura o per scelta (TD-XXX): microfono, webcam e video caricati, catture e modifiche alla configurazione fatte mentre un export e in corso.
+- Restano fuori, per natura o per scelta (TD-072): microfono, webcam e video caricati, catture e modifiche alla configurazione fatte mentre un export e in corso.
 
 ## Criterio di falsificazione
 
@@ -50,7 +50,7 @@ La scelta e sbagliata se: (a) due export uguali dalla stessa scheda, senza le so
 
 ## Reversibilita
 
-Costo basso: `git revert` della PR. Nessun dato, formato `.glyph`, API pubblica o dipendenza cambia; tornano le differenze tra export descritte in TD-071. Lo stratagemma `document.hidden` del render headless e ora ridondante ma **resta** (TD-XXX): finche c'e, un revert non tocca la riproducibilita della riga di comando.
+Costo basso: `git revert` della PR. Nessun dato, formato `.glyph`, API pubblica o dipendenza cambia; tornano le differenze tra export descritte in TD-071. Lo stratagemma `document.hidden` del render headless e ora ridondante ma **resta** (TD-072): finche c'e, un revert non tocca la riproducibilita della riga di comando.
 
 ## Collegamenti
 
