@@ -12,6 +12,9 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 Updated for Piano v9 N4 (2026-12-13): 7 export methods in the allowlist (API 5.7.0), the
 `live_studio_export` MCP tool that writes files, and the TD-051 ready signal / early-call buffer
 (section 3.5.1).
+Reviewed for TD-071 (2026-12-22, ADR-029): exports start from a fixed engine state and restore the
+preview. No new input, entry point, network access or trust boundary; same limits and export lock. An
+export holds one extra pair of trail and fluid buffers while it runs, bounded by the canvas size.
 Updated for ADR-030 (2026-12-22): `captureCellGridJson`, `setDepthMap`, `getDepthStatus` in the allowlist
 (API 5.8.0) and the MCP tools `live_studio_capture_cells` / `live_studio_depth_map` (section 3.5.3).
 

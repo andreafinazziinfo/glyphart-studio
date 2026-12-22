@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { callApi, expectState, getState, openStudio } from './helpers/studio';
+import { callApi, expectState, getState, nextFrames, openStudio } from './helpers/studio';
 import { png } from './helpers/png';
 
 /**
@@ -107,6 +107,16 @@ test.describe('automation API: cell grid and depth map (API 5.8.0)', () => {
 
     const refused = await attempt(page, 'captureCellGridJson', { frame: 600, fps: 60 });
     expect(refused).toMatchObject({ ok: false, error: expect.stringMatching(/^\[EXPORT_INVALID_OPTIONS\]/) });
+  });
+
+  test('timeline frame: the same request gives the same JSON whatever the live preview drew before (ADR-029)', async ({ page }) => {
+    await openStudio(page);
+    await callApi(page, 'setConfig', { scene: 'ribbons', playing: true, trails: 0.8, cellSize: 8 });
+    await expectState(page, (s) => s.config.trails, 0.8);
+    const first = await value<string>(page, 'captureCellGridJson', { frame: 4, fps: 12 });
+    await nextFrames(page, 12); // the preview moves on and fills its trails
+    expect(await value<string>(page, 'captureCellGridJson', { frame: 4, fps: 12 })).toBe(first);
+    expect(await value<string>(page, 'captureCellGridJson', { frame: 40, fps: 12 })).not.toBe(first);
   });
 
   test('setDepthMap: decodes a base64 PNG, shows it in the panel, refuses bad input, clears; no network', async ({ page }) => {

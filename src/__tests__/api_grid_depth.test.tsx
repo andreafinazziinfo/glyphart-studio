@@ -176,7 +176,7 @@ describe('captureCellGridJson', () => {
     expect(engine.renderDeterministicFrame).not.toHaveBeenCalled();
   });
 
-  it('frame N renders N+1 baked steps at that fps, captures, then restores the live state', async () => {
+  it('frame N renders N+1 baked steps at that fps inside an export session, captures, then restores the live state', async () => {
     const { api, engine, runtime } = setup();
     expect(await api.captureCellGridJson({ frame: 4, fps: 10 })).toBe(GRID);
     expect(engine.renderDeterministicFrame.mock.calls.map((c) => (c as unknown[])[0])).toEqual([0.1, 0.1, 0.1, 0.1, 0.1]);
@@ -184,8 +184,12 @@ describe('captureCellGridJson', () => {
     const capture = engine as unknown as { captureCellGridJson: ReturnType<typeof vi.fn> };
     expect(order(engine.stop)).toBeLessThan(order(capture.captureCellGridJson));
     expect(order(capture.captureCellGridJson)).toBeGreaterThan(order(engine.renderDeterministicFrame));
-    expect(order(engine.setSimTime)).toBeGreaterThan(order(capture.captureCellGridJson));
-    expect(engine.setSimTime).toHaveBeenLastCalledWith(3);
+    // TD-071 / ADR-029: the session opens before frame 0 and closes, once, only after the capture.
+    expect(engine.beginExportSession).toHaveBeenCalledTimes(1);
+    expect(order(engine.beginExportSession)).toBeLessThan(engine.renderDeterministicFrame.mock.invocationCallOrder[0]);
+    expect(engine.endExportSession).toHaveBeenCalledTimes(1);
+    expect(order(engine.endExportSession)).toBeGreaterThan(order(capture.captureCellGridJson));
+    expect(order(engine.start)).toBeGreaterThan(order(engine.endExportSession));
     expect(engine.updateConfig).toHaveBeenLastCalledWith(runtime.latestConfig());
     expect(engine.start).toHaveBeenCalledTimes(1);
     expect(api.getExportStatus().busy).toBe(false);
@@ -214,7 +218,8 @@ describe('captureCellGridJson', () => {
       await expect(api.captureCellGridJson({ frame: 100 })).rejects.toThrow(/^\[EXPORT_TIMEOUT\]/);
       expect(engine.renderDeterministicFrame).toHaveBeenCalledTimes(3);
       expect(engine.start).toHaveBeenCalledTimes(1);
-      expect(engine.setSimTime).toHaveBeenLastCalledWith(3);
+      expect(engine.beginExportSession).toHaveBeenCalledTimes(1);
+      expect(engine.endExportSession).toHaveBeenCalledTimes(1);
       expect(api.getExportStatus().busy).toBe(false);
     } finally {
       now.mockRestore();

@@ -30,12 +30,12 @@
 - Il fotogramma N costa N+1 rendering: su GPU lente un N alto finisce in `[EXPORT_TIMEOUT]`. Nel frattempo la viewport è ferma e la UI non lo mostra (il banner di TD-057 copre solo gli export), al massimo per circa 25 s.
 - **I 25 s non sono un limite rigido**: la scadenza è controllata solo nel ciclo dei fotogrammi. Caricamento degli asset, decodifica dell'audio e un singolo fotogramma lento non sono coperti; se uno non finisce mai il lock resta preso fino al ricaricamento della tab, come per gli export.
 - Se il relay scade prima (default 10 s) la tab **resta occupata** fino al suo limite: anteprima ferma, modifiche ed export con `[EXPORT_BUSY]`, `cancelExport` senza effetto. Lo strumento MCP usa 30 s. Un annullamento collegato al relay è rimandato (TD-073).
-- Il fotogramma N eredita i limiti di TD-071 (gli export partono dallo stato live).
+- Il fotogramma N è **riproducibile come gli export** ([ADR-029](./ADR-029-sessione-di-export-isolata-dall-anteprima.md), TD-071 chiuso): parte dallo stato iniziale fisso (tempo 0, scie vuote, puntatore al centro) e non da ciò che mostra l'anteprima. Restano le eccezioni di TD-072: microfono, webcam e video caricati, e catture o modifiche fatte durante il rendering.
 - La foto si carica ancora solo dalla UI: senza immagine `setDepthMap` risponde `[DEPTH_NO_SOURCE]`.
 
 ## Criterio di falsificazione
 
-Da rivedere se: (a) il JSON senza argomenti differisce da quello dell'Export Center o `chars` da `captureTxt` (E2E `api-grid-depth.spec.ts`); (b) i client MCP reali non riescono a passare la mappa in base64 e chiedono un percorso; (c) più di qualche richiesta reale del fotogramma N supera i 25 s; (d) una revisione trova un modo per far partire una richiesta di rete o una decodifica oltre 2048 px da questi metodi.
+Da rivedere se: (a) il JSON senza argomenti differisce da quello dell'Export Center o `chars` da `captureTxt` (E2E `api-grid-depth.spec.ts`); (b) i client MCP reali non riescono a passare la mappa in base64 e chiedono un percorso; (c) più di qualche richiesta reale del fotogramma N supera i 25 s; (d) due richieste uguali del fotogramma N danno JSON diversi fuori dalle eccezioni di TD-072; (e) una revisione trova un modo per far partire una richiesta di rete o una decodifica oltre 2048 px da questi metodi.
 
 ## Reversibilita
 

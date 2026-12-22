@@ -19,6 +19,7 @@ import {
   buildAsciiFrameText,
 } from './asciiFrameCapture';
 import { premultipliedBottomUpToStraight } from './alphaReadback';
+import { runAll } from '../utils/runAll';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 import { serializeCellGridJson } from '../utils/cellGridJson';
 import { EngineGLResources } from './EngineGLResources';
@@ -75,6 +76,7 @@ export class AsciiWebGLEngine extends EngineGLResources {
   private readonly handleContextLost = (e: Event) => {
     e.preventDefault();
     this.contextLost = true;
+    this.contextGeneration++;
     this.wasRunningBeforeLoss = this.rafId !== 0;
     this.stop();
   };
@@ -449,32 +451,46 @@ export class AsciiWebGLEngine extends EngineGLResources {
   }
 
   public setPointer(normX: number, normY: number) {
-    this.mouse.x = Math.min(1, Math.max(0, normX));
-    this.mouse.y = Math.min(1, Math.max(0, normY));
+    const mouse = this.liveInput?.mouse ?? this.mouse;
+    mouse.x = Math.min(1, Math.max(0, normX));
+    mouse.y = Math.min(1, Math.max(0, normY));
     this.markDirty();
   }
 
   public addOrbitDelta(deltaYaw: number, deltaPitch: number) {
-    this.orbit.yaw += deltaYaw;
-    this.orbit.pitch = Math.max(-0.85, Math.min(0.85, this.orbit.pitch + deltaPitch));
+    const orbit = this.liveInput?.orbit ?? this.orbit;
+    orbit.yaw += deltaYaw;
+    orbit.pitch = Math.max(-0.85, Math.min(0.85, orbit.pitch + deltaPitch));
     this.markDirty();
   }
 
   public getOrbit(): { yaw: number; pitch: number } {
-    return { yaw: this.orbit.yaw, pitch: this.orbit.pitch };
+    const orbit = this.liveInput?.orbit ?? this.orbit;
+    return { yaw: orbit.yaw, pitch: orbit.pitch };
   }
 
+  /** Orbit of the preview, applied at once. During an export session it never reaches the exported frames. */
   public setOrbit(yaw: number, pitch: number) {
-    this.orbit.yaw = yaw;
-    this.orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
-    this.orbit.syaw = yaw;
-    this.orbit.spitch = this.orbit.pitch;
+    this.applyOrbit(this.liveInput?.orbit ?? this.orbit, yaw, pitch);
+  }
+
+  /** Orbit of the frames being exported (timeline keyframes); the preview keeps its own. */
+  public setExportOrbit(yaw: number, pitch: number) {
+    this.applyOrbit(this.orbit, yaw, pitch);
+  }
+
+  private applyOrbit(orbit: EngineGLResources['orbit'], yaw: number, pitch: number): void {
+    orbit.yaw = yaw;
+    orbit.pitch = Math.max(-0.85, Math.min(0.85, pitch));
+    orbit.syaw = yaw;
+    orbit.spitch = orbit.pitch;
     this.markDirty();
   }
 
   public resetOrbit() {
-    this.orbit.yaw = 0;
-    this.orbit.pitch = 0;
+    const orbit = this.liveInput?.orbit ?? this.orbit;
+    orbit.yaw = 0;
+    orbit.pitch = 0;
     this.markDirty();
   }
 
@@ -523,6 +539,7 @@ export class AsciiWebGLEngine extends EngineGLResources {
     const prevH = this.canvas.height;
     const prevDpr = this.dpr;
     const prevExportActive = this.exportSizeActive;
+    const releaseTrails = this.holdFeedback('trail', false);
 
     const restore = () => {
       this.exportSizeActive = prevExportActive;
@@ -534,6 +551,7 @@ export class AsciiWebGLEngine extends EngineGLResources {
         const [rfW, rfH] = this.computeSceneFboSize(prevW, prevH, fullRes);
         this.allocateSceneFBOs(rfW, rfH);
       }
+      releaseTrails();
       this.markDirty();
     };
 
@@ -557,6 +575,60 @@ export class AsciiWebGLEngine extends EngineGLResources {
     }
     restore();
     return result;
+  }
+
+  /**
+   * Isolates an offline export from the live preview (TD-071). From here on frames start from the
+   * state of a freshly opened Studio: clock and frame counter at 0, cleared trail and fluid buffers,
+   * pointer at the centre, orbit already settled on its target, 3D animations at their start. The
+   * returned function puts the preview back where it was. The caller stops the live loop first.
+   * If opening or closing fails, the error is thrown but the preview state and the lock are given back.
+   */
+  public beginExportSession(): () => void {
+    if (this.liveInput) throw new Error('An export session is already active.');
+    const releaseTrails = this.holdFeedback('trail', true);
+    let releaseFluid: () => void;
+    try {
+      releaseFluid = this.holdFeedback('fluid', true);
+    } catch (err) {
+      releaseTrails();
+      throw err;
+    }
+    const { simTime, frameIndex, mouse, orbit } = this;
+    const giveBack = () => {
+      this.offlineAudioOverride = null;
+      this.simTime = simTime;
+      this.frameIndex = frameIndex;
+      this.mouse = mouse;
+      this.orbit = orbit;
+      this.liveInput = null;
+      this.markDirty();
+      runAll([releaseFluid, releaseTrails]);
+    };
+    this.liveInput = { mouse, orbit };
+    this.simTime = 0;
+    this.frameIndex = 0;
+    this.mouse = { x: 0.5, y: 0.5, sx: 0.5, sy: 0.5, vx: 0, vy: 0 };
+    this.orbit = { ...orbit, syaw: orbit.yaw, spitch: orbit.pitch };
+    // Without offline bands a file (or no source) must not leak its decaying live levels into the
+    // export. A microphone is a live source by nature and stays live.
+    if (this.audioEngine.mode !== 'mic') {
+      this.offlineAudioOverride = { bass: 0, mid: 0, treble: 0, level: 0, beat: 0 };
+    }
+    let restoreThree: (() => void) | undefined;
+    try {
+      restoreThree = this.threeRenderer?.beginExportSession?.();
+    } catch (err) {
+      giveBack();
+      throw err;
+    }
+
+    let ended = false;
+    return () => {
+      if (ended) return;
+      ended = true;
+      runAll([restoreThree, giveBack]);
+    };
   }
 
   public start() {

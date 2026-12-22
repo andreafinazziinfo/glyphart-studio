@@ -34,4 +34,5 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-026](./ADR-026-immagini-con-profondita-e-parallasse.md) | Immagini con profondità e parallasse lato CPU, senza toccare motore e shader (Piano v10 F7) |
 | [ADR-027](./ADR-027-progetti-multi-scena-glyph-v7.md) | Progetti multi-scena (`.glyph` v7, identificatore `glyphart-multiscene`) con variabili di progetto e pubblicazione per scena (Piano v10 F4) |
 | [ADR-028](./ADR-028-render-headless-da-riga-di-comando.md) | Render headless da riga di comando con un browser vero, fuori dai pacchetti pubblicati (Piano v10 F6) |
+| [ADR-029](./ADR-029-sessione-di-export-isolata-dall-anteprima.md) | Sessione di export isolata dall'anteprima: export riproducibili e anteprima ripristinata (TD-071) |
 | [ADR-030](./ADR-030-metodi-api-griglia-di-celle-e-mappa-di-profondita.md) | Metodi API/MCP per la griglia di celle e per la mappa di profondità (API 5.8.0) |
