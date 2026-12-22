@@ -88,6 +88,11 @@ async function openStudio(browser, opts, studioUrl, studioOrigin, glyphText, cou
     counters.blocked++;
     return route.abort('blockedbyclient');
   });
+  // `route` does not see WebSockets: refuse them all (the render needs none; this also keeps the relay out).
+  await context.routeWebSocket(/.*/, (ws) => {
+    counters.blocked++;
+    void ws.close();
+  });
   const page = await context.newPage();
   page.setDefaultTimeout(opts.timeoutSec * 1000);
   // The page reports itself hidden: the engine's existing idle pause (tab in background) then skips
@@ -100,6 +105,10 @@ async function openStudio(browser, opts, studioUrl, studioOrigin, glyphText, cou
   await page.clock.install({ time: CLOCK_EPOCH_MS });
   await page.clock.pauseAt(CLOCK_EPOCH_MS);
   await page.goto(studioUrl, { waitUntil: 'load' });
+  // A redirect is followed without a new `route` call: never hand the project to another origin.
+  if (new URL(page.url()).origin !== studioOrigin) {
+    throw new RenderCliError(`The Studio URL redirected to ${new URL(page.url()).origin}: refused`, EXIT.USAGE);
+  }
   await page.evaluate(() => window.__GLYPHART_READY__);
   // The Studio's own import path: same validation as a dropped .glyph file.
   const loaded = await page.evaluate((raw) => {

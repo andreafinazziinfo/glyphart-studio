@@ -195,7 +195,7 @@ Runs a real browser on the machine (developer or CI runner) against an untrusted
 | Threat | Mitigation |
 |---|---|
 | A hostile `.glyph` bypasses the Studio's validation | The file goes only through `loadGlyphProject` (`parseGlyphProject` + `mergeStudioConfig`, the same path as a dropped file); size capped at `LIMITS.MAX_GLYPH_BYTES` before the browser starts; a refusal exits 2 and renders nothing (E2E) |
-| The page (or a project referencing a remote model) talks to the network | Every request outside the local Studio origin, `blob:` and `data:` is aborted by a Playwright route (`isAllowedRequest`, unit-tested); the count is reported as `blockedRequests` |
+| The page (or a project referencing a remote model) talks to the network | Every request outside the local Studio origin, `blob:` and `data:` is aborted by a Playwright route (`isAllowedRequest`, unit-tested) and every WebSocket is closed (`routeWebSocket`); the count is reported as `blockedRequests`. A Studio URL that redirects to another origin is refused before the project is loaded |
 | The Studio is loaded from an attacker-controlled site | Default: the script serves `dist/` itself on `127.0.0.1` (random port, GET/HEAD only, no listing, traversal refused, unit-tested). `--studio-url` accepts only `localhost`, `127.0.0.1`, `[::1]` without credentials; anything else exits 1 before a browser starts |
 | The local static server is reachable from the LAN | Bound to `127.0.0.1` only, closed when the render ends |
 | The relay or its token is involved | Not used: no WebSocket, no token, `live-relay.mjs` untouched |

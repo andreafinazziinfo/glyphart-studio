@@ -15,7 +15,7 @@
 ### 2. La Studio vera, servita in locale, e il suo import
 
 - Lo script serve `dist/` (o `--studio-dir`) su **`127.0.0.1`, porta casuale**, solo GET/HEAD, niente elenco cartelle, path traversal rifiutato. `--studio-url` accetta solo `localhost`, `127.0.0.1`, `[::1]` (senza credenziali); un URL remoto esce con codice 1 prima di avviare il browser.
-- **Rete**: ogni richiesta della pagina fuori dall'origine locale (e da `blob:`/`data:`) viene interrotta. Un `.glyph` che punta a un modello remoto non scarica nulla: il render dipende solo dal file e dalla build.
+- **Rete**: ogni richiesta della pagina fuori dall'origine locale (e da `blob:`/`data:`) viene interrotta, ogni WebSocket viene chiuso e un redirect della Studio verso un'altra origine e rifiutato prima di caricare il progetto. Un `.glyph` che punta a un modello remoto non scarica nulla: il render dipende solo dal file e dalla build.
 - Il `.glyph` entra con `window.__GLYPHART__.loadGlyphProject` (`parseGlyphProject` + `mergeStudioConfig`), la stessa validazione del file trascinato; un rifiuto esce con codice 2. Limite di dimensione uguale a `LIMITS.MAX_GLYPH_BYTES` (16 MB), controllato anche prima.
 - Il file esce da `exportMp4` / `exportWebmAlpha` / `exportPngSequence` (pipeline dell'Export Center, limiti di ADR-016) e si legge a pezzi base64 con `readExportChunk`, come dal relay. Il relay non e coinvolto.
 
@@ -28,7 +28,7 @@ Misura iniziale: due export API della stessa scena nella stessa pagina differiva
 - **orologio virtuale in pausa** (`page.clock`) avanzato solo mentre si aspetta l'export, a velocita reale (il timeout di 170 s della Studio resta valido);
 - viewport 1280x720, scala 1, `en-US`, UTC, service worker bloccati, stessi flag SwiftShader della E2E.
 
-**Hash dei frame**: SHA-256 dei pixel RGBA (decodificati in Node dal PNG, con larghezza e altezza) di ogni frame della sequenza PNG dello stesso export, con lo stesso modo alpha dell'output (WebM alpha = trasparente). Non si confrontano i byte del contenitore: gli encoder video non sono deterministici (verificato: due WebM con frame identici differiscono dal byte 45). Misurato: 4 render sequenziali + 3 in parallelo sullo stesso hash, anche per una scena 3D (`model_3d`, `wolf_lowpoly`, scie 0,4).
+**Hash dei frame**: SHA-256 dei pixel RGBA (decodificati in Node dal PNG, con larghezza e altezza) di ogni frame della sequenza PNG dello stesso export, con lo stesso modo alpha dell'output (WebM alpha = trasparente). Non si confrontano i byte del contenitore: gli encoder video non sono deterministici (verificato: due WebM con frame identici differiscono dal byte 45). Misurato con lo script finale (1 s a 6 fps, SwiftShader): 7 render dell'esempio (4 in sequenza, 3 in parallelo sotto carico) con lo stesso hash; 5 render di una scena 3D (`model_3d`, `wolf_lowpoly`, scie 0,4) con lo stesso hash. Una prima versione senza la pagina nascosta sembrava stabile da sola ma falliva sotto carico: per questo i frame live vanno esclusi del tutto.
 
 ### 4. MP4: Chrome vero
 

@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process';
+import { createServer, type Server } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -84,5 +86,57 @@ test.describe('glyphart-render (headless CLI)', () => {
     const res = await cli([EXAMPLE, '-o', '/tmp/never.webm', '--studio-url', 'https://example.com/']);
     expect(res.code).toBe(1);
     expect(res.stderr).toMatch(/localhost, 127\.0\.0\.1 or \[::1\]/);
+  });
+
+  test('network policy: fetch and WebSocket to another origin are blocked, a redirect is refused', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'glyphart-render-e2e-'));
+    const listen = async (srv: Server) => {
+      await new Promise<void>((done) => srv.listen(0, '127.0.0.1', done));
+      return (srv.address() as AddressInfo).port;
+    };
+    const hits: string[] = [];
+    const other = createServer((req, res) => {
+      hits.push(`http ${req.url}`);
+      res.end('x');
+    });
+    other.on('upgrade', (req, socket) => {
+      hits.push(`ws ${req.url}`);
+      socket.destroy();
+    });
+    const otherPort = await listen(other);
+    // A stand-in Studio (loopback, so accepted) whose page tries to reach another origin.
+    const studio = createServer((req, res) => {
+      if (req.url === '/redirect') {
+        res.writeHead(302, { location: `http://127.0.0.1:${otherPort}/landed` }).end();
+        return;
+      }
+      res.setHeader('content-type', 'text/html');
+      res.end(`<main><canvas></canvas></main><script>
+        new WebSocket('ws://127.0.0.1:${otherPort}/socket');
+        fetch('http://127.0.0.1:${otherPort}/fetch').catch(() => {});
+        window.__GLYPHART__ = {
+          loadGlyphProject: () => ({ ok: true }), setConfig() {}, captureTxt: async () => '',
+          exportWebmAlpha: async () => ({ exportId: 'a', bytes: 1, chunkCount: 1, frames: 1 }),
+          readExportChunk: async () => ({ base64: 'AA==' }), releaseExport() {},
+        };
+        window.__GLYPHART_READY__ = Promise.resolve();
+      </script>`);
+    });
+    const studioUrl = `http://127.0.0.1:${await listen(studio)}`;
+    try {
+      const out = path.join(dir, 'x.webm');
+      const ok = await cli([EXAMPLE, '-o', out, '--studio-url', studioUrl]);
+      expect(ok.code, ok.stderr).toBe(0);
+      expect(JSON.parse(ok.stdout)).toMatchObject({ blockedRequests: 2 });
+      expect(hits).toEqual([]);
+      const redirected = await cli([EXAMPLE, '-o', out, '--studio-url', `${studioUrl}/redirect`]);
+      expect(redirected.code).toBe(1);
+      expect(redirected.stderr).toMatch(/redirected to/);
+    } finally {
+      for (const srv of [other, studio]) {
+        srv.closeAllConnections();
+        srv.close();
+      }
+    }
   });
 });
