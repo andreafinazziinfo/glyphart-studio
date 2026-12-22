@@ -648,7 +648,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 
 ---
 
-## AF. API 5.8.0: griglia e mappa di profondità da un client MCP vero (ADR-XXX)
+## AF. API 5.8.0: griglia e mappa di profondità da un client MCP vero (ADR-030)
 
 *Dove*: il tuo PC (Chrome con GPU + Claude Desktop, Cursor o Claude Code) · *Dopo*: merge della PR e deploy di Pages
 

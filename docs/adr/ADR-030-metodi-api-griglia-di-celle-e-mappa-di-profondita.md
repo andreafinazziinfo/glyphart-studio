@@ -1,4 +1,4 @@
-# ADR-XXX: Metodi API/MCP per la griglia di celle e per la mappa di profondità (API 5.8.0)
+# ADR-030: Metodi API/MCP per la griglia di celle e per la mappa di profondità (API 5.8.0)
 
 **Stato**: Proposto (accettato con il merge)
 **Data**: 2026-12-22

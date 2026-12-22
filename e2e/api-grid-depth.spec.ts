@@ -7,7 +7,7 @@ import { callApi, expectState, getState, openStudio } from './helpers/studio';
 import { png } from './helpers/png';
 
 /**
- * API 5.8.0 (ADR-XXX) on real WebGL and the real browser decoder: the cell-grid JSON matches the TXT of the
+ * API 5.8.0 (ADR-030) on real WebGL and the real browser decoder: the cell-grid JSON matches the TXT of the
  * same frame, a timeline frame is rendered and the live state restored, and a depth map sent as base64 is
  * decoded, shown in the panel and removed, without any network request.
  */

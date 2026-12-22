@@ -1,5 +1,5 @@
 /**
- * Relay + MCP server for the API 5.8.0 methods (ADR-XXX): allowlist parity between the three copies,
+ * Relay + MCP server for the API 5.8.0 methods (ADR-030): allowlist parity between the three copies,
  * declared semantics, the 1 MB HTTP body against the depth map cap, and the two MCP tools
  * (`live_studio_capture_cells` writes a validated file, `live_studio_depth_map` takes base64 only).
  */

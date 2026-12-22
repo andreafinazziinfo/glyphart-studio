@@ -6,7 +6,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Added — Cell grid and depth map from the automation API / MCP (API 5.8.0, ADR-XXX, TD-064 (1) and TD-067 (3) closed)
+### Added — Cell grid and depth map from the automation API / MCP (API 5.8.0, ADR-030, TD-064 (1) and TD-067 (3) closed)
 - **3 new allowlisted methods** (25 -> 28) on `window.__GLYPHART__`, `postMessage`, the live relay and the Copilot executor; the existing 25 are unchanged. `captureCellGridJson({ frame?, fps? })` returns the `glyphart-cell-grid` v1 JSON of the frame on screen, or of a timeline frame rendered through the export pipeline (at most 600 frames, 20 s, about 25 s of rendering; live state restored). `setDepthMap(png | null)` sets or clears the depth map of the loaded image. `getDepthStatus()` reads the depth settings, image size and limits.
 - **Untrusted input**: the depth map is a PNG data URL or base64 only (700 KiB, 2048 px per side), with size, header and chunk list checked before the browser decodes it; one decode at a time, 8 s deadline, export lock and state re-checked after the decode; stable `[DEPTH_*]` / `[EXPORT_*]` error codes. No URL or path is ever accepted; CSP and relay limits are unchanged.
 - **2 new MCP tools** (14 -> 16): `live_studio_capture_cells` validates the tab's grid and writes it to the private export folder; `live_studio_depth_map` (`set`, `clear`, `status`).

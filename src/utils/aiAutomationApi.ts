@@ -200,7 +200,7 @@ export interface GlyphArtAutomationHooks {
    */
   renderExport?: RenderExportFn;
   /**
-   * API 5.8.0 (ADR-XXX), optional like `renderExport`. `null` = the frame on screen; a request renders
+   * API 5.8.0 (ADR-030), optional like `renderExport`. `null` = the frame on screen; a request renders
    * timeline frame N through the baked export pipeline (which it holds meanwhile) and restores the state.
    */
   captureCellGridJson?: (request: CellGridFrameRequest | null) => MaybePromise<string | null>;

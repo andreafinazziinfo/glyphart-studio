@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * API 5.8.0 (ADR-XXX): `captureCellGridJson`, `setDepthMap`, `getDepthStatus`. Input validation (every
+ * API 5.8.0 (ADR-030): `captureCellGridJson`, `setDepthMap`, `getDepthStatus`. Input validation (every
  * caller is untrusted), export lock, decode races, and the Studio side behind the hooks.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

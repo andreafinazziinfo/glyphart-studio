@@ -88,7 +88,7 @@ for (let i = 0; i < meta.chunkCount; i++) parts.push((await gf.readExportChunk(m
 gf.releaseExport(meta.exportId);
 ```
 
-**Cell grid (API 5.8.0, [ADR-XXX](./adr/ADR-XXX-metodi-api-griglia-di-celle-e-mappa-di-profondita.md)).** `captureCellGridJson()` returns the same file as the Export Center card "Cell grid (.json)": `{ format: 'glyphart-cell-grid', version: 1, cols, rows, renderStyle, configHash, chars, fg, bg }`, at most 140x80 cells (about 250 kB); `chars.join('\n')` equals `captureTxt()` of the same frame. With `{ frame, fps }` it renders frame `frame` (0-based) as an offline export at `fps` does (timeline, audio bands, text reveal and depth parallax baked; frame N = `frame_<N+1>.png` of `exportPngSequence`, with the reproducibility limits of TD-071), then puts the live state back. While it renders it holds the export lock.
+**Cell grid (API 5.8.0, [ADR-030](./adr/ADR-030-metodi-api-griglia-di-celle-e-mappa-di-profondita.md)).** `captureCellGridJson()` returns the same file as the Export Center card "Cell grid (.json)": `{ format: 'glyphart-cell-grid', version: 1, cols, rows, renderStyle, configHash, chars, fg, bg }`, at most 140x80 cells (about 250 kB); `chars.join('\n')` equals `captureTxt()` of the same frame. With `{ frame, fps }` it renders frame `frame` (0-based) as an offline export at `fps` does (timeline, audio bands, text reveal and depth parallax baked; frame N = `frame_<N+1>.png` of `exportPngSequence`, with the reproducibility limits of TD-071), then puts the live state back. While it renders it holds the export lock.
 
 | Limit | Value | Error |
 | :--- | :--- | :--- |

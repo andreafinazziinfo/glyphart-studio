@@ -12,7 +12,7 @@ allowlist, same `getState()`-at-call-time reads); no new entry point or trust bo
 Updated for Piano v9 N4 (2026-12-13): 7 export methods in the allowlist (API 5.7.0), the
 `live_studio_export` MCP tool that writes files, and the TD-051 ready signal / early-call buffer
 (section 3.5.1).
-Updated for ADR-XXX (2026-12-22): `captureCellGridJson`, `setDepthMap`, `getDepthStatus` in the allowlist
+Updated for ADR-030 (2026-12-22): `captureCellGridJson`, `setDepthMap`, `getDepthStatus` in the allowlist
 (API 5.8.0) and the MCP tools `live_studio_capture_cells` / `live_studio_depth_map` (section 3.5.3).
 
 ## 1. Assets
@@ -181,7 +181,7 @@ New surface (F10, ADR-019): client-side PKZIP generation for Wallpaper Engine (`
 | GPU OOM or WebGL context loss from oversized 4K/5K export targets (`5120x1440`, invalid numbers) | All high-res PNG and mobile MP4 exports execute inside `engine.withExportSize(w, h, fn)` under the single `useExportActions` export lock: dimensions are clamped to `[64, maxTextureSize]` (hardware `GL_MAX_TEXTURE_SIZE`, capped at `4096`), and canvas dimensions, `dpr`, and FBOs are always restored in `finally` |
 | Lockscreen safe-area composition guide leaking into exported media or `.glyph` files | `showLockscreenGuide` lives exclusively in `uiStore` (never in `StudioConfig` / `.glyph`), and `LockscreenSafeAreaOverlay` renders as a `pointer-events-none` / `aria-hidden="true"` DOM sibling outside the WebGL canvas |
 
-### 3.5.3 Cell grid and depth map through the API (API 5.8.0, ADR-XXX)
+### 3.5.3 Cell grid and depth map through the API (API 5.8.0, ADR-030)
 
 New surface: `captureCellGridJson`, `setDepthMap`, `getDepthStatus` on every route (window, postMessage, relay, Copilot) and the MCP tools `live_studio_capture_cells` (writes a file) and `live_studio_depth_map`. Callers, origin checks, token, relay frame / body / rate limits are unchanged. New: an untrusted caller can hand an image to the browser's decoder, and can ask for one rendered timeline frame.
 

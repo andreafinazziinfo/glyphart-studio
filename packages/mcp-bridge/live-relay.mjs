@@ -182,7 +182,7 @@ export const LIVE_METHOD_SEMANTICS = Object.freeze({
   exportMp4: 'non-idempotent',
   exportWebmAlpha: 'non-idempotent',
   exportPngSequence: 'non-idempotent',
-  // API 5.8.0 (ADR-XXX). A timeline frame is rendered and the previous state restored: still a read.
+  // API 5.8.0 (ADR-030). A timeline frame is rendered and the previous state restored: still a read.
   captureCellGridJson: 'read',
   setDepthMap: 'idempotent',
   getDepthStatus: 'read',

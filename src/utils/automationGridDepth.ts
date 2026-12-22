@@ -1,6 +1,6 @@
 /**
  * Validation layer of the API 5.8.0 methods `captureCellGridJson`, `setDepthMap` and `getDepthStatus`
- * (ADR-XXX). Every caller is untrusted (postMessage, live relay, MCP clients, Copilot), so nothing here
+ * (ADR-030). Every caller is untrusted (postMessage, live relay, MCP clients, Copilot), so nothing here
  * reaches the engine or the image decoder before its type, size and dimensions were checked. Pure: no
  * DOM, no network, no eval.
  */

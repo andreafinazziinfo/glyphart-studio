@@ -21,7 +21,7 @@ async function decodePng(png: ValidatedPng): Promise<ImageBitmap | null> {
 }
 
 /**
- * Applies a depth map sent through the automation API (ADR-XXX). `png` already passed the header checks;
+ * Applies a depth map sent through the automation API (ADR-030). `png` already passed the header checks;
  * here it is matched with the loaded picture, decoded by the browser and applied only if nothing changed meanwhile. A refusal throws and leaves store and session untouched
  * (no notice in the panel: the caller is remote, the user did nothing wrong).
  */
