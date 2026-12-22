@@ -12,7 +12,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - **What changes in exported files**: the first frame is the beginning of the animation, not the moment shown by the preview when you clicked. Live preview, single-frame captures and headless render output are unchanged (golden frames byte-identical, same headless frame hashes).
 - If the GPU cannot allocate the export buffers the export fails with an error and the preview restarts, instead of staying frozen.
 - An error while an export opens or closes gives the preview state back and never blocks the next exports.
-- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam, uploaded video and live WebM recording (TD-072). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (16), `model_export_state.test.ts` (5).
+- `renderStep` and the shaders are untouched. Still not reproducible: microphone, webcam, uploaded video and live WebM recording (TD-072). Tests: `e2e/export-reproducible.spec.ts` (6), `export_session.test.ts` (17), `model_export_state.test.ts` (5).
 
 ### Fixed — Follow-ups of the F4 review (TD-070)
 - A **failed autosave restore** is no longer silent: an error toast (it/en) explains it, the banner and the stored autosave stay, and autosave writes are suspended until the user dismisses the entry or a later restore succeeds.
