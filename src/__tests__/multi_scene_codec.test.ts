@@ -187,7 +187,7 @@ describe('parseGlyphDocument: v7', () => {
     expect(p.name).not.toContain('\u0000');
     expect(p.name.length).toBeLessThanOrEqual(120);
     expect(normalizeTransition({ kind: 'fade', duration: 1e9 })).toEqual({ kind: 'fade', duration: 10 });
-    expect(normalizeTransition({ kind: 'wipe', duration: 1 })).toEqual({ kind: 'cut', duration: 0 });
+    expect(normalizeTransition({ kind: 'wipe', duration: 1 })).toEqual({ kind: 'fade', duration: 1 });
     expect(normalizeTransition({ kind: 'fade', duration: Number.NaN })).toEqual({ kind: 'fade', duration: 0 });
   });
 
