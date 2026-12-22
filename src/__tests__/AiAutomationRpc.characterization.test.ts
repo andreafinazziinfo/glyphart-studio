@@ -49,6 +49,10 @@ const ARG_MATRIX: Record<string, unknown[][]> = {
   readExportChunk: [[], [5, 0], ['exp_x', 0], ['exp_x', -1]],
   cancelExport: [[]],
   releaseExport: [[], ['exp_x'], [5]],
+  // API 5.8.0 (ADR-XXX): synchronous answers only (these hooks have no grid / depth support). See api_grid_depth.
+  captureCellGridJson: [[], [null], [{ frame: -1 }], [{ frame: 1, cols: 9 }], [{ fps: 24 }], [{ frame: 1 }]],
+  setDepthMap: [[], [null], [5], ['https://evil.test/a.png']],
+  getDepthStatus: [[]],
 };
 
 describe('postMessage RPC argument validation (characterization)', () => {

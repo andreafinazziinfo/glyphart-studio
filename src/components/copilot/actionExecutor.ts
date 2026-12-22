@@ -5,6 +5,7 @@ import {
 } from '../../utils/aiAutomationApi';
 import { logger } from '../../utils/logger';
 import type { AutomationExportOptions } from '../../utils/automationExport';
+import type { CellGridCaptureOptions } from '../../utils/automationGridDepth';
 import { parseExportFrameOptions } from '../../utils/transparentExport';
 import type {
   BuiltInSculptureId,
@@ -76,6 +77,10 @@ const ACTION_HANDLERS: Record<GlyphArtRpcMethod, ActionHandler> = {
   cancelExport: (api, args) =>
     args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
   releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
+  // API 5.8.0: arguments are validated by the API itself (automationGridDepth).
+  captureCellGridJson: (api, args) => api.captureCellGridJson(args[0] as CellGridCaptureOptions | undefined),
+  setDepthMap: (api, args) => api.setDepthMap(args[0] as string | null),
+  getDepthStatus: (api) => api.getDepthStatus(),
 };
 
 /**

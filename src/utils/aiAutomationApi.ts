@@ -23,6 +23,20 @@ import {
   type AutomationExportStatus,
   type RenderExportFn,
 } from './automationExport';
+import {
+  boundedCellGridJson,
+  DEPTH_MAP_INPUT_LIMITS,
+  depthError,
+  parseCellGridCaptureOptions,
+  parseDepthMapInput,
+  toCellCaptureError,
+  toDepthStatus,
+  type AutomationDepthState,
+  type AutomationDepthStatus,
+  type CellGridCaptureOptions,
+  type CellGridFrameRequest,
+  type ValidatedPng,
+} from './automationGridDepth';
 import type { GlyphProjectFile } from '../types/project';
 import type {
   BlendModeId,
@@ -38,7 +52,7 @@ import type {
   WorkspaceMode,
 } from '../types/studio';
 
-export const GLYPHART_API_VERSION = '5.7.0' as const;
+export const GLYPHART_API_VERSION = '5.8.0' as const;
 
 export const ALLOWED_RPC_METHODS = [
   'listCapabilities',
@@ -66,6 +80,9 @@ export const ALLOWED_RPC_METHODS = [
   'readExportChunk',
   'cancelExport',
   'releaseExport',
+  'captureCellGridJson',
+  'setDepthMap',
+  'getDepthStatus',
 ] as const;
 
 export type GlyphArtRpcMethod = (typeof ALLOWED_RPC_METHODS)[number];
@@ -182,6 +199,18 @@ export interface GlyphArtAutomationHooks {
    * the export methods fail with `[EXPORT_UNAVAILABLE]`.
    */
   renderExport?: RenderExportFn;
+  /**
+   * API 5.8.0 (ADR-XXX), optional like `renderExport`. `null` = the frame on screen; a request renders
+   * timeline frame N through the baked export pipeline (which it holds meanwhile) and restores the state.
+   */
+  captureCellGridJson?: (request: CellGridFrameRequest | null) => MaybePromise<string | null>;
+  /**
+   * API 5.8.0: applies a header-checked PNG as depth map, or removes the map (`null`). `beforeApply`
+   * must run right before the state changes: it throws when an export started during the decode.
+   */
+  setDepthMap?: (map: ValidatedPng | null, beforeApply: () => void) => MaybePromise<void>;
+  /** API 5.8.0: depth settings and whether an image / a map is loaded. */
+  getDepthState?: () => AutomationDepthState;
   /** True while the Export Center (or an unwinding API render) holds the export pipeline. */
   isExportPipelineBusy?: () => boolean;
   /** Notifies the Studio UI when an API export starts, advances, begins aborting, or settles (TD-057). */
@@ -239,6 +268,18 @@ export interface GlyphArtPublicApi {
   cancelExport(exportId?: string): boolean;
   /** API 5.7.0: frees the finished export (and revokes its blob URL); `true` if it existed. */
   releaseExport(exportId?: string): boolean;
+  /**
+   * API 5.8.0: `glyphart-cell-grid` v1 JSON (glyph, fg, bg per cell; same grid as `captureTxt`) of the frame
+   * on screen, or of timeline frame `{ frame, fps? }` (0-based, at most 600 frames / 20 s / 25 s of rendering).
+   */
+  captureCellGridJson(options?: CellGridCaptureOptions): MaybePromise<string | null>;
+  /**
+   * API 5.8.0: PNG depth map (data URL or base64, <= 700 KiB, <= 2048 px per side, white = near) for the
+   * image loaded in the Studio; `null` goes back to the built-in estimate. Failures carry a `[DEPTH_*]` code.
+   */
+  setDepthMap(image: string | null): Promise<AutomationDepthStatus>;
+  /** API 5.8.0: depth settings (`depthParallax`, `depthMotion`, `depthInvert`), source size and map limits. */
+  getDepthStatus(): AutomationDepthStatus;
   /** Read-only snapshot of the last ~200 log entries (secrets redacted). Diagnostics only; not an RPC method. */
   getLogs?(): readonly LogEntry[];
 }
@@ -465,6 +506,10 @@ const RPC_HANDLERS: Record<GlyphArtRpcMethod, RpcHandler> = {
   cancelExport: (api, args) =>
     args[0] === undefined ? api.cancelExport() : typeof args[0] === 'string' ? api.cancelExport(args[0]) : false,
   releaseExport: (api, args) => api.releaseExport(optionalString(args[0])),
+  // Validated inside the API (the direct window callers get the same checks).
+  captureCellGridJson: (api, args) => api.captureCellGridJson(args[0] as CellGridCaptureOptions | undefined),
+  setDepthMap: (api, args) => api.setDepthMap(args[0] as string | null),
+  getDepthStatus: (api) => api.getDepthStatus(),
 };
 
 function dispatchRpcMethod(
@@ -507,6 +552,12 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
       );
     }
   };
+  const depthStatus = (): AutomationDepthStatus => {
+    if (!hooks.getDepthState) throw depthError('DEPTH_UNAVAILABLE', 'This Studio build has no depth support attached.');
+    return toDepthStatus(hooks.getDepthState());
+  };
+  // One decode at a time: bounds the memory remote callers can pin and keeps "last call wins" true.
+  let depthDecoding = false;
   const api: GlyphArtPublicApi = {
     version: GLYPHART_API_VERSION,
     listCapabilities(): GlyphArtCapabilities {
@@ -626,6 +677,54 @@ export function createGlyphArtApi(hooks: GlyphArtAutomationHooks): GlyphArtPubli
     },
     releaseExport(exportId?: string): boolean {
       return exportJobs.release(exportId);
+    },
+    captureCellGridJson(options?: CellGridCaptureOptions): MaybePromise<string | null> {
+      const request = parseCellGridCaptureOptions(options);
+      // A timeline frame drives the engine like an export does; the frame on screen is a plain read.
+      if (request) assertNotExporting('captureCellGridJson');
+      if (!hooks.captureCellGridJson) {
+        throw exportError('EXPORT_UNAVAILABLE', 'This Studio build has no cell-grid capture attached.');
+      }
+      const out = hooks.captureCellGridJson(request);
+      if (!(out instanceof Promise)) return boundedCellGridJson(out);
+      return out.then(boundedCellGridJson, (err: unknown) => {
+        throw toCellCaptureError(err);
+      });
+    },
+    setDepthMap(image: string | null): Promise<AutomationDepthStatus> {
+      const guard = () => assertNotExporting('setDepthMap');
+      guard();
+      if (image !== null && depthDecoding) {
+        throw depthError('DEPTH_BUSY', 'Another depth map is being decoded: retry when it is done.');
+      }
+      const png = image === null ? null : parseDepthMapInput(image);
+      const apply = hooks.setDepthMap;
+      if (!apply) throw depthError('DEPTH_UNAVAILABLE', 'This Studio build has no depth support attached.');
+      if (!png) return Promise.resolve(apply(null, guard)).then(depthStatus);
+      depthDecoding = true;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let expired = false;
+      const deadline = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          expired = true;
+          reject(depthError('DEPTH_DECODE_FAILED', 'The browser did not decode the depth map in time.'));
+        }, DEPTH_MAP_INPUT_LIMITS.decodeTimeoutMs);
+      });
+      const work = (async () =>
+        apply(png, () => {
+          // The caller already got the timeout error: a late decode must not change the scene.
+          if (expired) throw depthError('DEPTH_DECODE_FAILED', 'Decoded after the deadline.');
+          guard();
+        }))();
+      return Promise.race([work, deadline])
+        .then(depthStatus)
+        .finally(() => {
+          clearTimeout(timer);
+          depthDecoding = false;
+        });
+    },
+    getDepthStatus(): AutomationDepthStatus {
+      return depthStatus();
     },
   };
   // Not a property of the public object: page scripts cannot tear down the export runner.

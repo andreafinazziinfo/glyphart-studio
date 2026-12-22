@@ -58,7 +58,7 @@ Oggi un utente a cui l'export esce nero o un pannello cade lo scopre da solo; l'
 
 | Campo | Esempio | Note |
 |-------|---------|------|
-| Versione app e API | `6.0.0`, `5.7.0` | gia note al bundle |
+| Versione app e API | `6.0.0`, `5.8.0` | gia note al bundle |
 | Lingua UI | `it` / `en` | gia in `navigator.languages` |
 | Capacita grafica | `webgl2` / `webgl1`, estensioni critiche si/no | niente nome della GPU: e un identificatore quasi unico |
 | Ultime N voci del ring buffer (N <= 50) | tempo relativo, livello, scope, messaggio | dopo redazione; i `detail` con stack ammessi, senza percorsi locali |

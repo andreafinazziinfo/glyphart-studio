@@ -9,7 +9,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
 ---
 
-## Exposed MCP Tools (14 Tools)
+## Exposed MCP Tools (16 Tools)
 
 | # | Tool | Description |
 | --- | --- | --- |
@@ -24,9 +24,11 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 | 9 | `inspect_glyph_project` | Validates and summarizes any `.glyph` v5.0/v5.5 or legacy `StudioConfig` JSON string (scenes, N-Layer stack, keyframes, 3D objects, paint frames, node graph, custom GLSL status) |
 | 10 | `get_ai_automation_guide` | Returns a machine-readable cheat sheet of `window.__GLYPHART__` (plus `window.__GLYPHFORGE__` alias), `postMessage` RPC, Live Relay, `.glyph` schema, MCP tools, and workflow recipes |
 | 11 | `live_studio_status` | Queries the local Live WebSocket Relay (`http://127.0.0.1:<port>/status`, default `4179`), returning connected browser tab count & setup instructions if offline |
-| 12 | `live_studio_call` | Forwards any of the **25 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, export metadata / base64 chunk, or confirmation). Optional `requestId` (idempotency key) and `timeoutMs` (up to 30000, export methods up to 180000) |
+| 12 | `live_studio_call` | Forwards any of the **28 allowlisted `window.__GLYPHART__` methods** through `POST http://127.0.0.1:<port>/rpc` to the open Studio browser tab and returns the live result (state, PNG data URL, SVG, ANSI, export metadata / base64 chunk, or confirmation). Optional `requestId` (idempotency key) and `timeoutMs` (up to 30000, export methods up to 180000) |
 | 13 | `live_studio_export` | API 5.7.0: renders the live scene to `mp4`, `webm-alpha` or `png-sequence` (`durationSec` 0.5-20, `fps` 1-60, max 600 frames, `transparent` for PNG sequences) with the Export Center pipeline, reads the file back in 4 MiB base64 chunks and writes it (mode `0600`, server-chosen name) into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`; the folder must be yours, not a symlink and not writable by others, or the tool refuses). Returns `{ path, bytes, sha256, mimeType, frames, ... }`, never the bytes |
 | 14 | `live_studio_set_shader` | Validates custom WebGL1 GLSL ES 1.00 code locally with the static safety guard (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) before forwarding `setGlslShader` to the live Studio tab via the relay, returning structured compile diagnostics `{ ok, compiled, enabled, stage, error, line, warnings, raw? }` |
+| 15 | `live_studio_capture_cells` | API 5.8.0: writes the ASCII cell grid (`glyphart-cell-grid` v1 JSON: glyph, fg and bg per cell, at most 140x80) of the frame on screen, or of timeline `frame` (0-599) at `fps` (1-60, default 24; at most 20 s and about 25 s of rendering), into the same folder and with the same checks as `live_studio_export`. The tab's answer is validated before writing. Returns `{ path, bytes, sha256, format, version, cols, rows, renderStyle, configHash }`, never the cells |
+| 16 | `live_studio_depth_map` | API 5.8.0: `action` `status`, `clear` or `set` with `pngBase64` (grayscale PNG, white = near, same aspect as the image loaded in the Studio, at most 700 KiB and 2048 px per side). No file path or URL is accepted. Returns the depth settings and limits; refusals carry a `[DEPTH_*]` code |
 
 ---
 
@@ -204,6 +206,7 @@ const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 - `loadGlyphProject(rawJson)` / `exportGlyphProject()`
 - `capturePng(options?)` / `captureSvg(options?)` (`{ transparent: true }` for a transparent background, API 5.6.0) / `captureTxt()` / `captureAnsi(cols?, rows?, includeBg?)` (return a value or a `Promise`: always `await` them)
 - `exportMp4(options?)` / `exportWebmAlpha(options?)` / `exportPngSequence(options?)` (API 5.7.0: `{ durationSec?, fps?, transparent? }`, one export at a time) with `getExportStatus()`, `readExportChunk(exportId, index)`, `cancelExport(exportId?)`, `releaseExport(exportId?)`
+- `captureCellGridJson({ frame?, fps? }?)` (API 5.8.0: cell-grid JSON of the current or of a timeline frame), `setDepthMap(pngBase64 | null)` and `getDepthStatus()` (API 5.8.0: depth map of the loaded image)
 
 Wait for the API with `await window.__GLYPHART_READY__` (or the `glyphart:ready` DOM event / postMessage): it is installed a few ms after the page loads.
 
@@ -211,7 +214,7 @@ Wait for the API with `await window.__GLYPHART_READY__` (or the `glyphart:ready`
 
 ## Structured `postMessage` RPC Bridge
 
-External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 25-method allowlist (no `eval`, no prototype traversal). Use `glyphart:call` (`-> glyphart:result`); the legacy `glyphforge:call` (`-> glyphforge:result`) is still accepted as a deprecated alias:
+External frames and automation harnesses can drive GlyphArt Studio safely over `window.postMessage` using the same 28-method allowlist (no `eval`, no prototype traversal). Use `glyphart:call` (`-> glyphart:result`); the legacy `glyphforge:call` (`-> glyphforge:result`) is still accepted as a deprecated alias:
 
 ```js
 const STUDIO_ORIGIN = 'https://andreafinazziinfo.github.io'; // origin of the Studio you are driving

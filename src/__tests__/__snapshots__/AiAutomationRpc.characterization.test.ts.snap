@@ -270,6 +270,69 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "result": "ansi",
     },
   ],
+  "captureCellGridJson": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no cell-grid capture attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] options must be an object: { frame?, fps? }.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "frame": -1,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] frame must be an integer between 0 and 599.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "cols": 9,
+          "frame": 1,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] Unknown option: only { frame?, fps? } are accepted.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "fps": 24,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_INVALID_OPTIONS] fps is only valid together with frame.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        {
+          "frame": 1,
+        },
+      ],
+      "calls": [],
+      "error": "[EXPORT_UNAVAILABLE] This Studio build has no cell-grid capture attached.",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
   "capturePng": [
     {
       "args": [],
@@ -749,6 +812,15 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "result": true,
     },
   ],
+  "getDepthStatus": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[DEPTH_UNAVAILABLE] This Studio build has no depth support attached.",
+      "ok": false,
+      "result": undefined,
+    },
+  ],
   "getExportStatus": [
     {
       "args": [],
@@ -1040,6 +1112,42 @@ exports[`postMessage RPC argument validation (characterization) > records reply 
       "error": undefined,
       "ok": true,
       "result": true,
+    },
+  ],
+  "setDepthMap": [
+    {
+      "args": [],
+      "calls": [],
+      "error": "[DEPTH_INVALID_IMAGE] setDepthMap requires a PNG data URL / base64 string, or null to clear.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        null,
+      ],
+      "calls": [],
+      "error": "[DEPTH_UNAVAILABLE] This Studio build has no depth support attached.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        5,
+      ],
+      "calls": [],
+      "error": "[DEPTH_INVALID_IMAGE] setDepthMap requires a PNG data URL / base64 string, or null to clear.",
+      "ok": false,
+      "result": undefined,
+    },
+    {
+      "args": [
+        "https://evil.test/a.png",
+      ],
+      "calls": [],
+      "error": "[DEPTH_INVALID_IMAGE] Expected "data:image/png;base64,..." or plain base64 of a PNG.",
+      "ok": false,
+      "result": undefined,
     },
   ],
   "setGlslShader": [

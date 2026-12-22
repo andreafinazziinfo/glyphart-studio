@@ -1,6 +1,6 @@
 # Automation API reference
 
-Everything an external program can do with GlyphArt Studio goes through **one allowlist of 25 methods**, reachable by four routes:
+Everything an external program can do with GlyphArt Studio goes through **one allowlist of 28 methods**, reachable by four routes:
 
 | Route | Who calls it | Needs |
 | :--- | :--- | :--- |
@@ -9,7 +9,7 @@ Everything an external program can do with GlyphArt Studio goes through **one al
 | Live relay + MCP tools `live_studio_status` / `live_studio_call` | Claude Desktop, Cursor, Windsurf, Antigravity | `npm run mcp:relay`, the tab connected from **AI Copilot -> Live MCP** |
 | `.glyph` files + the MCP catalog tools + the CLI renderer | CI, scripts, agents without a browser | Node.js `>= 20` |
 
-The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.7.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
+The source of truth is [`src/utils/aiAutomationApi.ts`](../src/utils/aiAutomationApi.ts) (browser side, API version `5.8.0`) and [`packages/mcp-bridge/`](../packages/mcp-bridge) (Node side). For setup walkthroughs and a runnable Playwright script see the [AI Agent Guide](./AI_AGENT_GUIDE.md); for the threat analysis see the [threat model](./security/THREAT_MODEL.md).
 
 > `npm run check:docs` fails when a method or tool defined in the code is missing from this page.
 
@@ -55,8 +55,11 @@ const caps = window.__GLYPHART__.listCapabilities();   // always call first: val
 | `readExportChunk(exportId, index)` | `string, integer` | `Promise<{ exportId, index, chunkCount, bytes, base64 }>` | Chunk `index` (0-based) of the held result, `chunkBytes` (4 MiB) raw bytes each |
 | `cancelExport(exportId?)` | `string?` | `boolean` | Aborts the running export (only that one if an id is given); its caller gets `[EXPORT_CANCELLED]` |
 | `releaseExport(exportId?)` | `string?` | `boolean` | Frees the held result and revokes its `blobUrl` |
+| `captureCellGridJson(options?)` | `{ frame?, fps? }` | `Promise<string \| null>` | API 5.8.0. `glyphart-cell-grid` v1 JSON of the frame on screen, or of timeline frame `frame` |
+| `setDepthMap(image)` | PNG data URL / base64, or `null` | `Promise<DepthStatus>` | API 5.8.0. Depth map of the image loaded in the Studio; `null` = built-in estimate |
+| `getDepthStatus()` | none | `{ hasSource, source, kind, active, depthParallax, depthMotion, depthInvert, limits }` | API 5.8.0. Never contains file names |
 
-**Always `await` the four `capture*` methods.** They return a Promise whenever the frame has to wait for an on-demand asset (the 3D engine chunk, ADR-007) and a plain value otherwise; `await` handles both, and `null` means no frame could be produced. All other methods are synchronous.
+**Always `await` the `capture*` methods.** They return a Promise whenever the frame has to wait for an on-demand asset (the 3D engine chunk, ADR-007) and a plain value otherwise; `await` handles both, and `null` means no frame could be produced. `setDepthMap`, `readExportChunk` and the `export*` methods always return a Promise; all other methods are synchronous.
 
 **Transparent background (API 5.6.0, [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md)).** `capturePng` and `captureSvg` take an optional `{ transparent: true }`. Omitted, or anything other than the boolean `true`, gives exactly the previous opaque output, so existing callers are unaffected. PNG alpha: the background is alpha 0, glyph pixels carry their anti-aliased coverage, bloom and glow keep a partial alpha equal to their brightness; composited over black the PNG matches the opaque capture. SVG: the root `<svg>` has no `background` style; per-cell ANSI background rectangles (`ansiBg`) are kept. Over `postMessage` and the relay pass it as the first argument: `args: [{ transparent: true }]`. `captureTxt` and `captureAnsi` have no background to remove. Since API 5.7.0 the API also has transparent video and sequence exports (`exportWebmAlpha`, `exportPngSequence({ transparent: true })`, below); GIF with 1-bit transparency is in the Export Center UI only.
 
@@ -85,7 +88,35 @@ for (let i = 0; i < meta.chunkCount; i++) parts.push((await gf.readExportChunk(m
 gf.releaseExport(meta.exportId);
 ```
 
-Extra, not part of the allowlist: `version` (`'5.7.0'`), `window.__GLYPHART_READY__` (see *Ready signal* below) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
+**Cell grid (API 5.8.0, [ADR-XXX](./adr/ADR-XXX-metodi-api-griglia-di-celle-e-mappa-di-profondita.md)).** `captureCellGridJson()` returns the same file as the Export Center card "Cell grid (.json)": `{ format: 'glyphart-cell-grid', version: 1, cols, rows, renderStyle, configHash, chars, fg, bg }`, at most 140x80 cells (about 250 kB); `chars.join('\n')` equals `captureTxt()` of the same frame. With `{ frame, fps }` it renders frame `frame` (0-based) as an offline export at `fps` does (timeline, audio bands, text reveal and depth parallax baked; frame N = `frame_<N+1>.png` of `exportPngSequence`, with the reproducibility limits of TD-071), then puts the live state back. While it renders it holds the export lock.
+
+| Limit | Value | Error |
+| :--- | :--- | :--- |
+| `frame` | integer 0-599, and `(frame + 1) / fps` at most 20 s | `[EXPORT_INVALID_OPTIONS]` |
+| `fps` | integer 1-60, default 24, only with `frame` | `[EXPORT_INVALID_OPTIONS]` |
+| unknown options | refused | `[EXPORT_INVALID_OPTIONS]` |
+| rendering time | about 25 s (pass `timeoutMs: 30000` to the relay: its default is 10 s) | `[EXPORT_TIMEOUT]` |
+| concurrency | a timeline frame needs the export lock; the frame on screen does not | `[EXPORT_BUSY]` |
+
+**Depth map (API 5.8.0, ADR-026).** The parallax works on a still image the user loaded in the Studio (the API cannot load one). `setDepthMap(image)` takes `data:image/png;base64,...` or the bare base64; `null` removes the map (a missing argument is an error, not a clear). Strength, motion and inversion are the config fields `depthParallax` (0-1), `depthMotion` (`sway` or `pointer`) and `depthInvert`, set with `setConfig`.
+
+| Limit | Value | Error |
+| :--- | :--- | :--- |
+| format | PNG only (header and chunk list checked before decoding; no APNG, no appended data, no URL of any kind) | `[DEPTH_INVALID_IMAGE]` |
+| size | at most 700 KiB decoded and 2048 px per side | `[DEPTH_TOO_LARGE]` |
+| image | a still image must be loaded, with the same aspect ratio within 3 % | `[DEPTH_NO_SOURCE]`, `[DEPTH_ASPECT_MISMATCH]` |
+| decoding | one at a time, 8 s | `[DEPTH_BUSY]`, `[DEPTH_DECODE_FAILED]` |
+| state | refused during an export, or if the image or map changed during the decode | `[EXPORT_BUSY]`, `[DEPTH_SOURCE_CHANGED]` |
+
+As with the exports, invalid arguments and busy states are thrown synchronously: use `try { await ... }`.
+
+```js
+await gf.setDepthMap(pngBase64);
+gf.setConfig({ scene: 'media_upload', depthParallax: 0.6, depthMotion: 'sway' });
+const grid = JSON.parse(await gf.captureCellGridJson({ frame: 12, fps: 24 }));
+```
+
+Extra, not part of the allowlist: `version` (`'5.8.0'`), `window.__GLYPHART_READY__` (see *Ready signal* below) and `getLogs()` (a read-only snapshot of the last ~200 log entries with secrets redacted, for diagnostics; it cannot be called over `postMessage` or the relay).
 
 ### Example
 
@@ -113,7 +144,7 @@ response  { type: 'glyphart:result', id, ok: true,  result }
 ```
 
 - The legacy envelope `glyphforge:call` / `glyphforge:result` is still answered (the reply uses the same prefix as the request). It is deprecated.
-- A method outside the 25-method allowlist gets `ok: false, error: 'Method "<name>" is not allowed.'`; `args` must be an array if present.
+- A method outside the 28-method allowlist gets `ok: false, error: 'Method "<name>" is not allowed.'`; `args` must be an array if present.
 - **Who may call**: messages from the Studio's **own origin** and from origins you opted in (**AI Copilot -> Live MCP -> postMessage origins**, stored in `localStorage`). Opaque origins (`null`: sandboxed iframes, `file://`, `data:`) are never accepted. Everything else is silently ignored (no reply).
 - **Replies** are posted to the caller's origin, never to `*`. Do the same in your requests: pass the Studio's origin as `targetOrigin`.
 - Async methods (`capture*`, `export*`, `readExportChunk`) reply when they settle. Calls sent before the bridge is installed are buffered (up to 32) and answered afterwards; the `glyphart:ready` message tells an embedding page when the bridge is there (see section 1).
@@ -143,7 +174,7 @@ A zero-dependency JSON-RPC 2.0 server over stdio (newline-delimited JSON or `Con
 node packages/mcp-bridge/server.mjs        # from a clone of this repository (the package is not on npm yet)
 ```
 
-### Tools (14)
+### Tools (16)
 
 The first ten need no browser; the last four talk to a live tab through the relay.
 
@@ -160,9 +191,11 @@ The first ten need no browser; the last four talk to a live tab through the rela
 | `inspect_glyph_project` | `rawJson`* | `{ valid, format, version, name, errors, warnings, summary }` |
 | `get_ai_automation_guide` | `topic` (`all`, `browser_api`, `postmessage`, `glyph_schema`, `mcp_tools`, `live_relay`, `recipes`) | Machine-readable guide |
 | `live_studio_status` | `port` (1-65535, default `4179`) | `{ relayReachable, connectedClients, relayUrl, clients }` |
-| `live_studio_call` | `method`* (one of the 25), `args`, `port`, `timeoutMs` (500-30000, default 10000; export methods 500-180000, default 180000), `requestId` (idempotency key, see section 4) | `{ ok, method, result, error, semantics }` |
+| `live_studio_call` | `method`* (one of the 28), `args`, `port`, `timeoutMs` (500-30000, default 10000; export methods 500-180000, default 180000), `requestId` (idempotency key, see section 4) | `{ ok, method, result, error, semantics }` |
 | `live_studio_export` | `format`* (`mp4`, `webm-alpha`, `png-sequence`), `durationSec`, `fps`, `transparent`, `port`, `timeoutMs` (5000-180000) | `{ ok, path, bytes, sha256, mimeType, frames, fps, durationSec, transparent, exportId }`. API 5.7.0: starts the export with a random `requestId`, reads every chunk, checks the byte count (at most 32 MiB, 64 chunks), writes the file with mode `0600` into `GLYPHART_EXPORT_DIR` (default `<os tmp>/glyphart-exports-<uid>`, per user; refused if it is a symlink, not a directory or, on POSIX, owned by another user, a default folder with any group/other permission, or a `GLYPHART_EXPORT_DIR` writable by group/others) under a server-chosen name (`<timestamp>_<sanitized name>.<ext>`, never a caller path), then `releaseExport`. The bytes never enter the model context |
 | `live_studio_set_shader` | `code`*, `enable` (boolean, default `true`), `port` (1-65535, default `4179`), `timeoutMs` (500-30000, default `10000`) | `{ ok, compiled, enabled, stage ('guard' \| 'compile' \| 'ready'), error, line, warnings, raw? }` ([ADR-018](./adr/ADR-018-guard-glsl-e-tool-mcp-live-shader.md)). Runs the static GLSL guard locally before contacting the relay (32 KB cap, banned `#extension`/`#version`/`#pragma`, bounded `for` loops <= 256, anti-recursion) and short-circuits with `stage: 'guard'` on violations; otherwise forwards `setGlslShader` to the connected Studio tab and returns mapped 1-based compile line diagnostics and non-fatal warnings |
+| `live_studio_capture_cells` | `frame` (0-599), `fps` (1-60, only with `frame`), `port` | `{ ok, path, bytes, sha256, format, version, cols, rows, renderStyle, configHash }`. API 5.8.0: validates the tab's grid (size, dimensions, row lengths, colours; unknown keys dropped) and writes it with mode `0600` into the folder of `live_studio_export`, with the same folder checks |
+| `live_studio_depth_map` | `action`* (`set`, `clear`, `status`), `pngBase64` (with `set`), `port` | `{ ok, result: DepthStatus }` or `{ ok: false, error }`. API 5.8.0: base64 only, never a path or a URL |
 
 Enumerations accepted by the tools: scenes `humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`, `fire_embers`, `water_caustics`, `wind_flow`; render styles `ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`; blend modes `normal`, `add`, `screen`, `difference`, `mask`. Call `list_scenes`, `list_sculptures_and_assets` or `list_templates` for ids.
 
@@ -218,8 +251,8 @@ Every method has declared retry semantics, also listed in `GET /status` (`method
 
 | Semantics | Methods | Retry |
 | :--- | :--- | :--- |
-| `read` | `listCapabilities`, `getState`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `getExportStatus`, `readExportChunk` | Always safe; never cached |
-| `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `cancelExport`, `releaseExport` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
+| `read` | `listCapabilities`, `getState`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `getExportStatus`, `readExportChunk`, `captureCellGridJson`, `getDepthStatus` | Always safe; never cached |
+| `idempotent` | `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `clear3DObjects`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `cancelExport`, `releaseExport`, `setDepthMap` | Safe: same arguments, same final state (an extra no-op undo step may appear) |
 | `non-idempotent` | `add3DObject`, `extrudeSvg`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence` | Each call appends an object or renders a new export (new `exportId`, the previous result freed): send a `requestId` |
 
 With a `requestId` (8-128 chars of `[A-Za-z0-9._:-]`) a mutating call is dispatched **at most once** per id:

@@ -1,3 +1,4 @@
+import { ALLOWED_RPC_METHODS } from '../../utils/aiAutomationApi';
 import React from 'react';
 import { AlertCircle, Check, CheckCircle2, Copy, Plug, Terminal, Trash2, Unplug } from 'lucide-react';
 import { useI18n } from '../../i18n/i18n';
@@ -127,7 +128,7 @@ export const RelayTab: React.FC<RelayTabProps> = ({
         {relayClientId && (
           <div className="flex items-center justify-between rounded-lg border border-emerald-400/20 bg-emerald-500/10 px-2.5 py-1.5 font-mono text-[10px] text-emerald-200">
             <span>Session ID: {relayClientId}</span>
-            <span>{t('copilot.methodsActive', { count: 18 })}</span>
+            <span>{t('copilot.methodsActive', { count: ALLOWED_RPC_METHODS.length })}</span>
           </div>
         )}
 

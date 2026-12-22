@@ -15,7 +15,7 @@ Public-facing documentation is written in **English**. Owner and governance docu
 
 | Document | Language | What it covers |
 | :--- | :---: | :--- |
-| [Automation API Reference](./AUTOMATION_API.md) | EN | `window.__GLYPHART__`, `postMessage` RPC, the 14 MCP tools and 4 resources, the live relay, the CLI renderer |
+| [Automation API Reference](./AUTOMATION_API.md) | EN | `window.__GLYPHART__`, `postMessage` RPC, the 16 MCP tools and 4 resources, the live relay, the CLI renderer |
 | [AI Agent Guide](./AI_AGENT_GUIDE.md) | EN | Client setup, recipes and a runnable Playwright script |
 | [`public/llms.txt`](../public/llms.txt) | EN | Machine-readable capability index for LLMs |
 | [Embed in your site](./EMBED.md) | EN | `<glyph-player>` in React / Next.js, Framer, Webflow, Wix, WordPress: preset link to attributes, the CLI, CSP notes |

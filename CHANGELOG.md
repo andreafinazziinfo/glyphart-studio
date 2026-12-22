@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — Cell grid and depth map from the automation API / MCP (API 5.8.0, ADR-XXX, TD-064 (1) and TD-067 (3) closed)
+- **3 new allowlisted methods** (25 -> 28) on `window.__GLYPHART__`, `postMessage`, the live relay and the Copilot executor; the existing 25 are unchanged. `captureCellGridJson({ frame?, fps? })` returns the `glyphart-cell-grid` v1 JSON of the frame on screen, or of a timeline frame rendered through the export pipeline (at most 600 frames, 20 s, about 25 s of rendering; live state restored). `setDepthMap(png | null)` sets or clears the depth map of the loaded image. `getDepthStatus()` reads the depth settings, image size and limits.
+- **Untrusted input**: the depth map is a PNG data URL or base64 only (700 KiB, 2048 px per side), with size, header and chunk list checked before the browser decodes it; one decode at a time, 8 s deadline, export lock and state re-checked after the decode; stable `[DEPTH_*]` / `[EXPORT_*]` error codes. No URL or path is ever accepted; CSP and relay limits are unchanged.
+- **2 new MCP tools** (14 -> 16): `live_studio_capture_cells` validates the tab's grid and writes it to the private export folder; `live_studio_depth_map` (`set`, `clear`, `status`).
+- The three copies of the method allowlist (Studio, relay, MCP server) are now compared by a test. The Copilot drawer said "18 methods" in two places (stale since API 5.7.0): it now says 28, and the relay tab counts the allowlist.
+
 ### Fixed — Follow-ups of the F4 review (TD-070)
 - A **failed autosave restore** is no longer silent: an error toast (it/en) explains it, the banner and the stored autosave stay, and autosave writes are suspended until the user dismisses the entry or a later restore succeeds.
 - **"Save .glyph" / scene export / gallery export** refuse output larger than the 16 MB import limit with a clear message instead of writing a file the Studio cannot re-open (`downloadGlyphProject` now returns an error string or `null`).

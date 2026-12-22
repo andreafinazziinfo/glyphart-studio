@@ -7,7 +7,7 @@
  *   - initialize / notifications/initialized / ping
  *   - resources/list & resources/read (glyphart:// and legacy glyphforge:// URIs)
  *   - tools/list
- *   - tools/call (14 tools):
+ *   - tools/call (16 tools):
  *       1. list_scenes
  *       2. create_preset_url
  *       3. validate_glsl_shader
@@ -22,6 +22,8 @@
  *      12. live_studio_call
  *      13. live_studio_export (API 5.7.0: MP4 / WebM alpha / PNG sequence written to a local file)
  *      14. live_studio_set_shader (static GLSL guard + live GPU compile diagnostics)
+ *      15. live_studio_capture_cells (API 5.8.0: cell-grid JSON written to a local file)
+ *      16. live_studio_depth_map (API 5.8.0: set / clear / read the depth map of the loaded image)
  */
 
 import crypto from 'node:crypto';
@@ -70,6 +72,9 @@ const ALLOWED_LIVE_METHODS = [
   'readExportChunk',
   'cancelExport',
   'releaseExport',
+  'captureCellGridJson',
+  'setDepthMap',
+  'getDepthStatus',
 ];
 
 /** Export methods get the relay's long timeout (API 5.7.0); every other call keeps the 30 s cap. */
@@ -84,6 +89,13 @@ const EXPORT_FORMATS = Object.freeze({
   'webm-alpha': { method: 'exportWebmAlpha', ext: '.webm' },
   'png-sequence': { method: 'exportPngSequence', ext: '.zip' },
 });
+/** Same caps as the Studio (`CELL_CAPTURE_LIMITS`, `CELL_GRID_MAX_DIM`): the tab is not trusted to respect them. */
+const MAX_CELL_GRID_CHARS = 1024 * 1024;
+const MAX_CELL_GRID_DIM = 400;
+/** Base64 of 700 KiB (`DEPTH_MAP_INPUT_LIMITS.maxBytes`): fits the relay's 1 MB HTTP body. */
+const MAX_DEPTH_BASE64_CHARS = Math.ceil((700 * 1024) / 3) * 4;
+const PNG_DATA_URL_PREFIX = 'data:image/png;base64,';
+const DEPTH_ACTIONS = Object.freeze(['set', 'clear', 'status']);
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9._:-]{8,128}$/;
 
 const ALLOWED_LIVE_METHOD_SET = new Set(ALLOWED_LIVE_METHODS);
@@ -775,6 +787,39 @@ const TOOLS = [
         },
       },
       required: ['code'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'live_studio_capture_cells',
+    description:
+      'Captures the ASCII cell grid of the connected GlyphArt Studio tab as glyphart-cell-grid v1 JSON (chars per row, fg and bg colour per cell, at most 140x80) and writes it to the same local folder as live_studio_export (env GLYPHART_EXPORT_DIR, default <tmp>/glyphart-exports-<uid>). Without frame: the frame on screen. With frame: that 0-based timeline frame, rendered like an offline export (at most 600 frames, 20 s, about 25 s of rendering; refused with [EXPORT_BUSY] during an export). Returns the file path and metadata, never the cells.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        frame: { type: 'integer', minimum: 0, maximum: 599, description: 'Timeline frame, 0-based (default: the frame on screen).' },
+        fps: { type: 'integer', minimum: 1, maximum: 60, description: 'Frame rate the frame is counted at (default 24; only with frame).' },
+        port: { type: 'integer', minimum: 1, maximum: 65535, description: 'Local relay port on 127.0.0.1 (default: 4179).' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'live_studio_depth_map',
+    description:
+      'Depth parallax of the still image loaded in the connected GlyphArt Studio tab. action "status": settings (depthParallax, depthMotion, depthInvert), image size, whether a map or the built-in estimate is used, and the limits. action "set": applies a grayscale PNG (white = near, same aspect ratio as the image, at most 700 KiB and 2048 px per side) given as base64; no file path or URL is accepted. action "clear": back to the built-in estimate. Strength and motion are set with live_studio_call setConfig({ depthParallax, depthMotion, depthInvert }).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: DEPTH_ACTIONS, description: 'set, clear or status.' },
+        pngBase64: {
+          type: 'string',
+          maxLength: PNG_DATA_URL_PREFIX.length + MAX_DEPTH_BASE64_CHARS,
+          description: 'action "set" only: base64 of the PNG, with or without the data:image/png;base64, prefix.',
+        },
+        port: { type: 'integer', minimum: 1, maximum: 65535, description: 'Local relay port on 127.0.0.1 (default: 4179).' },
+      },
+      required: ['action'],
       additionalProperties: false,
     },
   },
@@ -1862,7 +1907,7 @@ function handleGetAiAutomationGuide(args = {}) {
   const browserApi = {
     globalObject: 'window.__GLYPHART__',
     readyPromise: 'window.__GLYPHART_READY__ (resolves with the API; also a "glyphart:ready" DOM event)',
-    version: '5.7.0',
+    version: '5.8.0',
     methods: [
       { name: 'listCapabilities()', returns: 'Scenes (9), renderStyles (5), blendModes (5), sculptures (16), svgIcons (16), onlineModels (12), templates (60), methods' },
       { name: 'getState()', returns: '{ workspace, config, sceneObjects, keyframes, timelineDuration, gpuTelemetry }' },
@@ -1889,6 +1934,9 @@ function handleGetAiAutomationGuide(args = {}) {
       { name: 'readExportChunk(exportId, index)', returns: 'Promise<{ exportId, index, chunkCount, bytes, base64 }> — 4 MiB raw per chunk' },
       { name: 'cancelExport(exportId?)', returns: 'boolean — aborts the running export (only that one when an id is given)' },
       { name: 'releaseExport(exportId?)', returns: 'boolean — frees the finished export and its blob URL' },
+      { name: 'captureCellGridJson(options?)', returns: 'Promise<string | null> — glyphart-cell-grid v1 JSON of the current frame, or of timeline frame { frame 0-599, fps 1-60 } (API 5.8.0)' },
+      { name: 'setDepthMap(pngBase64 | null)', returns: 'Promise<DepthStatus> — PNG depth map (<= 700 KiB, <= 2048 px per side) for the loaded image; null = built-in estimate (API 5.8.0)' },
+      { name: 'getDepthStatus()', returns: '{ hasSource, source, kind, active, depthParallax, depthMotion, depthInvert, limits } (API 5.8.0)' },
     ],
   };
 
@@ -1970,7 +2018,7 @@ function handleGetAiAutomationGuide(args = {}) {
     wsUrl: `ws://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}`,
     httpStatusUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/status`,
     httpRpcUrl: `http://127.0.0.1:${DEFAULT_LIVE_RELAY_PORT}/rpc`,
-    mcpTools: ['live_studio_status', 'live_studio_call', 'live_studio_export', 'live_studio_set_shader'],
+    mcpTools: ['live_studio_status', 'live_studio_call', 'live_studio_export', 'live_studio_set_shader', 'live_studio_capture_cells', 'live_studio_depth_map'],
     allowedMethods: ALLOWED_LIVE_METHODS,
     cliBatchRenderer: 'packages/mcp-bridge/cli-render.mjs',
   };
@@ -2481,6 +2529,112 @@ function handleReadResource(requestedUri) {
   }
 }
 
+/**
+ * Rebuilds a glyphart-cell-grid v1 document from known fields only, or null. The tab is not trusted: size,
+ * dimensions, row lengths and colours are checked, extra keys are dropped. For a real grid the key order
+ * is the Studio's, so the text is byte-identical to the Export Center file.
+ */
+function parseTabCellGrid(raw) {
+  if (typeof raw !== 'string' || raw.length > MAX_CELL_GRID_CHARS) return null;
+  let d;
+  try {
+    d = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!d || typeof d !== 'object' || d.format !== 'glyphart-cell-grid' || d.version !== 1) return null;
+  const dim = (n) => Number.isInteger(n) && n >= 1 && n <= MAX_CELL_GRID_DIM;
+  if (!dim(d.cols) || !dim(d.rows)) return null;
+  if (typeof d.renderStyle !== 'string' || !/^[a-z0-9_]{1,32}$/.test(d.renderStyle)) return null;
+  if (typeof d.configHash !== 'string' || !/^fnv1a32:[0-9a-f]{8}$/.test(d.configHash)) return null;
+  const rowsOk =
+    Array.isArray(d.chars) &&
+    d.chars.length === d.rows &&
+    d.chars.every((r) => typeof r === 'string' && Array.from(r).length === d.cols);
+  const coloursOk = (list) =>
+    Array.isArray(list) &&
+    list.length === d.cols * d.rows &&
+    list.every((c) => typeof c === 'string' && /^#[0-9a-f]{6}$/.test(c));
+  if (!rowsOk || !coloursOk(d.fg) || !coloursOk(d.bg)) return null;
+  return {
+    format: d.format,
+    version: d.version,
+    cols: d.cols,
+    rows: d.rows,
+    renderStyle: d.renderStyle,
+    configHash: d.configHash,
+    chars: d.chars,
+    fg: d.fg,
+    bg: d.bg,
+  };
+}
+
+async function handleLiveStudioCaptureCells(args = {}) {
+  const port = normalizeRelayPort(args.port);
+  // Only known keys are forwarded; the Studio validates ranges and answers [EXPORT_INVALID_OPTIONS].
+  const options = {};
+  if (args.frame !== undefined) options.frame = args.frame;
+  if (args.fps !== undefined) options.fps = args.fps;
+  const timeline = Object.keys(options).length > 0;
+  const res = await handleLiveStudioCall({
+    method: 'captureCellGridJson',
+    args: timeline ? [options] : [],
+    port,
+    timeoutMs: timeline ? MAX_CALL_TIMEOUT_MS : 10000,
+  });
+  if (!res.ok) return res;
+  if (res.result === null) return { ok: false, port, error: 'The Studio has no frame to capture yet.' };
+  const grid = parseTabCellGrid(res.result);
+  if (!grid) return { ok: false, port, error: 'The Studio returned an invalid or oversized cell grid.' };
+  try {
+    const data = Buffer.from(JSON.stringify(grid), 'utf8');
+    const dir = ensurePrivateExportDir(exportOutputDir());
+    const filePath = path.join(dir, safeExportFileName(`glyphart_${grid.renderStyle}_cells.json`, '.json'));
+    fs.writeFileSync(filePath, data, { mode: 0o600, flag: 'wx' });
+    return {
+      ok: true,
+      port,
+      path: filePath,
+      bytes: data.length,
+      sha256: crypto.createHash('sha256').update(data).digest('hex'),
+      format: grid.format,
+      version: grid.version,
+      cols: grid.cols,
+      rows: grid.rows,
+      renderStyle: grid.renderStyle,
+      configHash: grid.configHash,
+    };
+  } catch (err) {
+    return { ok: false, port, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+async function handleLiveStudioDepthMap(args = {}) {
+  const port = normalizeRelayPort(args.port);
+  const { action, pngBase64 } = args;
+  if (typeof action !== 'string' || !DEPTH_ACTIONS.includes(action)) {
+    return { ok: false, port, error: `Parameter "action" must be one of: ${DEPTH_ACTIONS.join(', ')}.` };
+  }
+  if (action !== 'set' && pngBase64 !== undefined) {
+    return { ok: false, port, error: 'Parameter "pngBase64" is only valid with action "set".' };
+  }
+  if (action === 'status') return handleLiveStudioCall({ method: 'getDepthStatus', args: [], port });
+  if (action === 'clear') return handleLiveStudioCall({ method: 'setDepthMap', args: [null], port });
+
+  // Cheap refusals before the relay; the Studio runs the full PNG checks ([DEPTH_*] codes).
+  if (typeof pngBase64 !== 'string') {
+    return { ok: false, port, error: 'action "set" requires "pngBase64" (base64 of a PNG).' };
+  }
+  const base64 = pngBase64.startsWith(PNG_DATA_URL_PREFIX) ? pngBase64.slice(PNG_DATA_URL_PREFIX.length) : pngBase64;
+  if (base64.length > MAX_DEPTH_BASE64_CHARS) {
+    return { ok: false, port, error: '[DEPTH_TOO_LARGE] The depth map is larger than 716800 bytes.' };
+  }
+  if (!base64.startsWith('iVBORw0KGgo') || !/^[A-Za-z0-9+/]+={0,2}$/.test(base64)) {
+    return { ok: false, port, error: '[DEPTH_INVALID_IMAGE] "pngBase64" is not the base64 of a PNG (no path or URL is accepted).' };
+  }
+  return handleLiveStudioCall({ method: 'setDepthMap', args: [base64], port });
+}
+
 async function handleToolCall(name, args) {
   switch (name) {
     case 'list_scenes':
@@ -2511,6 +2665,10 @@ async function handleToolCall(name, args) {
       return { ok: true, data: await handleLiveStudioExport(args) };
     case 'live_studio_set_shader':
       return { ok: true, data: await handleLiveStudioSetShader(args) };
+    case 'live_studio_capture_cells':
+      return { ok: true, data: await handleLiveStudioCaptureCells(args) };
+    case 'live_studio_depth_map':
+      return { ok: true, data: await handleLiveStudioDepthMap(args) };
     default:
       return { ok: false, error: `Unknown tool: ${name}` };
   }

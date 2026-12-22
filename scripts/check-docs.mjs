@@ -181,8 +181,8 @@ export function runDocsCheck() {
   const auditIndex = fs.readFileSync(path.join(root, 'docs/audits/README.md'), 'utf8');
   errors.push(...checkAuditIndexSync(auditFiles, auditIndex));
 
-  if (methods.length !== 25) errors.push(`expected 25 RPC methods, found ${methods.length}: update the docs that say 25`);
-  if (tools.length !== 14) errors.push(`expected 14 MCP tools, found ${tools.length}: update the docs that say 14`);
+  if (methods.length !== 28) errors.push(`expected 28 RPC methods, found ${methods.length}: update the docs that say 28`);
+  if (tools.length !== 16) errors.push(`expected 16 MCP tools, found ${tools.length}: update the docs that say 16`);
 
   return { files, methods, tools, uris, errors };
 }
