@@ -45,7 +45,7 @@ export interface SequenceStage {
 type OpenScene = ReturnType<typeof createTimelineBakedStep> & { config: StudioConfig };
 
 /**
- * Draws the scenes of a project one after another on the preview engine (TD-068, ADR-XXX), for both
+ * Draws the scenes of a project one after another on the preview engine (TD-068, ADR-031), for both
  * playback and export. Every scene runs in its own export session (ADR-029), so its frames are the
  * ones of exporting it alone. In a fade the incoming scene is held on its first frame: that still is
  * drawn in a session of its own *before* the outgoing scene starts, because interleaving two scenes

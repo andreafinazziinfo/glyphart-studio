@@ -52,7 +52,7 @@ function createOverlay(canvas: HTMLCanvasElement) {
 
 /**
  * Plays the scenes of the project one after another on the preview, once, with the same stage as the
- * export (TD-068, ADR-XXX). Resolves when the sequence ends or `signal` aborts; the preview is given
+ * export (TD-068, ADR-031). Resolves when the sequence ends or `signal` aborts; the preview is given
  * back before that. Any edit stops it. Rejects when the engine is busy or a scene cannot be drawn.
  */
 export async function playSequence(runtime: StudioRuntime, runExclusive: RunExclusive, signal: AbortSignal): Promise<void> {

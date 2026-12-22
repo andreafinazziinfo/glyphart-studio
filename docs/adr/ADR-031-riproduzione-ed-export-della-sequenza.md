@@ -1,4 +1,4 @@
-# ADR-XXX: Riproduzione ed export della sequenza multi-scena, un'unica "scena di posa" sul motore dell'anteprima
+# ADR-031: Riproduzione ed export della sequenza multi-scena, un'unica "scena di posa" sul motore dell'anteprima
 
 **Stato**: Accettato
 **Data**: 2026-12-22

@@ -86,7 +86,7 @@ async function encode(kind: SequenceExportKind, job: FrameJob, transparent: bool
 const EXTENSION: Record<SequenceExportKind, string> = { mp4: '.mp4', gif: '.gif', webm: '.webm', zip: '_frames.zip' };
 
 /**
- * Renders the whole project, scene after scene with its dissolves, into one file (TD-068, ADR-XXX).
+ * Renders the whole project, scene after scene with its dissolves, into one file (TD-068, ADR-031).
  * Null when no canvas or engine is mounted. Whatever happens, the preview gets its scene back and the
  * export lock is released (`runExclusive`).
  */

@@ -6,7 +6,7 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-XXX)
+### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-031)
 - **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.
 - **Whole sequence** in the Export Center (projects with more than one scene): one MP4, GIF, WebM alpha or PNG ZIP. Outside a dissolve every frame is pixel-identical to exporting that scene alone; a dissolve is a linear mix with the first frame of the incoming scene, which is held still until the dissolve ends. Two exports give identical frames. Limits: 10 minutes; 18,000 MP4, 9,000 WebM, 1,800 GIF / ZIP frames.
 - An uploaded audio file runs across the whole sequence. A 3D model loaded from a file shows in every 3D scene. The file has the aspect ratio of the open scene.

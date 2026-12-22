@@ -625,7 +625,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 - [ ] Nella build della PR crea un progetto con 2 scene e una variabile, salvalo (`Ctrl+S`): il file deve avere `"format": "glyphart-multiscene"`
 - [ ] Apri quel file nello Studio pubblicato (pre-F4): deve comparire «Formato non riconosciuto ...» e il progetto aperto deve restare com'era (nessuna scena cambiata, nessun autosave sovrascritto)
 - [ ] Sempre dalla build della PR usa «Esporta la scena come .glyph» su una scena e apri quel file nello Studio pubblicato e con `node packages/mcp-bridge/cli-render.mjs <file>`: deve aprirsi normalmente
-- [ ] **Decisione**: servono i metodi di scena e la sequenza nell'API/MCP e nel render headless (TD-068 (2))? Annota la priorita nel ledger (riproduzione ed export della sequenza dallo Studio sono fatti: ADR-XXX, prova alla voce A-XXX)
+- [ ] **Decisione**: servono i metodi di scena e la sequenza nell'API/MCP e nel render headless (TD-068 (2))? Annota la priorita nel ledger (riproduzione ed export della sequenza dallo Studio sono fatti: ADR-031, prova alla voce AG)
 
 **Perche**: il comportamento dello Studio vecchio e verificato dal codice e da un test di contratto, non aprendo davvero una versione pubblicata; la priorita della sequenza e una scelta di prodotto. Nessuna di queste azioni blocca il merge.
 
@@ -663,7 +663,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 
 ---
 
-## A-XXX. Sequenza multi-scena su PC vero (TD-068, ADR-XXX)
+## AG. Sequenza multi-scena su PC vero (TD-068, ADR-031)
 
 *Dove*: il tuo PC (Chrome, GPU reale) · *Dopo*: merge della PR della sequenza
 
