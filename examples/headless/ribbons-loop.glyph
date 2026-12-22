@@ -1,0 +1,28 @@
+{
+  "format": "glyphart-project",
+  "version": "5.0",
+  "name": "Headless render example: ribbons loop",
+  "savedAt": 1797811200000,
+  "config": {
+    "scene": "ribbons",
+    "renderStyle": "ascii",
+    "playing": false,
+    "speed": 1,
+    "intensity": 1.1,
+    "cellSize": 10,
+    "rampId": "full_ascii_64",
+    "fontId": "mono",
+    "colorMode": "palette",
+    "colors": ["#0b1026", "#1d4ed8", "#38bdf8", "#f8fafc"],
+    "bloom": 0.3,
+    "seamlessLoop": true,
+    "loopDuration": 2
+  },
+  "timeline": {
+    "duration": 2,
+    "keyframes": []
+  },
+  "sceneObjects": [],
+  "paint": null,
+  "nodeGraph": null
+}

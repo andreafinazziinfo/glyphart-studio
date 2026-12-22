@@ -137,6 +137,8 @@ glyphart-render <input.glyph> --format svg --out hero.svg
 | `url` | Shareable `https://andreafinazziinfo.github.io/glyphart-studio/#preset=<base64>` URL | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format url` |
 | `json` | Validated normalized project summary JSON | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format json` |
 
+Video (MP4, WebM alpha, PNG frames) needs a real browser and is **not** part of this package: in the repository, `npm run render -- scene.glyph -o out.webm` drives the built Studio with Playwright, see [docs/HEADLESS_RENDER.md](../../docs/HEADLESS_RENDER.md).
+
 ### Programmatic API
 
 ```js

@@ -12,6 +12,8 @@ GlyphArt Studio exposes **five complementary control planes**, so an agent can o
 | **Path 4 — Headless CLI Batch Renderer** (`npm run cli:render`) | Rendering `.glyph` files in CI/scripts directly to `ansi`, `svg`, `html`, `url`, or `json` | `node packages/mcp-bridge/cli-render.mjs` |
 | **Path 5 — Direct `.glyph` JSON & In-App AI Copilot** | Zero-runtime project creation, Git-tracked motion templates, offline NL prompt-to-animation, or BYOK/Ollama local LLM control inside the Studio | Valid `GlyphProjectFile` JSON |
 
+> **Video from the command line:** Path 4 has no browser, so it cannot render video. For MP4 / WebM alpha / PNG frames of a `.glyph` in scripts or CI use `npm run render -- scene.glyph -o out.webm` (a real headless browser driving the API 5.7.0 exports of the built Studio, loopback only, reproducible frame hashes): [HEADLESS_RENDER.md](./HEADLESS_RENDER.md).
+
 > **Machine-Readable Discovery Index:** Static deployments also expose [`/llms.txt`](../public/llms.txt) for instant LLM context ingestion.
 
 ---

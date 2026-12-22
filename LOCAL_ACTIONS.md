@@ -632,3 +632,18 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 **Verifica**: errore chiaro nello Studio vecchio, scena esportata leggibile ovunque; esito e decisione annotati in TD-068.
 
 ---
+
+## AE. Render headless: prima esecuzione del workflow con MP4 (TD-056, ADR-028, Piano v10 F6)
+
+*Dove*: telefono (app GitHub o browser con *Sito desktop*) · *Dopo*: merge della PR di F6
+
+- [ ] GitHub -> repository -> **Actions** -> *Headless render (manual)* -> **Run workflow** su `main` con `format = mp4` (gli altri campi lasciali di default)
+- [ ] Il job deve finire verde: il passo *Compare frame hashes* scrive "Reproducible: 48 frames ..." nel riepilogo
+- [ ] Scarica l'artifact `headless-render-mp4` e apri `render-1.mp4` sul telefono: deve vedersi l'animazione dell'esempio (nastri blu in ASCII, 2 secondi)
+- [ ] Facoltativo: rilancia con `format = webm-alpha` (deve essere verde anche questo)
+
+**Perche**: l'MP4 richiede l'encoder H.264 di Google Chrome (`--channel chrome`); la Chromium di Playwright normalmente non ce l'ha e il sandbox cloud non puo scaricare Chrome (proxy). Nel cloud sono provati WebM alpha, sequenza PNG e un MP4 con la Chromium del sandbox, non con il Chrome dei runner GitHub. Il workflow e solo manuale: non parte su push o PR e non va aggiunto ai check richiesti.
+
+**Verifica**: run verde con `mp4`, video che si apre; annota qui la data e il link del run. Se fallisce con codice 3 ("no H.264 encoder"), scrivilo qui: la prossima sessione aggiunge l'installazione di Chrome al workflow.
+
+---
