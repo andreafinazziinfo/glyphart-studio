@@ -16,7 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { DEFAULT_SHARE_URL } from './constants.mjs';
+import { DEFAULT_SHARE_URL, RENDER_STYLES } from './constants.mjs';
 import { pathToFileURL } from 'node:url';
 
 export const SUPPORTED_FORMATS = Object.freeze(['ansi', 'svg', 'html', 'url', 'json']);
@@ -36,7 +36,7 @@ const SCENE_IDS = new Set([
   'wind_flow',
 ]);
 
-const STYLE_IDS = new Set(['ascii', 'halftone', 'pixel', 'atkinson', 'braille_dots']);
+const STYLE_IDS = new Set(RENDER_STYLES.map((s) => s.id));
 
 const SCULPTURE_LABELS = {
   cyber_humanoid: 'Cyber Humanoid',
@@ -57,13 +57,7 @@ const SCULPTURE_LABELS = {
   mech_drone: 'Mech Drone',
 };
 
-const STYLE_RAMPS = {
-  ascii: ' .:-=+*#%@',
-  halftone: ' .·•●◉⬤',
-  pixel: ' ░▒▓█',
-  atkinson: ' ·:+*#█',
-  braille_dots: ' ⠁⠃⠇⠏⠟⠿⡿⣿',
-};
+const STYLE_RAMPS = Object.fromEntries(RENDER_STYLES.map((s) => [s.id, s.cpuRamp]));
 
 const FONT_5X7 = {
   A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
@@ -224,7 +218,11 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
       ? rawCfg.renderStyle
       : 'ascii';
   if (typeof rawCfg.renderStyle === 'string' && !STYLE_IDS.has(rawCfg.renderStyle)) {
-    warnings.push(`Unknown renderStyle "${rawCfg.renderStyle}", defaulted to "${renderStyle}".`);
+    warnings.push(`Unknown renderStyle "${stripControlChars(rawCfg.renderStyle).slice(0, 64)}", defaulted to "${renderStyle}".`);
+  } else if (RENDER_STYLES.some((s) => s.id === renderStyle && !s.cpuExact)) {
+    warnings.push(
+      `renderStyle "${renderStyle}" is a GPU look the offline renderer cannot draw; ANSI/SVG/HTML use the "ascii" glyph ramp (the project file keeps "${renderStyle}").`
+    );
   }
 
   const builtInSculpture =

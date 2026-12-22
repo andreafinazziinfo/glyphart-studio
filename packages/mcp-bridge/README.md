@@ -13,7 +13,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
 | # | Tool | Description |
 | --- | --- | --- |
-| 1 | `list_scenes` | Lists all 9 GlyphArt Studio scenes, 5 render styles (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`), 5 blend modes, and 6 color palettes |
+| 1 | `list_scenes` | Lists all 9 GlyphArt Studio scenes, 12 render styles (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`, `native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`), 5 blend modes, and 6 color palettes |
 | 2 | `create_preset_url` | Builds a live `#preset=<base64>` hash + shareable URL + normalized `StudioConfig` JSON payload |
 | 3 | `validate_glsl_shader` | Runs WebGL1 GLSL ES 1.00 static safety & Shadertoy `mainImage()` lint checks for Live GLSL Lab |
 | 4 | `generate_embed_tag` | Produces a ready-to-paste `<glyph-player>` HTML snippet with `@glyphart/player` ESM loader for React, Webflow, Framer, or vanilla HTML |
@@ -154,7 +154,7 @@ console.log(res.output);
 
 | URI | MIME Type | Contents |
 | --- | --- | --- |
-| `glyphart://catalog/scenes` | `application/json` | All 12 scenes, 5 render styles, 5 blend modes, and 6 palettes |
+| `glyphart://catalog/scenes` | `application/json` | All 12 scenes, 12 render styles, 5 blend modes, and 6 palettes |
 | `glyphart://catalog/assets` | `application/json` | 16 offline 3D sculptures, 16 SVG-to-3D icons, and 12 online sample models (per-model license) |
 | `glyphart://catalog/templates` | `application/json` | Full 60-template catalog spanning 8 categories |
 | `glyphart://docs/ai-automation-guide` | `application/json` | Complete AI control, Live Relay & automation cheat sheet |
@@ -168,7 +168,7 @@ console.log(res.output);
 When GlyphArt Studio is running in a browser tab (or embedded iframe), AI browser agents and scripts can control every capability programmatically via `window.__GLYPHART__` (`window.__GLYPHFORGE__` is a deprecated alias that logs a warning on first use and will be removed in the next major version, ADR-006):
 
 ```js
-// Inspect all capabilities (12 scenes, 5 styles, 16 sculptures, 16 SVG icons, 60 templates)
+// Inspect all capabilities (12 scenes, 12 styles, 16 sculptures, 16 SVG icons, 60 templates)
 const caps = window.__GLYPHART__.listCapabilities();
 
 // Apply a curated template or switch offline 3D sculpture
