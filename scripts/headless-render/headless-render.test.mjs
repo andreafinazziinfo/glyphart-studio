@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { linkSync, mkdirSync, mkdtempSync, symlinkSync, truncateSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
@@ -21,7 +21,9 @@ import {
   parseRenderArgs,
   readStoredZip,
   resolveStaticPath,
+  studioOnlyProxy,
 } from './core.mjs';
+import { checkRenderPaths, readGlyphFile, resolveTarget } from './paths.mjs';
 import { startStaticServer } from './server.mjs';
 import { AUTOMATION_EXPORT_LIMITS } from '../../src/utils/automationExport.ts';
 import { LIMITS } from '../../src/utils/configValidation.ts';
@@ -201,6 +203,68 @@ describe('loopback-only Studio and network policy', () => {
   });
 });
 
+describe('studioOnlyProxy', () => {
+  it('bypasses the dead proxy only for the Studio host:port, other loopback ports included', () => {
+    expect(studioOnlyProxy('http://127.0.0.1:5000/')).toEqual({ server: 'http://127.0.0.1:1', bypass: '<-loopback>,127.0.0.1:5000' });
+    expect(studioOnlyProxy('http://localhost/').bypass).toBe('<-loopback>,localhost:80');
+    expect(studioOnlyProxy('https://[::1]/x').bypass).toBe('<-loopback>,[::1]:443');
+  });
+});
+
+describe('file checks before the render', () => {
+  const setup = () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'glyphart-paths-'));
+    const input = path.join(dir, 'scene.glyph');
+    writeFileSync(input, '{"a":1}');
+    return { dir, input, at: (name) => path.join(dir, name) };
+  };
+  const refused = (opts, message) => {
+    const err = cliError(() => checkRenderPaths(opts));
+    expect(err.exitCode).toBe(EXIT.USAGE);
+    expect(err.message).toMatch(message);
+  };
+
+  it('refuses -o or --frame-hashes on the input file: same path, `..`, symlink, linked folder, hard link', () => {
+    const { dir, input, at } = setup();
+    symlinkSync(input, at('link.webm'));
+    symlinkSync(dir, at('folder'));
+    linkSync(input, at('hard.webm'));
+    const aliases = [input, path.relative(process.cwd(), input), `${dir}/./x/../scene.glyph`, at('link.webm'), at('folder/scene.glyph'), at('hard.webm')];
+    for (const alias of aliases) {
+      refused({ input, output: alias, frameHashes: null }, /-o points to the input/);
+      refused({ input, output: at('out.webm'), frameHashes: alias }, /--frame-hashes points to the input/);
+    }
+  });
+
+  it('refuses -o equal to --frame-hashes, also when the file does not exist yet', () => {
+    const { dir, input, at } = setup();
+    symlinkSync(dir, at('folder'));
+    symlinkSync('out.webm', at('dangling.json'));
+    for (const hashes of [at('out.webm'), at('folder/out.webm'), at('dangling.json')]) {
+      refused({ input, output: at('out.webm'), frameHashes: hashes }, /same file/);
+    }
+    expect(resolveTarget(at('dangling.json'))).toBe(resolveTarget(at('out.webm')));
+  });
+
+  it('refuses a missing output folder or a folder as output, and accepts normal paths', () => {
+    const { dir, input, at } = setup();
+    refused({ input, output: at('nope/out.webm'), frameHashes: null }, /-o: the folder .* does not exist/);
+    refused({ input, output: at('out.webm'), frameHashes: at('nope/h.json') }, /--frame-hashes: the folder/);
+    refused({ input, output: dir, frameHashes: null }, /is a folder/);
+    writeFileSync(at('old.webm'), 'x');
+    expect(() => checkRenderPaths({ input, output: at('old.webm'), frameHashes: at('h.json') })).not.toThrow();
+  });
+
+  it('readGlyphFile checks the size on disk and refuses folders', () => {
+    const { dir, input, at } = setup();
+    expect(readGlyphFile(input)).toBe('{"a":1}');
+    writeFileSync(at('big.glyph'), '');
+    truncateSync(at('big.glyph'), RENDER_LIMITS.maxGlyphBytes + 1); // sparse
+    expect(cliError(() => readGlyphFile(at('big.glyph'))).exitCode).toBe(EXIT.INVALID_GLYPH);
+    expect(cliError(() => readGlyphFile(dir)).exitCode).toBe(EXIT.USAGE);
+  });
+});
+
 describe('input and Playwright loading', () => {
   it('checkGlyphText refuses empty and oversized files with exit 2', () => {
     expect(cliError(() => checkGlyphText('  ')).exitCode).toBe(EXIT.INVALID_GLYPH);
@@ -302,6 +366,9 @@ describe('static server (loopback only)', () => {
     writeFileSync(path.join(root, 'index.html'), '<!doctype html><title>studio</title>');
     writeFileSync(path.join(root, 'assets', 'app.js'), 'console.log(1)');
     writeFileSync(path.join(dir, 'secret.txt'), 'top secret');
+    symlinkSync(path.join(dir, 'secret.txt'), path.join(root, 'leak.txt'));
+    symlinkSync(dir, path.join(root, 'up'));
+    symlinkSync(path.join(root, 'assets', 'app.js'), path.join(root, 'inside.js'));
     const srv = await startStaticServer(root);
     try {
       expect(srv.origin).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
@@ -315,6 +382,9 @@ describe('static server (loopback only)', () => {
       expect((await fetch(`${srv.origin}/some/route`)).status).toBe(200); // SPA fallback
       expect((await fetch(`${srv.origin}/missing.js`)).status).toBe(404);
       expect((await fetch(`${srv.origin}/..%2fsecret.txt`)).status).toBe(400);
+      expect((await fetch(`${srv.origin}/leak.txt`)).status).toBe(404); // symlink out of the root
+      expect((await fetch(`${srv.origin}/up/secret.txt`)).status).toBe(404); // through a linked folder
+      expect(await (await fetch(`${srv.origin}/inside.js`)).text()).toBe('console.log(1)');
       const head = await fetch(srv.url, { method: 'HEAD' });
       expect(head.status).toBe(200);
       expect((await fetch(srv.url, { method: 'POST', body: 'x' })).status).toBe(405);

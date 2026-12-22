@@ -7,11 +7,12 @@
 // Drives a real browser with Playwright (loaded lazily: a dev tool, never a dependency of the
 // published packages) against the built Studio served on 127.0.0.1. The .glyph goes through the
 // Studio's own import (`loadGlyphProject` -> parseGlyphProject / mergeStudioConfig validation) and
-// the file comes from the API 5.7.0 export methods, i.e. the Export Center pipeline. The page can
-// reach only the local origin: every other request is aborted. The live relay is never involved.
+// the file comes from the API 5.7.0 export methods, i.e. the Export Center pipeline. The
+// browser is given a dead proxy for everything but the Studio's host:port (see studioOnlyProxy for
+// what that covers). The live relay is never involved.
 // Reproducible: fresh page per export, fixed viewport, paused virtual clock and no live preview
 // frame, so two renders of the same file give the same frame hashes (--frame-hashes).
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -20,12 +21,13 @@ import {
   RENDER_FORMATS,
   RenderCliError,
   USAGE,
-  checkGlyphText,
   hashPngSequenceZip,
   isAllowedRequest,
   loadPlaywright,
   parseRenderArgs,
+  studioOnlyProxy,
 } from './headless-render/core.mjs';
+import { checkRenderPaths, readGlyphFile } from './headless-render/paths.mjs';
 import { startStaticServer } from './headless-render/server.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -69,7 +71,7 @@ async function pumpUntil(page, promise) {
 
 /**
  * Opens the Studio in a fresh context and imports the .glyph. Reproducibility rules (ADR-XXX):
- * fixed viewport and scale, UTC, en-US, no service worker, no network beyond the Studio origin, and
+ * fixed viewport and scale, UTC, en-US, no service worker, requests outside the Studio origin aborted, and
  * a virtual clock paused before the first script runs, so the engine draws no live frame and its
  * simulation clock is 0 when the export starts (the Export Center starts from the live clock).
  */
@@ -88,7 +90,8 @@ async function openStudio(browser, opts, studioUrl, studioOrigin, glyphText, cou
     counters.blocked++;
     return route.abort('blockedbyclient');
   });
-  // `route` does not see WebSockets: refuse them all (the render needs none; this also keeps the relay out).
+  // The two handlers count what the page tries (`blockedRequests`) and stop it early. They do not see
+  // everything (redirect hops, WebSockets opened by a Worker): the browser-wide proxy covers those.
   await context.routeWebSocket(/.*/, (ws) => {
     counters.blocked++;
     void ws.close();
@@ -104,8 +107,13 @@ async function openStudio(browser, opts, studioUrl, studioOrigin, glyphText, cou
   });
   await page.clock.install({ time: CLOCK_EPOCH_MS });
   await page.clock.pauseAt(CLOCK_EPOCH_MS);
-  await page.goto(studioUrl, { waitUntil: 'load' });
-  // A redirect is followed without a new `route` call: never hand the project to another origin.
+  await page.goto(studioUrl, { waitUntil: 'load' }).catch((err) => {
+    throw new RenderCliError(
+      `Cannot open the Studio at ${studioUrl} (not running, or it redirects to another origin): ${String(err?.message ?? err).split('\n')[0]}`,
+      EXIT.USAGE
+    );
+  });
+  // Redirects to another origin die at the proxy; this is a second check before the project is loaded.
   if (new URL(page.url()).origin !== studioOrigin) {
     throw new RenderCliError(`The Studio URL redirected to ${new URL(page.url()).origin}: refused`, EXIT.USAGE);
   }
@@ -168,7 +176,8 @@ async function hasH264Encoder(page) {
 }
 
 export async function render(opts, { importer } = {}) {
-  const glyphText = checkGlyphText(readFileSync(opts.input, 'utf8'));
+  const glyphText = readGlyphFile(opts.input);
+  checkRenderPaths(opts);
   const studioDir = path.resolve(opts.studioDir ?? path.join(REPO_ROOT, 'dist'));
   if (!opts.studioUrl && !existsSync(path.join(studioDir, 'index.html'))) {
     throw new RenderCliError(`No built Studio in ${studioDir}: run \`npm run build\` first or pass --studio-dir`, EXIT.USAGE);
@@ -181,7 +190,7 @@ export async function render(opts, { importer } = {}) {
   let browser;
   try {
     try {
-      browser = await chromium.launch({ headless: true, args: BROWSER_ARGS, ...(opts.channel ? { channel: opts.channel } : {}) });
+      browser = await chromium.launch({ headless: true, args: BROWSER_ARGS, proxy: studioOnlyProxy(studioUrl), ...(opts.channel ? { channel: opts.channel } : {}) });
     } catch (err) {
       throw new RenderCliError(
         `Cannot launch the browser${opts.channel ? ` (channel "${opts.channel}")` : ''}: ${String(err?.message ?? err).split('\n')[0]}. Install it with \`npx playwright install ${opts.channel ?? 'chromium'}\`.`,

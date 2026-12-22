@@ -14,7 +14,11 @@ npm run render -- scene.glyph -o frames.zip --duration 1 --fps 12
 
 ## How it works
 
-The script starts a real browser with Playwright, opens the **built Studio served on `127.0.0.1`** (or `--studio-url`, loopback only), imports the file with `window.__GLYPHART__.loadGlyphProject` (the same validation as dropping the file on the Studio) and calls the API 5.7.0 export (`exportMp4`, `exportWebmAlpha`, `exportPngSequence`), i.e. the Export Center pipeline with the timeline baked. The page cannot reach any other host: remote models, fonts or scripts referenced by a project are blocked. The live relay is not used.
+The script starts a real browser with Playwright, opens the **built Studio served on `127.0.0.1`** (or `--studio-url`, loopback only), imports the file with `window.__GLYPHART__.loadGlyphProject` (the same validation as dropping the file on the Studio) and calls the API 5.7.0 export (`exportMp4`, `exportWebmAlpha`, `exportPngSequence`), i.e. the Export Center pipeline with the timeline baked. The live relay is not used.
+
+**Network.** The browser gets a dead proxy for every address except the Studio's own host and port, other local ports included. This blocks HTTP(S) requests and WebSockets from the page and from Workers, and redirects to another origin. So a remote model referenced by a project is not downloaded. It is not a sandbox: WebRTC (UDP) does not go through an HTTP proxy, and the browser itself runs with your user's rights. The Studio build is trusted code and a `.glyph` runs no JavaScript.
+
+**Files.** The input, output and `--frame-hashes` paths must be three different files (symlinks and hard links are resolved), and the output folders must exist. Both are checked before the browser starts (exit 1).
 
 Playwright is a **dev tool, loaded only when the command runs**. It is not a dependency of `@glyphart/mcp-bridge` (still zero dependencies) nor of `@glyphart/player`. The existing `glyphart-render` bin of the MCP bridge (`cli-render.mjs`: ANSI, SVG, HTML, URL, JSON without a browser) is unchanged.
 
@@ -31,11 +35,11 @@ Playwright is a **dev tool, loaded only when the command runs**. It is not a dep
 | `--studio-dir <dir>` | Built Studio to serve (default `dist/`) |
 | `--studio-url <url>` | Already running Studio, `localhost` / `127.0.0.1` / `[::1]` only |
 | `--width`, `--height` | Page size, default 1280x720; the export size follows the canvas |
-| `--timeout <sec>` | Overall limit, default 300 |
+| `--timeout <sec>` | Overall limit for the whole command, default 300. With `--frame-hashes` the frames are drawn twice: raise it for long renders on a slow machine. The Studio also stops each export after about 170 s |
 
 On success one JSON line goes to stdout (`{ ok, output, format, bytes, frames, ... }`); messages go to stderr.
 
-**Exit codes**: `0` ok, `1` usage (bad option, remote URL, no build), `2` the Studio refused the `.glyph`, `3` browser or encoder unavailable (Playwright missing, no H.264), `4` render failed.
+**Exit codes**: `0` ok, `1` usage (bad option or path, remote URL, Studio not reachable, no build), `2` the Studio refused the `.glyph`, `3` browser or encoder unavailable (Playwright missing, no H.264), `4` render failed.
 
 ## MP4
 

@@ -211,9 +211,22 @@ export function assertLoopbackUrl(raw) {
 }
 
 /**
- * Network policy of the page: only the local Studio origin and in-page `blob:` / `data:` URLs.
- * Anything else (a remote model, font or script referenced by a .glyph) is aborted, so a render
- * never reaches the network and its output depends only on the input file.
+ * Browser-wide network limit: every connection goes to a proxy address where nothing listens, except
+ * the ones to the Studio's own host:port. `<-loopback>` removes Chromium's built-in bypass, so other
+ * local ports (dev servers, the relay) are cut off too. Being below the page, it also covers what
+ * Playwright's `route` / `routeWebSocket` miss: redirect hops and WebSockets opened by a Worker.
+ * It is about HTTP(S) and WebSocket; WebRTC (UDP) does not use an HTTP proxy.
+ */
+export function studioOnlyProxy(studioUrl) {
+  const u = new URL(studioUrl);
+  const port = u.port || (u.protocol === 'https:' ? '443' : '80');
+  // Port 1 (tcpmux) is privileged and unused: connections are refused at once.
+  return { server: 'http://127.0.0.1:1', bypass: `<-loopback>,${u.hostname}:${port}` };
+}
+
+/**
+ * Request filter of the page: only the local Studio origin and in-page `blob:` / `data:` URLs.
+ * Anything else (e.g. a remote model referenced by a .glyph) is aborted and counted.
  */
 export function isAllowedRequest(requestUrl, studioOrigin) {
   if (requestUrl.startsWith('blob:') || requestUrl.startsWith('data:')) return true;

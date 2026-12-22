@@ -43,7 +43,8 @@ jobs:
   render:
     name: Render ${{ inputs.format }} (twice, frame hashes compared)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Two renders of at most TIMEOUT seconds each (600 s for 600 frames), plus install and build.
+    timeout-minutes: 40
     # Inputs reach the shell only through env (never interpolated into scripts).
     env:
       GLYPH: ${{ inputs.glyph }}
@@ -75,14 +76,20 @@ jobs:
             mp4) EXT=mp4 ;; webm-alpha) EXT=webm ;; png-sequence) EXT=zip ;;
             *) echo "::error::unknown format"; exit 1 ;;
           esac
-          [[ "$DURATION" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::duration must be a number"; exit 1; }
-          [[ "$FPS" =~ ^[0-9]+$ ]] || { echo "::error::fps must be an integer"; exit 1; }
+          [[ "$DURATION" =~ ^[0-9]{1,2}(\.[0-9]{1,3})?$ ]] || { echo "::error::duration must be a number"; exit 1; }
+          [[ "$FPS" =~ ^[0-9]{1,2}$ ]] || { echo "::error::fps must be an integer"; exit 1; }
+          # A line break in the path could add lines to GITHUB_ENV: refuse every control character.
+          [[ "$GLYPH" =~ [[:cntrl:]] ]] && { echo "::error::glyph path contains control characters"; exit 1; }
           # The .glyph must be a regular file inside the checkout.
           REAL="$(realpath -e -- "$GLYPH")" || { echo "::error::glyph file not found"; exit 1; }
           case "$REAL" in "$GITHUB_WORKSPACE"/*) ;; *) echo "::error::glyph must be inside the repository"; exit 1 ;; esac
+          # Again on the resolved path: a symlink target can have its own name.
+          [[ "$REAL" =~ [[:cntrl:]] ]] && { echo "::error::glyph path contains control characters"; exit 1; }
           [ -f "$REAL" ] || { echo "::error::glyph is not a regular file"; exit 1; }
           echo "GLYPH_REAL=$REAL" >> "$GITHUB_ENV"
           echo "EXT=$EXT" >> "$GITHUB_ENV"
+          # Per render: 300 s plus half a second per frame (each render draws the frames twice, for the hashes).
+          echo "TIMEOUT=$(awk -v d="$DURATION" -v f="$FPS" 'BEGIN { printf "%d", 300 + d * f / 2 }')" >> "$GITHUB_ENV"
           if [ "$FORMAT" = mp4 ]; then echo "CHANNEL_ARGS=--channel chrome" >> "$GITHUB_ENV"; else echo "CHANNEL_ARGS=" >> "$GITHUB_ENV"; fi
 
       - name: Install Playwright's Chromium (WebM / PNG)
@@ -101,7 +108,7 @@ jobs:
             # CHANNEL_ARGS is either empty or the fixed string "--channel chrome" (set above).
             # shellcheck disable=SC2086
             node scripts/glyphart-render.mjs render "$GLYPH_REAL" \
-              -o "render-out/render-$run.$EXT" --duration "$DURATION" --fps "$FPS" \
+              -o "render-out/render-$run.$EXT" --duration "$DURATION" --fps "$FPS" --timeout "$TIMEOUT" \
               --frame-hashes "render-out/frame-hashes-$run.json" $CHANNEL_ARGS
           done
 

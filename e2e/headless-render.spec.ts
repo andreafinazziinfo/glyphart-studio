@@ -82,13 +82,23 @@ test.describe('glyphart-render (headless CLI)', () => {
     }
   });
 
+  test('-o on the input file is refused and the project is left untouched', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'glyphart-render-e2e-'));
+    const scene = path.join(dir, 'scene.glyph');
+    writeFileSync(scene, readFileSync(EXAMPLE));
+    const res = await cli([scene, '-o', scene, '-f', 'webm-alpha']);
+    expect(res.code).toBe(1);
+    expect(res.stderr).toMatch(/-o points to the input/);
+    expect(readFileSync(scene).equals(readFileSync(EXAMPLE))).toBe(true);
+  });
+
   test('a remote Studio URL is refused before any browser starts', async () => {
     const res = await cli([EXAMPLE, '-o', '/tmp/never.webm', '--studio-url', 'https://example.com/']);
     expect(res.code).toBe(1);
     expect(res.stderr).toMatch(/localhost, 127\.0\.0\.1 or \[::1\]/);
   });
 
-  test('network policy: fetch and WebSocket to another origin are blocked, a redirect is refused', async () => {
+  test('network limit: nothing reaches another local port (page, Worker, redirects), a redirected Studio is refused', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'glyphart-render-e2e-'));
     const listen = async (srv: Server) => {
       await new Promise<void>((done) => srv.listen(0, '127.0.0.1', done));
@@ -104,19 +114,42 @@ test.describe('glyphart-render (headless CLI)', () => {
       socket.destroy();
     });
     const otherPort = await listen(other);
+    const studioHits: string[] = [];
     // A stand-in Studio (loopback, so accepted) whose page tries to reach another origin.
     const studio = createServer((req, res) => {
       if (req.url === '/redirect') {
         res.writeHead(302, { location: `http://127.0.0.1:${otherPort}/landed` }).end();
         return;
       }
+      if (req.url === '/hop') {
+        studioHits.push(req.url);
+        res.writeHead(302, { location: `http://127.0.0.1:${otherPort}/hopped` }).end();
+        return;
+      }
+      if (req.url === '/worker.js') {
+        studioHits.push(req.url);
+        res.setHeader('content-type', 'text/javascript');
+        res.end(`
+          const ws = new Promise((done) => {
+            const s = new WebSocket('ws://127.0.0.1:${otherPort}/worker-socket');
+            s.onopen = () => done('open');
+            s.onerror = () => done('blocked');
+          });
+          const get = fetch('http://127.0.0.1:${otherPort}/worker-fetch').then(() => 'open', () => 'blocked');
+          Promise.all([ws, get]).then((r) => postMessage(r.join()));`);
+        return;
+      }
       res.setHeader('content-type', 'text/html');
       res.end(`<main><canvas></canvas></main><script>
         new WebSocket('ws://127.0.0.1:${otherPort}/socket');
-        fetch('http://127.0.0.1:${otherPort}/fetch').catch(() => {});
+        const tries = Promise.all([
+          fetch('http://127.0.0.1:${otherPort}/fetch').then(() => 'open', () => 'blocked'),
+          fetch('/hop', { mode: 'no-cors' }).then(() => 'open', () => 'blocked'),
+          new Promise((done) => { new Worker('/worker.js').onmessage = (e) => done(e.data); }),
+        ]);
         window.__GLYPHART__ = {
-          loadGlyphProject: () => ({ ok: true }), setConfig() {}, captureTxt: async () => '',
-          exportWebmAlpha: async () => ({ exportId: 'a', bytes: 1, chunkCount: 1, frames: 1 }),
+          loadGlyphProject: () => ({ ok: true }), setConfig() {}, captureTxt: () => tries,
+          exportWebmAlpha: async () => ({ exportId: 'a', bytes: 1, chunkCount: 1, frames: 1, mimeType: (await tries).join() }),
           readExportChunk: async () => ({ base64: 'AA==' }), releaseExport() {},
         };
         window.__GLYPHART_READY__ = Promise.resolve();
@@ -127,11 +160,14 @@ test.describe('glyphart-render (headless CLI)', () => {
       const out = path.join(dir, 'x.webm');
       const ok = await cli([EXAMPLE, '-o', out, '--studio-url', studioUrl]);
       expect(ok.code, ok.stderr).toBe(0);
-      expect(JSON.parse(ok.stdout)).toMatchObject({ blockedRequests: 2 });
-      expect(hits).toEqual([]);
+      expect(JSON.parse(ok.stdout)).toMatchObject({ mimeType: 'blocked,blocked,blocked,blocked' });
+      // The attempts really ran: the Worker was loaded and the same-origin redirect was served.
+      expect(studioHits.sort()).toEqual(['/hop', '/worker.js']);
       const redirected = await cli([EXAMPLE, '-o', out, '--studio-url', `${studioUrl}/redirect`]);
       expect(redirected.code).toBe(1);
-      expect(redirected.stderr).toMatch(/redirected to/);
+      expect(redirected.stderr).toMatch(/Cannot open the Studio|redirected to/);
+      // Not even the first GET of a redirect arrives.
+      expect(hits).toEqual([]);
     } finally {
       for (const srv of [other, studio]) {
         srv.closeAllConnections();

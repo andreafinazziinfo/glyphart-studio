@@ -15,7 +15,9 @@
 ### 2. La Studio vera, servita in locale, e il suo import
 
 - Lo script serve `dist/` (o `--studio-dir`) su **`127.0.0.1`, porta casuale**, solo GET/HEAD, niente elenco cartelle, path traversal rifiutato. `--studio-url` accetta solo `localhost`, `127.0.0.1`, `[::1]` (senza credenziali); un URL remoto esce con codice 1 prima di avviare il browser.
-- **Rete**: ogni richiesta della pagina fuori dall'origine locale (e da `blob:`/`data:`) viene interrotta, ogni WebSocket viene chiuso e un redirect della Studio verso un'altra origine e rifiutato prima di caricare il progetto. Un `.glyph` che punta a un modello remoto non scarica nulla: il render dipende solo dal file e dalla build.
+- **Rete, cosa e bloccato**: il browser parte con un proxy morto (`studioOnlyProxy`: `127.0.0.1:1`, dove non ascolta nulla) per ogni indirizzo tranne host e porta della Studio, comprese le altre porte locali (`<-loopback>`). Copre richieste HTTP(S) e WebSocket della pagina e dei Worker, redirect verso un'altra origine e la GET iniziale di una Studio che redirige (E2E). I filtri di Playwright (`route`, `routeWebSocket`) restano per contare i tentativi, ma da soli non bastavano: non vedono i salti dei redirect ne i WebSocket aperti da un Worker. Un `.glyph` che punta a un modello remoto non lo scarica.
+- **Rete, cosa non e bloccato**: WebRTC (UDP) non passa da un proxy HTTP, e il browser gira con i permessi dell'utente: non e un sandbox. Rischio basso: `dist/` e codice fidato, il server integrato non fa redirect e un `.glyph` non esegue JavaScript.
+- **File**: `-o`, `--frame-hashes` e input devono essere file diversi (symlink e hard link risolti) e le cartelle di output devono esistere; controllato prima di avviare il browser. Il server serve un file solo se il suo percorso reale resta dentro la cartella della Studio.
 - Il `.glyph` entra con `window.__GLYPHART__.loadGlyphProject` (`parseGlyphProject` + `mergeStudioConfig`), la stessa validazione del file trascinato; un rifiuto esce con codice 2. Limite di dimensione uguale a `LIMITS.MAX_GLYPH_BYTES` (16 MB), controllato anche prima.
 - Il file esce da `exportMp4` / `exportWebmAlpha` / `exportPngSequence` (pipeline dell'Export Center, limiti di ADR-016) e si legge a pezzi base64 con `readExportChunk`, come dal relay. Il relay non e coinvolto.
 
@@ -28,7 +30,7 @@ Misura iniziale: due export API della stessa scena nella stessa pagina differiva
 - **orologio virtuale in pausa** (`page.clock`) avanzato solo mentre si aspetta l'export, a velocita reale (il timeout di 170 s della Studio resta valido);
 - viewport 1280x720, scala 1, `en-US`, UTC, service worker bloccati, stessi flag SwiftShader della E2E.
 
-**Hash dei frame**: SHA-256 dei pixel RGBA (decodificati in Node dal PNG, con larghezza e altezza) di ogni frame della sequenza PNG dello stesso export, con lo stesso modo alpha dell'output (WebM alpha = trasparente). Non si confrontano i byte del contenitore: gli encoder video non sono deterministici (verificato: due WebM con frame identici differiscono dal byte 45). Misurato con lo script finale (1 s a 6 fps, SwiftShader): 7 render dell'esempio (4 in sequenza, 3 in parallelo sotto carico) con lo stesso hash; 5 render di una scena 3D (`model_3d`, `wolf_lowpoly`, scie 0,4) con lo stesso hash. Una prima versione senza la pagina nascosta sembrava stabile da sola ma falliva sotto carico: per questo i frame live vanno esclusi del tutto.
+**Hash dei frame**: SHA-256 dei pixel RGBA (decodificati in Node dal PNG, con larghezza e altezza) di ogni frame della sequenza PNG dello stesso export, con lo stesso modo alpha dell'output (WebM alpha = trasparente). Non si confrontano i byte del contenitore: gli encoder video non sono deterministici (verificato: due WebM con frame identici differiscono dal byte 45). Misurato con lo script finale (1 s a 6 fps, SwiftShader): 7 render dell'esempio e 7 di una scena 3D (`model_3d`, `wolf_lowpoly`, scie 0,4), ogni volta 4 in sequenza e 3 in parallelo sotto carico: un solo hash per scena. Una prima versione senza la pagina nascosta sembrava stabile da sola ma falliva sotto carico: per questo i frame live vanno esclusi del tutto.
 
 ### 4. MP4: Chrome vero
 
@@ -55,7 +57,7 @@ La Chromium di Playwright normalmente non ha l'encoder H.264. Lo script controll
 
 ## Criterio di falsificazione
 
-La scelta e sbagliata se: (a) due render dello stesso `.glyph` sulla stessa build e stesso browser danno hash diversi in CI (la E2E o il workflow falliscono senza modifiche al codice); (b) un render produce un frame diverso da quello dell'Export Center a parita di stato iniziale; (c) serve una dipendenza di runtime in un pacchetto pubblicato per usarlo; (d) la pagina riesce a contattare un host diverso da loopback.
+La scelta e sbagliata se: (a) due render dello stesso `.glyph` sulla stessa build e stesso browser danno hash diversi in CI (la E2E o il workflow falliscono senza modifiche al codice); (b) un render produce un frame diverso da quello dell'Export Center a parita di stato iniziale; (c) serve una dipendenza di runtime in un pacchetto pubblicato per usarlo; (d) una richiesta HTTP(S) o un WebSocket della pagina o di un Worker arriva a un indirizzo diverso da quello della Studio.
 
 ## Reversibilita
 
