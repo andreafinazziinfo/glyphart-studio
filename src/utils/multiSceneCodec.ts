@@ -27,7 +27,7 @@ import {
 import { applyBindings, normalizeBindings, normalizeVariables, resolveVariables, type VariableIssue } from './projectVariables';
 
 /**
- * Multi-scene `.glyph` v7 (ADR-XXX, Piano v10 F4): parsing of untrusted files, migration from v5 and
+ * Multi-scene `.glyph` v7 (ADR-027, Piano v10 F4): parsing of untrusted files, migration from v5 and
  * "publication" of one scene as a plain v5 project. Every scene goes through the same validators as
  * a v5 file (`mergeStudioConfig`, `normalizeTimeline`, `normalizeSceneObjects`), so v7 adds no new
  * way for a value to reach the engine. v5 input is handed to `parseGlyphProject` untouched.

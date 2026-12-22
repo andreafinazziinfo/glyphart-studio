@@ -1,6 +1,6 @@
-# ADR-XXX: Progetti multi-scena (`.glyph` v7) con variabili di progetto e pubblicazione per scena
+# ADR-027: Progetti multi-scena (`.glyph` v7) con variabili di progetto e pubblicazione per scena
 
-**Stato**: Accettato (formato, migrazione, import/export, autosave, UI minima e pubblicazione per scena implementati; riproduzione ed export della sequenza con transizioni rese rimandati, TD-XXX)
+**Stato**: Accettato (formato, migrazione, import/export, autosave, UI minima e pubblicazione per scena implementati; riproduzione ed export della sequenza con transizioni rese rimandati, TD-068)
 **Data**: 2026-12-21
 **Contesto**: Piano v10 F4 (`docs/audits/08-audit-finale-v9.md` §8): più scene in un `.glyph`, transizioni sulla timeline, variabili condivise (Unicorn Studio: multi-scene, project variables). Tier CRITICO: il formato `.glyph` e l'import passano da `mergeStudioConfig` (5 ingressi), `parseGlyphProject` e `normalizeTimeline`. Vincoli del task: default invariati, i 45 snapshot di `config_import_paths` invariati, i file esistenti si importano byte per byte come oggi, `renderStep`, shader e `packages/mcp-bridge/*.mjs` non si toccano, un file v7 aperto da uno Studio vecchio deve fallire in modo sicuro e con un messaggio chiaro.
 
@@ -30,7 +30,7 @@
 - **Perché un `format` diverso e non solo `version: "7.0"`**: tutti i lettori scritti prima di v7 (Studio ≤ 6.x, `@glyphart/mcp-bridge` `server.mjs` e `cli-render.mjs`) **non leggono `version`**: con lo stesso `format` aprirebbero in silenzio una parte del progetto (o un progetto vuoto). Con un `format` nuovo e senza chiavi `scene`/`colors`/`cellSize` al primo livello, tutti cadono nel ramo "formato non riconosciuto":
   - **Studio ≤ 6.x**: toast di errore «Formato non riconosciuto: carica un file .glyph v5.0 oppure un preset StudioConfig JSON.» Nessuno store viene scritto: il progetto aperto resta com'è.
   - **`mcp-bridge` / `cli-render`**: errore «Unrecognized .glyph file: expected format="glyphart-project" ...», nessun render.
-  - **`@glyphart/player`**: la CLI `encode` esce con errore («could not read a preset from the input»); a runtime `parsePreset` non lancia mai per contratto e restituisce `{}`: il player mostra il suo aspetto predefinito **senza messaggio** (nessuna apertura parziale, ma nemmeno un avviso; TD-XXX (3)).
+  - **`@glyphart/player`**: la CLI `encode` esce con errore («could not read a preset from the input»); a runtime `parsePreset` non lancia mai per contratto e restituisce `{}`: il player mostra il suo aspetto predefinito **senza messaggio** (nessuna apertura parziale, ma nemmeno un avviso; TD-068 (3)).
   - **Studio ≥ v7 con un file di formato più recente** (`version` maggiore > 7): errore «Questo progetto usa il formato .glyph v8.0, più recente di questo Studio: aggiorna GlyphArt Studio per aprirlo.» (`codec.newerVersion`), nessuno store scritto.
 - **Chi scrive v7**: solo «Salva .glyph» e l'autosave, e **solo** quando il progetto ha più di una scena o almeno una variabile (`toSavableProject`). Un progetto a scena singola senza variabili si salva in v5 identico a prima di F4. `exportGlyphProject` dell'API di automazione (e quindi MCP) **non cambia**: restituisce la scena aperta in v5 (superficie pubblica invariata, `docs/AI_AGENT_GUIDE.md` non toccata).
 
@@ -47,7 +47,7 @@
 - Cambio di scena = stessa sequenza di scritture e chiamate al motore dell'apertura di un `.glyph` (`applySceneToStudio`: stop playback, `updateConfig`, durata, keyframe, oggetti 3D, compilazione dello shader). Come per l'import, il cambio entra nella cronologia undo.
 - Scheda **Progetto** dell'Ispettore (prop opzionale `projectPanel` di `RightInspector`, componente caricato su richiesta): elenco delle scene (apri, esporta, elimina), aggiungi scena (copia di quella aperta), nome e transizione verso la successiva, striscia della sequenza con le dissolvenze, variabili (aggiungi, valore, campo collegato nella scena aperta, elimina). Lo snapshot di caratterizzazione di `RightInspector` (che non passa la prop) è identico.
 - **Pubblicazione per scena**: «Esporta la scena come .glyph» scrive un progetto **v5** con le variabili già applicate: leggibile da ogni lettore (`@glyphart/player`, `cli-render`, galleria, Studio vecchi).
-- **Transizioni**: nel formato (`transition` della scena uscente) e nel modello puro `src/utils/sceneSequence.ts` (`buildSequence`/`sampleSequence`: scena, tempo locale e peso della dissolvenza a un istante; la dissolvenza è limitata a metà della scena più corta così due transizioni non si sovrappongono). La UI le imposta e le disegna; **riprodurle e esportarle** (anteprima della sequenza, MP4 della sequenza con dissolvenza resa) è rimandato: TD-XXX.
+- **Transizioni**: nel formato (`transition` della scena uscente) e nel modello puro `src/utils/sceneSequence.ts` (`buildSequence`/`sampleSequence`: scena, tempo locale e peso della dissolvenza a un istante; la dissolvenza è limitata a metà della scena più corta così due transizioni non si sovrappongono). La UI le imposta e le disegna; **riprodurle e esportarle** (anteprima della sequenza, MP4 della sequenza con dissolvenza resa) è rimandato: TD-068.
 
 ## Alternative scartate
 
@@ -55,18 +55,18 @@
 - **Stesso `format` e solo `scenes`, senza `config` al primo livello**: uno Studio vecchio applica i default e una timeline vuota con il toast «Progetto caricato»: perdita silenziosa.
 - **Scrivere sempre v7** (anche per una scena): ogni progetto salvato diventerebbe illeggibile per `@glyphart/player`, `cli-render` e `mcp-bridge` (superfici pubbliche che il task vieta di toccare) e per tutti gli Studio installati. Scrivere il formato più vecchio che contiene il progetto non costa nulla.
 - **Variabili come espressioni** (`"bloom": "=glow * 2"`): più potenti, ma un interprete di espressioni su input non fidato è una superficie d'attacco e di DoS molto più grande; i riferimenti semplici coprono il caso "un valore condiviso".
-- **Transizioni rese nello shader** (mix di due render target): richiede un pass nuovo e il binding di `renderStep`, vietati dal task; rimandato a una PR CRITICA dedicata (TD-XXX).
+- **Transizioni rese nello shader** (mix di due render target): richiede un pass nuovo e il binding di `renderStep`, vietati dal task; rimandato a una PR CRITICA dedicata (TD-068).
 
 ## Trade-off
 
 - Il formato ha due identificatori (`glyphart-project` per v5, `glyphart-multiscene` per v7): chi scrive un lettore esterno deve conoscerli entrambi. In cambio nessun lettore vecchio fraintende un file nuovo.
 - La scena aperta e il suo snapshot possono divergere finché non si cambia scena o si salva: chi legge `projectScenes` direttamente deve passare da `currentScenes()` (`src/app/projectScenes.ts`).
-- L'API di automazione e MCP vedono solo la scena aperta (export v5); caricare un v7 dall'API funziona (`loadGlyphProject`), ma non ci sono metodi per elencare o cambiare scena (TD-XXX).
+- L'API di automazione e MCP vedono solo la scena aperta (export v5); caricare un v7 dall'API funziona (`loadGlyphProject`), ma non ci sono metodi per elencare o cambiare scena (TD-068).
 - Bundle iniziale: +12,0 kB raw / +4,0 kB gzip (codec, slice, hook, testi); il pannello (8,2 kB) è un chunk a parte.
 
 ## Criterio di falsificazione
 
-Da rivedere se: (a) uno qualsiasi dei 45 snapshot di `config_import_paths` o dei golden cambia per un file v5 (allora la delega a `parseGlyphProject` non è più trasparente); (b) un file v7 viene aperto "a metà" da un lettore senza errore (vuol dire che qualcuno ha iniziato a leggere `glyphart-multiscene` senza capirlo: va aggiunto il controllo della versione in quel lettore); (c) gli utenti chiedono la sequenza riprodotta o esportata con le transizioni: è TD-XXX, PR CRITICA su export; (d) servono variabili calcolate (espressioni): nuovo ADR, con un parser limitato e test di fuzzing.
+Da rivedere se: (a) uno qualsiasi dei 45 snapshot di `config_import_paths` o dei golden cambia per un file v5 (allora la delega a `parseGlyphProject` non è più trasparente); (b) un file v7 viene aperto "a metà" da un lettore senza errore (vuol dire che qualcuno ha iniziato a leggere `glyphart-multiscene` senza capirlo: va aggiunto il controllo della versione in quel lettore); (c) gli utenti chiedono la sequenza riprodotta o esportata con le transizioni: è TD-068, PR CRITICA su export; (d) servono variabili calcolate (espressioni): nuovo ADR, con un parser limitato e test di fuzzing.
 
 ## Reversibilita
 

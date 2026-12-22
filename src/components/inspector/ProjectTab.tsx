@@ -222,7 +222,7 @@ function NewVariableForm({ h }: { h: ProjectScenesHandlers }) {
 }
 
 /**
- * Inspector "Project" tab (ADR-XXX, Piano v10 F4): scenes of a multi-scene project, the transition
+ * Inspector "Project" tab (ADR-027, Piano v10 F4): scenes of a multi-scene project, the transition
  * of the open scene, the sequence strip, per-scene `.glyph` export and the shared variables.
  */
 export function ProjectTab({ handlers: h }: { handlers: ProjectScenesHandlers }) {

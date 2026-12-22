@@ -53,7 +53,7 @@ export interface GlyphProjectFile {
 }
 
 /**
- * Multi-scene projects (`.glyph` v7, ADR-XXX). A different magic identifier on purpose: every reader
+ * Multi-scene projects (`.glyph` v7, ADR-027). A different magic identifier on purpose: every reader
  * written before v7 (Studio <= 6.x, `@glyphart/mcp-bridge`, `cli-render`) rejects the file with its
  * "unknown format" message instead of silently opening only part of it. Single-scene projects are
  * still written as v5 (`GLYPH_FORMAT`), so nothing changes for them.

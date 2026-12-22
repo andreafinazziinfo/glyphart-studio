@@ -6,12 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
-### Added — Multi-scene projects with project variables and per-scene publishing (Piano v10 F4, ADR-XXX, TD-XXX)
+### Added — Multi-scene projects with project variables and per-scene publishing (Piano v10 F4, ADR-027, TD-068)
 - **Several scenes in one project**: new inspector tab *Project* (it: *Progetto*): add (copy of the open scene), open, rename, delete scenes; each scene keeps its own config, timeline and 3D objects, Paint Pro and Node Graph stay project-wide. Per-scene transition to the next one (*cut* or *fade*, 0-10 s) and a sequence strip with the total length.
 - **Project variables** (number, color, text) shared by every scene and bound per scene to a whitelist of config fields (`bloom`, `speed`, `colors.0..3`, `kineticText`, ...). References between variables are resolved safely: unknown, cyclic or too deep (> 16) references are left unresolved and reported, never thrown.
 - **Per-scene publishing**: export one scene as a classic `.glyph` v5 with the variables applied (readable by every Studio, `@glyphart/player`, `cli-render`).
 - **Format `.glyph` v7** (`format: "glyphart-multiscene"`, `version: "7.0"`), written only when the project has more than one scene or a variable; single-scene projects are still saved as v5, byte for byte as before. v5/legacy input is delegated unchanged to `parseGlyphProject` (the 45 import characterization snapshots are unchanged); each v7 scene goes through `mergeStudioConfig` / `normalizeTimeline` / `normalizeSceneObjects`. Older Studios, `mcp-bridge` and `cli-render` refuse a v7 file with their "unknown format" error and change nothing (the player CLI errors too; the player runtime ignores the file and shows its defaults, without a message); a newer major version (v8+) is refused with a clear message. Autosave keeps v7 projects.
-- Not yet: playing or exporting the whole sequence with rendered fades, scene methods in the automation API / MCP (TD-XXX). Initial JS +12.0 kB raw / +4.0 kB gzip (the panel itself is a lazy 8.2 kB chunk).
+- Not yet: playing or exporting the whole sequence with rendered fades, scene methods in the automation API / MCP (TD-068). Initial JS +12.0 kB raw / +4.0 kB gzip (the panel itself is a lazy 8.2 kB chunk).
 - Tests: `multi_scene_codec.test.ts` (30, pure modules, hostile input, v5 -> v7 -> v7 round trip), `multi_scene_app.test.tsx` (11, integration through the real import), `e2e/multi-scene.spec.ts` (2 scenes, deterministic), axe scenario `inspector-project` with an empty baseline. Golden baselines byte-identical to `main`.
 
 ### Added — Image depth and parallax for uploaded images (Piano v10 F7, ADR-026, TD-067)

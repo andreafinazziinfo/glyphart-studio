@@ -3,7 +3,7 @@ import type { StudioConfig } from '../types/studio';
 import { cleanText, LIMITS, sanitizeHexColor, sanitizeStudioConfigPatch } from './configValidation';
 
 /**
- * Project variables of multi-scene projects (`.glyph` v7, ADR-XXX, Piano v10 F4). Pure module, no
+ * Project variables of multi-scene projects (`.glyph` v7, ADR-027, Piano v10 F4). Pure module, no
  * React and no stores. Everything here reads untrusted file content: it never throws, bounds every
  * loop and returns plain data; values reach the config only through `sanitizeStudioConfigPatch`.
  */

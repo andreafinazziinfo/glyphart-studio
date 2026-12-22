@@ -20,7 +20,7 @@ const LOCAL_STORAGE_KEY = 'glyphart_autosave_v1:latest';
 
 export interface AutosaveEntry {
   savedAt: number;
-  /** v5 single-scene project, or v7 multi-scene (ADR-XXX); restored through the `.glyph` import. */
+  /** v5 single-scene project, or v7 multi-scene (ADR-027); restored through the `.glyph` import. */
   project: AnyGlyphProjectFile;
 }
 

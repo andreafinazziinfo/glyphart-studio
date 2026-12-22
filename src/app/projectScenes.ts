@@ -11,7 +11,7 @@ import { createSceneId, defaultSceneName, effectiveSceneConfig } from '../utils/
 import type { StudioRuntime } from './useStudioRuntime';
 
 /**
- * Glue between the multi-scene slice and the slices of the scene being edited (ADR-XXX, Piano v10
+ * Glue between the multi-scene slice and the slices of the scene being edited (ADR-027, Piano v10
  * F4). Plain functions over the runtime, called at event time, so they always read fresh state.
  */
 

@@ -33,7 +33,7 @@ export interface ProjectIO {
   buildCurrentGlyphProject: () => GlyphProjectFile;
   saveGlyphProject: () => void;
   /**
-   * What "Save .glyph" and the autosave write (ADR-XXX): the v5 project above while the project has
+   * What "Save .glyph" and the autosave write (ADR-027): the v5 project above while the project has
    * one scene and no variables, the whole v7 multi-scene project otherwise.
    */
   buildProjectForSave: () => AnyGlyphProjectFile;

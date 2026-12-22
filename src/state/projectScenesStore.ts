@@ -2,7 +2,7 @@ import type { ProjectScene, ProjectVariable, SceneTransition } from '../types/pr
 import { createStore, type Store } from './createStore';
 
 /**
- * Scenes and variables of a multi-scene project (`.glyph` v7, ADR-XXX, Piano v10 F4; slice per
+ * Scenes and variables of a multi-scene project (`.glyph` v7, ADR-027, Piano v10 F4; slice per
  * ADR-008). The scene being edited lives in the usual slices (config, timeline, scene objects):
  * `scenes[activeIndex]` is its last snapshot and is refreshed when the user switches, saves or
  * exports. An empty `scenes` list means a plain single-scene project (the state before F4).

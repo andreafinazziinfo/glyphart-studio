@@ -36,7 +36,7 @@ const DEFAULT_VALUES: Record<ProjectVariableType, ProjectVariableValue> = {
 };
 
 /**
- * Scene and variable editing of multi-scene projects (ADR-XXX, Piano v10 F4). Every handler reads
+ * Scene and variable editing of multi-scene projects (ADR-027, Piano v10 F4). Every handler reads
  * the stores at call time; a scene switch goes through `applySceneToStudio`, i.e. the same store
  * writes and engine calls as opening a `.glyph`.
  */

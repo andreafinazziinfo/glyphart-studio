@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * Integration of `.glyph` v7 multi-scene projects in the Studio (ADR-XXX, Piano v10 F4): import
+ * Integration of `.glyph` v7 multi-scene projects in the Studio (ADR-027, Piano v10 F4): import
  * through the real `loadGlyphRaw`, scene switch and variables from the inspector "Project" tab,
  * "Save .glyph" (v5 for single-scene projects, v7 otherwise), per-scene export and autosave.
  */

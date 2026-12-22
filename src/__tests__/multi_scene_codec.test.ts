@@ -1,5 +1,5 @@
 /**
- * `.glyph` v7 multi-scene projects (ADR-XXX, Piano v10 F4): pure modules only (codec, migration,
+ * `.glyph` v7 multi-scene projects (ADR-027, Piano v10 F4): pure modules only (codec, migration,
  * project variables, sequence). Untrusted input: hostile values must be rejected or repaired, never thrown.
  */
 import { describe, expect, it } from 'vitest';

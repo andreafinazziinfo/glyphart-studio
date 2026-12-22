@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { callApi, expectState, getState, openStudio, pauseRendering } from './helpers/studio';
 
 /**
- * Multi-scene `.glyph` v7 (ADR-XXX, Piano v10 F4), deterministic: a 2-scene file goes in through the
+ * Multi-scene `.glyph` v7 (ADR-027, Piano v10 F4), deterministic: a 2-scene file goes in through the
  * real file input, scenes are switched from the inspector "Project" tab, "Save .glyph" writes v7 and
  * a fresh page opens it back to the same state; one scene is published as a plain v5 file.
  */
