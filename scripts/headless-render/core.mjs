@@ -248,6 +248,18 @@ export function checkGlyphText(text) {
   return text;
 }
 
+/** Notice for a multi-scene `.glyph` v7: the API exports render only the open scene (TD-068). Null for any other file. */
+export function multiSceneNotice(text) {
+  if (!text.includes('glyphart-multiscene')) return null;
+  try {
+    const project = JSON.parse(text);
+    if (project?.format !== 'glyphart-multiscene' || !Array.isArray(project.scenes) || project.scenes.length < 2) return null;
+    return `this project has ${project.scenes.length} scenes: rendering only the one open when it was saved (use the Export Center for the whole sequence)`;
+  } catch {
+    return null; // the Studio import reports it
+  }
+}
+
 /** Hint printed when an mp4 is requested from a browser without an H.264 encoder. */
 export const MP4_HINT =
   'This browser has no H.264 encoder (Playwright\'s bundled Chromium is normally built without it). Install Google Chrome and pass --channel chrome, or render WebM with -o out.webm.';
