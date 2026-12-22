@@ -35,3 +35,4 @@ ADR retroattivi (2026-12-06) scritti in fase ASSESSMENT del framework. Formato: 
 | [ADR-027](./ADR-027-progetti-multi-scena-glyph-v7.md) | Progetti multi-scena (`.glyph` v7, identificatore `glyphart-multiscene`) con variabili di progetto e pubblicazione per scena (Piano v10 F4) |
 | [ADR-028](./ADR-028-render-headless-da-riga-di-comando.md) | Render headless da riga di comando con un browser vero, fuori dai pacchetti pubblicati (Piano v10 F6) |
 | [ADR-029](./ADR-029-sessione-di-export-isolata-dall-anteprima.md) | Sessione di export isolata dall'anteprima: export riproducibili e anteprima ripristinata (TD-071) |
+| [ADR-XXX](./ADR-XXX-riproduzione-ed-export-della-sequenza.md) | Riproduzione ed export della sequenza multi-scena: una sessione di export per scena, dissolvenza su canvas 2D (TD-068) |

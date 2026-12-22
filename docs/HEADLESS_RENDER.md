@@ -16,6 +16,8 @@ npm run render -- scene.glyph -o frames.zip --duration 1 --fps 12
 
 The script starts a real browser with Playwright, opens the **built Studio served on `127.0.0.1`** (or `--studio-url`, loopback only), imports the file with `window.__GLYPHART__.loadGlyphProject` (the same validation as dropping the file on the Studio) and calls the API 5.7.0 export (`exportMp4`, `exportWebmAlpha`, `exportPngSequence`), i.e. the Export Center pipeline with the timeline baked. The live relay is not used.
 
+**Multi-scene projects (`.glyph` v7).** Only the scene that was open when the file was saved is rendered; the command says so on stderr. To get the whole sequence in one file, use the Export Center (*Whole sequence*). To render another scene, export it from the *Project* tab as a `.glyph` v5.
+
 **Network.** The browser gets a dead proxy for every address except the Studio's own host and port, other local ports included. This blocks HTTP(S) requests and WebSockets from the page and from Workers, and redirects to another origin. So a remote model referenced by a project is not downloaded. It is not a sandbox: WebRTC (UDP) does not go through an HTTP proxy, and the browser itself runs with your user's rights. The Studio build is trusted code and a `.glyph` runs no JavaScript.
 
 **Files.** The input, output and `--frame-hashes` paths must be three different files (symlinks and hard links are resolved), and the output folders must exist. Both are checked before the browser starts (exit 1).

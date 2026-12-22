@@ -6,6 +6,15 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-XXX)
+- **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.
+- **Whole sequence** in the Export Center (projects with more than one scene): one MP4, GIF, WebM alpha or PNG ZIP. Outside a dissolve every frame is pixel-identical to exporting that scene alone; a dissolve is a linear mix with the first frame of the incoming scene, which is held still until the dissolve ends. Two exports give identical frames. Limits: 10 minutes; 18,000 MP4, 9,000 WebM, 1,800 GIF / ZIP frames.
+- An uploaded audio file runs across the whole sequence. A 3D model loaded from a file shows in every 3D scene. The file has the aspect ratio of the open scene.
+- **Errors and cancel** at any point give the preview, its trails, custom shader sliders and spinning 3D objects back and release the export lock. The project stores are never written.
+- A transition of an unknown kind in a `.glyph` v7 (written by a later Studio) is imported as a dissolve of the same length and counted in the import toast; before, it silently became a cut.
+- `npm run render` and the automation API still render only the open scene of a v7 file; the command now says so on stderr.
+- `renderStep`, the shaders, `createTimelineBakedStep` and the golden frames are unchanged. Tests: `e2e/sequence-export.spec.ts` (7), `sequence_stage` / `sequence_engine` / `sequence_timing` / `sequence_ui` unit tests.
+
 ### Fixed — Reproducible Studio exports (TD-071 closed, ADR-029)
 - **Two identical exports from the same open Studio now give identical frames** (Export Center, API 5.7.0, MCP `live_studio_export`), whatever the live preview drew before. Every animated export (MP4, GIF, WebM alpha, PNG sequence, ANSI animation, 9:16 loop) starts from a fixed state: time 0, empty trails / temporal smoothing / fluid, pointer at the centre, 3D clips, VRM springs and auto-spinning objects at their start. The orbit you chose is kept.
 - **The preview resumes where it was** after an export, trails included (a 3D clip cross-fade still running, 0.25 s at most, comes back finished); the 4K wallpaper PNG no longer wipes them. Pointer and orbit gestures made during an export reach the preview, not the exported frames.
