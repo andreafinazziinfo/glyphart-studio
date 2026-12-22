@@ -1,12 +1,12 @@
 import { useId, useMemo, useState } from 'react';
-import { Download, Plus, Trash2 } from 'lucide-react';
+import { Download, Play, Plus, Square, Trash2 } from 'lucide-react';
 import type { ProjectScenesHandlers } from '../../app/useProjectScenesActions';
 import { useI18n } from '../../i18n/i18n';
 import { useAppStores } from '../../state/appStores';
 import { useStore } from '../../state/createStore';
 import type { ProjectScene, ProjectVariable, ProjectVariableType } from '../../types/project';
 import { BINDABLE_FIELDS, resolveVariables } from '../../utils/projectVariables';
-import { buildSequence, sequenceDuration } from '../../utils/sceneSequence';
+import { buildLiveSequence, sequenceDuration } from '../../utils/sceneSequence';
 
 const BUTTON =
   'inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] text-[11px] font-mono text-white/85 transition-colors';
@@ -116,13 +116,39 @@ function ActiveSceneFields({ scene, index, h }: { scene: ProjectScene; index: nu
   );
 }
 
-function SequenceStrip({ scenes, activeIndex }: { scenes: ProjectScene[]; activeIndex: number }) {
+/** Playhead on the strip; its own component because it re-renders on every played frame. */
+function SequencePlayhead({ total }: { total: number }) {
+  const { status, time } = useStore(useAppStores().sequence.store);
+  if (status !== 'playing' || total <= 0) return null;
+  return (
+    <div
+      data-testid="sequence-playhead"
+      className="absolute inset-y-0 w-0.5 bg-white"
+      style={{ left: `${Math.min(100, (time / total) * 100).toFixed(2)}%` }}
+    />
+  );
+}
+
+function SequencePlayButton({ onToggle }: { onToggle: () => void }) {
   const { t } = useI18n();
-  const segments = useMemo(() => buildSequence(scenes), [scenes]);
+  const playing = useStore(useAppStores().sequence.store, (s) => s.status !== 'idle');
+  const Icon = playing ? Square : Play;
+  return (
+    <button type="button" className={`${BUTTON} w-full py-1.5`} onClick={onToggle}>
+      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+      {t(playing ? 'sequence.stop' : 'sequence.play')}
+    </button>
+  );
+}
+
+function SequenceStrip({ scenes, activeIndex, onToggle }: { scenes: ProjectScene[]; activeIndex: number; onToggle: () => void }) {
+  const { t } = useI18n();
+  const liveDuration = useStore(useAppStores().timeline.store, (s) => s.duration);
+  const segments = useMemo(() => buildLiveSequence(scenes, activeIndex, liveDuration), [scenes, activeIndex, liveDuration]);
   const total = sequenceDuration(segments);
   return (
     <div className="space-y-1">
-      <div className="flex h-3 w-full overflow-hidden rounded border border-white/15" aria-hidden="true">
+      <div className="relative flex h-3 w-full overflow-hidden rounded border border-white/15" aria-hidden="true">
         {segments.map((seg) => (
           <div
             key={scenes[seg.index].id}
@@ -137,10 +163,13 @@ function SequenceStrip({ scenes, activeIndex }: { scenes: ProjectScene[]; active
             )}
           </div>
         ))}
+        <SequencePlayhead total={total} />
       </div>
       <p className="text-[11px] text-white/75 font-mono">
         {t('scenes.sequence', { count: scenes.length, seconds: total.toFixed(1) })}
       </p>
+      <SequencePlayButton onToggle={onToggle} />
+      <p className="text-[11px] text-white/75">{t('sequence.hint')}</p>
     </div>
   );
 }
@@ -238,7 +267,7 @@ function NewVariableForm({ h }: { h: ProjectScenesHandlers }) {
  * Inspector "Project" tab (ADR-027, Piano v10 F4): scenes of a multi-scene project, the transition
  * of the open scene, the sequence strip, per-scene `.glyph` export and the shared variables.
  */
-export function ProjectTab({ handlers: h }: { handlers: ProjectScenesHandlers }) {
+export function ProjectTab({ handlers: h, onToggleSequence }: { handlers: ProjectScenesHandlers; onToggleSequence: () => void }) {
   const { t } = useI18n();
   const stores = useAppStores();
   const { scenes, activeIndex, variables } = useStore(stores.projectScenes.store);
@@ -258,7 +287,7 @@ export function ProjectTab({ handlers: h }: { handlers: ProjectScenesHandlers })
           {t('scenes.add')}
         </button>
         {scene && <ActiveSceneFields scene={scene} index={activeIndex} h={h} />}
-        {scenes.length > 1 && <SequenceStrip scenes={scenes} activeIndex={activeIndex} />}
+        {scenes.length > 1 && <SequenceStrip scenes={scenes} activeIndex={activeIndex} onToggle={onToggleSequence} />}
       </section>
       <section aria-labelledby="project-vars-title" className="space-y-2">
         <h3 id="project-vars-title" className="text-xs font-semibold text-white">{t('vars.title')}</h3>

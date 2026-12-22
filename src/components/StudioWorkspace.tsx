@@ -79,6 +79,8 @@ export interface StudioWorkspaceProps {
   timeline: StudioTimelineDockProps;
   /** Inspector "Project" tab: scenes and variables of a multi-scene project (Piano v10 F4). */
   projectScenes: ProjectScenesHandlers;
+  /** Plays the scene sequence on the preview, or stops it. */
+  onToggleSequence: () => void;
 }
 
 function LeftSidebarPanel({ handlers }: { handlers: LeftSidebarHandlers }) {
@@ -239,7 +241,7 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
               projectPanel={
                 <PanelErrorBoundary name="Project">
                   <Suspense fallback={null}>
-                    <ProjectTab handlers={props.projectScenes} />
+                    <ProjectTab handlers={props.projectScenes} onToggleSequence={props.onToggleSequence} />
                   </Suspense>
                 </PanelErrorBoundary>
               }

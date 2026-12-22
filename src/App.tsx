@@ -17,7 +17,7 @@ export { sampleTimelineAt, type TimelineSampleResult } from './hooks/useTimeline
 export default function App() {
   const runtime = useStudioRuntime();
   const { stores } = runtime;
-  const { shader, project, media, midi, assets, exports, timeline, scenes } = useStudioActions(runtime);
+  const { shader, project, media, midi, assets, exports, timeline, scenes, toggleSequence } = useStudioActions(runtime);
 
   return (
     <AppStoresContext.Provider value={stores}>
@@ -61,6 +61,7 @@ export default function App() {
           inspector={{ onReset: project.resetConfig, onUploadCustomFont: assets.onUploadCustomFont }}
           timeline={{ onSeek: timeline.seek, onAddKeyframe: timeline.addKeyframe, onLoadPreset: project.loadPreset }}
           projectScenes={scenes}
+          onToggleSequence={toggleSequence}
         />
         <StudioModals
           palette={{

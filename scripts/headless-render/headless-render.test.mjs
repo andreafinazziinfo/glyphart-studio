@@ -18,6 +18,7 @@ import {
   isAllowedRequest,
   isLoopbackUrl,
   loadPlaywright,
+  multiSceneNotice,
   parseRenderArgs,
   readStoredZip,
   resolveStaticPath,
@@ -270,6 +271,15 @@ describe('input and Playwright loading', () => {
     expect(cliError(() => checkGlyphText('  ')).exitCode).toBe(EXIT.INVALID_GLYPH);
     expect(cliError(() => checkGlyphText('x'.repeat(RENDER_LIMITS.maxGlyphBytes + 1))).exitCode).toBe(EXIT.INVALID_GLYPH);
     expect(checkGlyphText('{"a":1}')).toBe('{"a":1}');
+  });
+
+  it('multiSceneNotice speaks up only for a v7 file with several scenes', () => {
+    const v7 = (scenes) => JSON.stringify({ format: 'glyphart-multiscene', version: '7.0', scenes });
+    expect(multiSceneNotice(v7([{}, {}, {}]))).toMatch(/3 scenes: rendering only/);
+    expect(multiSceneNotice(v7([{}]))).toBeNull();
+    expect(multiSceneNotice(v7('x'))).toBeNull();
+    expect(multiSceneNotice('{"format":"glyphart-project","name":"glyphart-multiscene"}')).toBeNull();
+    expect(multiSceneNotice('{ glyphart-multiscene')).toBeNull();
   });
 
   it('loadPlaywright falls back across module names and explains how to install it', async () => {

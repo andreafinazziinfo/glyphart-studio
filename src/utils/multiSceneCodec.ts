@@ -50,6 +50,8 @@ export interface MultiSceneImportReport {
   /** Raw scene entries dropped (not an object) or over the limit. */
   droppedScenes: number;
   variableIssues: VariableIssue[];
+  /** Transitions of a kind this Studio does not know, turned into a dissolve of the same length. */
+  replacedTransitions: number;
   /** `sceneName.field` of every binding dropped. */
   droppedBindings: string[];
 }
@@ -75,9 +77,11 @@ export function createSceneId(now: number = Date.now()): string {
   return `scene_${now.toString(36)}_${sceneCounter}`;
 }
 
+/** An unknown kind with a duration (a file written by a later Studio) becomes a dissolve, not a cut. */
 export function normalizeTransition(raw: unknown): SceneTransition {
-  if (!isRecord(raw) || raw.kind !== 'fade') return { kind: 'cut', duration: 0 };
+  if (!isRecord(raw) || typeof raw.kind !== 'string' || raw.kind === 'cut') return { kind: 'cut', duration: 0 };
   const d = typeof raw.duration === 'number' && Number.isFinite(raw.duration) ? raw.duration : 0;
+  if (raw.kind !== 'fade' && d <= 0) return { kind: 'cut', duration: 0 };
   return { kind: 'fade', duration: Math.min(MULTI_SCENE_LIMITS.MAX_TRANSITION_SECONDS, Math.max(0, d)) };
 }
 
@@ -105,6 +109,8 @@ function normalizeScene(
   const name = normalizeSceneName(raw.name, index);
   const { bindings, dropped } = normalizeBindings(raw.bindings, variables);
   for (const field of dropped) report.droppedBindings.push(`${name}.${field}`);
+  const transition = normalizeTransition(raw.transition);
+  if (transition.kind === 'fade' && isRecord(raw.transition) && raw.transition.kind !== 'fade') report.replacedTransitions += 1;
   return {
     id: normalizeSceneId(raw.id, ids),
     name,
@@ -112,7 +118,7 @@ function normalizeScene(
     timeline: normalizeTimeline(raw.timeline),
     sceneObjects: normalizeSceneObjects(raw.sceneObjects),
     bindings,
-    transition: normalizeTransition(raw.transition),
+    transition,
   };
 }
 
@@ -129,7 +135,7 @@ export function normalizeMultiSceneProject(
   if (Number(version[1]) > GLYPH_MULTI_MAJOR) {
     return { ok: false, error: t('codec.newerVersion', { version: version[0] }) };
   }
-  const report: MultiSceneImportReport = { droppedScenes: 0, variableIssues: [], droppedBindings: [] };
+  const report: MultiSceneImportReport = { droppedScenes: 0, replacedTransitions: 0, variableIssues: [], droppedBindings: [] };
   const { variables, issues } = normalizeVariables(parsed.variables);
   report.variableIssues.push(...issues, ...resolveVariables(variables).issues);
 

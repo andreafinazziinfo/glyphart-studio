@@ -25,6 +25,13 @@ import { serializeCellGridJson } from '../utils/cellGridJson';
 import { EngineGLResources } from './EngineGLResources';
 import { BLEND_MODE_INDEX, RENDER_STYLE_INDEX, SCENE_INDEX, type ActiveOverlayLayer, type ExtendedThreeModelRenderer, type FBO } from './engineTables';
 
+/** Scenes loaded one after another in place of the preview: see `beginSceneSequence`. */
+export interface SceneSequence {
+  /** `isOpenScene`: the scene of the preview, drawn with the slider values the user moved. */
+  load(config: StudioConfig, objects: SceneObject3D[], isOpenScene?: boolean): void;
+  end(liveConfig: StudioConfig, liveObjects: SceneObject3D[]): void;
+}
+
 /** Label of the default sculpture; must equal SCULPTURE_LABELS.cyber_humanoid (unit-tested). */
 export const DEFAULT_MODEL_LABEL = 'Cyber Humanoid (Built-in 3D)';
 
@@ -195,11 +202,12 @@ export class AsciiWebGLEngine extends EngineGLResources {
    * chunk for `model_3d`, on the base scene or any active layer). Await it before any export, bake
    * or capture so the first frames are not rendered without the 3D layer (ADR-007). Resolves
    * immediately when nothing is needed; rejects if the chunk cannot be loaded (never continues silently).
+   * `config`: a config about to be rendered instead of the current one (scenes of a sequence).
    */
-  public async whenAssetsReady(): Promise<void> {
+  public async whenAssetsReady(config: StudioConfig = this.config): Promise<void> {
     const needs3D =
-      this.config.scene === 'model_3d' ||
-      this.getActiveOverlayLayers().some((layer) => layer.scene === 'model_3d');
+      config.scene === 'model_3d' ||
+      this.getActiveOverlayLayers(config).some((layer) => layer.scene === 'model_3d');
     if (needs3D && this.threeRenderer?.isContextLost?.()) {
       // A lost 3D GPU context would silently bake black frames: wait briefly for the restore, else fail loudly (TD-006).
       if (!(await this.threeRenderer.whenContextReady())) {
@@ -631,8 +639,78 @@ export class AsciiWebGLEngine extends EngineGLResources {
     };
   }
 
+  /**
+   * Lets a sequence (TD-068) load other scenes into the engine and give the preview back afterwards.
+   * Set aside untouched: trail history, custom shader program with its slider values, 3D objects.
+   * `load` puts a scene in; every scene then opens its own `beginExportSession`. `end` returns the
+   * preview and applies the live config and objects it is given. The caller stops the live loop first.
+   * A 3D model the user loaded stays in every scene, also when it arrives halfway: only the renderer
+   * has it, so once replaced it could not be rebuilt.
+   */
+  public beginSceneSequence(): SceneSequence {
+    const generation = this.contextGeneration;
+    const releaseTrails = this.holdFeedback('trail', true);
+    const { customShaderProg, compiledCustomCode, compiledCustomSource, customUniformDefaults, customUniformValues } = this;
+    const releaseObjects = this.threeRenderer?.holdSceneObjects?.();
+    this.customShaderProg = null;
+    this.dropCustomShader();
+
+    const giveBackShader = () => {
+      this.dropCustomShader();
+      // After a context loss the held program is dead: `updateConfig` below compiles it again.
+      if (generation !== this.contextGeneration) return;
+      if (this.disposed) {
+        if (customShaderProg) this.gl?.deleteProgram(customShaderProg);
+        return;
+      }
+      Object.assign(this, { customShaderProg, compiledCustomCode, compiledCustomSource, customUniformDefaults, customUniformValues });
+    };
+
+    const applyConfig = (config: StudioConfig) => {
+      if (this.threeRenderer?.hasExternalModel?.() && config.builtInSculpture) {
+        // Recorded as already shown, so `updateConfig` does not mount it over the user's model.
+        this.config.builtInSculpture = config.builtInSculpture;
+        this.currentBuiltInSculpture = config.builtInSculpture;
+      }
+      this.updateConfig(config);
+    };
+
+    let ended = false;
+    return {
+      load: (config, objects, isOpenScene = false) => {
+        // A shader that fails to compile must not leave the one of the previous scene in use.
+        if (config.customShader?.code !== this.compiledCustomCode) this.dropCustomShader();
+        applyConfig(config);
+        // Sliders moved in the GLSL Lab live only in the engine until they are written into the code.
+        const moved = isOpenScene && config.customShader?.code === compiledCustomCode ? customUniformValues : {};
+        this.customUniformValues = { ...this.customUniformDefaults, ...moved };
+        this.syncSceneObjects3D(objects);
+      },
+      end: (config, objects) => {
+        if (ended) return;
+        ended = true;
+        runAll([
+          giveBackShader,
+          releaseObjects,
+          this.disposed ? null : () => applyConfig(config),
+          this.disposed ? null : () => this.syncSceneObjects3D(objects),
+          releaseTrails, // last: updateConfig above may resize the scene buffers back to the preview size
+        ]);
+      },
+    };
+  }
+
+  private dropCustomShader(): void {
+    if (this.customShaderProg) this.gl?.deleteProgram(this.customShaderProg);
+    this.customShaderProg = null;
+    this.compiledCustomCode = '';
+    this.compiledCustomSource = '';
+    this.customUniformDefaults = {};
+    this.customUniformValues = {};
+  }
+
   public start() {
-    if (this.rafId) return;
+    if (this.rafId || this.disposed) return;
     this.markDirty();
     this.lastTs = performance.now();
     this.fpsTimer = this.lastTs;

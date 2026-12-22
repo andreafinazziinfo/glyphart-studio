@@ -117,6 +117,7 @@ describe('StudioWorkspace layout', () => {
       inspector: { onReset: noop, onUploadCustomFont: asyncNoop },
       timeline: { onSeek: noop, onAddKeyframe: noop, onLoadPreset: noop },
       projectScenes: {} as StudioWorkspaceProps['projectScenes'],
+      onToggleSequence: vi.fn(),
     };
   }
 
@@ -158,6 +159,7 @@ describe('StudioWorkspace panels', () => {
           inspector: { onReset: noop, onUploadCustomFont: asyncNoop },
           timeline: { onSeek: noop, onAddKeyframe: noop, onLoadPreset: noop },
           projectScenes: {} as StudioWorkspaceProps['projectScenes'],
+          onToggleSequence: vi.fn(),
         };
       })(),
     };

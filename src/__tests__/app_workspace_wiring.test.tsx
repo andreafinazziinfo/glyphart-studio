@@ -56,6 +56,7 @@ describe('StudioWorkspace wiring', () => {
       inspector: { onReset: vi.fn(), onUploadCustomFont: failing },
       timeline: { onSeek: vi.fn(), onAddKeyframe: vi.fn(), onLoadPreset: vi.fn() },
       projectScenes: {} as StudioWorkspaceProps['projectScenes'],
+      onToggleSequence: vi.fn(),
     };
     const wrapper = ({ children }: { children: ReactNode }) => (
       <AppStoresContext.Provider value={runtime.stores}>{children}</AppStoresContext.Provider>

@@ -625,7 +625,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 - [ ] Nella build della PR crea un progetto con 2 scene e una variabile, salvalo (`Ctrl+S`): il file deve avere `"format": "glyphart-multiscene"`
 - [ ] Apri quel file nello Studio pubblicato (pre-F4): deve comparire «Formato non riconosciuto ...» e il progetto aperto deve restare com'era (nessuna scena cambiata, nessun autosave sovrascritto)
 - [ ] Sempre dalla build della PR usa «Esporta la scena come .glyph» su una scena e apri quel file nello Studio pubblicato e con `node packages/mcp-bridge/cli-render.mjs <file>`: deve aprirsi normalmente
-- [ ] **Decisione**: serve la riproduzione/export della sequenza con le dissolvenze (TD-068 (1), PR CRITICA sull'export) o i metodi di scena nell'API/MCP (TD-068 (2))? Annota la priorita nel ledger
+- [ ] **Decisione**: servono i metodi di scena e la sequenza nell'API/MCP e nel render headless (TD-068 (2))? Annota la priorita nel ledger (riproduzione ed export della sequenza dallo Studio sono fatti: ADR-031, prova alla voce AG)
 
 **Perche**: il comportamento dello Studio vecchio e verificato dal codice e da un test di contratto, non aprendo davvero una versione pubblicata; la priorita della sequenza e una scelta di prodotto. Nessuna di queste azioni blocca il merge.
 
@@ -660,5 +660,20 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 **Perche**: nel cloud relay, server MCP e Studio sono provati con i test, ma non con un client MCP reale ne con una GPU vera. Nessuna di queste azioni blocca il merge.
 
 **Verifica**: file JSON scritto, mappa visibile e rimossa, tempo del fotogramma 599 annotato qui.
+
+---
+
+## AG. Sequenza multi-scena su PC vero (TD-068, ADR-031)
+
+*Dove*: il tuo PC (Chrome, GPU reale) · *Dopo*: merge della PR della sequenza
+
+- [ ] Apri un progetto con almeno 2 scene e una dissolvenza da 1 s, scheda **Progetto** -> «Riproduci la sequenza»: deve scorrere fluida, con al massimo una breve pausa all'ingresso di una scena, e tornare alla scena aperta
+- [ ] **Esporta** -> «Intera sequenza» -> MP4 con un file audio caricato: il video deve avere tutte le scene, la dissolvenza e l'audio in sincrono per tutta la durata
+- [ ] Guarda la dissolvenza: la scena in arrivo e ferma sul primo fotogramma finche non finisce. Se ti da fastidio, annotalo in TD-068 (1b)
+- [ ] Facoltativo: esporta in ZIP di PNG una sequenza vicina al limite (1.800 fotogrammi, per esempio 60 s a 30 FPS) e controlla che la scheda non si chiuda: la memoria vicino ai limiti non e provata
+
+**Perche**: nel cloud il rendering e via software (SwiftShader): fotogrammi e ripristino sono verificati al pixel, ma fluidita, audio e resa visiva no. Non blocca il merge.
+
+**Verifica**: esito annotato qui.
 
 ---

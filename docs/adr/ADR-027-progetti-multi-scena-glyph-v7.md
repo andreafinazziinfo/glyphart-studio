@@ -1,6 +1,6 @@
 # ADR-027: Progetti multi-scena (`.glyph` v7) con variabili di progetto e pubblicazione per scena
 
-**Stato**: Accettato (formato, migrazione, import/export, autosave, UI minima e pubblicazione per scena implementati; riproduzione ed export della sequenza con transizioni rese rimandati, TD-068)
+**Stato**: Accettato (formato, migrazione, import/export, autosave, UI minima e pubblicazione per scena implementati; riproduzione ed export della sequenza aggiunti dopo da [ADR-031](./ADR-031-riproduzione-ed-export-della-sequenza.md), che cambia anche la lettura delle transizioni di tipo sconosciuto)
 **Data**: 2026-12-21
 **Contesto**: Piano v10 F4 (`docs/audits/08-audit-finale-v9.md` §8): più scene in un `.glyph`, transizioni sulla timeline, variabili condivise (Unicorn Studio: multi-scene, project variables). Tier CRITICO: il formato `.glyph` e l'import passano da `mergeStudioConfig` (5 ingressi), `parseGlyphProject` e `normalizeTimeline`. Vincoli del task: default invariati, i 45 snapshot di `config_import_paths` invariati, i file esistenti si importano byte per byte come oggi, `renderStep`, shader e `packages/mcp-bridge/*.mjs` non si toccano, un file v7 aperto da uno Studio vecchio deve fallire in modo sicuro e con un messaggio chiaro.
 

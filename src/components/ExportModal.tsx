@@ -7,6 +7,7 @@ import { Modal } from './ui/Modal';
 import { StudioConfig } from '../types/studio';
 import { logger } from '../utils/logger';
 import type { ExportFrameOptions } from '../utils/transparentExport';
+import type { SequenceExportKind } from '../utils/sceneSequence';
 import type { WallpaperPresetId } from '../utils/wallpaperPresets';
 import { CodeTab } from './export/CodeTab';
 import { describeCodeDownload, triggerDownload } from './export/codeDownload';
@@ -16,6 +17,7 @@ import { HeavyExportNotice } from './export/HeavyExportNotice';
 import { MediaTab } from './export/MediaTab';
 import { TerminalTab } from './export/TerminalTab';
 import { WallpaperTab } from './export/WallpaperTab';
+import { effectiveFps, isSequenceKind } from './export/exportTasks';
 import type { ExportTab, OfflineExportKind } from './export/types';
 import { useExportCode } from './export/useExportCode';
 import { useOfflineExport } from './export/useOfflineExport';
@@ -83,6 +85,15 @@ interface ExportModalProps {
     onProgress: (pct: number) => void,
     signal: AbortSignal
   ) => Promise<void>;
+  /** Project with several scenes: offers "whole sequence" for the video formats (TD-068). */
+  sequence?: { count: number; seconds: number };
+  onExportSequence?: (
+    kind: SequenceExportKind,
+    fps: number,
+    onProgress: (pct: number) => void,
+    signal: AbortSignal,
+    options?: ExportFrameOptions
+  ) => Promise<void>;
   recording: boolean;
   recordSeconds: number;
   onToggleRecord: () => void;
@@ -141,6 +152,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onExportWallpaperZip,
   onExportWallpaperPng4K,
   onExportMobileLoopMp4,
+  sequence,
+  onExportSequence,
   recording,
   recordSeconds,
   onToggleRecord,
@@ -156,6 +169,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   const [exportFps, setExportFps] = useState<number>(30);
   // "Sfondo trasparente" (ADR-011): opt-in, off by default so every export stays as before.
   const [transparent, setTransparent] = useState(false);
+  const [wantsSequence, setWantsSequence] = useState(false);
+  const wholeSequence = wantsSequence && sequence !== undefined;
+  const mediaDuration = wholeSequence ? Math.round(sequence.seconds * 10) / 10 : exportDuration;
   const frameOptions: ExportFrameOptions | undefined = transparent ? { transparent: true } : undefined;
   const { busyKind, progress, exportError, setExportError, encoderLoading, liveText, run, cancel } =
     useOfflineExport();
@@ -231,13 +247,13 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   };
 
   const runOfflineExport = (kind: OfflineExportKind, confirmedHeavy = false) => {
-    if (!confirmedHeavy && (kind === 'mp4' || kind === 'gif' || kind === 'zip' || kind === 'webm')) {
+    if (!confirmedHeavy && isSequenceKind(kind)) {
       const size = appStores?.telemetry.store.getState().telemetry;
       const load = assessExportLoad({
         config,
         kind,
-        durationSec: exportDuration,
-        fps: kind === 'gif' ? Math.min(exportFps, 24) : kind === 'zip' ? Math.min(exportFps, 30) : exportFps,
+        durationSec: mediaDuration,
+        fps: effectiveFps(kind, exportFps),
         width: size?.width ?? 1280,
         height: size?.height ?? 720,
       });
@@ -266,6 +282,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
       onExportWallpaperZip,
       onExportWallpaperPng4K,
       onExportMobileLoopMp4,
+      onExportSequence: wholeSequence ? onExportSequence : undefined,
     });
   };
 
@@ -318,7 +335,10 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               encoderLoading={encoderLoading}
               progress={progress}
               exportError={exportError}
-              exportDuration={exportDuration}
+              exportDuration={mediaDuration}
+              sequence={sequence}
+              wholeSequence={wholeSequence}
+              setWholeSequence={setWantsSequence}
               setExportDuration={setExportDuration}
               exportFps={exportFps}
               setExportFps={setExportFps}

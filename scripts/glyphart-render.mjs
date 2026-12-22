@@ -24,6 +24,7 @@ import {
   hashPngSequenceZip,
   isAllowedRequest,
   loadPlaywright,
+  multiSceneNotice,
   parseRenderArgs,
   studioOnlyProxy,
 } from './headless-render/core.mjs';
@@ -179,6 +180,8 @@ async function hasH264Encoder(page) {
 export async function render(opts, { importer } = {}) {
   const glyphText = readGlyphFile(opts.input);
   checkRenderPaths(opts);
+  const notice = multiSceneNotice(glyphText);
+  if (notice) log(notice);
   const studioDir = path.resolve(opts.studioDir ?? path.join(REPO_ROOT, 'dist'));
   if (!opts.studioUrl && !existsSync(path.join(studioDir, 'index.html'))) {
     throw new RenderCliError(`No built Studio in ${studioDir}: run \`npm run build\` first or pass --studio-dir`, EXIT.USAGE);

@@ -5,6 +5,7 @@ import type { ConfigState } from '../state/configStore';
 import { useStore } from '../state/createStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { GlyphProjectFile } from '../types/project';
+import { buildLiveSequence, sequenceDuration } from '../utils/sceneSequence';
 import type { AssetLibraryModalProps } from './AssetLibraryModal';
 import type { ExportModal as ExportModalComponent } from './ExportModal';
 
@@ -84,6 +85,7 @@ export type ExportModalHandlers = Pick<
   | 'onExportWallpaperZip'
   | 'onExportWallpaperPng4K'
   | 'onExportMobileLoopMp4'
+  | 'onExportSequence'
   | 'onToggleRecord'
 >;
 
@@ -111,6 +113,7 @@ export function StudioModals({ palette, project, assets, exports }: StudioModals
   const config = useStore(stores.config.store, selectConfig);
   const keyframeCount = useStore(stores.timeline.store, selectKeyframeCount);
   const timelineDuration = useStore(stores.timeline.store, selectDuration);
+  const { scenes, activeIndex } = useStore(stores.projectScenes.store);
   const { recording, recordSeconds } = useStore(stores.exports.store);
   const showToast = stores.toast.show;
   // Fetch the palette chunk while idle, so the first Cmd+K opens it without a visible wait.
@@ -184,6 +187,11 @@ export function StudioModals({ palette, project, assets, exports }: StudioModals
             config={config}
             timelineKeyframesCount={keyframeCount}
             timelineDuration={timelineDuration}
+            sequence={
+              scenes.length > 1
+                ? { count: scenes.length, seconds: sequenceDuration(buildLiveSequence(scenes, activeIndex, timelineDuration)) }
+                : undefined
+            }
             onUpdateConfig={stores.config.actions.update}
             recording={recording}
             recordSeconds={recordSeconds}

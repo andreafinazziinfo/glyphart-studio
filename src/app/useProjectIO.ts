@@ -161,7 +161,7 @@ export function useProjectIO(runtime: StudioRuntime, shader: ShaderActions): Pro
         version: proj.version,
         count: proj.scenes.length,
       });
-      const issues = report.droppedScenes + report.variableIssues.length + report.droppedBindings.length;
+      const issues = report.droppedScenes + report.replacedTransitions + report.variableIssues.length + report.droppedBindings.length;
       if (issues > 0) {
         log.warn('Multi-scene import repaired the project', report);
         showToast(t('app.multiProjectRepaired', { base, count: issues }), 6000);
