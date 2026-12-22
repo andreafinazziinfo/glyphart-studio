@@ -1,3 +1,4 @@
+import type { SequenceExportKind } from '../../utils/sceneSequence';
 import type { ExportFrameOptions } from '../../utils/transparentExport';
 import type { WallpaperPresetId } from '../../utils/wallpaperPresets';
 import type { OfflineExportKind } from './types';
@@ -39,6 +40,14 @@ export interface OfflineExportContext {
   ) => Promise<void> | void;
   onExportWallpaperZip?: (target: 'wallpaper-engine' | 'lively', title?: string) => Promise<void>;
   onExportWallpaperPng4K?: (presetId: WallpaperPresetId) => Promise<void>;
+  /** Set when "whole sequence" is on: the four video formats then render every scene of the project. */
+  onExportSequence?: (
+    kind: SequenceExportKind,
+    fps: number,
+    onProgress: ProgressFn,
+    signal: AbortSignal,
+    options?: ExportFrameOptions
+  ) => Promise<void>;
   onExportMobileLoopMp4?: (d: number, fps: number, onProgress: ProgressFn, signal: AbortSignal) => Promise<void>;
 }
 
@@ -49,12 +58,12 @@ const OFFLINE_TASKS: Record<OfflineExportKind, OfflineTask> = {
   mp4: (ctx, onProgress, signal) => ctx.onExportMp4(ctx.exportDuration, ctx.exportFps, onProgress, signal),
   gif: (ctx, onProgress, signal) => {
     // Opaque exports keep the exact pre-ADR-011 call; options are passed only when opted in.
-    const gifArgs = [ctx.exportDuration, Math.min(ctx.exportFps, 24), onProgress, signal] as const;
+    const gifArgs = [ctx.exportDuration, effectiveFps('gif', ctx.exportFps), onProgress, signal] as const;
     return ctx.frameOptions ? ctx.onExportGif(...gifArgs, ctx.frameOptions) : ctx.onExportGif(...gifArgs);
   },
   zip: (ctx, onProgress, signal) => {
     if (!ctx.onExportPngZip) return;
-    const zipArgs = [ctx.exportDuration, Math.min(ctx.exportFps, 30), onProgress, signal] as const;
+    const zipArgs = [ctx.exportDuration, effectiveFps('zip', ctx.exportFps), onProgress, signal] as const;
     return ctx.frameOptions ? ctx.onExportPngZip(...zipArgs, ctx.frameOptions) : ctx.onExportPngZip(...zipArgs);
   },
   webm: (ctx, onProgress, signal) =>
@@ -81,6 +90,14 @@ const OFFLINE_TASKS: Record<OfflineExportKind, OfflineTask> = {
     ),
 };
 
+/** GIF and PNG sequences are capped below the chosen fps, for one scene or the whole sequence. */
+const MAX_FPS: Partial<Record<OfflineExportKind, number>> = { gif: 24, zip: 30 };
+export const effectiveFps = (kind: OfflineExportKind, fps: number) => Math.min(fps, MAX_FPS[kind] ?? fps);
+
+export function isSequenceKind(kind: OfflineExportKind): kind is SequenceExportKind {
+  return kind === 'mp4' || kind === 'gif' || kind === 'webm' || kind === 'zip';
+}
+
 /** Runs the export for `kind`; resolves when the handler resolves, rejects with its error. */
 export async function runOfflineTask(
   kind: OfflineExportKind,
@@ -88,5 +105,9 @@ export async function runOfflineTask(
   onProgress: ProgressFn,
   signal: AbortSignal
 ): Promise<void> {
+  if (ctx.onExportSequence && isSequenceKind(kind)) {
+    await ctx.onExportSequence(kind, effectiveFps(kind, ctx.exportFps), onProgress, signal, ctx.frameOptions);
+    return;
+  }
   await OFFLINE_TASKS[kind](ctx, onProgress, signal);
 }

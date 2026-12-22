@@ -11,6 +11,7 @@ import type { AsciiGridFrame } from '../utils/ansiAndZipExporter';
 import { EncoderLoadError } from '../utils/exportCodecs';
 import { logger } from '../utils/logger';
 import { runAll } from '../utils/runAll';
+import type { SequenceExportKind } from '../utils/sceneSequence';
 import type { ExportFrameOptions } from '../utils/transparentExport';
 import { getWallpaperPreset, type WallpaperPresetId } from '../utils/wallpaperPresets';
 import type { StudioRuntime } from './useStudioRuntime';
@@ -137,6 +138,15 @@ export function createTimelineBakedStep(
 
 type Progress = (p: number) => void;
 
+/** Holds the engine for one job: refuses a second one, stops the live loop, always restarts and unlocks. */
+export type RunExclusive = (
+  engine: AsciiWebGLEngine,
+  toastEncoderErrors: boolean,
+  /** Runs with the preview still playing: on-demand chunks. */
+  prepare: () => Promise<void>,
+  job: () => Promise<void>
+) => Promise<void>;
+
 /** Thrown when an offline export is already holding the engine (Export Center or automation API). */
 export class ExportBusyError extends Error {
   constructor() {
@@ -210,6 +220,16 @@ export interface ExportActions {
     onProgress: Progress,
     signal: AbortSignal
   ) => Promise<void>;
+  /** Every scene of the project in one file, dissolves included (TD-068). */
+  onExportSequence: (
+    kind: SequenceExportKind,
+    fps: number,
+    onProgress: Progress,
+    signal: AbortSignal,
+    options?: ExportFrameOptions
+  ) => Promise<void>;
+  /** The export lock, shared with the sequence playback: both draw on the preview engine. */
+  runExclusive: RunExclusive;
   /** Download-free renders for the automation API. */
   render: ExportRenderers;
 }
@@ -253,9 +273,13 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
   }, [stores, canvasRef, engineRef, latestConfig, showToast]);
 
   const extractOfflineAudio = useCallback(
-    async (durationSec: number, fps: number): Promise<OfflineAudioBandFrame[] | null> => {
+    async (
+      durationSec: number,
+      fps: number,
+      reactive = latestConfig().audioReactive
+    ): Promise<OfflineAudioBandFrame[] | null> => {
       const file = audioFileRef.current;
-      if (!file || !latestConfig().audioReactive) return null;
+      if (!file || !reactive) return null;
       try {
         return await extractOfflineAudioBands(file, fps, durationSec);
       } catch (err) {
@@ -269,49 +293,17 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
 
   const bakingRef = useRef(false);
 
-  const runBaked = useCallback(
-    /**
-     * `toastEncoderErrors`: show a missing encoder chunk (ADR-009) as a global toast too (TD-029);
-     * the error still propagates. Positional arguments keep the minified bundle small.
-     */
-    async (
-      engine: AsciiWebGLEngine,
-      durationSec: number,
-      fps: number,
-      frameOptions: ExportFrameOptions | undefined,
-      toastEncoderErrors: boolean,
-      body: (stepFrame: (dt: number) => void) => Promise<void>,
-      configOverride?: Partial<StudioConfig>
-    ) => {
+  const runExclusive = useCallback<RunExclusive>(
+    async (engine, toastEncoderErrors, prepare, job) => {
       // One baked export at a time: the Export Center and the automation API share the engine, and
       // two interleaved bakes would corrupt each other's frames and restore the wrong state.
       if (bakingRef.current) throw new ExportBusyError();
       bakingRef.current = true;
       try {
-        await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
-        // Depth parallax (F7): its pixel math is a separate chunk; it must be in before frame 0 (no-op otherwise).
-        if (hasDepthParallax(configOverride ? { ...latestConfig(), ...configOverride } : latestConfig())) {
-          await stores.depth.session.ensureCompute().catch((err: unknown) => log.warn('Depth chunk unavailable', err));
-        }
+        await prepare();
         engine.stop();
         try {
-          const offlineAudio = await extractOfflineAudio(durationSec, fps);
-          const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
-          const { stepFrame, restore } = createTimelineBakedStep(
-            engine,
-            startCfg,
-            stores.timeline.store.getState(),
-            offlineAudio,
-            frameOptions,
-            latestConfig,
-            stores.depth.session
-          );
-          try {
-            if (configOverride) engine.updateConfig(startCfg);
-            await body(stepFrame);
-          } finally {
-            restore();
-          }
+          await job();
         } catch (err) {
           if (toastEncoderErrors && err instanceof EncoderLoadError) showToast(err.message, 6000, 'error');
           throw err;
@@ -322,7 +314,51 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
         bakingRef.current = false;
       }
     },
-    [extractOfflineAudio, latestConfig, stores, showToast]
+    [showToast]
+  );
+
+  const runBaked = useCallback(
+    /**
+     * `toastEncoderErrors`: show a missing encoder chunk (ADR-009) as a global toast too (TD-029);
+     * the error still propagates. Positional arguments keep the minified bundle small.
+     */
+    (
+      engine: AsciiWebGLEngine,
+      durationSec: number,
+      fps: number,
+      frameOptions: ExportFrameOptions | undefined,
+      toastEncoderErrors: boolean,
+      body: (stepFrame: (dt: number) => void) => Promise<void>,
+      configOverride?: Partial<StudioConfig>
+    ) => {
+      const prepare = async () => {
+        await engine.whenAssetsReady(); // model_3d: the on-demand 3D chunk must be in before frame 0 (ADR-007)
+        // Depth parallax (F7): its pixel math is a separate chunk; it must be in before frame 0 (no-op otherwise).
+        if (hasDepthParallax(configOverride ? { ...latestConfig(), ...configOverride } : latestConfig())) {
+          await stores.depth.session.ensureCompute().catch((err: unknown) => log.warn('Depth chunk unavailable', err));
+        }
+      };
+      return runExclusive(engine, toastEncoderErrors, prepare, async () => {
+        const offlineAudio = await extractOfflineAudio(durationSec, fps);
+        const startCfg = configOverride ? { ...latestConfig(), ...configOverride } : latestConfig();
+        const { stepFrame, restore } = createTimelineBakedStep(
+          engine,
+          startCfg,
+          stores.timeline.store.getState(),
+          offlineAudio,
+          frameOptions,
+          latestConfig,
+          stores.depth.session
+        );
+        try {
+          if (configOverride) engine.updateConfig(startCfg);
+          await body(stepFrame);
+        } finally {
+          restore();
+        }
+      });
+    },
+    [extractOfflineAudio, latestConfig, runExclusive, stores]
   );
 
   /** MP4 render shared by the Export Center button and `exportMp4` (API 5.7.0). */
@@ -653,6 +689,19 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [canvasRef, engineRef, audioFileRef, latestConfig, runBaked]
   );
 
+  const onExportSequence = useCallback<ExportActions['onExportSequence']>(
+    async (kind, fps, onProgress, signal, options) => {
+      const { renderSequence } = await import('./sequenceExport');
+      const out = await renderSequence(
+        runtime,
+        { kind, fps, onProgress, signal, options },
+        { runExclusive, extractAudio: extractOfflineAudio }
+      );
+      if (out) downloadBlob(out.blob, out.fileName);
+    },
+    [runtime, runExclusive, extractOfflineAudio]
+  );
+
   // API callers get the error in their reply: no global toast for a missing encoder chunk.
   const render = useMemo<ExportRenderers>(
     () => ({
@@ -675,6 +724,8 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     onExportWallpaperZip,
     onExportWallpaperPng4K,
     onExportMobileLoopMp4,
+    onExportSequence,
+    runExclusive,
     ...frames,
   };
 }

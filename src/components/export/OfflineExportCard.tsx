@@ -13,6 +13,10 @@ interface OfflineExportCardProps {
   exportDuration: number;
   setExportDuration: (v: number) => void;
   exportFps: number;
+  /** Several scenes in the project: shows the "whole sequence" option. */
+  sequence?: { count: number; seconds: number };
+  wholeSequence?: boolean;
+  setWholeSequence?: (v: boolean) => void;
   setExportFps: (v: number) => void;
   durationOptions: number[];
   timelineKeyframesCount: number;
@@ -36,6 +40,9 @@ export const OfflineExportCard: React.FC<OfflineExportCardProps> = ({
   exportError,
   exportDuration,
   setExportDuration,
+  sequence,
+  wholeSequence = false,
+  setWholeSequence,
   exportFps,
   setExportFps,
   durationOptions,
@@ -76,9 +83,10 @@ export const OfflineExportCard: React.FC<OfflineExportCardProps> = ({
             aria-label={t('export.duration')}
             value={exportDuration}
             onChange={(e) => setExportDuration(Number(e.target.value))}
-            disabled={busyKind !== null}
+            disabled={busyKind !== null || wholeSequence}
             className="bg-black border border-white/15 rounded-lg px-2 py-1 text-white"
           >
+            {wholeSequence && <option value={exportDuration}>{exportDuration} sec</option>}
             {durationOptions.map((sec) => (
               <option key={sec} value={sec}>
                 {sec} sec{timelineKeyframesCount >= 2 && sec === Math.round(timelineDuration) ? t('export.timelineOption') : ''}
@@ -98,6 +106,22 @@ export const OfflineExportCard: React.FC<OfflineExportCardProps> = ({
           </select>
         </div>
       </div>
+
+      {sequence && (
+        <div className="space-y-1">
+          <label className="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={wholeSequence}
+              onChange={(e) => setWholeSequence?.(e.target.checked)}
+              disabled={busyKind !== null}
+              className="accent-sky-400"
+            />
+            <span>{t('sequence.exportAll', { count: sequence.count, seconds: sequence.seconds.toFixed(1) })}</span>
+          </label>
+          {wholeSequence && <p className="text-[11px] text-white/75">{t('sequence.exportHint')}</p>}
+        </div>
+      )}
 
       <div className="space-y-1">
         <label className="inline-flex items-center gap-2 text-[11px] font-mono text-white/80 cursor-pointer select-none">

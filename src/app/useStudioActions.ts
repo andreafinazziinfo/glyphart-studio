@@ -6,6 +6,7 @@ import { useSceneAssetActions } from './useSceneAssetActions';
 import { useMidiActions } from './useMidiActions';
 import { useExportActions } from './useExportActions';
 import { useTimelineActions } from './useTimelineActions';
+import { useSequencePlayback } from './useSequencePlayback';
 import { useKeyboardShortcuts } from './useKeyboardShortcuts';
 import { useStudioAutomation } from './useStudioAutomation';
 import type { StudioRuntime } from './useStudioRuntime';
@@ -37,5 +38,6 @@ export function useStudioActions(runtime: StudioRuntime) {
   });
   useStudioAutomation(runtime, { shader, project, assets, exports });
   const scenes = useProjectScenesActions(runtime, shader, project);
-  return { shader, project, media, midi, assets, exports, timeline, scenes };
+  const toggleSequence = useSequencePlayback(runtime, exports);
+  return { shader, project, media, midi, assets, exports, timeline, scenes, toggleSequence };
 }

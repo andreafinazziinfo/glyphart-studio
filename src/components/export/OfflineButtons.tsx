@@ -48,7 +48,7 @@ export const OfflineButtons: React.FC<OfflineButtonsProps> = ({
         title={transparent ? TRANSPARENCY_SUPPORT.gif.note : undefined}
         className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-purple-400/40 text-white text-xs font-semibold"
       >
-        {t('export.gifLabel', { seconds: exportDuration, fps: Math.min(exportFps, 24), alpha: transparent ? t('export.gifAlpha') : '' })}
+        {t('export.gifLabel', { seconds: String(exportDuration), fps: Math.min(exportFps, 24), alpha: transparent ? t('export.gifAlpha') : '' })}
       </button>
       {showWebmAlpha && (
         <button
@@ -61,7 +61,7 @@ export const OfflineButtons: React.FC<OfflineButtonsProps> = ({
         >
           {webmAlpha === 'checking'
             ? t('export.webmChecking')
-            : t('export.webmAlpha', { seconds: exportDuration, fps: exportFps })}
+            : t('export.webmAlpha', { seconds: String(exportDuration), fps: exportFps })}
         </button>
       )}
       {hasPngZip && (

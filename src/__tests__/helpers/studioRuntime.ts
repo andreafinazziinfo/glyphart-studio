@@ -19,7 +19,12 @@ export function createFakeEngine(overrides: Record<string, unknown> = {}) {
     tapTempo: vi.fn(),
   };
   const endExportSession = vi.fn();
+  const sceneSequence = { load: vi.fn(), end: vi.fn() };
   const engine = {
+    sceneSequence,
+    beginSceneSequence: vi.fn(() => sceneSequence),
+    hasExternalModel: vi.fn(() => false),
+    setKineticRevealFrame: vi.fn(),
     audioEngine,
     whenAssetsReady: vi.fn(async () => undefined),
     stop: vi.fn(),
