@@ -259,4 +259,65 @@ test.describe('scene sequence (TD-068)', () => {
     await expectState(page, (s) => s.config.scene, 'topo_waves');
     expect(await callApi(page, 'getExportStatus')).toMatchObject({ busy: false });
   });
+
+  test('GLSL Lab sliders moved but not written into the code: the open scene is drawn with them', async ({ page }) => {
+    const code = '#define AMOUNT 0.1 // @slider 0.0 1.0\nvoid mainImage(out vec4 c, in vec2 p){ c = vec4(vec3(AMOUNT * (0.6 + 0.4 * sin(iTime + p.x * 0.05))), 1.0); }';
+    await openStudio(page);
+    await load(page, project({ scene: 'topo_waves', renderStyle: 'halftone', customShader: { enabled: true, code } }), 1);
+    const baked = await exportAlone(page);
+    await callApi(page, 'setWorkspace', 'glsl');
+    await page.getByRole('slider', { name: 'AMOUNT shader parameter' }).fill('0.9');
+    await callApi(page, 'setWorkspace', 'studio');
+    const alone = hashes(await exportAlone(page));
+    expect(alone, 'the slider changes the picture').not.toEqual(hashes(baked));
+    const sequence = hashes(zipFrames((await exportSequence(page, /PNG Seq/)).data));
+    expect(sequence.slice(12)).toEqual(alone);
+    expect(hashes(await exportAlone(page)), 'the preview keeps the value').toEqual(alone);
+  });
+
+  test('playback goes on with a video loaded', async ({ page }) => {
+    await openStudio(page);
+    // A real clip made in the page: the sandbox has no fixture video.
+    const clip = await page.evaluate(async () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext('2d')!;
+      const rec = new MediaRecorder(canvas.captureStream(20), { mimeType: 'video/webm' });
+      const parts: Blob[] = [];
+      rec.ondataavailable = (e) => parts.push(e.data);
+      const stopped = new Promise((r) => (rec.onstop = r));
+      rec.start();
+      for (let i = 0; i < 20; i++) {
+        ctx.fillStyle = i % 2 ? '#f80' : '#08f';
+        ctx.fillRect(0, 0, 64, 64);
+        await new Promise((r) => setTimeout(r, 50));
+      }
+      rec.stop();
+      await stopped;
+      const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+      return btoa(String.fromCharCode(...bytes));
+    });
+    // MediaRecorder files have no duration, and the 200 ms progress poll waits for one.
+    await page.evaluate(() => Object.defineProperty(HTMLMediaElement.prototype, 'duration', { configurable: true, get: () => 1 }));
+    await load(page, SHADED);
+    await callApi(page, 'setConfig', { scene: 'media_upload', customShader: { enabled: false } }); // shows the upload panel
+    await page.locator('input[type="file"][accept="image/*,video/*"]').setInputFiles({ name: 'clip.webm', mimeType: 'video/webm', buffer: Buffer.from(clip, 'base64') });
+    await expect(page.getByText(/\/ 1\.0s/)).toBeVisible(); // the poll is running
+    await openProjectTab(page);
+    await page.evaluate(() => {
+      const w = window as unknown as { __head: number };
+      w.__head = 0;
+      const look = () => {
+        const head = document.querySelector<HTMLElement>('[data-testid="sequence-playhead"]');
+        if (head) w.__head = Math.max(w.__head, parseFloat(head.style.left));
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.getByRole('button', { name: 'Riproduci la sequenza' }).click();
+    await expect(page.getByRole('button', { name: 'Ferma la sequenza' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Riproduci la sequenza' })).toBeVisible({ timeout: 120_000 });
+    expect(await page.evaluate(() => (window as unknown as { __head: number }).__head), 'reached the end').toBeGreaterThan(90);
+    await expectState(page, (s) => s.config.scene, 'media_upload');
+  });
 });

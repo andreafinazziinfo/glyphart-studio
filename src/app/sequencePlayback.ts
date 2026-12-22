@@ -14,12 +14,21 @@ function stopOnEdit(runtime: StudioRuntime, stop: () => void): () => void {
     const s = ui.store.getState();
     return `${s.workspaceMode}|${s.templatesOpen}|${s.assetLibraryOpen}|${s.exportOpen}`;
   };
-  const uiAtStart = uiKey();
+  // Not `videoInfo`: with a video loaded it is rewritten every 200 ms, even while the video is paused.
+  const mediaKey = () => {
+    const { mediaLabel, webcamActive, webcamVisionMode, webcamSensitivity } = media.store.getState();
+    return JSON.stringify([mediaLabel, webcamActive, webcamVisionMode, webcamSensitivity]);
+  };
+  const stopOnChange = (key: () => string) => {
+    const atStart = key();
+    return () => {
+      if (key() !== atStart) stop();
+    };
+  };
   const unsubscribe = [
-    ...[config, scene, timeline, projectScenes, media].map((slice) => slice.store.subscribe(stop)),
-    ui.store.subscribe(() => {
-      if (uiKey() !== uiAtStart) stop();
-    }),
+    ...[config, scene, timeline, projectScenes].map((slice) => slice.store.subscribe(stop)),
+    media.store.subscribe(stopOnChange(mediaKey)),
+    ui.store.subscribe(stopOnChange(uiKey)),
   ];
   return () => unsubscribe.forEach((off) => off());
 }
@@ -61,7 +70,7 @@ export async function playSequence(runtime: StudioRuntime, runExclusive: RunExcl
   if (!canvas || !engine) return;
   const { stores } = runtime;
   stores.timeline.actions.setPlaying(false);
-  const { scenes, segments } = readSequence(runtime);
+  const { scenes, segments, openIndex } = readSequence(runtime);
   const total = sequenceDuration(segments);
 
   const aborted = new AbortController();
@@ -75,6 +84,7 @@ export async function playSequence(runtime: StudioRuntime, runExclusive: RunExcl
         engine,
         scenes,
         segments,
+        openIndex,
         stillDt: 1 / 60,
         source: () => canvas,
         liveAudio: true,

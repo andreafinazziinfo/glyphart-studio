@@ -23,7 +23,7 @@ interface Internals {
 }
 const shader = (body: string) => ({ enabled: true, code: `void mainImage(out vec4 c, in vec2 p){ ${body} }` }) as StudioConfig['customShader'];
 const LIVE = shader('c = vec4(1.0);').code;
-const LIVE_SLIDER = `#define AMOUNT 0.5 // @slider\n${LIVE}`;
+const LIVE_SLIDER = `#define AMOUNT 0.5 // @slider 0.0 1.0\n${LIVE}`;
 const cfg = (over: Partial<StudioConfig> = {}): StudioConfig => ({ ...structuredClone(DEFAULT_CONFIG), scene: 'ribbons', trails: 0.8, ...over });
 
 let env: FakeEnv;
@@ -71,6 +71,50 @@ describe('AsciiWebGLEngine.beginSceneSequence', () => {
     expect(compile).not.toHaveBeenCalled();
     expect(priv().customShaderProg).toBe(customShaderProg);
     expect(priv().customUniformValues.AMOUNT).toBe(0.9);
+  });
+
+  it('draws the open scene with the slider values the user moved, the others with the ones in their code', () => {
+    const slider = { ...shader(''), code: LIVE_SLIDER };
+    make({ customShader: slider });
+    engine.setCustomShaderUniforms({ AMOUNT: 0.9 });
+    const seq = engine.beginSceneSequence();
+    const amount = () => priv().customUniformValues.AMOUNT;
+    seq.load(cfg({ customShader: slider }), [], true);
+    expect(amount()).toBe(0.9);
+    engine.updateConfig(cfg({ customShader: slider })); // stated again on every frame
+    expect(amount()).toBe(0.9);
+    seq.load(cfg({ customShader: slider }), []); // a copy of the open scene: same code, own values
+    expect(amount()).toBe(0.5);
+    seq.load(cfg({ customShader: { ...slider, code: LIVE_SLIDER.replace('0.5', '0.2') } }), []);
+    expect(amount()).toBe(0.2);
+    seq.load(cfg({ customShader: slider }), [], true);
+    expect(amount()).toBe(0.9);
+    // Code edited since the values were moved: they belong to the old code.
+    seq.load(cfg({ customShader: { ...slider, code: LIVE_SLIDER.replace('0.5', '0.3') } }), [], true);
+    expect(amount()).toBe(0.3);
+    seq.end(cfg({ customShader: slider }), []);
+    expect(amount()).toBe(0.9);
+  });
+
+  it.each([[true], [false]])('never mounts a sculpture over a model the user loaded (loaded before the start: %s)', (before) => {
+    make({ builtInSculpture: 'wolf_lowpoly' });
+    let external = before;
+    const mount = vi.fn();
+    priv().threeRenderer = { hasExternalModel: () => external, setBuiltInSculpture: mount, syncSceneObjects: vi.fn(), dispose: vi.fn() };
+    engine.updateConfig(cfg({ builtInSculpture: 'wolf_lowpoly' }));
+    const seq = engine.beginSceneSequence();
+    mount.mockClear();
+    seq.load(cfg({ builtInSculpture: 'dna_helix' }), []);
+    expect(mount).toHaveBeenCalledTimes(before ? 0 : 1);
+    external = true; // the file finished loading while that scene was on screen
+    mount.mockClear();
+    seq.load(cfg({ builtInSculpture: 'cyber_skull' }), []);
+    engine.updateConfig(cfg({ builtInSculpture: 'cyber_skull' }));
+    seq.end(cfg({ builtInSculpture: 'wolf_lowpoly' }), []);
+    engine.updateConfig(cfg({ builtInSculpture: 'wolf_lowpoly' }));
+    expect(mount).not.toHaveBeenCalled();
+    engine.updateConfig(cfg({ builtInSculpture: 'dna_helix' })); // the user picks another one: applied
+    expect(mount).toHaveBeenCalledWith('dna_helix');
   });
 
   it('a scene whose shader is refused does not inherit the one of the scene before it', () => {
@@ -122,12 +166,11 @@ describe('AsciiWebGLEngine.beginSceneSequence', () => {
     const calls: string[] = [];
     priv().threeRenderer = {
       holdSceneObjects: () => (calls.push('hold'), () => calls.push('release')),
-      hasExternalModel: () => true,
+      hasExternalModel: () => false,
       syncSceneObjects: (o: SceneObject3D[]) => calls.push(`sync:${o.map((x) => x.id)}`),
       setBuiltInSculpture: vi.fn(),
       dispose: vi.fn(),
     };
-    expect(engine.hasExternalModel()).toBe(true);
     const seq = engine.beginSceneSequence();
     seq.load(cfg(), [{ id: 'b' } as SceneObject3D]);
     seq.end(cfg(), [{ id: 'a' } as SceneObject3D]);

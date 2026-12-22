@@ -185,11 +185,10 @@ describe('sequence export', () => {
     expect(exporters.mp4.mock.calls[0][0].audioFile).toBe(s.runtime.audioFileRef.current);
   });
 
-  it('a model loaded by the user is kept in every scene instead of being replaced', async () => {
-    const engine = createFakeEngine({ hasExternalModel: vi.fn(() => true) });
-    const s = setup([scene('a', { builtInSculpture: 'wolf_lowpoly' }, 0.2), scene('b', { builtInSculpture: 'dna_helix' }, 0.2)], engine);
+  it('marks the open scene, so only that one is drawn with the slider values moved in the GLSL Lab', async () => {
+    const s = setup(TWO());
     await act(() => s.run());
-    expect(engine.sceneSequence.load.mock.calls.map(([c]) => (c as StudioConfig).builtInSculpture)).toEqual(['wolf_lowpoly', 'wolf_lowpoly']);
+    expect(s.engine.sceneSequence.load.mock.calls.map((c) => c[2])).toEqual([false, true, false]);
   });
 
   it('every frame states its own scene: a config pushed by the live UI does not leak in', async () => {
@@ -357,6 +356,7 @@ describe('sequence playback', () => {
     ['a config change', (s) => s.runtime.updateConfig({ bloom: 0.9 })],
     ['a 3D object change', (s) => s.stores.scene.actions.setSceneObjects([])],
     ['a timeline change', (s) => s.stores.timeline.actions.setDuration(3)],
+    ['another image or video', (s) => s.stores.media.actions.setMediaLabel('new.png')],
     ['a transition change', (s) => s.stores.projectScenes.actions.setTransition(0, { kind: 'cut', duration: 0 })],
     ['the Export Center opening', (s) => s.stores.ui.actions.setExportOpen(true)],
     ['unmounting the Studio', (s) => s.hook.unmount()],
@@ -372,12 +372,16 @@ describe('sequence playback', () => {
     expectPreviewBack(s);
   });
 
-  it('panels and telemetry do not stop it', async () => {
+  it('panels, telemetry and the progress of a loaded video do not stop it', async () => {
     const s = setup(TWO());
+    s.stores.media.actions.setVideoInfo({ duration: 9, currentTime: 1, paused: true });
     await play(s);
     tick(50);
     act(() => s.stores.ui.actions.setLeftOpen((v) => !v));
+    act(() => s.stores.media.actions.setVideoInfo({ duration: 9, currentTime: 1, paused: true })); // the 200 ms poll
+    act(() => s.stores.media.actions.setVideoInfo({ duration: 9, currentTime: 1.2, paused: false }));
     tick(50);
+    expect(s.engine.sceneSequence.end).not.toHaveBeenCalled(); // a stop gives the preview back synchronously
     expect(status(s)).toBe('playing');
     act(() => s.hook.result.current.toggle());
     await vi.waitFor(() => expect(status(s)).toBe('idle'));

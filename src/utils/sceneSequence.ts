@@ -2,8 +2,9 @@ import type { ProjectScene } from '../types/project';
 
 /**
  * Scenes of a multi-scene project laid end to end on one timeline (ADR-027, Piano v10 F4). Pure:
- * used by the sequence strip, the playback and the export of the whole sequence (TD-068). A `fade` transition overlaps the last `duration` seconds of the outgoing scene, clamped
- * to half of the shorter of the two scenes so two transitions never overlap.
+ * used by the sequence strip, the playback and the export of the whole sequence (TD-068). A `fade`
+ * transition overlaps the last `duration` seconds of the outgoing scene, clamped to half of the
+ * shorter of the two scenes so two transitions never overlap.
  */
 export interface SequenceSegment {
   index: number;

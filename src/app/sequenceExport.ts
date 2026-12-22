@@ -22,8 +22,12 @@ import type { StudioRuntime } from './useStudioRuntime';
 const log = logger.scope('app');
 
 /** Every scene of the project with its variables applied, and where it sits in the sequence. */
-export function readSequence(runtime: StudioRuntime): { scenes: StageScene[]; segments: SequenceSegment[] } {
-  const { scenes } = currentScenes(runtime);
+export function readSequence(runtime: StudioRuntime): {
+  scenes: StageScene[];
+  segments: SequenceSegment[];
+  openIndex: number;
+} {
+  const { scenes, activeIndex } = currentScenes(runtime);
   const { variables } = runtime.stores.projectScenes.store.getState();
   return {
     scenes: scenes.map((sc) => ({
@@ -32,6 +36,7 @@ export function readSequence(runtime: StudioRuntime): { scenes: StageScene[]; se
       sceneObjects: sc.sceneObjects,
     })),
     segments: buildSequence(scenes),
+    openIndex: activeIndex,
   };
 }
 
@@ -98,7 +103,7 @@ export async function renderSequence(
   const canvas = runtime.canvasRef.current;
   const engine = runtime.engineRef.current;
   if (!canvas || !engine) return null;
-  const { scenes, segments } = readSequence(runtime);
+  const { scenes, segments, openIndex } = readSequence(runtime);
   const durationSec = sequenceDuration(segments);
   const over = sequenceLimitExceeded(kind, durationSec, fps);
   if (over) {
@@ -120,6 +125,7 @@ export async function renderSequence(
       engine,
       scenes,
       segments,
+      openIndex,
       stillDt: 1 / fps,
       source,
       frameOptions,

@@ -10,7 +10,7 @@
 
 **2. La dissolvenza e un mix di due fotogrammi fatto su un canvas 2D**, non nello shader. La scena in arrivo resta **ferma sul suo primo fotogramma**, disegnato in una sessione sua *prima* che parta la scena uscente. Quando la dissolvenza finisce, la scena in arrivo parte proprio da quel fotogramma: nessun salto. Le frazioni vengono da `sampleSequence`, quindi le durate non cambiano (la dissolvenza occupa la fine della scena uscente, limitata a meta della piu corta delle due).
 
-**3. Il motore mette da parte cio che un'altra scena sostituirebbe.** `AsciiWebGLEngine.beginSceneSequence()` conserva scie, programma dello shader personalizzato con gli slider, e oggetti 3D (`ThreeModelRenderer.holdSceneObjects`); alla fine li restituisce e applica configurazione e oggetti **letti dagli store in quel momento**. Gli store non vengono mai scritti: la scena aperta resta quella aperta.
+**3. Il motore mette da parte cio che un'altra scena sostituirebbe.** `AsciiWebGLEngine.beginSceneSequence()` conserva scie, programma dello shader personalizzato con gli slider, e oggetti 3D (`ThreeModelRenderer.holdSceneObjects`); alla fine li restituisce e applica configurazione e oggetti **letti dagli store in quel momento**. La scena aperta usa gli slider `@slider` cosi come sono nel GLSL Lab, anche se non ancora scritti nel codice; le altre usano i valori scritti nel loro codice, perche il progetto non salva altro. Gli store non vengono mai scritti: la scena aperta resta quella aperta.
 
 **4. Un solo lucchetto.** `runExclusive` in `useExportActions` (estratto da `runBaked`, stesso ordine di chiamate) serve export singoli, sequenza e riproduzione. Su qualunque errore o annullamento: chiusura della scena, restituzione dell'anteprima, riavvio, rilascio del lucchetto (`runAll` e `finally`).
 
@@ -24,7 +24,7 @@
 | Memoria | Un'immagine ferma, un canvas di composizione e una terza coppia di buffer scie, qualunque sia il numero di scene |
 | Audio | Il file caricato scorre sull'intera sequenza; le bande arrivano solo alle scene reattive. In riproduzione vale l'audio che si sente |
 | Dimensioni | Quelle della scena aperta per tutto il file: un video ha una sola dimensione |
-| Modello 3D caricato dall'utente | Mostrato in tutte le scene 3D: non e nel `.glyph` e, se sostituito, non si potrebbe ricostruire |
+| Modello 3D caricato dall'utente | Mostrato in tutte le scene 3D, anche se finisce di caricarsi durante la riproduzione: non e nel `.glyph` e, se sostituito, non si potrebbe ricostruire |
 
 ## Alternative scartate
 
@@ -39,7 +39,7 @@
 - Durante la dissolvenza la scena in arrivo e ferma (vedi alternativa 2); l'Export Center lo dice.
 - Ogni ingresso in scena costa un caricamento in piu per l'immagine ferma: in riproduzione puo esserci una breve pausa, senza fotogrammi saltati.
 - Il canvas 2D mescola a 8 bit: misurati fino a 2,2 livelli su 255 di scarto dal mix esatto.
-- Sorgenti che cambiano la configurazione di continuo (MIDI, webcam) fermano la riproduzione. L'export non ne risente: ogni fotogramma riafferma la configurazione della sua scena.
+- Sorgenti che cambiano la configurazione di continuo (MIDI, webcam con riconoscimento della posa) fermano la riproduzione. Un video caricato no: avanza da solo, quindi le scene che lo mostrano non sono riproducibili (TD-072). L'export non ne risente: ogni fotogramma riafferma la configurazione della sua scena.
 - Durante la riproduzione un export chiesto dall'API riceve `EXPORT_BUSY`.
 - La registrazione WebM dal vivo non cattura la dissolvenza della riproduzione, che e un elemento sopra il canvas.
 - API, MCP e render da riga di comando continuano a esportare solo la scena aperta (TD-068 (2)); la riga di comando ora lo segnala.

@@ -670,6 +670,7 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 - [ ] Apri un progetto con almeno 2 scene e una dissolvenza da 1 s, scheda **Progetto** -> «Riproduci la sequenza»: deve scorrere fluida, con al massimo una breve pausa all'ingresso di una scena, e tornare alla scena aperta
 - [ ] **Esporta** -> «Intera sequenza» -> MP4 con un file audio caricato: il video deve avere tutte le scene, la dissolvenza e l'audio in sincrono per tutta la durata
 - [ ] Guarda la dissolvenza: la scena in arrivo e ferma sul primo fotogramma finche non finisce. Se ti da fastidio, annotalo in TD-068 (1b)
+- [ ] Facoltativo: esporta in ZIP di PNG una sequenza vicina al limite (1.800 fotogrammi, per esempio 60 s a 30 FPS) e controlla che la scheda non si chiuda: la memoria vicino ai limiti non e provata
 
 **Perche**: nel cloud il rendering e via software (SwiftShader): fotogrammi e ripristino sono verificati al pixel, ma fluidita, audio e resa visiva no. Non blocca il merge.
 

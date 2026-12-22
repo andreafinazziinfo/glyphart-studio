@@ -16,12 +16,14 @@ export interface StageScene {
   sceneObjects: SceneObject3D[];
 }
 
-export type StageEngine = BakeableEngine & Pick<AsciiWebGLEngine, 'beginSceneSequence' | 'hasExternalModel'>;
+export type StageEngine = BakeableEngine & Pick<AsciiWebGLEngine, 'beginSceneSequence'>;
 
 export interface SequenceStageOptions {
   engine: StageEngine;
   scenes: readonly StageScene[];
   segments: readonly SequenceSegment[];
+  /** Index of the scene open in the Studio. */
+  openIndex: number;
   /** Step of the frame used as the still of an incoming scene: the frame step of the export. */
   stillDt: number;
   /** Canvas holding the frame just drawn. */
@@ -54,10 +56,6 @@ type OpenScene = ReturnType<typeof createTimelineBakedStep> & { config: StudioCo
 export function createSequenceStage(options: SequenceStageOptions): SequenceStage {
   const { engine, scenes, segments, depthSession, live } = options;
   const start = live();
-  // A model loaded by the user cannot be rebuilt once replaced: every scene then shows it, and the
-  // preview still has it afterwards.
-  const keepModel = engine.hasExternalModel();
-  const configs = scenes.map((s) => (keepModel ? { ...s.config, builtInSculpture: start.config.builtInSculpture } : s.config));
   const still = document.createElement('canvas');
   let current: (OpenScene & { index: number }) | null = null;
 
@@ -66,8 +64,8 @@ export function createSequenceStage(options: SequenceStageOptions): SequenceStag
   depthSession?.lockForExport();
 
   const open = (index: number): OpenScene => {
-    const config = configs[index];
-    sequence.load(config, scenes[index].sceneObjects);
+    const { config } = scenes[index];
+    sequence.load(config, scenes[index].sceneObjects, index === options.openIndex);
     const baked = createTimelineBakedStep(
       engine,
       config,
