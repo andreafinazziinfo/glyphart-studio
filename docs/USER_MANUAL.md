@@ -367,6 +367,13 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 - **Copia Link Condivisibile (`#preset=...`):** Codifica la configurazione nell'hash URL per condividere una scena istantaneamente via link.
 - **Attribuzione remix (`remixOf`, opzionale):** i progetti nati da un remix dalla [Galleria](#51-galleria-personale-con-remix-g) portano `{ source: "template" | "gallery" | "file", id, name }`. I file senza questo campo restano validi; i lettori piu vecchi lo ignorano.
 
+#### Progetti multi-scena e variabili (`Ispettore → Progetto`, formato `.glyph` v7)
+- **Scene**: «Aggiungi scena» crea una copia della scena aperta; ogni scena ha la sua configurazione, la sua timeline e i suoi oggetti 3D. Clicca una scena per aprirla: le modifiche di quella che lasci restano salvate nel progetto. Paint Pro e Node Graph sono condivisi da tutto il progetto.
+- **Transizioni**: per ogni scena scegli come si passa alla successiva (*Taglio netto* o *Dissolvenza* da 0 a 10 s); la striscia «Sequenza» mostra la durata totale e le dissolvenze. Per ora la sequenza non si riproduce né si esporta come un unico video: si esporta una scena alla volta.
+- **Variabili di progetto**: numeri, colori o testi condivisi da tutte le scene (nome: lettere, cifre e `_`, max 32). In ogni scena puoi collegare una variabile a un campo (per esempio `bloom`, `colors.1`, `kineticText`): cambiando il valore cambia ogni scena collegata.
+- **Pubblicare una scena**: l'icona di download accanto a una scena salva solo quella scena come `.glyph` classico (v5, variabili già applicate), apribile da qualunque versione dello Studio e dalla CLI. Anche la **Galleria** salva solo la scena aperta: per conservare tutto il progetto usa «Salva .glyph».
+- **Formato**: finché il progetto ha una sola scena e nessuna variabile, «Salva .glyph» scrive il classico v5 di sempre. Con più scene o una variabile scrive `format: "glyphart-multiscene"`, `version: "7.0"`. Uno Studio precedente rifiuta questo file con «Formato non riconosciuto» senza toccare il progetto aperto: per condividerlo con chi ha una versione vecchia, esporta le scene una per una.
+
 ---
 
 ## 9. Tabella Completa Scorciatoie da Tastiera & Troubleshooting Rapido

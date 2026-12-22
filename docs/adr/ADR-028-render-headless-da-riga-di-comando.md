@@ -1,4 +1,4 @@
-# ADR-XXX: Render headless da riga di comando con un browser vero, fuori dai pacchetti pubblicati
+# ADR-028: Render headless da riga di comando con un browser vero, fuori dai pacchetti pubblicati
 
 **Stato**: Accettato (WebM alpha e sequenza PNG verificati in locale e nella E2E; MP4 con Chrome vero da verificare in CI, LOCAL_ACTIONS AE)
 **Data**: 2026-12-21
@@ -43,7 +43,7 @@ La Chromium di Playwright normalmente non ha l'encoder H.264. Lo script controll
 ## Alternative scartate
 
 1. **Nuovo bin in `@glyphart/mcp-bridge`** (`glyphart-render video`): il pacchetto non contiene la build della Studio (andrebbe scaricata o pubblicata insieme, +MB e una superficie remota) e Playwright diventerebbe almeno una peer dependency del pacchetto zero-dipendenze. Possibile in futuro come entry opzionale, se la build della Studio viene pubblicata (vedi Reversibilita).
-2. **Reset dello stato nel motore** (azzerare tempo e buffer all'inizio di ogni export): e la correzione giusta per tutti gli export (anche quelli dell'Export Center), ma tocca `createTimelineBakedStep`/`renderStep`, CRITICO e fuori dal perimetro del task. Registrato come TD-XXX.
+2. **Reset dello stato nel motore** (azzerare tempo e buffer all'inizio di ogni export): e la correzione giusta per tutti gli export (anche quelli dell'Export Center), ma tocca `createTimelineBakedStep`/`renderStep`, CRITICO e fuori dal perimetro del task. Registrato come TD-071.
 3. **`vite preview` come server**: dipende dal toolchain di sviluppo, ascolta anche su host diversi se configurato male, e non si avvia dalla sola cartella `dist/`. Il server da 70 righe con soli built-in e piu stretto.
 4. **Hash dei byte del WebM/MP4**: instabili tra run con gli stessi frame (encoder).
 5. **Puppeteer o CDP diretto**: un'altra dipendenza; Playwright e gia nel lockfile.
@@ -61,7 +61,7 @@ La scelta e sbagliata se: (a) due render dello stesso `.glyph` sulla stessa buil
 
 ## Reversibilita
 
-Costo basso: la funzione vive in file nuovi (`scripts/glyphart-render.mjs`, `scripts/headless-render/`, `e2e/headless-render.spec.ts`, `examples/headless/`, il workflow manuale) piu la voce `render` di `package.json` e l'include `scripts/**/*.test.mjs` di `vitest.config.ts`. Si annulla cancellandoli; nessun dato, formato `.glyph`, API o pacchetto pubblicato cambia. Se in futuro il reset dello stato entra nel motore (TD-XXX), lo script continua a funzionare (lo stato e gia pulito) e lo stratagemma `document.hidden` si puo togliere.
+Costo basso: la funzione vive in file nuovi (`scripts/glyphart-render.mjs`, `scripts/headless-render/`, `e2e/headless-render.spec.ts`, `examples/headless/`, il workflow manuale) piu la voce `render` di `package.json` e l'include `scripts/**/*.test.mjs` di `vitest.config.ts`. Si annulla cancellandoli; nessun dato, formato `.glyph`, API o pacchetto pubblicato cambia. Se in futuro il reset dello stato entra nel motore (TD-071), lo script continua a funzionare (lo stato e gia pulito) e lo stratagemma `document.hidden` si puo togliere.
 
 ## Collegamenti
 

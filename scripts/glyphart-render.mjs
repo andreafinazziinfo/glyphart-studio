@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// glyphart-render: headless video render of a .glyph project (Piano v10 F6, TD-056, ADR-XXX).
+// glyphart-render: headless video render of a .glyph project (Piano v10 F6, TD-056, ADR-028).
 //
 //   node scripts/glyphart-render.mjs render scene.glyph -o out.webm [--frame-hashes hashes.json]
 //   node scripts/glyphart-render.mjs render scene.glyph -o out.mp4 --channel chrome
@@ -70,7 +70,7 @@ async function pumpUntil(page, promise) {
 }
 
 /**
- * Opens the Studio in a fresh context and imports the .glyph. Reproducibility rules (ADR-XXX):
+ * Opens the Studio in a fresh context and imports the .glyph. Reproducibility rules (ADR-028):
  * fixed viewport and scale, UTC, en-US, no service worker, requests outside the Studio origin aborted, and
  * a virtual clock paused before the first script runs, so the engine draws no live frame and its
  * simulation clock is 0 when the export starts (the Export Center starts from the live clock).

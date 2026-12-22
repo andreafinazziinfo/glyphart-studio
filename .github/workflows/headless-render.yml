@@ -1,4 +1,4 @@
-# Headless render of a .glyph project to video (Piano v10 F6, TD-056, ADR-XXX).
+# Headless render of a .glyph project to video (Piano v10 F6, TD-056, ADR-028).
 # Manual only (workflow_dispatch): not a required check, never runs on push or pull_request.
 # Renders twice in fresh browsers and fails if the per-frame RGBA hashes differ (reproducibility).
 # MP4 needs Google Chrome (H.264): the ubuntu runner image ships it, Playwright's Chromium does not.

@@ -1,4 +1,4 @@
-// Pure helpers of the headless renderer (Piano v10 F6, TD-056, ADR-XXX).
+// Pure helpers of the headless renderer (Piano v10 F6, TD-056, ADR-028).
 // No browser, no network, only node: built-ins, so every rule here is unit-tested
 // (scripts/headless-render/headless-render.test.mjs) without launching Chromium.
 import { createHash } from 'node:crypto';

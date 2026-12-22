@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GlyphProjectFile } from '../types/project';
+import type { AnyGlyphProjectFile } from '../types/project';
 import {
   AutosaveEntry,
   clearAutosaveProject,
@@ -11,7 +11,7 @@ import { logger } from '../utils/logger';
 const log = logger.scope('autosave');
 
 export interface UseAutosaveOptions {
-  buildProject: () => GlyphProjectFile;
+  buildProject: () => AnyGlyphProjectFile;
   /** Change signal serialized/bumped when state edits occur (e.g. config/keyframes/sceneObjects). */
   changeKey: unknown;
   /** Debounce delay in ms before writing to IndexedDB. Defaults to 1800ms. */
@@ -21,7 +21,7 @@ export interface UseAutosaveOptions {
 export interface UseAutosaveResult {
   recoverableEntry: AutosaveEntry | null;
   dismissRecovery: () => void;
-  consumeRecovery: () => GlyphProjectFile | null;
+  consumeRecovery: () => AnyGlyphProjectFile | null;
   lastSavedAt: number | null;
 }
 
@@ -87,7 +87,7 @@ export function useAutosave({
     void clearAutosaveProject();
   }, []);
 
-  const consumeRecovery = useCallback((): GlyphProjectFile | null => {
+  const consumeRecovery = useCallback((): AnyGlyphProjectFile | null => {
     if (!recoverableEntry) return null;
     const proj = recoverableEntry.project;
     setRecoverableEntry(null);

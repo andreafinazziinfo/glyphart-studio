@@ -10,6 +10,7 @@ import type { StudioConfig } from '../types/studio';
 import type { AsciiPaintRestoredSnapshot, AsciiPaintSnapshot } from './AsciiPaintStudio';
 import type { GlslLabEditorProps } from './GlslLabEditor';
 import type { NodeGraphRestoredSnapshot, NodeGraphSnapshot } from './NodeGraphEditor';
+import type { ProjectScenesHandlers } from '../app/useProjectScenesActions';
 import { RightInspector } from './RightInspector';
 import { StudioLeftSidebar, type StudioLeftSidebarProps } from './StudioLeftSidebar';
 import { StudioTimelineDock, type StudioTimelineDockProps } from './StudioTimelineDock';
@@ -22,6 +23,8 @@ const NodeGraphEditor = lazy(() =>
 const AsciiPaintStudio = lazy(() =>
   import('./AsciiPaintStudio').then((m) => ({ default: m.AsciiPaintStudio }))
 );
+// Inspector "Project" tab (Piano v10 F4): only loaded when the tab is opened (bundle budget, TD-040).
+const ProjectTab = lazy(() => import('./inspector/ProjectTab').then((m) => ({ default: m.ProjectTab })));
 const GlslLabEditor = lazy(() =>
   import('./GlslLabEditor').then((m) => ({ default: m.GlslLabEditor }))
 );
@@ -74,6 +77,8 @@ export interface StudioWorkspaceProps {
     onUploadCustomFont: (file: File) => Promise<void>;
   };
   timeline: StudioTimelineDockProps;
+  /** Inspector "Project" tab: scenes and variables of a multi-scene project (Piano v10 F4). */
+  projectScenes: ProjectScenesHandlers;
 }
 
 function LeftSidebarPanel({ handlers }: { handlers: LeftSidebarHandlers }) {
@@ -231,6 +236,13 @@ export function StudioWorkspace(props: StudioWorkspaceProps) {
               onOpenGlslLab={() => stores.ui.actions.switchWorkspace('glsl')}
               showLockscreenGuide={showLockscreenGuide}
               onToggleLockscreenGuide={() => stores.ui.actions.setShowLockscreenGuide((v) => !v)}
+              projectPanel={
+                <PanelErrorBoundary name="Project">
+                  <Suspense fallback={null}>
+                    <ProjectTab handlers={props.projectScenes} />
+                  </Suspense>
+                </PanelErrorBoundary>
+              }
             />
           </div>
         )}

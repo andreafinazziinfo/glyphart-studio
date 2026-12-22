@@ -1,4 +1,4 @@
-// File checks of the headless renderer, all done before a browser starts (Piano v10 F6, ADR-XXX).
+// File checks of the headless renderer, all done before a browser starts (Piano v10 F6, ADR-028).
 import { constants, accessSync, lstatSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { EXIT, RENDER_LIMITS, RenderCliError, checkGlyphText } from './core.mjs';

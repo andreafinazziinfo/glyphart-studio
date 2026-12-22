@@ -618,9 +618,22 @@ Gli audit storici ([06](./docs/audits/06-audit-confirm-v7.md), [07](./docs/audit
 
 **Verifica**: 3 scene fluide, almeno 2 reveal visti dal vivo, Framer mostra i controlli; annota l'esito qui.
 
+## AD. Progetti multi-scena (`.glyph` v7, ADR-027, Piano v10 F4): prova con uno Studio vecchio e decisione sulla sequenza
+
+*Dove*: il tuo PC (Chrome) con lo Studio pubblicato **prima** del merge di F4 (GitHub Pages o l'app installata, voce X) e la build locale della PR
+
+- [ ] Nella build della PR crea un progetto con 2 scene e una variabile, salvalo (`Ctrl+S`): il file deve avere `"format": "glyphart-multiscene"`
+- [ ] Apri quel file nello Studio pubblicato (pre-F4): deve comparire «Formato non riconosciuto ...» e il progetto aperto deve restare com'era (nessuna scena cambiata, nessun autosave sovrascritto)
+- [ ] Sempre dalla build della PR usa «Esporta la scena come .glyph» su una scena e apri quel file nello Studio pubblicato e con `node packages/mcp-bridge/cli-render.mjs <file>`: deve aprirsi normalmente
+- [ ] **Decisione**: serve la riproduzione/export della sequenza con le dissolvenze (TD-068 (1), PR CRITICA sull'export) o i metodi di scena nell'API/MCP (TD-068 (2))? Annota la priorita nel ledger
+
+**Perche**: il comportamento dello Studio vecchio e verificato dal codice e da un test di contratto, non aprendo davvero una versione pubblicata; la priorita della sequenza e una scelta di prodotto. Nessuna di queste azioni blocca il merge.
+
+**Verifica**: errore chiaro nello Studio vecchio, scena esportata leggibile ovunque; esito e decisione annotati in TD-068.
+
 ---
 
-## AE. Render headless: prima esecuzione del workflow con MP4 (TD-056, ADR-XXX, Piano v10 F6)
+## AE. Render headless: prima esecuzione del workflow con MP4 (TD-056, ADR-028, Piano v10 F6)
 
 *Dove*: telefono (app GitHub o browser con *Sito desktop*) · *Dopo*: merge della PR di F6
 

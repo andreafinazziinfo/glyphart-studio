@@ -1,4 +1,4 @@
-// Minimal static server for the built Studio, bound to 127.0.0.1 only (Piano v10 F6, ADR-XXX).
+// Minimal static server for the built Studio, bound to 127.0.0.1 only (Piano v10 F6, ADR-028).
 // Read-only GET/HEAD, no directory listing, path traversal refused (resolveStaticPath),
 // symlinks served only when their target is inside the root too. It never sends redirects.
 import { createReadStream, realpathSync, statSync } from 'node:fs';

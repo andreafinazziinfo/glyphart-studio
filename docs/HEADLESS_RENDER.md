@@ -1,6 +1,6 @@
 # Headless render from the command line
 
-Render a `.glyph` project to **WebM with alpha**, **MP4** or a **ZIP of PNG frames** without opening the Studio, for scripts and CI. Decision record: [ADR-XXX](./adr/ADR-XXX-render-headless-da-riga-di-comando.md).
+Render a `.glyph` project to **WebM with alpha**, **MP4** or a **ZIP of PNG frames** without opening the Studio, for scripts and CI. Decision record: [ADR-028](./adr/ADR-028-render-headless-da-riga-di-comando.md).
 
 ```bash
 npm ci && npm run build                      # the CLI serves dist/ on 127.0.0.1

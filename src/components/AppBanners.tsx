@@ -8,7 +8,7 @@ import type { ExportState } from '../state/exportStore';
 import type { SceneState } from '../state/sceneStore';
 import type { TimelineState } from '../state/timelineStore';
 import type { UiState } from '../state/uiStore';
-import type { GlyphProjectFile } from '../types/project';
+import type { AnyGlyphProjectFile } from '../types/project';
 import { buildAutosaveChangeKey } from '../utils/autosaveScope';
 
 const selectConfig = (s: ConfigState) => s.config;
@@ -108,11 +108,11 @@ export function PendingShaderBanner({ onEnable, onIgnore }: PendingShaderBannerP
 }
 
 export interface AutosaveRecoveryProps {
-  buildProject: () => GlyphProjectFile;
+  buildProject: () => AnyGlyphProjectFile;
   /** Paint and Node Graph own their data: their edits arrive as revision counters. */
   paintRevision: number;
   nodeGraphRevision: number;
-  onRestore: (project: GlyphProjectFile) => void;
+  onRestore: (project: AnyGlyphProjectFile) => void;
 }
 
 /**
@@ -126,6 +126,7 @@ export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevisio
   const keyframes = useStore(stores.timeline.store, selectKeyframes);
   const timelineDuration = useStore(stores.timeline.store, selectDuration);
   const sceneObjects = useStore(stores.scene.store, selectSceneObjects);
+  const projectScenes = useStore(stores.projectScenes.store);
   const zenMode = useStore(stores.ui.store, selectZenMode);
   const changeKey = useMemo(
     () =>
@@ -136,8 +137,9 @@ export function AutosaveRecovery({ buildProject, paintRevision, nodeGraphRevisio
         sceneObjects,
         paintRevision,
         nodeGraphRevision,
+        projectScenes,
       }),
-    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision]
+    [config, keyframes, timelineDuration, sceneObjects, paintRevision, nodeGraphRevision, projectScenes]
   );
   const { recoverableEntry, dismissRecovery, consumeRecovery } = useAutosave({ buildProject, changeKey });
 
