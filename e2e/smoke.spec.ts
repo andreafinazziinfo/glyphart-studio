@@ -200,7 +200,7 @@ test.describe('GlyphArt Studio v6.0 — WebGL & Studio Smoke Suite', () => {
     expect(apiReport.scenes).toBe(12);
     expect(apiReport.templates).toBeGreaterThanOrEqual(60);
     expect(apiReport.sculptures).toBe(16);
-    expect(apiReport.methods).toBe(25);
+    expect(apiReport.methods).toBe(28);
     expect(apiReport.scOk).toBe(true);
     expect(apiReport.shaderOk).toBe(true);
     expect(apiReport.exportedFormat).toBe('glyphart-project');

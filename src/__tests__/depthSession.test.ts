@@ -97,6 +97,25 @@ describe('DepthSession', () => {
     expect(session.prepare()).toBe(false);
   });
 
+  it('N7 (ADR-030): a closable map is released once its plane is computed, and never read again', async () => {
+    const { session, reads } = await setup();
+    session.setSource(IMG, 160, 90);
+    let closed = 0;
+    const map = Object.assign(MAP, { close: () => (closed += 1) });
+    try {
+      session.setDepthMap(map, 80, 45);
+      expect(closed).toBe(0);
+      session.render({ x: 1, y: 0 }, 1, false);
+      expect(closed).toBe(1);
+      const after = reads.length;
+      expect(session.render({ x: -1, y: 0 }, 1, false)).not.toBeNull();
+      expect(reads).toHaveLength(after);
+      expect(session.kind()).toBe('map');
+    } finally {
+      delete (MAP as { close?: unknown }).close;
+    }
+  });
+
   it('falls back to the heuristic when the map cannot be read back', async () => {
     const { session } = await setup();
     session.setSource(IMG, 160, 90);

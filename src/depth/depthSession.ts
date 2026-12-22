@@ -25,6 +25,12 @@ export interface DepthOutput {
 
 export type DepthMapResult = 'ok' | Exclude<DepthNotice, null>;
 
+/** Frees a decoded `ImageBitmap` (up to ~16 MB) now instead of at garbage collection; other sources have no `close`. */
+function closeSource(source: DepthImageSource | undefined): void {
+  const close = (source as { close?: unknown } | undefined)?.close;
+  if (typeof close === 'function') close.call(source);
+}
+
 /**
  * Pixel state of the depth feature for the image currently used as media source: the working-size RGBA
  * copy, the depth plane and the output surface. Lazy: nothing is rasterized until a frame is requested,
@@ -52,8 +58,7 @@ export class DepthSession {
     this.naturalH = Math.max(1, Math.floor(height));
     this.base = null;
     this.heuristic = null;
-    this.map = null; // a depth map belongs to one picture
-    this.mapPlane = null;
+    this.clearDepthMap(); // a depth map belongs to one picture
     this.out = null;
     this.prepared = false;
   }
@@ -64,8 +69,7 @@ export class DepthSession {
     this.naturalH = 0;
     this.base = null;
     this.heuristic = null;
-    this.map = null;
-    this.mapPlane = null;
+    this.clearDepthMap();
     this.out = null;
     this.prepared = false;
   }
@@ -96,17 +100,20 @@ export class DepthSession {
   /**
    * Validates and stores a depth map for the current source. The map must have the aspect of the source
    * (same picture, any resolution). Never throws; a refused map leaves the previous state untouched.
+   * An accepted `ImageBitmap` belongs to the session: closed once read, replaced or cleared.
    */
   setDepthMap(mapSource: DepthImageSource, width: number, height: number): DepthMapResult {
     if (!this.source) return 'no-source';
     if (width < 1 || height < 1) return 'decode';
     if (!aspectMatches(this.naturalW, this.naturalH, width, height)) return 'aspect';
+    if (this.map?.source !== mapSource) closeSource(this.map?.source);
     this.map = { source: mapSource, w: Math.floor(width), h: Math.floor(height) };
     this.mapPlane = null;
     return 'ok';
   }
 
   clearDepthMap(): void {
+    closeSource(this.map?.source);
     this.map = null;
     this.mapPlane = null;
   }
@@ -143,6 +150,7 @@ export class DepthSession {
     }
     if (this.map && !this.mapPlane && this.base) {
       const raw = this.rasterizer.read(this.map.source, this.map.w, this.map.h);
+      closeSource(this.map.source); // the plane replaces it: the source is never read again
       if (raw) this.mapPlane = this.compute.mapPlane(raw, this.base.width, this.base.height);
       else this.map = null; // cannot read the map back: fall back to the heuristic rather than failing
     }

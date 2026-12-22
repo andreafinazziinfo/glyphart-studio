@@ -147,6 +147,18 @@ export type RunExclusive = (
   job: () => Promise<void>
 ) => Promise<void>;
 
+/** Lets events and timers run. Unlike `setTimeout`, not throttled to 1 Hz in a background tab. */
+function yieldToEventLoop(): Promise<void> {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      port1.close();
+      resolve();
+    };
+    port2.postMessage(0);
+  });
+}
+
 /** Thrown when an offline export is already holding the engine (Export Center or automation API). */
 export class ExportBusyError extends Error {
   constructor() {
@@ -176,6 +188,11 @@ export interface ExportRenderers {
     signal: AbortSignal,
     options?: ExportFrameOptions
   ) => Promise<RenderedExport | null>;
+  /**
+   * Cell-grid JSON of baked timeline frame `frame` (0-based at `fps`), the state an offline export has at that
+   * frame; restores the live state. Throws an `ExportTimeoutError` past `timeoutMs`. Null without an engine.
+   */
+  cellGridFrame: (frame: number, fps: number, timeoutMs: number) => Promise<string | null>;
   /** True while a baked export holds the engine (the lock of `runBaked`). */
   isBusy: () => boolean;
 }
@@ -702,15 +719,44 @@ export function useExportActions(runtime: StudioRuntime): ExportActions {
     [runtime, runExclusive, extractOfflineAudio]
   );
 
+  const cellGridFrame = useCallback<ExportRenderers['cellGridFrame']>(
+    async (frame, fps, timeoutMs) => {
+      const engine = engineRef.current;
+      if (!engine) return null;
+      const deadline = performance.now() + timeoutMs;
+      let json: string | null = null;
+      await runBaked(engine, (frame + 1) / fps, fps, undefined, false, async (stepFrame) => {
+        let lastYield = performance.now();
+        for (let i = 0; i <= frame; i++) {
+          const now = performance.now();
+          if (now > deadline) {
+            throw Object.assign(new Error(`Frame ${frame} was not reached within ${timeoutMs} ms.`), {
+              name: 'ExportTimeoutError',
+            });
+          }
+          if (now - lastYield > 50) {
+            await yieldToEventLoop();
+            lastYield = performance.now();
+          }
+          stepFrame(1 / fps);
+        }
+        json = engine.captureCellGridJson();
+      });
+      return json;
+    },
+    [engineRef, runBaked]
+  );
+
   // API callers get the error in their reply: no global toast for a missing encoder chunk.
   const render = useMemo<ExportRenderers>(
     () => ({
       mp4: (d, fps, onProgress, signal) => renderMp4(d, fps, onProgress, signal, false),
       webmAlpha: (d, fps, onProgress, signal) => renderWebmAlpha(d, fps, onProgress, signal, false),
       pngZip: renderPngZip,
+      cellGridFrame,
       isBusy: () => bakingRef.current,
     }),
-    [renderMp4, renderWebmAlpha, renderPngZip]
+    [renderMp4, renderWebmAlpha, renderPngZip, cellGridFrame]
   );
 
   return {

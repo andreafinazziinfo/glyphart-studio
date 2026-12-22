@@ -19,7 +19,7 @@ import type { GlyphArtPublicApi } from '../utils/aiAutomationApi';
 
 const fakeApi = (): GlyphArtPublicApi =>
   ({
-    version: '5.7.0',
+    version: '5.8.0',
     listCapabilities: () => ({ methods: ['getState', 'exportWebmAlpha'] }),
     getState: () => ({ workspace: 'studio' }),
   }) as unknown as GlyphArtPublicApi;
@@ -52,7 +52,7 @@ describe('automation ready signal (TD-051)', () => {
     signalAutomationReady(api, [window.location.origin]);
     await expect(ready).resolves.toBe(api);
     expect(events).toHaveLength(1);
-    expect(events[0].detail).toEqual({ version: '5.7.0', methods: ['getState', 'exportWebmAlpha'] });
+    expect(events[0].detail).toEqual({ version: '5.8.0', methods: ['getState', 'exportWebmAlpha'] });
   });
 
   it('posts the ready message to the parent only with the allowed origins as targetOrigin', () => {
@@ -61,8 +61,8 @@ describe('automation ready signal (TD-051)', () => {
     prepareAutomationReady();
     signalAutomationReady(fakeApi(), ['https://a.test', 'https://a.test', 'null', 'https://b.test']);
     expect(parent.postMessage.mock.calls).toEqual([
-      [{ type: 'glyphart:ready', version: '5.7.0', methods: ['getState', 'exportWebmAlpha'] }, 'https://a.test'],
-      [{ type: 'glyphart:ready', version: '5.7.0', methods: ['getState', 'exportWebmAlpha'] }, 'https://b.test'],
+      [{ type: 'glyphart:ready', version: '5.8.0', methods: ['getState', 'exportWebmAlpha'] }, 'https://a.test'],
+      [{ type: 'glyphart:ready', version: '5.8.0', methods: ['getState', 'exportWebmAlpha'] }, 'https://b.test'],
     ]);
   });
 

@@ -85,7 +85,7 @@ async function setup(answer: (c: Call) => Answer) {
 describe('live relay: export methods (API 5.7.0)', () => {
   it('allowlists the 7 new methods with declared semantics and advertises the export timeout on /status', async () => {
     const { ALLOWED_LIVE_METHODS, LIVE_METHOD_SEMANTICS, LIVE_EXPORT_METHODS } = await loadRelay();
-    expect(ALLOWED_LIVE_METHODS).toHaveLength(25);
+    expect(ALLOWED_LIVE_METHODS).toHaveLength(28);
     expect(LIVE_EXPORT_METHODS).toEqual(['exportMp4', 'exportWebmAlpha', 'exportPngSequence']);
     for (const m of LIVE_EXPORT_METHODS) expect(LIVE_METHOD_SEMANTICS[m]).toBe('non-idempotent');
     expect(LIVE_METHOD_SEMANTICS.readExportChunk).toBe('read');

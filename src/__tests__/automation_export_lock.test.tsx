@@ -128,7 +128,7 @@ describe('TD-058: automation export lock on mutating RPC methods', () => {
     expect(getConfig().scene).toBe(DEFAULT_CONFIG.scene);
 
     // Read and export-control methods stay operational while busy.
-    expect(api.listCapabilities().methods).toHaveLength(25);
+    expect(api.listCapabilities().methods).toHaveLength(28);
     expect(api.getState().workspace).toBe('studio');
     expect(api.exportGlyphProject()).toBeTruthy();
     expect(api.capturePng()).toBe('data:image/png;base64,AA==');
@@ -251,6 +251,7 @@ describe('TD-057: ApiExportBanner subtle UI indicator', () => {
               mp4: (d, fps, onProgress, signal) => ctrl.render({ format: 'mp4', durationSec: d, fps, frames: d * fps, transparent: false }, onProgress, signal),
               webmAlpha: (d, fps, onProgress, signal) => ctrl.render({ format: 'webm-alpha', durationSec: d, fps, frames: d * fps, transparent: true }, onProgress, signal),
               pngZip: (d, fps, onProgress, signal, opts) => ctrl.render({ format: 'png-sequence', durationSec: d, fps, frames: d * fps, transparent: opts?.transparent === true }, onProgress, signal),
+              cellGridFrame: async () => null,
               isBusy: () => false,
             },
           },
@@ -357,6 +358,7 @@ describe('TD-057: ApiExportBanner subtle UI indicator', () => {
                 ctrl.render({ format: 'webm-alpha', durationSec: d, fps, frames: d * fps, transparent: true }, onProgress, signal),
               pngZip: (d, fps, onProgress, signal, opts) =>
                 ctrl.render({ format: 'png-sequence', durationSec: d, fps, frames: d * fps, transparent: opts?.transparent === true }, onProgress, signal),
+              cellGridFrame: async () => null,
               isBusy: () => false,
             },
           },

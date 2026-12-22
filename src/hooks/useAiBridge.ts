@@ -59,6 +59,13 @@ export function useAiBridge(hooks: GlyphArtAutomationHooks): void {
             const render = requireHooks().renderExport;
             return render ? render(request, onProgress, signal) : Promise.resolve(null);
           },
+          captureCellGridJson: (request) => requireHooks().captureCellGridJson?.(request) ?? null,
+          setDepthMap: (map, beforeApply) => requireHooks().setDepthMap?.(map, beforeApply),
+          getDepthState: () => {
+            const read = requireHooks().getDepthState;
+            if (!read) throw new Error('Depth is not available in this Studio.');
+            return read();
+          },
         }, { pendingMessages: takeBufferedRpcMessages() });
         uninstall = () => {
           removeApi();

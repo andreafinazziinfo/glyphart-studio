@@ -24,19 +24,21 @@
 
 ### 1. Local MCP Server (`@glyphart/mcp-bridge` v6.0)
 - Entrypoint: `node packages/mcp-bridge/server.mjs` (zero dependencies, Node.js >= 20, JSON-RPC 2.0 stdio).
-- **14 MCP tools** (`live_studio_status`, `live_studio_call`, `live_studio_export`, and `live_studio_set_shader` take an optional `port`, default `4179`):
+- **16 MCP tools** (`live_studio_status`, `live_studio_call`, `live_studio_export`, `live_studio_set_shader`, `live_studio_capture_cells`, and `live_studio_depth_map` take an optional `port`, default `4179`):
   - `list_scenes`, `list_sculptures_and_assets`, `list_templates`, `compose_glyph_project`, `create_preset_url`, `validate_glsl_shader`, `generate_embed_tag`, `generate_ansi_banner`, `inspect_glyph_project`, `get_ai_automation_guide`
   - `live_studio_status` — Inspect live browser Studio connection on the local WebSocket relay (`ws://127.0.0.1:4179`).
-  - `live_studio_call` — Execute any of the 25 allowlisted `window.__GLYPHART__` methods directly inside an open browser tab and receive live results/screenshots!
+  - `live_studio_call` — Execute any of the 28 allowlisted `window.__GLYPHART__` methods directly inside an open browser tab and receive live results/screenshots!
   - `live_studio_export` — Render the live scene to MP4, transparent WebM or a PNG-sequence ZIP and write it to a local file (`GLYPHART_EXPORT_DIR`); returns the path.
   - `live_studio_set_shader` — Validate a custom WebGL1 GLSL shader locally with the static safety guard (32 KB, banned directives, bounded loops <= 256, anti-recursion) and compile/apply it live in the Studio tab with structured 1-based line diagnostics and warnings.
+  - `live_studio_capture_cells` — Write the ASCII cell grid (`glyphart-cell-grid` v1 JSON: glyph, fg and bg per cell) of the current frame, or of timeline `frame` at `fps`, to a local file; returns path and metadata.
+  - `live_studio_depth_map` — `action` `set` (base64 PNG, <= 700 KiB, <= 2048 px per side), `clear` or `status` for the depth parallax of the image loaded in the Studio.
 
 ### 2. Two-Way Live WebSocket Relay & Optional In-App AI Copilot
 - Relay: `npm run mcp:relay` (`node packages/mcp-bridge/live-relay.mjs`, zero dependencies, RFC 6455 WebSocket + HTTP `/rpc` & `/status` on `127.0.0.1:4179`).
 - In-App Copilot Drawer (`AI Copilot` button in top bar): opt-in zero-key Offline Prompt engine (IT/EN), optional BYOK/Ollama OpenAI-compatible client, and 1-click Live MCP Relay toggle.
 
 ### 3. Direct Browser Control (`window.__GLYPHART__` / `window.__GLYPHFORGE__` & `window.postMessage`)
-- 25 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`. All `capture*` methods may return a Promise: always `await` them. The `export*` methods (API 5.7.0) render a video / PNG-sequence ZIP (0.5-20 s, 1-60 fps, max 600 frames, 32 MiB, one at a time) and return metadata; read the bytes with `readExportChunk`. Wait for the API with `await window.__GLYPHART_READY__`.
+- 28 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`, `captureCellGridJson`, `setDepthMap`, `getDepthStatus`. All `capture*` methods may return a Promise: always `await` them. The `export*` methods (API 5.7.0) render a video / PNG-sequence ZIP (0.5-20 s, 1-60 fps, max 600 frames, 32 MiB, one at a time) and return metadata; read the bytes with `readExportChunk`. Wait for the API with `await window.__GLYPHART_READY__`.
 - Structured `postMessage` RPC: `{ type: "glyphart:call", id, method, args }` -> `{ type: "glyphart:result", id, ok, result, error }` (legacy `glyphforge:call` also supported). Same-origin only by default (other origins must be opted in from AI Copilot -> Live MCP); use the exact Studio origin as `targetOrigin` and check `event.origin` on replies, never `'*'`.
 
 ### 4. Headless CLI Batch Renderer
