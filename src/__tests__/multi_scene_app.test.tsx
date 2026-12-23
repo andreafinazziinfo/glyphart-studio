@@ -217,7 +217,7 @@ describe('multi-scene projects in the Studio', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Nome non valido');
     fireEvent.change(screen.getByRole('textbox', { name: 'Nome della nuova variabile' }), { target: { value: 'amount' } });
     fireEvent.click(screen.getByRole('button', { name: 'Aggiungi variabile' }));
-    fireEvent.change(screen.getByRole('combobox', { name: 'Campo della scena collegato a amount' }), { target: { value: 'glow' } });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Collega un campo della scena a amount' }), { target: { value: 'glow' } });
     expect(api().getState().config.glow).toBe(1);
     fireEvent.change(screen.getByRole('spinbutton', { name: 'Valore di amount' }), { target: { value: '2.5' } });
     expect(api().getState().config.glow).toBe(2.5);
@@ -251,6 +251,94 @@ describe('multi-scene projects in the Studio', () => {
     expect(api().getState().config.scene).toBe('fluid_swirl');
     expect(api().getState().keyframes.map((k) => k.id)).toEqual(['b1', 'b2']);
     expect(screen.getByRole('button', { name: 'Elimina la scena Outro' })).toBeDisabled();
+  });
+
+  it('reorders scenes with the buttons: the open scene stays open, the order is saved, nothing enters the undo history (TD-068 item 4)', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await openProjectTab();
+    const names = () => within(screen.getByRole('list', { name: 'Elenco delle scene' })).getAllByRole('button', { name: /^Apri la scena/ }).map((b) => b.getAttribute('aria-label'));
+    expect(screen.getByRole('button', { name: 'Sposta su la scena Intro' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Sposta giu la scena Outro' })).toBeDisabled();
+    await act(async () => {
+      api().setConfig({ speed: 2.5 }); // an unsaved edit of the open scene (Outro) must survive the move
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Sposta su la scena Outro' }));
+    expect(names()).toEqual(['Apri la scena Outro', 'Apri la scena Intro']);
+    expect(screen.getByRole('button', { name: 'Apri la scena Outro' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText('La scena Outro e ora la numero 1 di 2')).toHaveAttribute('role', 'status');
+    // "up" is disabled now that Outro is first: the focus goes to its scene button instead of getting lost.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri la scena Outro' }));
+    expect(api().getState().config.scene).toBe('fluid_swirl');
+    expect(api().getState().config.speed).toBe(2.5);
+    expect(api().getState().keyframes.map((k: { id: string }) => k.id)).toEqual(['b1', 'b2']);
+    const saved = (await save()) as GlyphMultiSceneProjectFile;
+    expect(saved.scenes.map((sc) => sc.name)).toEqual(['Outro', 'Intro']);
+    expect(saved.activeScene).toBe(0);
+    expect(saved.scenes[1].transition).toEqual({ kind: 'fade', duration: 1 }); // each scene keeps its own transition
+    expect(saved.scenes[0].config.speed).toBe(2.5);
+    // Undo does not see the move: the config history has no new entry.
+    await act(async () => {
+      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
+    });
+    expect(names()).toEqual(['Apri la scena Outro', 'Apri la scena Intro']);
+  });
+
+  it('reorders with Alt+Arrow on a scene and keeps the focus on it; the open scene follows its index', async () => {
+    await mount();
+    await act(async () => {
+      api().loadGlyphProject(JSON.stringify(V7));
+    });
+    await openProjectTab();
+    const intro = screen.getByRole('button', { name: 'Apri la scena Intro' });
+    intro.focus();
+    fireEvent.keyDown(intro, { key: 'ArrowDown', altKey: true });
+    const list = screen.getByRole('list', { name: 'Elenco delle scene' });
+    expect(within(list).getAllByRole('button', { name: /^Apri la scena/ }).map((b) => b.textContent)).toEqual(['Outro', 'Intro']);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Apri la scena Intro' }));
+    // Outro (open) is now first: opening Intro afterwards loads Intro's own state.
+    fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Intro' }));
+    expect(api().getState().config.scene).toBe('sdf_torus');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Apri la scena Intro' }), { key: 'ArrowUp', altKey: true });
+    expect(within(list).getAllByRole('button', { name: /^Apri la scena/ }).map((b) => b.textContent)).toEqual(['Intro', 'Outro']);
+    expect(screen.getByRole('button', { name: 'Apri la scena Intro' })).toHaveAttribute('aria-current', 'true');
+    // At the end of the list the key does nothing.
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Apri la scena Intro' }), { key: 'ArrowUp', altKey: true });
+    expect(within(list).getAllByRole('button', { name: /^Apri la scena/ }).map((b) => b.textContent)).toEqual(['Intro', 'Outro']);
+    // A plain arrow key is not a move.
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Apri la scena Intro' }), { key: 'ArrowDown' });
+    expect(within(list).getAllByRole('button', { name: /^Apri la scena/ }).map((b) => b.textContent)).toEqual(['Intro', 'Outro']);
+  });
+
+  it('one variable can drive several fields of the open scene; a field follows one variable (TD-068 item 4)', async () => {
+    await mount();
+    await openProjectTab();
+    for (const name of ['amount', 'other']) {
+      fireEvent.change(screen.getByRole('textbox', { name: 'Nome della nuova variabile' }), { target: { value: name } });
+      fireEvent.click(screen.getByRole('button', { name: 'Aggiungi variabile' }));
+    }
+    const bind = (variable: string, field: string) =>
+      fireEvent.change(screen.getByRole('combobox', { name: `Collega un campo della scena a ${variable}` }), { target: { value: field } });
+    bind('amount', 'glow');
+    bind('amount', 'bloom');
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Valore di amount' }), { target: { value: '0.5' } });
+    expect(api().getState().config.glow).toBe(0.5);
+    expect(api().getState().config.bloom).toBe(0.5);
+    const fields = within(screen.getByRole('list', { name: 'Campi collegati a amount' })).getAllByRole('listitem');
+    expect(fields.map((f) => f.textContent)).toEqual(['glow', 'bloom']);
+    // Another variable takes `glow` over.
+    bind('other', 'glow');
+    expect(within(screen.getByRole('list', { name: 'Campi collegati a amount' })).getAllByRole('listitem')).toHaveLength(1);
+    let saved = (await save()) as GlyphMultiSceneProjectFile;
+    expect(saved.scenes[0].bindings).toEqual({ bloom: 'amount', glow: 'other' });
+    // Unlink one field only.
+    fireEvent.click(screen.getByRole('button', { name: 'Scollega bloom da amount' }));
+    saved = (await save()) as GlyphMultiSceneProjectFile;
+    expect(saved.scenes[0].bindings).toEqual({ glow: 'other' });
+    // A field of another type is refused by the handler (the UI never offers it).
+    expect(screen.queryByRole('option', { name: 'kineticText' })).toBeNull();
   });
 
   it('a v5 import after a v7 one resets the project to a single scene', async () => {

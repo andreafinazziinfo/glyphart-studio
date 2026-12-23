@@ -230,6 +230,13 @@ test.describe('axe-core ratchet', () => {
     await callApi(page, 'loadGlyphProject', JSON.stringify(project));
     await page.getByRole('tablist', { name: 'Sezioni ispettore' }).getByRole('tab', { name: 'Progetto' }).click();
     await expect(page.getByRole('list', { name: 'Elenco delle scene' })).toBeVisible();
+    // Reorder controls, a reordered list and a variable with two linked fields are part of the scan.
+    await page.getByRole('button', { name: 'Sposta giu la scena Intro' }).click();
+    await expect(page.getByText('La scena Intro e ora la numero 2 di 2')).toBeAttached();
+    const link = page.getByRole('combobox', { name: 'Collega un campo della scena a amount' });
+    await link.selectOption('glow');
+    await link.selectOption('bloom');
+    await expect(page.getByRole('list', { name: 'Campi collegati a amount' }).getByRole('listitem')).toHaveCount(2);
     await scan(page, 'inspector-project');
   });
 

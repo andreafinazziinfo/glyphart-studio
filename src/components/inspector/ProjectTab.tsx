@@ -1,5 +1,5 @@
-import { useId, useMemo, useState } from 'react';
-import { Download, Play, Plus, Square, Trash2 } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Download, Play, Plus, Square, Trash2, X } from 'lucide-react';
 import type { ProjectScenesHandlers } from '../../app/useProjectScenesActions';
 import { useI18n } from '../../i18n/i18n';
 import { useAppStores } from '../../state/appStores';
@@ -28,34 +28,81 @@ export function splitHexColor(value: string): { rgb: string; alpha: string } {
   return { rgb: `#${hex.slice(0, 6)}`, alpha: hex.slice(6) };
 }
 
+type MoveControl = 'open' | 'up' | 'down';
+
 function SceneList({ scenes, activeIndex, h }: { scenes: ProjectScene[]; activeIndex: number; h: ProjectScenesHandlers }) {
   const { t } = useI18n();
+  const listRef = useRef<HTMLUListElement>(null);
+  const hintId = useId();
+  // After a move the row has a new place (and maybe a disabled button): focus goes back to the same control.
+  const focusAfter = useRef<{ id: string; control: MoveControl } | null>(null);
+  const [announcement, setAnnouncement] = useState('');
+
+  useEffect(() => {
+    const target = focusAfter.current;
+    if (!target) return;
+    focusAfter.current = null;
+    const row = Array.from(listRef.current?.querySelectorAll<HTMLElement>('[data-scene-id]') ?? []).find(
+      (el) => el.dataset.sceneId === target.id
+    );
+    const wanted = row?.querySelector<HTMLButtonElement>(`[data-control="${target.control}"]`);
+    // A move button that just became disabled (first / last place) hands focus to the scene button.
+    (wanted && !wanted.disabled ? wanted : row?.querySelector<HTMLButtonElement>('[data-control="open"]'))?.focus();
+  }, [scenes]);
+
+  const move = (index: number, direction: -1 | 1, control: MoveControl) => {
+    const target = index + direction;
+    if (target < 0 || target >= scenes.length) return;
+    focusAfter.current = { id: scenes[index].id, control };
+    setAnnouncement(t('scenes.moved', { name: scenes[index].name, position: target + 1, count: scenes.length }));
+    h.moveScene(index, direction);
+  };
+
   return (
-    <ul aria-label={t('scenes.list')} className="space-y-1">
-      {scenes.map((scene, i) => (
-        <li key={scene.id} className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-current={i === activeIndex ? 'true' : undefined}
-            aria-label={t('scenes.open', { name: scene.name })}
-            onClick={() => h.switchScene(i)}
-            className={`flex-1 min-w-0 truncate text-left rounded-lg border px-2 py-1.5 text-[11px] font-mono transition-colors ${
-              i === activeIndex
-                ? 'border-sky-400/50 bg-sky-500/20 text-white'
-                : 'border-white/15 bg-white/[0.03] text-white/80 hover:bg-white/[0.07]'
-            }`}
-          >
-            {scene.name}
-          </button>
-          <button type="button" className={`${BUTTON} p-1.5`} aria-label={t('scenes.exportScene', { name: scene.name })} title={t('scenes.exportScene', { name: scene.name })} onClick={() => h.exportScene(i)}>
-            <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-          <button type="button" className={`${BUTTON} p-1.5 disabled:opacity-40`} disabled={scenes.length <= 1} aria-label={t('scenes.delete', { name: scene.name })} title={t('scenes.delete', { name: scene.name })} onClick={() => h.deleteScene(i)}>
-            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul ref={listRef} aria-label={t('scenes.list')} aria-describedby={scenes.length > 1 ? hintId : undefined} className="space-y-1">
+        {scenes.map((scene, i) => (
+          <li key={scene.id} data-scene-id={scene.id} className="flex items-center gap-1">
+            <button
+              type="button"
+              data-control="open"
+              aria-current={i === activeIndex ? 'true' : undefined}
+              aria-label={t('scenes.open', { name: scene.name })}
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+              onClick={() => h.switchScene(i)}
+              onKeyDown={(e) => {
+                if (!e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+                e.preventDefault();
+                move(i, e.key === 'ArrowUp' ? -1 : 1, 'open');
+              }}
+              className={`flex-1 min-w-0 truncate text-left rounded-lg border px-2 py-1.5 text-[11px] font-mono transition-colors ${
+                i === activeIndex
+                  ? 'border-sky-400/50 bg-sky-500/20 text-white'
+                  : 'border-white/15 bg-white/[0.03] text-white/80 hover:bg-white/[0.07]'
+              }`}
+            >
+              {scene.name}
+            </button>
+            <button type="button" data-control="up" className={`${BUTTON} p-1.5 disabled:opacity-40`} disabled={i === 0} aria-label={t('scenes.moveUp', { name: scene.name })} title={t('scenes.moveUp', { name: scene.name })} onClick={() => move(i, -1, 'up')}>
+              <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button type="button" data-control="down" className={`${BUTTON} p-1.5 disabled:opacity-40`} disabled={i === scenes.length - 1} aria-label={t('scenes.moveDown', { name: scene.name })} title={t('scenes.moveDown', { name: scene.name })} onClick={() => move(i, 1, 'down')}>
+              <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button type="button" className={`${BUTTON} p-1.5`} aria-label={t('scenes.exportScene', { name: scene.name })} title={t('scenes.exportScene', { name: scene.name })} onClick={() => h.exportScene(i)}>
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <button type="button" className={`${BUTTON} p-1.5 disabled:opacity-40`} disabled={scenes.length <= 1} aria-label={t('scenes.delete', { name: scene.name })} title={t('scenes.delete', { name: scene.name })} onClick={() => h.deleteScene(i)}>
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {scenes.length > 1 && (
+        <p id={hintId} className="text-[11px] text-white/75">{t('scenes.reorderHint')}</p>
+      )}
+      <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
+    </>
   );
 }
 
@@ -204,8 +251,11 @@ function VariableValueInput({ variable, h }: { variable: ProjectVariable; h: Pro
 
 function VariableRow({ variable, scene, unresolved, h }: { variable: ProjectVariable; scene: ProjectScene | undefined; unresolved: boolean; h: ProjectScenesHandlers }) {
   const { t } = useI18n();
-  const bound = scene ? Object.entries(scene.bindings).find(([, v]) => v === variable.name)?.[0] ?? '' : '';
-  const fields = Object.entries(BINDABLE_FIELDS).filter(([, type]) => type === variable.type).map(([f]) => f);
+  const bindings = scene?.bindings ?? {};
+  const bound = Object.entries(bindings).filter(([, v]) => v === variable.name).map(([f]) => f);
+  const addable = Object.entries(BINDABLE_FIELDS)
+    .filter(([f, type]) => type === variable.type && bindings[f] !== variable.name)
+    .map(([f]) => f);
   return (
     <li className="space-y-1 rounded-lg border border-white/10 p-2">
       <div className="flex items-center justify-between gap-2">
@@ -216,12 +266,36 @@ function VariableRow({ variable, scene, unresolved, h }: { variable: ProjectVari
       </div>
       <VariableValueInput variable={variable} h={h} />
       {unresolved && <p className="text-[11px] text-amber-200">{t('vars.unresolved', { name: variable.name })}</p>}
-      {bound && <p className="text-[11px] text-white/75">{t('vars.boundNote', { field: bound })}</p>}
-      {scene && (
-        <select aria-label={t('vars.bind', { name: variable.name })} className={INPUT} value={bound}
-          onChange={(e) => h.bindVariable(variable.name, e.target.value || null)}>
+      {bound.length > 0 && (
+        <>
+          <ul aria-label={t('vars.boundFields', { name: variable.name })} className="flex flex-wrap gap-1">
+            {bound.map((field) => (
+              <li key={field} className="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-500/10 pl-2 text-[11px] font-mono text-white">
+                {field}
+                <button type="button" className="p-1.5 rounded-md hover:bg-white/10" aria-label={t('vars.unbindField', { field, name: variable.name })} title={t('vars.unbindField', { field, name: variable.name })} onClick={() => h.unbindField(field)}>
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="text-[11px] text-white/75">{t('vars.boundNote')}</p>
+        </>
+      )}
+      {scene && addable.length > 0 && (
+        <select
+          aria-label={t('vars.bind', { name: variable.name })}
+          className={INPUT}
+          value=""
+          onChange={(e) => {
+            if (e.target.value) h.bindField(variable.name, e.target.value);
+          }}
+        >
           <option value="">{t('vars.unbound')}</option>
-          {fields.map((f) => <option key={f} value={f}>{f}</option>)}
+          {addable.map((f) => (
+            <option key={f} value={f}>
+              {bindings[f] ? t('vars.fieldTaken', { field: f, other: bindings[f] }) : f}
+            </option>
+          ))}
         </select>
       )}
     </li>
