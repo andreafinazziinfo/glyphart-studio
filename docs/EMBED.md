@@ -1,6 +1,6 @@
 # Embed GlyphArt in your site
 
-How to put a GlyphArt Studio animation on a website: React / Next.js, Vue 3, Svelte / SvelteKit, Framer, Webflow, Wix, WordPress or plain HTML. Everything is built on the `<glyph-player>` Web Component from [`@glyphart/player`](../packages/player/README.md): one WebGL canvas, no dependencies, about **12.4 kB gzip** (core ESM).
+How to put a GlyphArt Studio animation on a website: React / Next.js, Vue 3, Svelte / SvelteKit, Framer, Webflow, Wix, WordPress or plain HTML. Everything is built on the `<glyph-player>` Web Component from [`@glyphart/player`](../packages/player/README.md): one WebGL canvas, no dependencies, about **17.2 kB gzip** (core ESM).
 
 > **Availability.** `@glyphart/player` is **not on npm yet** (first publish is an owner action, see [LOCAL_ACTIONS.md](../LOCAL_ACTIONS.md)). Every recipe below has a **now** path (build the package from this repository and host the file yourself) and a **after publish** path (CDN or `npm install`). The snippets that use a CDN URL will only work after the first publish.
 
@@ -289,12 +289,12 @@ Open a page with `<script src="/glyph-player.global.js"></script><glyph-player s
 
 | File | Size | Budget |
 | :--- | ---: | :--- |
-| `dist/index.mjs` (core, ESM) | 12.38 kB | < 30 kB |
-| `dist/index.cjs` (core, CJS) | 11.72 kB | < 30 kB |
-| `dist/glyph-player.global.js` (core, classic script) | 11.72 kB | < 30 kB |
-| `dist/react.mjs` (React wrapper, imports the core) | 0.95 kB | < 2 kB |
+| `dist/index.mjs` (core, ESM) | 17.21 kB | < 30 kB |
+| `dist/index.cjs` (core, CJS) | 16.22 kB | < 30 kB |
+| `dist/glyph-player.global.js` (core, classic script) | 16.22 kB | < 30 kB |
+| `dist/react.mjs` (React wrapper, imports the core) | 1.00 kB | < 2 kB |
 | `dist/vue.mjs` (Vue 3 wrapper, imports the core) | 1.65 kB | < 2 kB |
-| `dist/svelte.mjs` (Svelte wrapper, imports the core) | 1.15 kB | < 2 kB |
+| `dist/svelte.mjs` (Svelte wrapper, imports the core) | 1.20 kB | < 2 kB |
 
 `npm run build:player` prints these and fails above the budgets.
 
