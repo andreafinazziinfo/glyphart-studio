@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — `@glyphart/player` and `glyphart render`: multi-scene v7, reveal in `vars`, smaller Vue wrapper (TD-068 (3), TD-066 (1) and (4))
+- **Multi-scene `.glyph` v7**: `parsePreset`, `glyphart-player encode|decode` and `glyphart render` now read the scene that was open when the project was saved (`activeScene`; the first scene when missing or out of range), exactly as stored. Before, `parsePreset` returned `{}` and the player showed its defaults without a word, and `glyphart render` failed with a generic error. The CLIs say on stderr that the other scenes, transitions and project variables are not applied and point to **Export scene as v5** (Project tab). Zero runtime dependencies: no import from `src/`.
+- **Text reveal from `vars` / `setVars`**: `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed` and `kineticRevealLoop` are valid runtime variables (attribute, object, JSON, `setVars`, Vue/React/Svelte `vars`). Changing the reveal restarts it with no WebGL re-init. A visitor who prefers reduced motion still sees the final text, with no first reveal frame drawn.
+- **Vue wrapper** `dist/vue.mjs`: 1.81 -> 1.65 kB gzip (budget 2 kB); same behaviour. Core `index.mjs` 17.19 kB gzip (budget 30).
+- Packages are not republished here (versions unchanged); the next `player-vX.Y.Z` release will carry this.
+
 ### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-031)
 - **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.
 - **Whole sequence** in the Export Center (projects with more than one scene): one MP4, GIF, WebM alpha or PNG ZIP. Outside a dissolve every frame is pixel-identical to exporting that scene alone; a dissolve is a linear mix with the first frame of the incoming scene, which is held still until the dissolve ends. Two exports give identical frames. Limits: 10 minutes; 18,000 MP4, 9,000 WebM, 1,800 GIF / ZIP frames.

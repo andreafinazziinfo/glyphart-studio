@@ -192,6 +192,30 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
     throw new Error('Root .glyph JSON must be an object.');
   }
 
+  // Multi-scene v7 (ADR-027): render the scene that was open when saved, as a v5 project.
+  let multiSceneNote = null;
+  if (parsed.format === 'glyphart-multiscene') {
+    const scenes = Array.isArray(parsed.scenes) ? parsed.scenes.filter((s) => s && typeof s === 'object' && !Array.isArray(s)) : [];
+    if (scenes.length === 0) throw new Error('Multi-scene .glyph (glyphart-multiscene) has no scenes.');
+    const at = Number.isInteger(parsed.activeScene) && parsed.activeScene >= 0 && parsed.activeScene < scenes.length ? parsed.activeScene : 0;
+    const scene = scenes[at];
+    const sceneName = typeof scene.name === 'string' ? stripControlChars(scene.name).trim().slice(0, 60) : '';
+    multiSceneNote =
+      `Multi-scene project (${scenes.length} scenes): rendering only the scene that was open` +
+      `${sceneName ? ` ("${sceneName}")` : ''}, as saved; transitions and project variables are not applied. ` +
+      'For a faithful copy use "Export scene as v5" in the Studio Project tab.';
+    parsed = {
+      format: 'glyphart-project',
+      version: typeof parsed.version === 'string' ? parsed.version : '7.0',
+      name: parsed.name,
+      config: scene.config,
+      timeline: scene.timeline,
+      sceneObjects: scene.sceneObjects,
+      paint: parsed.paint,
+      nodeGraph: parsed.nodeGraph,
+    };
+  }
+
   const isGlyphV5 = (parsed.format === 'glyphart-project' || parsed.format === 'glyphforge-project');
   const isLegacy =
     !isGlyphV5 && ('scene' in parsed || 'colors' in parsed || 'cellSize' in parsed || 'renderStyle' in parsed);
@@ -203,7 +227,7 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
   }
 
   const rawCfg = isGlyphV5 && parsed.config && typeof parsed.config === 'object' ? parsed.config : parsed;
-  const warnings = [];
+  const warnings = multiSceneNote ? [multiSceneNote] : [];
 
   // An unknown scene id is an explicit error (never a silent humanoid_3d fallback). A missing scene still defaults.
   if (typeof rawCfg.scene === 'string' && !SCENE_IDS.has(rawCfg.scene)) {

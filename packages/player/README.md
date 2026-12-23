@@ -11,7 +11,7 @@ Lightweight, zero-dependency WebGL1 runtime (`~41.6 kB` raw / `~12.4 kB` gzip fo
 - **Runtime preset variables (`vars` & `setVars()`)** — override uniforms, single palette stops (`c0`..`c3`), or kinetic `text` live with **0 WebGL re-init**
 - **Embed Pro ergonomics** — `IntersectionObserver` auto-pause offscreen, scroll-reactive phase/orbit, pointer hover boost, and leak-free `destroy()`
 - **Native `<glyph-player>` Custom Element** for zero-build HTML, Webflow, Wix, WordPress and Framer embeds, with a `preset` attribute that takes a Studio share link
-- **First-class framework wrappers** — **React** (`@glyphart/player/react`, ~0.95 kB gzip), **Vue 3** (`@glyphart/player/vue`, ~1.74 kB gzip), **Svelte 4/5** (`@glyphart/player/svelte`, ~1.15 kB gzip), all SSR-safe and under `< 2 kB` gzip, plus a **Framer code component** and a **classic `<script src>` build**
+- **First-class framework wrappers** — **React** (`@glyphart/player/react`, ~0.95 kB gzip), **Vue 3** (`@glyphart/player/vue`, ~1.65 kB gzip), **Svelte 4/5** (`@glyphart/player/svelte`, ~1.15 kB gzip), all SSR-safe and under `< 2 kB` gzip, plus a **Framer code component** and a **classic `<script src>` build**
 - **Accessible by default**: the element is a labelled image and shows one still frame for visitors who prefer reduced motion
 - **CLI** (`npx @glyphart/player encode project.glyph`) that turns a `.glyph` project or share link into attributes
 
@@ -77,6 +77,8 @@ Copy a link from the Studio (Export Center, **Copy link**) and paste it into the
 ```
 
 `parsePreset(input)` returns the sanitised `Partial<GlyphPlayerOptions>` (never throws; unknown keys, wrong types, custom GLSL and anything the player cannot render are dropped). It accepts a link, a string, a Studio config, a `.glyph` project or player options, so it also works with `mountGlyphPlayer(canvas, parsePreset(link))`.
+
+**Multi-scene projects (`.glyph` v7, `glyphart-multiscene`).** The player shows one scene: `parsePreset` and `npx @glyphart/player encode|decode` read the scene that was open when the project was saved (`activeScene`, the first scene if that is missing or out of range), exactly as stored. The other scenes, the transitions and the project variables are not applied (the CLI says so on stderr). For a faithful copy of another scene, use **Export scene as v5** in the Studio *Project* tab and publish that file.
 
 ### Runtime preset variables (`vars` attribute, `parseVars`, and `setVars()`)
 
@@ -309,7 +311,7 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 
 ### `GlyphPlayerVars`
 
-Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `setVars()`: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale`, `loopDuration`, `colors` (4-stop array or comma string), `c0` / `c1` / `c2` / `c3` (single-stop hex overrides), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`.
+Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `setVars()`: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale`, `loopDuration`, `colors` (4-stop array or comma string), `c0` / `c1` / `c2` / `c3` (single-stop hex overrides), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`, and the text reveal: `kineticReveal` (a preset id or `'none'`), `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`. Changing the reveal restarts it; a visitor who prefers reduced motion still sees the final text.
 
 ### `GlyphPlayerHandle`
 

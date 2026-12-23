@@ -130,6 +130,13 @@ export function unsupportedNotes(raw, options, keepsAll) {
   } catch {
     return notes;
   }
+  if (data && data.format === 'glyphart-multiscene' && Array.isArray(data.scenes)) {
+    const at = Number.isInteger(data.activeScene) ? data.activeScene : 0;
+    notes.push(
+      `multi-scene project (${data.scenes.length} scenes): only the scene that was open (${at + 1}) is used, as saved; project variables are not applied. For a faithful copy use "Export scene as v5" in the Studio Project tab`
+    );
+    data = data.scenes[at] ?? data.scenes[0];
+  }
   const cfg = data && typeof data === 'object' ? (data.config && typeof data.config === 'object' ? data.config : data) : null;
   if (cfg && typeof cfg === 'object') {
     if (cfg.customShader?.enabled || cfg.customShader?.code) notes.push('custom GLSL shader dropped (the player runs its built-in scenes only)');

@@ -6,7 +6,9 @@ import {
   DEFAULT_GLYPH_PLAYER_OPTIONS,
   mountGlyphPlayer,
   parsePreset,
+  parseVars,
   registerGlyphPlayerElement,
+  varsToOptionsPatch,
 } from '../../packages/player/index';
 import { NATURAL_SCENE_HELPERS } from '../../packages/player/naturalScenes';
 import * as studioReveal from '../animation/textReveal';
@@ -268,6 +270,107 @@ describe('TD-063: text reveal in the player', () => {
       frame(30);
       expect(uploads()).toBeGreaterThan(base);
       el.remove();
+    });
+  });
+
+  describe('TD-066 (1): the reveal is reachable from vars / setVars', () => {
+    it('parseVars keeps a valid reveal and drops garbage', () => {
+      expect(parseVars({ kineticReveal: 'wave', kineticRevealDuration: 3, kineticRevealSeed: 7, kineticRevealLoop: true })).toEqual({
+        kineticReveal: 'wave',
+        kineticRevealDuration: 3,
+        kineticRevealSeed: 7,
+        kineticRevealLoop: true,
+      });
+      expect(parseVars('kineticReveal=decode;kineticRevealDuration=1.5;kineticRevealLoop=true')).toEqual({
+        kineticReveal: 'decode',
+        kineticRevealDuration: 1.5,
+        kineticRevealLoop: true,
+      });
+      expect(parseVars({ kineticReveal: 'none' })).toEqual({ kineticReveal: 'none' });
+      expect(parseVars({ kineticReveal: 'evil', kineticRevealDuration: 'x', kineticRevealSeed: NaN, kineticRevealLoop: 'yes' })).toEqual({});
+      expect(parseVars({ kineticReveal: '__proto__' })).toEqual({});
+      expect(varsToOptionsPatch({ kineticReveal: 'typewriter', kineticRevealSeed: 4 }, DEFAULT_GLYPH_PLAYER_OPTIONS.colors)).toEqual({
+        kineticReveal: 'typewriter',
+        kineticRevealSeed: 4,
+      });
+    });
+
+    it('handle.setVars starts, changes and stops the reveal', () => {
+      const h = mountGlyphPlayer(makeCanvas(), { scene: 'kinetic_text', kineticText: 'HELLO' });
+      for (let i = 0; i < 4; i++) frame(50);
+      const still = uploads();
+      frame(50);
+      expect(uploads()).toBe(still); // static text, nothing to upload
+      h.setVars({ kineticReveal: 'typewriter', kineticRevealDuration: 1 });
+      expect(uploads()).toBe(still + 1); // restart draws the first frame at once
+      frame(50);
+      expect(uploads()).toBeGreaterThan(still + 1);
+      h.setVars({ kineticReveal: 'none' });
+      const afterNone = uploads();
+      frame(50);
+      frame(50);
+      expect(uploads()).toBe(afterNone);
+      h.destroy();
+    });
+
+    it('<glyph-player vars> and setVars drive the reveal; reduced motion still wins', () => {
+      vi.stubGlobal('matchMedia', (q: string) => ({ matches: reduced && q.includes('reduce'), addEventListener() {}, removeEventListener() {} }));
+      let reduced = false;
+      registerGlyphPlayerElement('glyph-player-td066');
+      const make = (): HTMLElement => {
+        const el = document.createElement('glyph-player-td066');
+        el.setAttribute('scene', 'kinetic_text');
+        el.setAttribute('kinetic-text', 'ABC');
+        el.setAttribute('vars', 'kineticReveal=fade_glyph;kineticRevealDuration=1');
+        document.body.append(el);
+        return el;
+      };
+      const el = make();
+      const base = uploads();
+      frame(30);
+      expect(uploads()).toBeGreaterThan(base); // the vars attribute animates
+      el.remove();
+
+      reduced = true;
+      const still = make() as HTMLElement & { setVars(v: object): void };
+      const b2 = uploads();
+      still.setVars({ kineticReveal: 'typewriter' });
+      for (let i = 0; i < 4; i++) frame(50);
+      expect(uploads()).toBe(b2); // reduced motion: the final text, even when set through vars
+      still.remove();
+    });
+  });
+
+  describe('TD-068 (3): multi-scene .glyph v7 in the player', () => {
+    const v7 = (over: Record<string, unknown> = {}) => ({
+      format: 'glyphart-multiscene',
+      version: '7.0',
+      activeScene: 1,
+      scenes: [
+        { id: 'a', name: 'A', config: { scene: 'ribbons', cellSize: 9 } },
+        { id: 'b', name: 'B', config: { scene: 'topo_waves', cellSize: 12, kineticText: 'HI' } },
+      ],
+      ...over,
+    });
+
+    it('reads the active scene config, as a file, a string or a hash', () => {
+      expect(parsePreset(v7())).toEqual({ scene: 'topo_waves', cellSize: 12, kineticText: 'HI' });
+      expect(parsePreset(JSON.stringify(v7()))).toMatchObject({ scene: 'topo_waves' });
+      expect(parsePreset(btoa(JSON.stringify(v7())))).toMatchObject({ scene: 'topo_waves' });
+    });
+
+    it('falls back to the first scene for a missing, fractional or out-of-range activeScene', () => {
+      for (const activeScene of [undefined, 1.5, 99, -1, '1', null]) {
+        expect(parsePreset(v7({ activeScene }))).toMatchObject({ scene: 'ribbons', cellSize: 9 });
+      }
+    });
+
+    it('never throws on hostile v7 input', () => {
+      expect(parsePreset(v7({ scenes: [] }))).toEqual({});
+      expect(parsePreset(v7({ scenes: ['x', null, 5] , activeScene: 0}))).toEqual({});
+      expect(parsePreset(v7({ scenes: [{ config: 'nope' }] }))).toEqual({});
+      expect(parsePreset(v7({ scenes: 'nope' }))).toEqual({});
+      expect(parsePreset(v7({ scenes: [{ config: { scene: 'evil', bloom: 1e9 } }] , activeScene: 0}))).toEqual({ bloom: 1e9 });
     });
   });
 });

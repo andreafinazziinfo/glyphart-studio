@@ -102,4 +102,26 @@ describe('glyphart-player CLI', () => {
     expect(bad.code).toBe(2);
     expect(bad.err).toContain('could not read a preset');
   });
+
+  it('reads the active scene of a multi-scene v7 file and says so (TD-068 item 3)', async () => {
+    const fs = (await dynamicImport('node:fs')) as { writeFileSync(p: string, d: string): void };
+    const v7 = {
+      format: 'glyphart-multiscene',
+      version: '7.0',
+      activeScene: 1,
+      scenes: [
+        { id: 'a', name: 'A', config: { scene: 'ribbons' } },
+        { id: 'b', name: 'B', config: { scene: 'topo_waves', cellSize: 12 } },
+      ],
+    };
+    const f = file.replace('project.glyph', 'multi.glyph');
+    fs.writeFileSync(f, JSON.stringify(v7));
+    const r = await cli(['encode', f]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('scene="topo_waves"');
+    expect(r.out).toContain('cell-size="12"');
+    expect(r.err).toContain('multi-scene project (2 scenes)');
+    expect(r.err).toContain('Export scene as v5');
+    expect((await cli(['decode', f])).out).toContain('"topo_waves"');
+  });
 });

@@ -117,7 +117,7 @@ await relay.close();
 
 ## Headless CLI Batch Renderer (`cli-render.mjs`)
 
-Render any `.glyph` (v5.0/v5.5) or legacy `StudioConfig` JSON file headlessly in CI, scripts, or terminals with zero external dependencies:
+Render any `.glyph` (v5.0/v5.5, or a multi-scene v7: only the scene that was open when saved, with a warning on stderr; use **Export scene as v5** in the Studio *Project* tab for another scene) or legacy `StudioConfig` JSON file headlessly in CI, scripts, or terminals with zero external dependencies:
 
 ```bash
 node packages/mcp-bridge/cli-render.mjs <input.glyph> \

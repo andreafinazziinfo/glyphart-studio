@@ -21,7 +21,7 @@ How to put a GlyphArt Studio animation on a website: React / Next.js, Vue 3, Sve
 The Studio stores a project's look in the **`#preset=` link**: the configuration as base64 JSON in the URL fragment (never sent to a server).
 
 1. In the Studio, design the animation.
-2. Open the **Export Center** and press **Copy link** (the link looks like `https://.../#preset=eyJzY2VuZSI6...`). A `.glyph` project file (**Save .glyph**) works too.
+2. Open the **Export Center** and press **Copy link** (the link looks like `https://.../#preset=eyJzY2VuZSI6...`). A `.glyph` project file (**Save .glyph**) works too. For a multi-scene project (v7) the player uses the scene that was open when you saved; to publish another scene, use **Export scene as v5** in the *Project* tab.
 3. Give it to the player in whichever form suits you:
 
 **a) Paste the link into the `preset` attribute** (shortest; no tooling):
@@ -54,6 +54,7 @@ Editable attributes are better when a designer will tweak the look later; the `p
 Override individual uniforms or palette stops at runtime with **zero WebGL re-initialization** (no shader recompilation or FBO reallocation; text texture is re-uploaded only when `text` / `kineticText` changes).
 
 - **HTML attribute (`vars`)**: accepts concise semicolon shorthand (`speed=1.8;bloom=0.9;c1=#ff00aa;text=LIVE`) or a JSON object string (`{"speed":1.8,"c1":"#ff00aa"}`).
+- **Text reveal**: `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed` and `kineticRevealLoop` are valid variables too (`vars="kineticReveal=typewriter;kineticRevealDuration=3"`); reduced motion still shows the final text.
 - **Imperative API (`setVars(vars)`)**: available on `<glyph-player>` elements, React `ref`, Vue `expose`, and `mountGlyphPlayer()` handles.
 - **Supported keys (`GlyphPlayerVars`)**: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale` (`0.25..4`), `loopDuration`, `colors` (4-stop hex array or comma-separated string), individual palette stops `c0`, `c1`, `c2`, `c3` (hex), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`.
 - **Safety**: parsed by `parseVars(input)` with a 16 KB cap, explicit key allowlist (`hasOwnProperty`), hex/type checks, and never throws. Under `prefers-reduced-motion: reduce`, `setVars()` redraws the frozen still frame.
@@ -292,7 +293,7 @@ Open a page with `<script src="/glyph-player.global.js"></script><glyph-player s
 | `dist/index.cjs` (core, CJS) | 11.72 kB | < 30 kB |
 | `dist/glyph-player.global.js` (core, classic script) | 11.72 kB | < 30 kB |
 | `dist/react.mjs` (React wrapper, imports the core) | 0.95 kB | < 2 kB |
-| `dist/vue.mjs` (Vue 3 wrapper, imports the core) | 1.74 kB | < 2 kB |
+| `dist/vue.mjs` (Vue 3 wrapper, imports the core) | 1.65 kB | < 2 kB |
 | `dist/svelte.mjs` (Svelte wrapper, imports the core) | 1.15 kB | < 2 kB |
 
 `npm run build:player` prints these and fails above the budgets.
