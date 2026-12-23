@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { callApi, expectState, getState, openStudio, trackPageErrors } from '../helpers/studio';
+import { callApi, expectState, getState, openStudio, pauseRendering, trackPageErrors } from '../helpers/studio';
 
 test.describe('Templates, Command Palette, Copilot', () => {
   test('Templates: filter by search, apply one, modal closes and config changes', async ({ page }) => {
     await openStudio(page);
+    await pauseRendering(page);
     const caps = await callApi<{ templates: { id: string; name: string }[] }>(page, 'listCapabilities');
     const target = caps.templates[5];
     await page.locator('header').getByRole('button', { name: /Templates?/i }).first().click();
@@ -19,6 +20,7 @@ test.describe('Templates, Command Palette, Copilot', () => {
 
   test('Templates via API: all 60+ ids resolve and one round-trips into state', async ({ page }) => {
     await openStudio(page);
+    await pauseRendering(page);
     const caps = await callApi<{ templates: { id: string }[] }>(page, 'listCapabilities');
     expect(caps.templates.length).toBeGreaterThanOrEqual(60);
     expect(await callApi<boolean>(page, 'applyTemplate', caps.templates[0].id)).toBe(true);
@@ -27,6 +29,7 @@ test.describe('Templates, Command Palette, Copilot', () => {
 
   test('Command palette: Ctrl+K, filter, Enter runs the action', async ({ page }) => {
     await openStudio(page);
+    await pauseRendering(page);
     await page.keyboard.press('Control+k');
     const input = page.getByLabel('Cerca comando');
     await expect(input).toBeVisible();
@@ -40,6 +43,7 @@ test.describe('Templates, Command Palette, Copilot', () => {
 
   test('Command palette: Escape closes without side effects', async ({ page }) => {
     await openStudio(page);
+    await pauseRendering(page);
     await page.keyboard.press('Control+k');
     const input = page.getByLabel('Cerca comando');
     await expect(input).toBeVisible();
@@ -51,6 +55,7 @@ test.describe('Templates, Command Palette, Copilot', () => {
   test('AI Copilot offline: a natural-language prompt is turned into allowlisted actions and applied', async ({ page }) => {
     const errors = trackPageErrors(page);
     await openStudio(page);
+    await pauseRendering(page);
     await page.locator('header').getByRole('button', { name: /Copilot/i }).first().click();
     const dialog = page.getByRole('dialog', { name: /AI Copilot/ });
     await expect(dialog).toBeVisible();

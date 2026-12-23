@@ -18,7 +18,7 @@ function PlaybackControls({ doc, view }: { doc: PaintDocument; view: ViewSetting
         type="button"
         onClick={() => setPlaying((p) => !p)}
         disabled={frames.length <= 1}
-        className={`px-2.5 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1.5 transition-all disabled:opacity-35 ${
+        className={`px-2.5 py-1 rounded-lg border font-mono text-[10px] flex items-center gap-1.5 transition-colors disabled:opacity-35 ${
           playing
             ? 'bg-sky-500/25 border-sky-400/60 text-white shadow-[0_0_12px_rgba(56,189,248,0.3)]'
             : 'bg-white/[0.05] border-white/15 text-white/80 hover:text-white'
