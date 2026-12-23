@@ -12,7 +12,7 @@ Benvenuto nel manuale completo di **GlyphArt Studio v6.0**, lo studio creativo *
 
 1. [Panoramica dell'Interfaccia, Drag & Drop Globale, AI Copilot & Autosave IndexedDB](#1-panoramica-dellinterfaccia-drag--drop-globale-ai-copilot--autosave-indexeddb)
 2. [I 4 Workspace Creativi](#2-i-4-workspace-creativi)
-3. [Motore GPU, 5 Stili di Rendering, N-Layer Stack 5× e Seamless Loop](#3-motore-gpu-5-stili-di-rendering-n-layer-stack-5-e-seamless-loop)
+3. [Motore GPU, 12 Stili di Rendering, N-Layer Stack 5× e Seamless Loop](#3-motore-gpu-12-stili-di-rendering-n-layer-stack-5-e-seamless-loop)
 4. [Creare Animali, Oggetti, Personaggi e Loghi 3D (Libreria Asset `[A]`)](#4-creare-animali-oggetti-personaggi-e-loghi-3d-libreria-asset-a)
 5. [Galleria 60 Template con Anteprime Live `[T]`](#5-galleria-60-template-con-anteprime-live-t)
 6. [Audio FFT 2048, Auto-BPM, WebMIDI Live VJ & Webcam Silhouette / 3D MoCap](#6-audio-fft-2048-auto-bpm-webmidi-live-vj--webcam-silhouette--3d-mocap)
@@ -33,16 +33,17 @@ L'interfaccia di **GlyphArt Studio** è organizzata in 5 aree ergonomiche:
   - Accesso rapido a **Libreria Asset 3D (`[A]`)**, **60 Template (`[T]`)**, **Command Palette (`Cmd/Ctrl + K`)** e pannello opzionale **AI Copilot**.
   - Controlli **Undo / Redo**, **Zen Mode (`[H]`)**, salvataggio rapido progetto **`.glyph` (`Cmd/Ctrl + S`)** e pulsante **Export Center (`Cmd/Ctrl + E`)**.
 - **Left Sidebar (Pannello Sinistro — Sorgenti & Input):**
-  - Selezione delle **9 Scene GPU**, **3D Scene Builder** (pose, primitive, VRM/GLB), upload Media/Video/Webcam (Silhouette & 3D MoCap), **Audio FFT 2048 / Auto-BPM** e **WebMIDI Live VJ**.
+  - Selezione delle **12 Scene GPU**, **3D Scene Builder** (pose, primitive, VRM/GLB), upload Media/Video/Webcam (Silhouette & 3D MoCap), **Audio FFT 2048 / Auto-BPM** e **WebMIDI Live VJ**.
 - **Viewport Centrale 60 FPS:**
   - Canvas GPU interattivo: trascina per orbitare la telecamera 3D a 360°, doppio clic per resettare l'orbita.
   - HUD di telemetria in basso a sinistra (FPS, ms/frame, passaggi GPU, risoluzione, stima VRAM, **stima del costo per frame** con fascia LEGGERA / MEDIA / PESANTE e la voce che pesa di piu; se gli FPS reali scendono molto sotto la stima compare "piu lento della stima") e selettore **Gizmo 3D visuale per asse (X/Y/Z)** in alto quando sono presenti oggetti 3D personalizzati.
   - Modalità **Split-View Prima/Dopo** per confrontare in diretta la scena originale e il rendering ASCII/VFX.
-- **Right Inspector (Pannello Destro — 4 Schede):**
+- **Right Inspector (Pannello Destro — 4 Schede, più Progetto):**
   - **Scene:** velocità, intensità, scala, testo cinetico, **Seamless Loop Armonico**, **N-Layer Stack 5×** e modificatori UV no-code.
-  - **ASCII / Stile:** i 5 Stili GPU, dimensione cella, 8 rampe + rampa personalizzata, 4 font + **font custom `.ttf/.otf/.woff/.woff2`**, Sobel Edge, Bayer Dithering, Inverti, ANSI Dual-Color BG, Temporal Anti-Flicker.
+  - **ASCII / Stile:** i 12 Stili GPU, dimensione cella, 8 rampe + rampa personalizzata, 4 font + **font custom `.ttf/.otf/.woff/.woff2`**, Sobel Edge, Bayer Dithering, Inverti, ANSI Dual-Color BG, Temporal Anti-Flicker.
   - **Color:** Palette a 4 stop (6 preset + picker personalizzati), modalità `Palette` vs `Colore Sorgente`, contrasto, luminosità.
   - **FX:** Glow, **Unreal Bloom**, **Motion Trails**, **RGB Split**, **ASCII Glitch**, **Particelle 3D GPU**, CRT Scanlines, Vignette e routing audio.
+  - **Progetto:** scheda aggiuntiva per i progetti multi-scena (vedi [Progetti multi-scena e variabili](#progetti-multi-scena-e-variabili-ispettore--progetto-formato-glyph-v7)).
   - *Suggerimento Pro:* Fai **doppio clic sul nome di qualsiasi slider** nell'Inspector per ripristinarlo al valore predefinito (`↺ 2×`).
 - **Timeline a Tracce Indipendenti (Pannello Inferiore):**
   - Timeline espandibile con tracce indipendenti (`Camera`, `Motion`, `VFX`, `Palette`), keyframe trascinabili, editor di curve **Cubic Bézier**, spettro audio e libreria preset locali.
@@ -86,7 +87,7 @@ GlyphArt Studio salva automaticamente in locale su **IndexedDB** uno snapshot pe
 Puoi passare rapidamente da un workspace all'altro tramite la barra superiore oppure con i tasti **`1`**, **`2`**, **`3`**, **`4`** (attivi in modalità Studio e Node Graph).
 
 ### 2.1 3D Studio (`[1]`)
-È il cuore operativo di **GlyphArt Studio**. Combina le **9 Scene GPU** con il compositore N-Layer e il 3D Scene Builder:
+È il cuore operativo di **GlyphArt Studio**. Combina le **12 Scene GPU** con il compositore N-Layer e il 3D Scene Builder:
 
 | ID Scena | Nome | Descrizione |
 | :--- | :--- | :--- |
@@ -148,9 +149,9 @@ Scrivi o incolla shader procedurali compatibili con **Shadertoy** (`void mainIma
 
 ---
 
-## 3. Motore GPU, 5 Stili di Rendering, N-Layer Stack 5× e Seamless Loop
+## 3. Motore GPU, 12 Stili di Rendering, N-Layer Stack 5× e Seamless Loop
 
-### I 5 Stili di Rendering GPU (`Inspector → ASCII`)
+### I 12 Stili di Rendering GPU (`Inspector → ASCII`)
 1. **ASCII HD 64 (`ascii`):** Atlante GPU 8×8 POT da 64 livelli di luminanza. Include **8 rampe integrate** (*Full ASCII 64*, *Dettagliato 16*, *Lettere & Numeri*, *Solo Simboli*, *Binary / Hex*, *Tech / Code*, *Blocchi Shade `░▒▓█`*, *Braille HD*) + **Rampa Personalizzata** (scrivi qualsiasi stringa di caratteri dal più scuro al più chiaro).
    - **Sobel Edge Detection direzionale (stile Acerola):** rileva i bordi 3D e disegna glifi orientati (`|`, `-`, `/`, `\`) lungo le silhouette.
    - **ANSI Dual-Color BG:** colora anche lo sfondo di ciascuna cella carattere come un terminale 24-bit.
@@ -159,7 +160,13 @@ Scrivi o incolla shader procedurali compatibili con **Shadertoy** (`void mainIma
 3. **Pixel / Mosaic (`pixel`):** Tassellatura pixel-art 8-bit ad alto impatto con micro-bevel su ogni tile.
 4. **Atkinson Dither (`atkinson`):** Storico algoritmo di dithering ad alto contrasto stile Macintosh 1984.
 5. **Braille Matrix (`braille_dots`):** Matrice sub-cella `2×4` a punti Braille per dettagli ultra-fini.
-6. **Edge Lines (`edge`):** disegna **solo i bordi**: un filtro Sobel sulla luminanza della scena sceglie un glifo direzionale (`|`, `-`, `/`, `\`) nelle celle dove c'è un contorno e lascia vuote le altre. La sensibilità è lo slider *Soglia Contorni* (`edgeThreshold`); colore e sfondo ANSI seguono la palette. È uno stile in più: non cambia nessun file esistente. (Gli altri stili GPU — Native 4K, CRT/VHS, Liquid Glass, Contour Ink, Risograph, Stipple — sono nel selettore `Stile`.)
+6. **Edge Lines (`edge`):** disegna **solo i bordi**: un filtro Sobel sulla luminanza della scena sceglie un glifo direzionale (`|`, `-`, `/`, `\`) nelle celle dove c'è un contorno e lascia vuote le altre. La sensibilità è lo slider *Soglia Contorni* (`edgeThreshold`); colore e sfondo ANSI seguono la palette. È uno stile in più: non cambia nessun file esistente. 
+7. **Native GPU (`native`):** uscita GPU pulita a piena risoluzione, senza griglia di glifi. Nell'export a risoluzione dimensionata (fino a 4K) i target della scena salgono alla risoluzione piena ([ADR-017](./adr/ADR-017-stili-gpu-oltre-ascii-e-fbo-4k-su-richiesta.md)).
+8. **CRT / VHS (`crt_vhs`):** fosfori RGB a griglia, curvatura a barilotto e tracking VHS.
+9. **Liquid Glass (`liquid_glass`):** rifrazione lenticolare con dispersione cromatica e riflessi.
+10. **Contour Ink (`contour_ink`):** contorni Sobel e curve di livello a inchiostro.
+11. **Risograph (`risograph`):** stampa duotone a grana stocastica con fuori registro.
+12. **Stipple Dither (`stipple_dither`):** punteggiatura organica blue-noise e retino Bayer.
 
 ### N-Layer Compositor Stack 5× con Solo (`S`)
 Nella scheda **`Inspector → Scene`**, puoi sovrapporre fino a **5 livelli indipendenti** sopra la scena principale:
@@ -334,16 +341,22 @@ La barra inferiore ospita la **Timeline a Tracce Indipendenti** con editor visua
 
 ## 8. Export Center & Formato Progetto `.glyph`
 
-Premi **`Cmd/Ctrl + E`** (o clicca **Export**) per aprire il **Broadcast Export Center**, organizzato in 6 schede:
+Premi **`Cmd/Ctrl + E`** (o clicca **Export**) per aprire il **Broadcast Export Center**, organizzato in 7 schede (`MP4 / GIF / ZIP / PNG`, `Wallpaper`, `ANSI 24-Bit`, `<glyph-embed>`, `React`, `HTML`, `Progetto .glyph / JSON`):
 
 ### 8.1 MP4 / GIF / ZIP / PNG / SVG / TXT (`Media`)
 - **Offline MP4 H.264/AVC (`mediabunny` + WebCodecs):** Rendering deterministico frame-accurate (zero frame persi, fino a 60 FPS) con **Timeline Baking**, **Offline Audio FFT Baking** e **Audio Muxing AAC/Opus** automatico se hai caricato un file audio.
 - **Animated GIF (`gifenc`):** Esportazione GIF ottimizzata; attiva prima **Seamless Loop** per un ciclo infinito perfetto.
 - **PNG Sequence `.zip`:** Genera un archivio PKZIP standard (CRC-32) contenente ogni fotogramma PNG numerato — pronto per importazione immediata in **After Effects**, **DaVinci Resolve**, **Premiere Pro** o **Blender**.
 - **Live WebM 60 FPS:** Registratore in tempo reale del viewport (include audio live) utile anche sui browser che non supportano WebCodecs H.264.
-- **Snapshot Singoli:** **HD PNG**, **SVG Vettoriale Multi-Style** (mantiene fedelmente ASCII, Halftone, Pixel, Atkinson o Braille in vettoriale), e **Testo puro `.txt`**. Accanto al `.txt` c'è **Griglia di celle (`.json`)**: per ogni cella glifo, colore del testo e colore di sfondo, più dimensione della griglia, stile e hash della configurazione (formato `glyphart-cell-grid` v1; le righe di `chars` unite da `\n` sono identiche al `.txt`). Per ora è solo nell'Export Center, non nell'API.
+- **Snapshot Singoli:** **HD PNG**, **SVG Vettoriale Multi-Style** (mantiene fedelmente ASCII, Halftone, Pixel, Atkinson o Braille in vettoriale; con gli altri stili l'SVG usa i glifi ASCII), e **Testo puro `.txt`**. Accanto al `.txt` c'è **Griglia di celle (`.json`)**: per ogni cella glifo, colore del testo e colore di sfondo, più dimensione della griglia, stile e hash della configurazione (formato `glyphart-cell-grid` v1; le righe di `chars` unite da `\n` sono identiche al `.txt`). Disponibile anche via API (`captureCellGridJson`, API 5.8.0) e via MCP (`live_studio_capture_cells`): vedi il [riferimento dell'API di automazione](./AUTOMATION_API.md).
+- **Da riga di comando:** `npm run render -- scene.glyph -o out.webm` rende un `.glyph` in WebM con alfa, MP4 o ZIP di PNG senza aprire lo Studio (per script e CI): vedi [HEADLESS_RENDER.md](./HEADLESS_RENDER.md).
 - **Export ripetibili:** gli export animati partono sempre dall'inizio dell'animazione, con la tua inquadratura e senza le scie dell'anteprima: due export uguali danno gli stessi fotogrammi. Al termine l'anteprima riprende da dov'era (solo una dissolvenza tra clip 3D ancora in corso, al massimo 0,25 s, risulta già conclusa). Fanno eccezione microfono, webcam e video caricati, che scorrono dal vivo, e la registrazione WebM dal vivo, che cattura l'anteprima in tempo reale.
 - **Sfondo trasparente:** spunta la casella per esportare con lo sfondo trasparente (alpha 0), da sovrapporre a video, slide o pagine web. Vale per **PNG**, **PNG Sequence `.zip`**, **SVG** (senza sfondo; i rettangoli di sfondo cella ANSI restano), **WebM con alpha** (VP9/VP8, pulsante visibile solo con l'opzione attiva e disabilitato con spiegazione se il browser non codifica l'alpha) e **GIF** (trasparenza a 1 bit). L'**MP4 H.264** non ha un canale alpha e viene disabilitato. I glifi restano pieni (anche quelli scuri); alone del bloom e glow diventano semitrasparenti; sul nero il risultato e identico all'export normale. Durante l'export trasparente il viewport non si aggiorna (riparte alla fine). Dettagli in [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md).
+
+### 8.1b Wallpaper (`Wallpaper`)
+- **Wallpaper Engine (`.zip`)** e **Lively Wallpaper (`.zip`)** per Windows: pacchetti pronti da importare con `index.html`, file di progetto e anteprima. Se la scena usa asset 3D o media esterni il pacchetto HTML non li incorpora: per la massima fedeltà usa l'MP4.
+- **PNG statico 4K / Ultrawide:** render GPU nativo alla risoluzione scelta (*Desktop 4K* 3840×2160, *Ultrawide QHD* 3440×1440, *Super Ultrawide* 5120×1440, *Mobile FHD*, *Mobile 4K*, *Phone Lockscreen* 1290×2796).
+- **MP4 mobile 9:16 in loop perfetto:** video verticale 1080×1920 con Seamless Loop armonico, per wallpaper animati Android / iOS e Reels. Dettagli in [ADR-019](./adr/ADR-019-wallpaper-studio-e-export-wallpaper-engine-lively.md).
 
 ### 8.2 Terminale ANSI 24-Bit TrueColor (`Terminal`)
 - Scegli risoluzione griglia (`Cols × Rows`, default `100×40`), inclusione sfondo celle (**BG Dual-Color**), durata e FPS.

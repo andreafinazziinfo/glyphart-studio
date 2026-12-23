@@ -48,7 +48,7 @@ Guida per il proprietario del repository della galleria (Piano v9 N2, ADR-015). 
 | `tags` | no | max 8, `[a-z0-9-]`, max 24 caratteri l'uno |
 | `license` | no | `CC0-1.0` o `CC-BY-4.0` |
 
-Ogni lavoro: un `.glyph` valido (`format: "glyphart-project"`), **max 2 MB**. Un JSON di sola configurazione (preset) viene rifiutato. Lo Studio importa il file con la stessa validazione di un file aperto dall'utente e **non attiva mai** lo shader GLSL personalizzato (l'utente vede il banner e decide).
+Ogni lavoro: un `.glyph` valido (`format: "glyphart-project"`), **max 2 MB**. Un JSON di sola configurazione (preset) viene rifiutato. Un progetto **multi-scena `.glyph` v7** (`format: "glyphart-multiscene"`, ADR-027) viene rifiutato dalla scheda Community con il messaggio "apri nello Studio o esporta una scena alla volta": lo Studio pubblica sempre la **scena aperta come v5** (il pulsante Pubblica non scrive mai un v7); un contributore che prepara il file a mano deve usare il pulsante *Esporta la scena … come .glyph* della scheda Progetto (scrive un v5) e pubblicare quel file. Lo Studio importa il file con la stessa validazione di un file aperto dall'utente e **non attiva mai** lo shader GLSL personalizzato (l'utente vede il banner e decide).
 
 ## Flusso di pubblicazione
 
@@ -59,7 +59,7 @@ Ogni lavoro: un `.glyph` valido (`format: "glyphart-project"`), **max 2 MB**. Un
 ## Checklist di moderazione (per ogni PR)
 
 - [ ] La PR tocca **solo** `works/*.glyph` (ed eventualmente `thumbs/*`). Rifiuta qualunque altro file: HTML, SVG, script, workflow (`.github/`), modifiche a `index.json` da contributori.
-- [ ] Il file e un `.glyph` valido e sotto 2 MB: aprilo nello Studio con **Importa** (o trascinalo) prima di unire.
+- [ ] Il file e un `.glyph` **v5** (`"format": "glyphart-project"`, non `glyphart-multiscene`) valido e sotto 2 MB: aprilo nello Studio con **Importa** (o trascinalo) prima di unire.
 - [ ] Se contiene `customShader.code`, leggilo: uno shader puo bloccare la GPU di chi lo attiva (lo Studio non lo attiva da solo, ma chi si fida lo fara).
 - [ ] Testi (`name`, `kineticText`, nomi dei layer) accettabili: niente dati personali, insulti, link di phishing.
 - [ ] Contenuto di cui l'autore ha i diritti; licenza indicata nella voce dell'indice (consigliata `CC-BY-4.0`).

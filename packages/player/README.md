@@ -1,17 +1,17 @@
 # `@glyphart/player`
 
-Lightweight, zero-dependency WebGL1 runtime (`~41.6 kB` raw / `~12.4 kB` gzip for the ESM build, CI budget `< 30 kB` gzip) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
+Lightweight, zero-dependency WebGL1 runtime (`~56 kB` raw / `~17 kB` gzip for the ESM build, CI budget `< 30 kB` gzip; exact figures at the bottom) for rendering **GlyphArt Studio** ASCII HD 64, Halftone Dots, Pixel Mosaic, Atkinson Dither, and Braille Matrix animations anywhere on the web.
 
 ## Features
 
 - **Zero dependencies** — pure TypeScript + WebGL1 + Canvas2D glyph atlas
 - **10 procedural scenes**: `humanoid_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `fire_embers`, `water_caustics`, `wind_flow` (the last three use the Studio's own GLSL; they have no audio input in the player). The Studio scene ids `model_3d` and `media_upload` are accepted (so a Studio config can be passed through) but the player has no Three.js, model loader or media input: `model_3d` renders `humanoid_3d` and `media_upload` renders `ribbons`.
-- **All 5 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`)
+- **5 of the Studio's 12 render styles** (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`). The 7 GPU-only looks of the Studio (`native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`) are not part of the player: a project or preset that uses one is shown in the default `ascii` style, and `npx @glyphart/player encode` does not warn about it
 - **Multi-pass VFX** — motion trails FBO, separable bloom, RGB chromatic split, ASCII glitch, seamless looping
 - **Runtime preset variables (`vars` & `setVars()`)** — override uniforms, single palette stops (`c0`..`c3`), or kinetic `text` live with **0 WebGL re-init**
 - **Embed Pro ergonomics** — `IntersectionObserver` auto-pause offscreen, scroll-reactive phase/orbit, pointer hover boost, and leak-free `destroy()`
 - **Native `<glyph-player>` Custom Element** for zero-build HTML, Webflow, Wix, WordPress and Framer embeds, with a `preset` attribute that takes a Studio share link
-- **First-class framework wrappers** — **React** (`@glyphart/player/react`, ~0.95 kB gzip), **Vue 3** (`@glyphart/player/vue`, ~1.65 kB gzip), **Svelte 4/5** (`@glyphart/player/svelte`, ~1.15 kB gzip), all SSR-safe and under `< 2 kB` gzip, plus a **Framer code component** and a **classic `<script src>` build**
+- **First-class framework wrappers** — **React** (`@glyphart/player/react`, ~1.0 kB gzip), **Vue 3** (`@glyphart/player/vue`, ~1.65 kB gzip), **Svelte 4/5** (`@glyphart/player/svelte`, ~1.2 kB gzip), all SSR-safe and under `< 2 kB` gzip, plus a **Framer code component** and a **classic `<script src>` build**
 - **Accessible by default**: the element is a labelled image and shows one still frame for visitors who prefer reduced motion
 - **CLI** (`npx @glyphart/player encode project.glyph`) that turns a `.glyph` project or share link into attributes
 
@@ -78,7 +78,7 @@ Copy a link from the Studio (Export Center, **Copy link**) and paste it into the
 
 `parsePreset(input)` returns the sanitised `Partial<GlyphPlayerOptions>` (never throws; unknown keys, wrong types, custom GLSL and anything the player cannot render are dropped). It accepts a link, a string, a Studio config, a `.glyph` project or player options, so it also works with `mountGlyphPlayer(canvas, parsePreset(link))`.
 
-**Multi-scene projects (`.glyph` v7, `glyphart-multiscene`).** The player shows one scene: `parsePreset` and `npx @glyphart/player encode|decode` read the scene that was open when the project was saved (`activeScene`, the first scene if that is missing or out of range), exactly as stored. The other scenes, the transitions and the project variables are not applied (the CLI says so on stderr). For a faithful copy of another scene, use **Export scene as v5** in the Studio *Project* tab and publish that file.
+**Multi-scene projects (`.glyph` v7, `glyphart-multiscene`).** The player shows one scene: `parsePreset` and `npx @glyphart/player encode|decode` read the scene that was open when the project was saved (`activeScene`, the first scene if that is missing or out of range), exactly as stored. The other scenes, the transitions and the project variables are not applied (the CLI says so on stderr). For a faithful copy of another scene, use the per-scene **Export scene … as .glyph** button in the Studio *Project* tab (it writes a v5 file) and publish that file.
 
 ### Runtime preset variables (`vars` attribute, `parseVars`, and `setVars()`)
 
@@ -184,7 +184,7 @@ Props mirror the attributes (`preset`, `vars`, `scene`, `renderStyle`, `colors`,
 
 ## Vue 3
 
-`@glyphart/player/vue` is a subpath of this package (optional peer `vue ^3.3.0`, SSR-safe, `~1.74 kB` gzip).
+`@glyphart/player/vue` is a subpath of this package (optional peer `vue ^3.3.0`, SSR-safe, `~1.65 kB` gzip).
 
 ```vue
 <script setup lang="ts">
@@ -206,7 +206,7 @@ Also exports `vGlyphPlayer` (for `<canvas v-glyph-player="opts">` and `<glyph-pl
 
 ## Svelte (4 / 5 / SvelteKit)
 
-`@glyphart/player/svelte` has **zero external imports** (optional peer `svelte ^4 || ^5`, SSR-safe, `~1.15 kB` gzip).
+`@glyphart/player/svelte` has **zero external imports** (optional peer `svelte ^4 || ^5`, SSR-safe, `~1.2 kB` gzip).
 
 ```svelte
 <script lang="ts">
@@ -332,4 +332,4 @@ Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `s
 | `@glyphart/player/global` | `dist/glyph-player.global.js`, classic script that registers `<glyph-player>` (also the `unpkg` / `jsdelivr` default) |
 | `glyphart-player` (bin) | the CLI above |
 
-Sizes (gzip): core ESM `12.38 kB`, core CJS `11.72 kB`, classic script `11.72 kB`, React wrapper `0.95 kB`, Vue 3 wrapper `1.74 kB`, Svelte wrapper `1.15 kB` (wrapper budget `< 2 kB` each; core budget `< 30 kB`).
+Sizes (gzip, measured with `npm run build:player` on 2026-12-23; 1 kB = 1024 B as in the build report): core ESM `17.21 kB` (`56.10 kB` raw), core CJS `16.22 kB`, classic script `16.22 kB`, React wrapper `1.00 kB`, Vue 3 wrapper `1.65 kB`, Svelte wrapper `1.20 kB`; wrapper figures are the ESM builds (wrapper budget `< 2 kB` each; core budget `< 30 kB`).
