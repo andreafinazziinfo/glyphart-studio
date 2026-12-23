@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DepthSession } from '../depth/depthSession';
 import { createDepthExportDriver, hasDepthParallax, presentDepthFrame, restoreOriginalMedia } from '../depth/presenter';
 import { createDepthActions, initialDepthState } from '../state/depthStore';
@@ -222,5 +222,20 @@ describe('depth store actions', () => {
     const res = await actions.loadMapFile(new File(['not an image'], 'x.txt', { type: 'text/plain' }));
     expect(res).toBe('decode');
     expect(store.getState().notice).toBe('decode');
+  });
+
+  it('TD-073 (6): loadMapFile reports a too-large image, and closes a bitmap the session refused', async () => {
+    const { store, actions } = await make();
+    actions.sourceLoaded(IMG, 160, 90);
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 4096, height: 4096, close })));
+    expect(await actions.loadMapFile(new File(['x'], 'big.png', { type: 'image/png' }))).toBe('too-large');
+    expect(store.getState().notice).toBe('too-large');
+    expect(close).toHaveBeenCalledTimes(1);
+    const wrongAspect = { width: 90, height: 160, close: vi.fn() };
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => wrongAspect));
+    expect(await actions.loadMapFile(new File(['x'], 'p.png', { type: 'image/png' }))).toBe('aspect');
+    expect(wrongAspect.close).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
   });
 });
