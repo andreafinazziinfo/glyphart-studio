@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GalleryModal, type GalleryModalProps } from '../components/gallery/GalleryModal';
 import { DEFAULT_CONFIG } from '../data/presets';
@@ -64,6 +64,23 @@ describe('GalleryModal', () => {
     await user.click(screen.getByRole('tab', { name: /In evidenza/ }));
     const list = screen.getByRole('list', { name: 'Lavori in evidenza' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(TEMPLATES.length);
+  });
+
+  it('warns that only the open scene is saved when the project has several scenes (TD-068 item 6)', async () => {
+    const { user, stores } = setup();
+    const scene = (id: string, name: string) => ({
+      id, name, config: { ...DEFAULT_CONFIG }, timeline: { duration: 4, keyframes: [] }, sceneObjects: [],
+      bindings: {}, transition: { kind: 'cut' as const, duration: 0 },
+    });
+    await user.click(screen.getByRole('button', { name: 'Salva nella galleria' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Salva nella galleria' });
+    expect(within(dialog).queryByText(/solo la scena aperta/)).toBeNull();
+    await user.click(within(dialog).getByRole('button', { name: /Annulla|Chiudi/ }));
+    act(() => stores.projectScenes.actions.load([scene('a', 'Intro'), scene('b', 'Outro')], 1, []));
+    await user.click(screen.getByRole('button', { name: 'Salva nella galleria' }));
+    dialog = await screen.findByRole('dialog', { name: 'Salva nella galleria' });
+    expect(within(dialog).getByText(/solo la scena aperta \("Outro"\)/)).toBeTruthy();
+    expect(within(dialog).getByLabelText('Nome del lavoro')).toHaveAccessibleDescription(/solo la scena aperta/);
   });
 
   it('save -> appears in the grid; default name is "Senza titolo"; keeps the attribution of a remix', async () => {

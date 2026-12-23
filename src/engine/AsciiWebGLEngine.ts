@@ -645,12 +645,17 @@ export class AsciiWebGLEngine extends EngineGLResources {
    * `load` puts a scene in; every scene then opens its own `beginExportSession`. `end` returns the
    * preview and applies the live config and objects it is given. The caller stops the live loop first.
    * A 3D model the user loaded stays in every scene, also when it arrives halfway: only the renderer
-   * has it, so once replaced it could not be rebuilt.
+   * has it, so once replaced it could not be rebuilt. `end` protects it only while the live
+   * `builtInSculpture` is the one the sequence started with: a sculpture changed from config during
+   * playback (API `setConfig`, undo) is mounted as it would be outside a sequence (TD-068 (7a)).
+   * The open scene keeps drawing with the last shader that compiled when its own code is refused,
+   * like the preview does (TD-068 (7b)).
    */
   public beginSceneSequence(): SceneSequence {
     const generation = this.contextGeneration;
     const releaseTrails = this.holdFeedback('trail', true);
     const { customShaderProg, compiledCustomCode, compiledCustomSource, customUniformDefaults, customUniformValues } = this;
+    const startSculpture = this.config.builtInSculpture;
     const releaseObjects = this.threeRenderer?.holdSceneObjects?.();
     this.customShaderProg = null;
     this.dropCustomShader();
@@ -666,8 +671,8 @@ export class AsciiWebGLEngine extends EngineGLResources {
       Object.assign(this, { customShaderProg, compiledCustomCode, compiledCustomSource, customUniformDefaults, customUniformValues });
     };
 
-    const applyConfig = (config: StudioConfig) => {
-      if (this.threeRenderer?.hasExternalModel?.() && config.builtInSculpture) {
+    const applyConfig = (config: StudioConfig, protectModel = true) => {
+      if (protectModel && this.threeRenderer?.hasExternalModel?.() && config.builtInSculpture) {
         // Recorded as already shown, so `updateConfig` does not mount it over the user's model.
         this.config.builtInSculpture = config.builtInSculpture;
         this.currentBuiltInSculpture = config.builtInSculpture;
@@ -681,6 +686,10 @@ export class AsciiWebGLEngine extends EngineGLResources {
         // A shader that fails to compile must not leave the one of the previous scene in use.
         if (config.customShader?.code !== this.compiledCustomCode) this.dropCustomShader();
         applyConfig(config);
+        // The open scene's code was refused: the preview keeps the last good program, so does the sequence.
+        if (isOpenScene && config.customShader?.enabled && config.customShader.code && !this.customShaderProg && customShaderProg) {
+          this.compileCustomShader(compiledCustomCode);
+        }
         // Sliders moved in the GLSL Lab live only in the engine until they are written into the code.
         const moved = isOpenScene && config.customShader?.code === compiledCustomCode ? customUniformValues : {};
         this.customUniformValues = { ...this.customUniformDefaults, ...moved };
@@ -692,7 +701,14 @@ export class AsciiWebGLEngine extends EngineGLResources {
         runAll([
           giveBackShader,
           releaseObjects,
-          this.disposed ? null : () => applyConfig(config),
+          this.disposed
+            ? null
+            : () => {
+                const changed = config.builtInSculpture !== startSculpture;
+                applyConfig(config, !changed);
+                // A scene may have recorded this sculpture as shown without mounting it: mount it now.
+                if (changed && config.builtInSculpture) this.setBuiltInSculpture(config.builtInSculpture);
+              },
           this.disposed ? null : () => this.syncSceneObjects3D(objects),
           releaseTrails, // last: updateConfig above may resize the scene buffers back to the preview size
         ]);
