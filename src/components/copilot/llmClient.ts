@@ -1,5 +1,5 @@
 import type { GlyphArtPublicApi } from '../../utils/aiAutomationApi';
-import { executeAllowlistedAction } from './actionExecutor';
+import { executeAllowlistedAction, isPendingOutcome, settleOutcome } from './actionExecutor';
 import { DEFAULT_OLLAMA_MODEL, formatTimeNow, log, summarizeArgs, type LogEntry } from './shared';
 
 type Capabilities = ReturnType<GlyphArtPublicApi['listCapabilities']>;
@@ -70,11 +70,15 @@ export async function requestLlmContent(req: LlmRequest): Promise<string> {
   );
 }
 
-/** Runs the actions an LLM proposed through the allowlist; newest log entry first. */
-export function executeLlmActions(
+/**
+ * Runs the actions an LLM proposed through the allowlist, one after the other, waiting for async methods
+ * (exports, `setDepthMap`) so each log entry carries the real outcome; newest log entry first.
+ * Never rejects: a failing action is a log entry with `ok: false`.
+ */
+export async function executeLlmActions(
   api: GlyphArtPublicApi,
   actions: unknown[]
-): { logs: LogEntry[]; okCount: number } {
+): Promise<{ logs: LogEntry[]; okCount: number }> {
   const logs: LogEntry[] = [];
   let okCount = 0;
 
@@ -83,7 +87,9 @@ export function executeLlmActions(
     const method = typeof rawAction?.method === 'string' ? rawAction.method : '';
     const args = Array.isArray(rawAction?.args) ? rawAction.args : [];
     const t0 = performance.now();
-    const outcome = executeAllowlistedAction(api, method, args);
+    let outcome = executeAllowlistedAction(api, method, args);
+    // Only a pending (async) action is awaited: synchronous ones stay in one tick, as one undo step.
+    if (isPendingOutcome(outcome)) outcome = await settleOutcome(outcome, method);
     const dt = Math.round(performance.now() - t0);
     if (outcome.ok) okCount += 1;
     logs.push({

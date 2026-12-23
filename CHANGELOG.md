@@ -11,6 +11,11 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 - **Text reveal from `vars` / `setVars`**: `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed` and `kineticRevealLoop` are valid runtime variables (attribute, object, JSON, `setVars`, Vue/React/Svelte `vars`). Changing the reveal restarts it with no WebGL re-init. A visitor who prefers reduced motion still sees the final text, with no first reveal frame drawn.
 - **Vue wrapper** `dist/vue.mjs`: 1.81 -> 1.65 kB gzip (budget 2 kB); same behaviour. Core `index.mjs` 17.19 kB gzip (budget 30).
 - Packages are not republished here (versions unchanged); the next `player-vX.Y.Z` release will carry this.
+### Fixed — Copilot and depth-map hardening (TD-073 items 5, 6, 7 closed)
+- **Copilot (offline prompt and LLM tab)** now wait, one action at a time, for the API methods that return a Promise (`setDepthMap`, exports, captures). A rejected call is logged as failed and left out of the "N/M actions run" count; before, it logged "OK" and ended as an unhandled rejection. Synchronous actions still run in one tick (one undo step). The offline *Run* button is disabled while an export it started is running.
+- **Depth map from the panel** (`decodeImageFile`) is decoded with `createImageBitmap`, like the API path: a corrupt PNG is refused instead of becoming a blank map, and an image over 2048 px per side (or 16 MB) shows a new "too large" notice (it / en).
+- **PNG check of `setDepthMap`**: the 12 bytes of header and CRC of each chunk count in the 4 KiB metadata budget, at most 1024 chunks, a second `IHDR` has its own message, and a duplicate or late `tRNS`, a `PLTE` that is not a multiple of 3 bytes and indexed colour without `PLTE` are refused. `DepthSession.setDepthMap` documents that a bitmap already read must not be passed again.
+- No change to the engine, the relay, the API surface or the golden frames.
 
 ### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-031)
 - **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.

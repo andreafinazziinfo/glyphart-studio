@@ -687,6 +687,7 @@ export const en: Catalogue = {
   "left.depth.usingHeuristic": "Estimated depth (luminance and edges)",
   "left.depth.notice.aspect": "The depth map must have the same aspect ratio as the image.",
   "left.depth.notice.decode": "This file could not be read as an image.",
+  "left.depth.notice.too-large": "This image is too large for a depth map (max 2048 px per side, 16 MB).",
   "left.depth.notice.unsupported": "This browser cannot read image pixels: the image stays flat.",
   "left.depth.notice.no-source": "Load an image first.",
   "left.depth.hint": "Grayscale map, white = near. Shifts near and far parts differently, a little. MP4 / GIF / PNG exports follow the same motion. With \"reduce motion\" on, the image stays flat.",

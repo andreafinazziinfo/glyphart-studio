@@ -690,6 +690,7 @@ export const it = {
   "left.depth.usingHeuristic": "Profondità stimata (luminanza e bordi)",
   "left.depth.notice.aspect": "La mappa di profondità deve avere le stesse proporzioni dell'immagine.",
   "left.depth.notice.decode": "Impossibile leggere questo file come immagine.",
+  "left.depth.notice.too-large": "Questa immagine è troppo grande per una mappa di profondità (massimo 2048 px per lato, 16 MB).",
   "left.depth.notice.unsupported": "Questo browser non può leggere i pixel dell'immagine: l'immagine resta piatta.",
   "left.depth.notice.no-source": "Carica prima un'immagine.",
   "left.depth.hint": "Mappa in scala di grigi, bianco = vicino. Sposta un po' le parti vicine e lontane in modo diverso. Gli export MP4 / GIF / PNG seguono lo stesso movimento. Con \"riduci movimento\" attivo l'immagine resta piatta.",

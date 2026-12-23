@@ -18,6 +18,8 @@ export const DEPTH_LIMITS = {
   offsetSteps: 48,
   /** Accepted relative difference between the aspect of the depth map and of the source image. */
   aspectTolerance: 0.03,
+  /** Largest accepted depth map (px per side), for the panel and the automation API alike. */
+  maxMapSide: 2048,
 } as const;
 
 /** A plane of 8-bit values, row-major. */
@@ -37,7 +39,7 @@ export interface RgbaImage {
 export type DepthKind = 'none' | 'heuristic' | 'map';
 
 /** Why a depth map was refused (shown as a notice next to the control). */
-export type DepthNotice = 'aspect' | 'decode' | 'unsupported' | 'no-source' | null;
+export type DepthNotice = 'aspect' | 'decode' | 'too-large' | 'unsupported' | 'no-source' | null;
 
 export interface ParallaxOffset {
   /** -1 .. 1 */
