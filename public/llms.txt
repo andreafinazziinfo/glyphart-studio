@@ -1,15 +1,15 @@
 # GlyphArt Studio (v6.0)
 
-> 100% client-side, AI-native GPU-accelerated ASCII, Halftone, Pixel, Atkinson & Braille 3D Animation Studio built with React 19, TypeScript, Vite 8, WebGL2 HDR (with WebGL1 fallback), Three.js (local Draco + PCF soft shadows + per-axis XYZ Gizmo), and WebCodecs. Designed for both human creators and AI agents.
+> 100% client-side, AI-native GPU-accelerated ASCII, Halftone, Pixel, Atkinson, Braille & 7 more GPU render styles 3D Animation Studio built with React 19, TypeScript, Vite 8, WebGL2 HDR (with WebGL1 fallback), Three.js (local Draco + PCF soft shadows + per-axis XYZ Gizmo), and WebCodecs. Designed for both human creators and AI agents.
 
 ## Core Capabilities
 
 - **4 Creative Workspaces**:
-  - `studio` — 3D Studio with 9 GPU scenes (`humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`), 3D Scene Builder (PBR RoomEnvironment IBL + ACES Filmic + PCFSoftShadowMap, local DRACO/Meshopt `.glb`/`.gltf`/`.obj`/`.vrm`, VRM Audio Lip-Sync), and per-axis raycasted 3D Viewport Gizmo (`translate`/`rotate`/`scale`).
+  - `studio` — 3D Studio with 12 GPU scenes (`humanoid_3d`, `model_3d`, `ribbons`, `sdf_torus`, `fluid_swirl`, `curl_aurora`, `topo_waves`, `kinetic_text`, `media_upload`, `fire_embers`, `water_caustics`, `wind_flow`), image depth + parallax, 13 text reveal animations for `kinetic_text`, multi-scene projects with transitions and a Whole-sequence export, 3D Scene Builder (PBR RoomEnvironment IBL + ACES Filmic + PCFSoftShadowMap, local DRACO/Meshopt `.glb`/`.gltf`/`.obj`/`.vrm`, VRM Audio Lip-Sync), and per-axis raycasted 3D Viewport Gizmo (`translate`/`rotate`/`scale`).
   - `nodes` — `@xyflow/react` Visual Node Graph with 6 pipeline stages, up to 3 modular LFO nodes (`sine`, `triangle`, `saw`, `square`), and real-time audio/LFO signal meters.
   - `paint` — Multi-frame, Multi-Layer ASCII Paint Pro Animator (`20x12` to `120x60`, FG+BG dual-color, Smart Box-Draw single/double, Colored Prev/Next Onion-Skinning, Frame Copy/Paste, GIF/Spritesheet/`.ans`/`.sh`/`.txt` export, and Send-to-GPU).
   - `glsl` — Shadertoy-compatible (`void mainImage(out vec4 fragColor, in vec2 fragCoord)`) WebGL1 GLSL ES 1.00 Live Lab with syntax highlighting, zero-recompile live WebGL uniform `#define NAME val // @slider min max` sliders, `u_audio`, and `iFrame`.
-- **5 GPU Render Styles**: `ascii` (64-level 8x8 atlas + Sobel directional edges + custom `.ttf`/`.otf`/`.woff`/`.woff2` fonts), `halftone`, `pixel`, `atkinson`, `braille_dots`.
+- **12 GPU Render Styles**: `ascii` (64-level 8x8 atlas + Sobel directional edges + custom `.ttf`/`.otf`/`.woff`/`.woff2` fonts), `halftone`, `pixel`, `atkinson`, `braille_dots`, `native` (full-resolution, no cell grid), `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`. The standalone player and the offline CLI draw only the first 5 (the other 7 are GPU looks: the player shows `ascii`, the CLI uses the `ascii` ramp and warns).
 - **N-Layer 5x Compositor Stack**: Up to 5 stacked scene layers with `normal`, `add`, `screen`, `difference`, `mask` blend modes, Solo (`S`) isolation, true `visibilitychange` offscreen pause, and Harmonic Seamless Loop (`2..16s`).
 - **Independent-Track Bezier Timeline**: Separate `camera`, `motion`, `vfx`, and `palette` tracks (`trackMask`) with interactive SVG Cubic Bézier curve handles (`cubic-bezier(x1, y1, x2, y2)`), baked alongside offline FFT audio bands into offline exports.
 - **3D Asset Catalog**:
@@ -18,7 +18,7 @@
   - **12 Online `.glb`/`.gltf` Models** (Khronos glTF Sample Assets; each entry carries its own license: most are CC0, but e.g. Damaged Helmet is CC BY-NC and Duck is SCEA, so check before commercial use) + direct URL loader + links to CC0 sources (Quaternius, Kenney, Poly Haven, Three D Scans).
   - **60 Live-Preview Templates** across 8 categories (`SaaS Hero`, `Cyber Humanoid`, `Animali & Natura`, `Oggetti & Sci-Fi`, `Audio & VFX`, `Retro CRT`, `3D Showcase`, `Typography`).
 - **Live Inputs & Resilience**: Audio FFT 2048 + Auto-BPM (`60..190`) + Tap-Tempo + offline FFT baking; WebMIDI Live VJ (CC & Note On, 11 targets, MIDI Learn); Webcam Silhouette Isolation & 3D MoCap Pose Tracking (One-Euro filtered); IndexedDB crash-recovery autosave.
-- **Broadcast Exports**: Frame-accurate offline H.264 MP4 (with AAC/Opus audio muxing + baked offline FFT), GIF, PNG Sequence `.zip`, live 60 FPS WebM, 24-bit TrueColor ANSI (`.ans` and executable `.sh`), Multi-Style Vector SVG (with custom font, glow filter & Sobel edges), HD PNG, `.txt`, 5-layer uniform-cached `<glyph-embed>`, React `.jsx` (`GlyphArtCanvas`), Standalone HTML, `#preset=<base64>` URLs, and complete `.glyph` v5.0 JSON projects (`format: "glyphart-project"`; legacy `glyphforge-project` files are still imported).
+- **Broadcast Exports**: Frame-accurate offline H.264 MP4 (with AAC/Opus audio muxing + baked offline FFT), GIF, PNG Sequence `.zip`, live 60 FPS WebM, 24-bit TrueColor ANSI (`.ans` and executable `.sh`), Multi-Style Vector SVG (with custom font, glow filter & Sobel edges), HD PNG, `.txt`, 5-layer uniform-cached `<glyph-embed>`, React `.jsx` (`GlyphArtCanvas`), Standalone HTML, `#preset=<base64>` URLs, the ASCII cell grid as JSON (`glyphart-cell-grid` v1), and complete `.glyph` JSON projects: v5.0 for one scene (`format: "glyphart-project"`; legacy `glyphforge-project` files are still imported) and v7.0 for several scenes (`format: "glyphart-multiscene"`). The Studio reads both; the player and the CLI renderer use the scene that was open when a v7 file was saved; `compose_glyph_project` writes v5 and `inspect_glyph_project` accepts v5 only. Exports run in an isolated session, so two exports of the same project give the same frames.
 
 ## AI Agent Integration Paths
 
@@ -41,11 +41,12 @@
 - 28 Allowlisted Methods: `listCapabilities`, `getState`, `setConfig`, `setWorkspace`, `applyTemplate`, `selectSculpture`, `add3DObject`, `clear3DObjects`, `extrudeSvg`, `setGlslShader`, `setLayers`, `setKeyframes`, `loadGlyphProject`, `exportGlyphProject`, `capturePng`, `captureSvg`, `captureTxt`, `captureAnsi`, `exportMp4`, `exportWebmAlpha`, `exportPngSequence`, `getExportStatus`, `readExportChunk`, `cancelExport`, `releaseExport`, `captureCellGridJson`, `setDepthMap`, `getDepthStatus`. All `capture*` methods may return a Promise: always `await` them. The `export*` methods (API 5.7.0) render a video / PNG-sequence ZIP (0.5-20 s, 1-60 fps, max 600 frames, 32 MiB, one at a time) and return metadata; read the bytes with `readExportChunk`. Wait for the API with `await window.__GLYPHART_READY__`.
 - Structured `postMessage` RPC: `{ type: "glyphart:call", id, method, args }` -> `{ type: "glyphart:result", id, ok, result, error }` (legacy `glyphforge:call` also supported). Same-origin only by default (other origins must be opted in from AI Copilot -> Live MCP); use the exact Studio origin as `targetOrigin` and check `event.origin` on replies, never `'*'`.
 
-### 4. Headless CLI Batch Renderer
-- `npm run cli:render -- project.glyph --format ansi|svg|html|url|json [--out file]` (`packages/mcp-bridge/cli-render.mjs`).
+### 4. Headless Rendering
+- Text and vector, no browser: `npm run cli:render -- project.glyph --format ansi|svg|html|url|json [--out file]` (`packages/mcp-bridge/cli-render.mjs`).
+- Video, through a real headless browser (Playwright, dev tool, needs `npm run build`): `npm run render -- scene.glyph -o out.webm` (WebM alpha, MP4 with `--channel chrome`, or a `.zip` of PNG frames; `--frame-hashes` for reproducibility checks). Docs: `docs/HEADLESS_RENDER.md`.
 
 ### 5. Standalone Compiled Web Runtime (`@glyphart/player`)
-- Build: `npm run build:player` -> `packages/player/dist/{index.mjs,index.cjs,index.d.ts}` (~11 KB gzip, zero dependencies).
+- Build: `npm run build:player` -> `packages/player/dist/{index.mjs,index.cjs,index.d.ts}` (~17 KB gzip for the ESM build, zero dependencies).
 - Exports `mountGlyphPlayer(canvas, options)` and `registerGlyphPlayerElement()` (`<glyph-player>` custom element).
 
 ## WebGL1 GLSL ES 1.00 Safety Rules (Live GLSL Lab)

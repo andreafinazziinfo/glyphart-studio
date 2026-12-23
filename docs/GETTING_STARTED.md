@@ -26,7 +26,7 @@ The application UI is available in **English** and **Italian**. It follows your 
 
 1. Press **`T`** to open the **Templates** gallery (60 live previews), pick one and click **Remixa nello Studio** (remix in the studio). Every parameter stays editable.
 2. Press **`A`** to open the **3D Asset Library** and click a sculpture (for example the wolf), or drag a `.glb`, `.vrm`, `.svg`, image, video or audio file anywhere onto the window.
-3. In the right **Inspector** try the `Stile` tab (five render styles), `Colori` (palettes) and `VFX` (bloom, trails, glitch...).
+3. In the right **Inspector** try the `Stile` tab (twelve render styles), `Colori` (palettes) and `VFX` (bloom, trails, glitch...).
 4. Press **`Space`** to pause or play, drag the viewport to orbit, double-click it to reset the camera, **`H`** for Zen mode.
 5. Press **`Cmd/Ctrl + K`** to search every action from the keyboard.
 
@@ -47,7 +47,7 @@ For a clean loop enable **Seamless Loop** in the `Scena` tab before exporting a 
 
 ## 4. Save, share and recover
 
-- **`Cmd/Ctrl + S`** saves a `.glyph` project file (scene, layers, 3D objects, timeline, Paint Pro frames, Node Graph). Open it again from the `Progetto .glyph / JSON` tab or by dropping it on the window.
+- **`Cmd/Ctrl + S`** saves a `.glyph` project file (scene, layers, 3D objects, timeline, Paint Pro frames, Node Graph). With several scenes (`Progetto` tab in the Inspector) the file is a multi-scene `.glyph` v7. Open it again from the `Progetto .glyph / JSON` tab or by dropping it on the window.
 - **Share links** (`#preset=...`) carry the configuration in the URL fragment, so it is never sent to a server. A shared link never auto-runs a custom shader: you are asked to click first.
 - **Autosave**: the session is snapshotted to your browser's IndexedDB (nothing leaves the device). After a crash or an accidental close, a banner offers a one-click recovery.
 
@@ -63,5 +63,6 @@ Only things you start yourself: loading a model from the online `.glb` catalog o
 
 - [User Manual](./USER_MANUAL.en.md): every workspace and panel in depth.
 - [Automation API Reference](./AUTOMATION_API.md): drive the studio from scripts, Playwright, or an AI agent (Claude Desktop, Cursor, Windsurf, Antigravity) through MCP.
-- [`@glyphart/player`](../packages/player/README.md): embed finished animations in your own site with a ~11 kB web component.
+- [Headless render](./HEADLESS_RENDER.md): render a `.glyph` to video from the command line (`npm run render`).
+- [`@glyphart/player`](../packages/player/README.md): embed finished animations in your own site with a ~17 kB (gzip) web component.
 - [Architecture Overview](./ARCHITECTURE.md) and [CONTRIBUTING](../CONTRIBUTING.md) if you want to hack on it.

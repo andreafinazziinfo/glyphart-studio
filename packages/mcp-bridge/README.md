@@ -13,7 +13,7 @@ Requires **Node.js `>= 20.0.0`** — **zero external npm dependencies**.
 
 | # | Tool | Description |
 | --- | --- | --- |
-| 1 | `list_scenes` | Lists all 9 GlyphArt Studio scenes, 12 render styles (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`, `native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`), 5 blend modes, and 6 color palettes |
+| 1 | `list_scenes` | Lists all 12 GlyphArt Studio scenes, 12 render styles (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`, `native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`), 5 blend modes, and 6 color palettes |
 | 2 | `create_preset_url` | Builds a live `#preset=<base64>` hash + shareable URL + normalized `StudioConfig` JSON payload |
 | 3 | `validate_glsl_shader` | Runs WebGL1 GLSL ES 1.00 static safety & Shadertoy `mainImage()` lint checks for Live GLSL Lab |
 | 4 | `generate_embed_tag` | Produces a ready-to-paste `<glyph-player>` HTML snippet with `@glyphart/player` ESM loader for React, Webflow, Framer, or vanilla HTML |
@@ -117,7 +117,7 @@ await relay.close();
 
 ## Headless CLI Batch Renderer (`cli-render.mjs`)
 
-Render any `.glyph` (v5.0/v5.5, or a multi-scene v7: only the scene that was open when saved, with a warning on stderr; use **Export scene as v5** in the Studio *Project* tab for another scene) or legacy `StudioConfig` JSON file headlessly in CI, scripts, or terminals with zero external dependencies:
+Render any `.glyph` (v5.0/v5.5, or a multi-scene v7: only the scene that was open when saved, with a warning on stderr; use the per-scene **Export scene … as .glyph** button in the Studio *Project* tab (it writes a v5 file) for another scene) or legacy `StudioConfig` JSON file headlessly in CI, scripts, or terminals with zero external dependencies:
 
 ```bash
 node packages/mcp-bridge/cli-render.mjs <input.glyph> \
@@ -138,6 +138,8 @@ glyphart-render <input.glyph> --format svg --out hero.svg
 | `html` | Standalone `<glyph-player>` (`@glyphart/player`) embeddable HTML5 page preconfigured from `.glyph` | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format html --out embed.html` |
 | `url` | Shareable `https://andreafinazziinfo.github.io/glyphart-studio/#preset=<base64>` URL | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format url` |
 | `json` | Validated normalized project summary JSON | `node packages/mcp-bridge/cli-render.mjs hero.glyph --format json` |
+
+**Render styles.** The CLI accepts all 12 `renderStyle` values but only draws the 5 CPU-exact ones (`ascii`, `halftone`, `pixel`, `atkinson`, `braille_dots`) with their own glyph ramp. The 7 GPU-only looks (`native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`) are drawn with the `ascii` ramp in ANSI / SVG / HTML output and the CLI prints a warning; the style name is kept in the project and in the `url` / `json` formats.
 
 Video (MP4, WebM alpha, PNG frames) needs a real browser and is **not** part of this package: in the repository, `npm run render -- scene.glyph -o out.webm` drives the built Studio with Playwright, see [docs/HEADLESS_RENDER.md](../../docs/HEADLESS_RENDER.md).
 
@@ -190,7 +192,7 @@ const plainAscii = await window.__GLYPHART__.captureTxt();
 const ansi24Bit  = await window.__GLYPHART__.captureAnsi(80, 28, true);
 ```
 
-### Allowlisted 25-Method Reference (`window.__GLYPHART__`)
+### Allowlisted 28-Method Reference (`window.__GLYPHART__`)
 
 - `listCapabilities()`
 - `getState()`

@@ -24,9 +24,12 @@ npm run dev
 ## Quality checks before opening a pull request
 
 ```bash
-npm run check       # typecheck + lint (--max-warnings=0) + vitest + production build
-npm run build:player   # only if you touched packages/player
-npm run test:e2e    # Playwright WebGL smoke suite (needs: npx playwright install chromium)
+npm run check       # typecheck + lint (--max-warnings=0) + i18n scan + vitest + production build + bundle budget
+npm run check:docs  # every relative link and #anchor resolves; the API reference lists every RPC method and MCP tool (run it after editing Markdown)
+npm run build:player   # only if you touched packages/player (budgets: core < 30 kB gzip, each wrapper < 2 kB)
+npm run test:e2e    # Playwright WebGL suite (needs: npx playwright install chromium)
+npm run test:a11y   # only the accessibility specs (e2e/a11y: axe against its baseline, keyboard, preferences, semantics)
+npm run render -- scene.glyph -o out.webm   # headless video render of a .glyph (needs npm run build first; see docs/HEADLESS_RENDER.md)
 ```
 
 CI runs the same checks on Node 22 and 24, plus the E2E suite, CodeQL, `npm audit`, a gitleaks secret scan, CycloneDX SBOM generation and a blocking Lighthouse budget (performance, LCP, page weight). Workflows run on pull requests to any base branch (stacked PRs get CI) and on pushes to `main`. A false positive of the secret scan goes in `.gitleaks.toml` (narrow path + regex, with a reason).
