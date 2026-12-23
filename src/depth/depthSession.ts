@@ -100,7 +100,9 @@ export class DepthSession {
   /**
    * Validates and stores a depth map for the current source. The map must have the aspect of the source
    * (same picture, any resolution). Never throws; a refused map leaves the previous state untouched.
-   * An accepted `ImageBitmap` belongs to the session: closed once read, replaced or cleared.
+   * An accepted `ImageBitmap` belongs to the session: closed once read, replaced or cleared. Never pass
+   * a bitmap this session already read (or cleared): it is closed by then, `prepare()` cannot read it
+   * back and silently falls back to the heuristic. Callers always decode a fresh one.
    */
   setDepthMap(mapSource: DepthImageSource, width: number, height: number): DepthMapResult {
     if (!this.source) return 'no-source';

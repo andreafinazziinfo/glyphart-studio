@@ -96,7 +96,7 @@ export function useLlmCopilot(onNotifyRef: MutableRefObject<((msg: string) => vo
           : translateNow('copilot.llmDone')
       );
 
-      const { logs, okCount } = executeLlmActions(api, parsed.actions);
+      const { logs, okCount } = await executeLlmActions(api, parsed.actions);
       appendLlmLogs(logs);
       onNotifyRef.current?.(translateNow('copilot.llmDoneCount', { ok: okCount, total: parsed.actions.length }));
     } catch (err) {
