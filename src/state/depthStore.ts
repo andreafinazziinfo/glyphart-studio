@@ -53,11 +53,14 @@ export function createDepthActions(store: Store<DepthState>, session: DepthSessi
     /** Decodes a depth map file and applies it; every failure becomes a notice, never an exception. */
     async loadMapFile(file: File) {
       const decoded = await decodeImageFile(file);
-      if (!decoded) {
-        store.setState({ notice: 'decode' });
-        return 'decode' as const;
+      if (decoded === null || decoded === 'too-large') {
+        const notice = decoded === null ? ('decode' as const) : ('too-large' as const);
+        store.setState({ notice });
+        return notice;
       }
-      return mapLoaded(decoded.image, decoded.width, decoded.height, file.name);
+      const res = mapLoaded(decoded.image, decoded.width, decoded.height, file.name);
+      if (res !== 'ok') decoded.image.close(); // refused: the session did not take ownership
+      return res;
     },
     mapFailed(notice: Exclude<DepthNotice, null>) {
       store.setState({ notice });

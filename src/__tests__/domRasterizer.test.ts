@@ -42,40 +42,43 @@ describe('domRasterizer', () => {
 });
 
 describe('decodeImageFile', () => {
+  const file = (name = 'a.png') => new File(['x'], name, { type: 'image/png' });
+  const bitmap = (width: number, height: number) => ({ width, height, close: vi.fn() });
+  afterEach(() => vi.unstubAllGlobals());
+
   it('refuses non-images and oversized files without touching the decoder', async () => {
-    const create = vi.fn(() => 'blob:x');
-    URL.createObjectURL = create;
-    URL.revokeObjectURL = vi.fn();
+    const decode = vi.fn();
+    vi.stubGlobal('createImageBitmap', decode);
     expect(await decodeImageFile(new File(['x'], 'a.txt', { type: 'text/plain' }))).toBeNull();
-    const big = new File(['x'], 'big.png', { type: 'image/png' });
+    const big = file('big.png');
     Object.defineProperty(big, 'size', { value: MAX_DEPTH_FILE_BYTES + 1 });
-    expect(await decodeImageFile(big)).toBeNull();
-    expect(create).not.toHaveBeenCalled();
+    expect(await decodeImageFile(big)).toBe('too-large');
+    expect(decode).not.toHaveBeenCalled();
   });
 
-  it('resolves the decoded size, or null when the browser cannot decode the file', async () => {
-    URL.createObjectURL = vi.fn(() => 'blob:x');
-    const revoke = vi.fn();
-    URL.revokeObjectURL = revoke;
-    class OkImage {
-      naturalWidth = 12;
-      naturalHeight = 7;
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      set src(_v: string) {
-        queueMicrotask(() => this.onload?.());
-      }
+  it('TD-073 (6): decodes with createImageBitmap and resolves the bitmap and its size', async () => {
+    const decoded = bitmap(12, 7);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => decoded));
+    expect(await decodeImageFile(file())).toEqual({ image: decoded, width: 12, height: 7 });
+    expect(decoded.close).not.toHaveBeenCalled(); // the depth session owns it now
+  });
+
+  it('TD-073 (6): a corrupt file (the decoder rejects) or a missing decoder is "not an image", never a blank map', async () => {
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => { throw new Error('The source image could not be decoded.'); }));
+    expect(await decodeImageFile(file())).toBeNull();
+    vi.stubGlobal('createImageBitmap', undefined);
+    expect(await decodeImageFile(file())).toBeNull();
+  });
+
+  it('TD-073 (6): over 2048 px per side is refused and the bitmap is closed', async () => {
+    const ok = bitmap(2048, 2048);
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ok));
+    expect(await decodeImageFile(file())).toMatchObject({ width: 2048, height: 2048 });
+    for (const [w, h] of [[2049, 10], [10, 2049], [4096, 4096]]) {
+      const big = bitmap(w, h);
+      vi.stubGlobal('createImageBitmap', vi.fn(async () => big));
+      expect(await decodeImageFile(file())).toBe('too-large');
+      expect(big.close).toHaveBeenCalledTimes(1);
     }
-    vi.stubGlobal('Image', OkImage);
-    expect(await decodeImageFile(new File(['x'], 'a.png', { type: 'image/png' }))).toMatchObject({ width: 12, height: 7 });
-    class BadImage extends OkImage {
-      override set src(_v: string) {
-        queueMicrotask(() => this.onerror?.());
-      }
-    }
-    vi.stubGlobal('Image', BadImage);
-    expect(await decodeImageFile(new File(['x'], 'b.png', { type: 'image/png' }))).toBeNull();
-    expect(revoke).toHaveBeenCalledTimes(2);
-    vi.unstubAllGlobals();
   });
 });

@@ -108,3 +108,34 @@ export function executeAllowlistedAction(
     };
   }
 }
+
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as { then?: unknown } | null | undefined)?.then === 'function';
+
+/** True when the API method returned a Promise (exports, captures, `setDepthMap`): its outcome is not known yet. */
+export const isPendingOutcome = (outcome: ActionResult): boolean => outcome.ok && isThenable(outcome.result);
+
+/** Waits for the Promise of a pending outcome: a rejection becomes `{ ok: false, error }`. */
+export async function settleOutcome(outcome: ActionResult, method: string): Promise<ActionResult> {
+  if (!isPendingOutcome(outcome)) return outcome;
+  try {
+    return { ok: true, result: await outcome.result };
+  } catch (err) {
+    log.warn('Copilot API call rejected', method, err);
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/**
+ * Like `executeAllowlistedAction`, but waits for a Promise result and reports its real outcome (a rejection
+ * is a failed result, never an "OK" log plus an unhandled rejection). It always yields at least once: loops
+ * that must keep synchronous actions in one tick (one undo step, one render batch) call
+ * `executeAllowlistedAction` and `settleOutcome` themselves and `await` only a pending outcome.
+ */
+export async function runAllowlistedAction(
+  api: GlyphArtPublicApi,
+  method: string,
+  args: unknown[]
+): Promise<ActionResult> {
+  return settleOutcome(executeAllowlistedAction(api, method, args), method);
+}
