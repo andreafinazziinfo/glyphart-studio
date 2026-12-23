@@ -255,8 +255,8 @@ export interface GlyphArtPublicApi {
 | `setGlslShader(code, enable?)` | `string, boolean?` | Runs the static GLSL guard, compiles Shadertoy `mainImage` GLSL ES 1.00 code on the GPU, and returns `{ ok, compiled?, error, line, warnings? }`. |
 | `setLayers(layers)` | `CompositorLayer[]` | Sets the N-Layer stack (automatically capped at 5 layers). |
 | `setKeyframes(kfs, duration?)` | `TimelineKeyframe[], number?` | Replaces timeline keyframes and optionally updates timeline duration (`> 0`). |
-| `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` v5.0 JSON (or legacy `StudioConfig` JSON). |
-| `exportGlyphProject()` | — | Returns the full live `GlyphProjectFile` object. |
+| `loadGlyphProject(rawJson)` | `string` | Parses and restores a full `.glyph` JSON: single-scene v5.0, or multi-scene v7.0 (`format: "glyphart-multiscene"`, ADR-027: all scenes are loaded and replace the open project), or legacy `StudioConfig` JSON. |
+| `exportGlyphProject()` | — | Returns the open scene as a single-scene v5.0 `GlyphProjectFile` object (never v7, even when the project has several scenes). |
 | `capturePng(options?)` | `{ transparent?: boolean }` | **Async: `await` it.** Captures the current GPU canvas as a Base64 PNG Data URL (`data:image/png;base64,...`). With `{ transparent: true }` (API 5.6.0) the background has alpha 0; glyph pixels keep their anti-aliased coverage and bloom/glow a partial alpha. |
 | `captureSvg(options?)` | `{ transparent?: boolean }` | **Async: `await` it.** Captures the current frame as a multi-style vector `<svg>` document string. With `{ transparent: true }` (API 5.6.0) the root `<svg>` has no page background (per-cell ANSI background rectangles are kept). |
 | `captureTxt()` | — | **Async: `await` it.** Captures the current frame as plain-text ASCII art. |
@@ -529,6 +529,8 @@ interface GlyphProjectFile {
   nodeGraph: { nodes: unknown[]; edges: unknown[] } | null;
 }
 ```
+
+**Multi-scene projects (`.glyph` v7, ADR-027).** A file with `format: "glyphart-multiscene"` and `version: "7.0"` holds `scenes[]` (each with its own `config`, `timeline`, `sceneObjects`, optional `transition` and variable `bindings`), `activeScene` and shared `variables[]`. Who reads it: the **Studio** (file, drop, `loadGlyphProject`) loads every scene; the **player** (`parsePreset`, `npx @glyphart/player encode`) and the **CLI renderer** (`glyphart render`) use only the scene that was open when the file was saved (`activeScene`) and say so on stderr; **`compose_glyph_project` writes v5 only** and **`inspect_glyph_project` rejects v7** ("Unrecognized project format"): for a single scene of a v7 project use the per-scene *Export scene … as .glyph* button in the Studio *Project* tab (it writes a v5 file), then give that file to the tools. Hand-written files should stay v5 unless you need several scenes.
 
 **Valid Enumeration Values (Verified Against `src/types/studio.ts`):**
 - **`scene`:** `'humanoid_3d' | 'model_3d' | 'ribbons' | 'sdf_torus' | 'fluid_swirl' | 'curl_aurora' | 'topo_waves' | 'kinetic_text' | 'media_upload' | 'fire_embers' | 'water_caustics' | 'wind_flow'`

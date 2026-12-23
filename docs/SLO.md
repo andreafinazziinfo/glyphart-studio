@@ -34,7 +34,7 @@ Percentuale = `verdi / totale`. I run `cancelled` e `skipped` non contano. Un ru
 
 ### SLO 3: bundle
 
-`npm run check` (gia in CI nel job `Quality & Build`) esegue `check:bundle`; la CI rossa e la violazione. La misura per il trend sta nell'audit (JS iniziale, margine) e nel ledger (TD-040). Quando il margine scende sotto il 5% (oggi: 785,1 su 790 kB, circa 0,6%, quindi **gia sotto il margine richiesto**) si apre o si aggiorna la voce di debito prima di aggiungere codice all'entry.
+`npm run check` (gia in CI nel job `Quality & Build`) esegue `check:bundle`; la CI rossa e la violazione. La misura per il trend sta nell'audit (JS iniziale, margine) e nel ledger (TD-040). Quando il margine scende sotto il 5% (misura del 2026-12-23 con `npm run build` + `npm run check:bundle`, in kB da 1000 byte: JS iniziale **668,72 kB raw su 725 (margine 7,8%, ok)** e **198,45 kB gzip su 201 (margine 1,3%, quindi **sotto il 5% richiesto**)**; CSS iniziale 134,76 kB su 136 (margine 0,9%, **anch'esso sotto il 5%**); entry 413,22 kB su 460 (margine 10,2%)) si apre o si aggiorna la voce di debito prima di aggiungere codice all'entry.
 
 ## Misura automatica settimanale
 
@@ -53,6 +53,7 @@ Il workflow non e bloccante (ogni passo ha `continue-on-error`), non fa commit e
 | Data | SLO 1 Pages | SLO 2 CI su `main` | SLO 3 bundle | Note |
 |------|-------------|--------------------|--------------|------|
 | 2026-12-08 | non misurato (monitor da attivare) | **90,3%** (28 su 31 run; i 3 rossi sono del 2026-12-06, primo giorno della repo; dal 2026-12-07 tutti verdi) | rispettato, ma margine 0,6% < 5% (TD-040) | Prima misura (`gh api`, sola lettura). SLO 2 sotto target per i run iniziali: esce dalla finestra il 2027-01-05 se non ci sono nuovi rossi. SLO 3 sotto il margine: azione M6 del Piano v9 |
+| 2026-12-23 | non rilevato | non rilevato | rispettato: JS 668,72 kB raw (margine 7,8%) e 198,45 kB gzip (**margine 1,3% < 5%**); CSS 134,76 kB (**margine 0,9% < 5%**) | Solo SLO 3, misurato in locale su `main` c634646 (revisione dei documenti). Il margine gzip e del CSS restano sotto il 5%: i budget dopo M6 (725 / 201 / 136 kB) sono stati tarati su 689,3 / 191,3 / 129,4 kB, poi il carico iniziale e salito (cause non analizzate qui) |
 
 ## Cosa si fa quando uno SLO e violato
 
