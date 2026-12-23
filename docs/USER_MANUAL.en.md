@@ -10,7 +10,7 @@ GlyphArt Studio is a **100% client-side**, GPU-accelerated studio (**WebGL2 HDR*
 
 1. [Interface overview, global drag & drop, AI Copilot, autosave](#1-interface-overview-global-drag--drop-ai-copilot-autosave)
 2. [The 4 workspaces](#2-the-4-workspaces)
-3. [GPU engine, 5 render styles, 5-layer stack, seamless loop](#3-gpu-engine-5-render-styles-5-layer-stack-seamless-loop)
+3. [GPU engine, 12 render styles, 5-layer stack, seamless loop](#3-gpu-engine-12-render-styles-5-layer-stack-seamless-loop)
 4. [Animals, objects, characters and 3D logos (Asset Library)](#4-animals-objects-characters-and-3d-logos-asset-library)
 5. [Template gallery](#5-template-gallery)
 6. [Audio FFT, MIDI and webcam](#6-audio-fft-midi-and-webcam)
@@ -26,13 +26,14 @@ GlyphArt Studio is a **100% client-side**, GPU-accelerated studio (**WebGL2 HDR*
 ### Layout
 
 - **Top toolbar**: the four workspace buttons (`3D Studio`, `Node Graph`, `Paint Pro`, `GLSL Lab`); the Asset Library (`A`), Templates (`T`), Command Palette (`Cmd/Ctrl + K`) and AI Copilot buttons; undo/redo, Zen mode (`H`), save `.glyph` (`Cmd/Ctrl + S`) and the Export Center (`Cmd/Ctrl + E`, "Esporta").
-- **Left sidebar (sources and inputs)**: the 9 GPU scenes, the 3D Scene Builder (poses, primitives, VRM/GLB), media/video/webcam upload, Audio FFT and Auto-BPM, WebMIDI.
+- **Left sidebar (sources and inputs)**: the 12 GPU scenes, the 3D Scene Builder (poses, primitives, VRM/GLB), media/video/webcam upload, Audio FFT and Auto-BPM, WebMIDI.
 - **Centre viewport (60 FPS)**: drag to orbit the 3D camera, double-click to reset it. A telemetry HUD (FPS, ms/frame, GPU passes, resolution, estimated VRAM, an **estimated cost per frame** with a LIGHT / MEDIUM / HEAVY badge and the setting that costs most; "slower than estimated" appears when the real FPS fall well below it), a **Before/After split view**, and a per-axis 3D gizmo bar that appears when custom 3D objects exist.
-- **Right inspector (4 tabs)**:
+- **Right inspector (4 tabs, plus Project)**:
   - `Scena` (Scene): speed, intensity, scale, kinetic text, seamless loop, the 5-layer stack, UV modifiers.
-  - `Stile` (Style): the 5 render styles, cell size, 8 character ramps plus a custom ramp, 4 fonts plus custom `.ttf/.otf/.woff/.woff2`, Sobel edges, Bayer dither, invert, ANSI dual-colour background, temporal anti-flicker.
+  - `Stile` (Style): the 12 render styles, cell size, 8 character ramps plus a custom ramp, 4 fonts plus custom `.ttf/.otf/.woff/.woff2`, Sobel edges, Bayer dither, invert, ANSI dual-colour background, temporal anti-flicker.
   - `Colori` (Colour): 4-stop palettes (6 presets plus custom pickers), `Palette` vs `Source colour` mode, contrast, brightness.
   - `VFX`: glow, Unreal bloom, motion trails, RGB split, ASCII glitch, 3D particles, CRT scanlines, vignette, audio routing.
+  - `Progetto` (Project): extra tab for multi-scene projects (see [Multi-scene projects and variables](#multi-scene-projects-and-variables-inspector--project-glyph-v7)).
   - Tip: double-click any slider label to reset it to its default.
 - **Bottom timeline**: independent tracks (`Camera`, `Motion`, `VFX`, `Palette`), draggable keyframes, Bézier curve editor, audio spectrum, local presets.
 
@@ -137,7 +138,7 @@ Write Shadertoy-style shaders (`void mainImage(out vec4 fragColor, in vec2 fragC
 
 ---
 
-## 3. GPU engine, 5 render styles, 5-layer stack, seamless loop
+## 3. GPU engine, 12 render styles, 5-layer stack, seamless loop
 
 ### Render styles (`Stile` tab)
 
@@ -146,7 +147,13 @@ Write Shadertoy-style shaders (`void mainImage(out vec4 fragColor, in vec2 fragC
 3. **Pixel / Mosaic (`pixel`)**: 8-bit tiles with micro-bevel.
 4. **Atkinson Dither (`atkinson`)**: 1984 Macintosh error-diffusion look.
 5. **Braille Matrix (`braille_dots`)**: `2×4` sub-cell Braille dots.
-6. **Edge Lines (`edge`)**: **edges only**. A Sobel filter on the scene luminance picks a directional glyph (`| - / \`) in cells that sit on an outline and leaves the others empty. Sensitivity is the edge-threshold slider (`edgeThreshold`, "Soglia Contorni" in the Italian UI); colour and the ANSI background follow the palette. It is an additional style and changes no existing file. (The other GPU styles — Native 4K, CRT/VHS, Liquid Glass, Contour Ink, Risograph, Stipple — are in the `Stile` selector.)
+6. **Edge Lines (`edge`)**: **edges only**. A Sobel filter on the scene luminance picks a directional glyph (`| - / \`) in cells that sit on an outline and leaves the others empty. Sensitivity is the edge-threshold slider (`edgeThreshold`, "Soglia Contorni" in the Italian UI); colour and the ANSI background follow the palette. It is an additional style and changes no existing file. 
+7. **Native GPU (`native`)**: clean full-resolution GPU output with no glyph grid. In a sized export (up to 4K) the scene targets go to full resolution ([ADR-017](./adr/ADR-017-stili-gpu-oltre-ascii-e-fbo-4k-su-richiesta.md)).
+8. **CRT / VHS (`crt_vhs`)**: CRT phosphor and VHS tape-tracking look.
+9. **Liquid Glass (`liquid_glass`)**: refractive liquid-glass look.
+10. **Contour Ink (`contour_ink`)**: ink contour lines.
+11. **Risograph (`risograph`)**: two-ink risograph print grain.
+12. **Stipple Dither (`stipple_dither`)**: stipple-dot dithering.
 
 ### 5-layer compositor
 
@@ -308,7 +315,7 @@ Video and webcam frames never leave your browser.
 
 ## 8. Export Center and the `.glyph` project format
 
-Press **`Cmd/Ctrl + E`** ("Esporta"). Six tabs:
+Press **`Cmd/Ctrl + E`** ("Esporta"). Seven tabs (`MP4 / GIF / ZIP / PNG`, `Wallpaper`, `ANSI 24-Bit`, `<glyph-embed>`, `React`, `HTML`, `.glyph project / JSON`):
 
 ### 8.1 `MP4 / GIF / ZIP / PNG`
 
@@ -316,9 +323,16 @@ Press **`Cmd/Ctrl + E`** ("Esporta"). Six tabs:
 - **Animated GIF** (`gifenc`): enable **Seamless Loop** first for a perfect loop.
 - **PNG sequence `.zip`**: a standard PKZIP with CRC-32 and numbered PNG frames, ready for After Effects, DaVinci Resolve, Premiere Pro or Blender.
 - **Live WebM 60 FPS**: real-time viewport recording (includes live audio); useful where WebCodecs H.264 is missing.
-- **Stills**: HD PNG, multi-style vector SVG, plain `.txt`, and **Cell grid (`.json`)**: glyph, text colour and background colour of every cell plus grid size, style and config hash (`glyphart-cell-grid` v1; the `chars` rows joined with `\n` equal the `.txt`). Export Center only for now, not in the API.
+- **Stills**: HD PNG, multi-style vector SVG (faithful for ASCII, Halftone, Pixel, Atkinson and Braille; the other styles use ASCII glyphs in the SVG), plain `.txt`, and **Cell grid (`.json`)**: glyph, text colour and background colour of every cell plus grid size, style and config hash (`glyphart-cell-grid` v1; the `chars` rows joined with `\n` equal the `.txt`). Also available through the API (`captureCellGridJson`, API 5.8.0) and MCP (`live_studio_capture_cells`): see the [automation API reference](./AUTOMATION_API.md).
+- **From the command line**: `npm run render -- scene.glyph -o out.webm` renders a `.glyph` to WebM with alpha, MP4 or a ZIP of PNG frames without opening the Studio (for scripts and CI): see [HEADLESS_RENDER.md](./HEADLESS_RENDER.md).
 - **Repeatable exports**: animated exports always start at the beginning of the animation, with your camera angle and without the preview's trails, so two identical exports give the same frames. The preview then resumes where it was (only a 3D clip cross-fade still running, 0.25 s at most, comes back already finished). The exceptions are microphone, webcam and uploaded video, which play live, and live WebM recording, which captures the preview in real time.
 - **Transparent background** ("Sfondo trasparente" checkbox): exports with the background at alpha 0, to composite over video, slides or web pages. Works for **PNG**, **PNG sequence `.zip`**, **SVG** (no background; per-cell ANSI background rectangles stay), **WebM with alpha** (VP9/VP8; the button appears only with the option on and is disabled with an explanation if the browser cannot encode alpha) and **GIF** (1-bit transparency). **MP4 H.264** has no alpha channel and is disabled. Glyphs stay solid (dark ones too); bloom halo and glow become semi-transparent; over black the result matches the normal export. The viewport does not update during a transparent export. See [ADR-011](./adr/ADR-011-export-con-sfondo-trasparente.md).
+
+### 8.1b `Wallpaper`
+
+- **Wallpaper Engine (`.zip`)** and **Lively Wallpaper (`.zip`)** for Windows: ready-to-import bundles with `index.html`, the project file and a preview. If the scene uses external 3D or media assets the HTML bundle does not embed them; use the MP4 for full fidelity.
+- **Static 4K / Ultrawide PNG**: native GPU render at the chosen resolution (*Desktop 4K* 3840×2160, *Ultrawide QHD* 3440×1440, *Super Ultrawide* 5120×1440, *Mobile FHD*, *Mobile 4K*, *Phone Lockscreen* 1290×2796).
+- **Mobile 9:16 seamless-loop MP4**: vertical 1080×1920 video with a harmonic seamless loop, for Android / iOS live wallpapers and Reels. Details in [ADR-019](./adr/ADR-019-wallpaper-studio-e-export-wallpaper-engine-lively.md).
 
 ### 8.2 `ANSI 24-Bit (.ans / .sh)`
 
