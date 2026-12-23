@@ -7,6 +7,8 @@ import {
   executeAllowlistedAction,
   planOfflinePromptActions,
 } from '../components/AiCopilotDrawer';
+import { runAllowlistedAction } from '../components/copilot/actionExecutor';
+import { executeLlmActions } from '../components/copilot/llmClient';
 import { ALLOWED_RPC_METHODS, type GlyphForgePublicApi } from '../utils/aiAutomationApi';
 import { DEFAULT_CONFIG } from '../data/presets';
 
@@ -179,6 +181,57 @@ describe('executeAllowlistedAction', () => {
   });
 });
 
+describe('TD-073 (5): async API methods are awaited, so the log carries the real outcome', () => {
+  const apiWith = (overrides: Record<string, unknown>) =>
+    ({
+      ...Object.fromEntries(ALLOWED_RPC_METHODS.map((m) => [m, vi.fn(() => true)])),
+      ...overrides,
+    }) as unknown as GlyphForgePublicApi;
+
+  it('runAllowlistedAction turns a rejected Promise into a failed result and passes resolved values through', async () => {
+    const api = apiWith({
+      setDepthMap: vi.fn(() => Promise.reject(new Error('[DEPTH_NO_SOURCE] nope'))),
+      captureTxt: vi.fn(() => Promise.resolve('txt')),
+    });
+    expect(await runAllowlistedAction(api, 'setDepthMap', ['x'])).toEqual({ ok: false, error: '[DEPTH_NO_SOURCE] nope' });
+    expect(await runAllowlistedAction(api, 'captureTxt', [])).toEqual({ ok: true, result: 'txt' });
+    expect(await runAllowlistedAction(api, 'getState', [])).toEqual({ ok: true, result: true });
+    expect(await runAllowlistedAction(api, 'nope', [])).toMatchObject({ ok: false });
+  });
+
+  it('executeLlmActions waits for each action, in order, and reports rejections without an unhandled rejection', async () => {
+    const order: string[] = [];
+    let release: () => void = () => {};
+    const api = apiWith({
+      exportMp4: vi.fn(
+        () =>
+          new Promise<string>((resolve) => {
+            order.push('mp4 start');
+            release = () => {
+              order.push('mp4 end');
+              resolve('done');
+            };
+          })
+      ),
+      setDepthMap: vi.fn(() => {
+        order.push('depth');
+        return Promise.reject(new Error('[DEPTH_DECODE_FAILED] bad'));
+      }),
+    });
+    const pending = executeLlmActions(api, [{ method: 'exportMp4' }, { method: 'setDepthMap', args: ['p'] }, { method: 'getState' }]);
+    await new Promise((r) => setTimeout(r, 5));
+    expect(order).toEqual(['mp4 start']); // the next action has not started
+    release();
+    const { logs, okCount } = await pending;
+    await new Promise((r) => setTimeout(r, 5));
+    expect(order).toEqual(['mp4 start', 'mp4 end', 'depth']);
+    expect(okCount).toBe(2);
+    expect(logs.map((l) => [l.method, l.ok])).toEqual([['getState', true], ['setDepthMap', false], ['exportMp4', true]]); // newest first
+    expect(logs[1].detail).toBe('[DEPTH_DECODE_FAILED] bad');
+    // An unhandled rejection would fail the whole vitest run, so reaching this line proves there was none.
+  });
+});
+
 describe('AiCopilotDrawer (offline tab)', () => {
   afterEach(() => {
     delete window.__GLYPHFORGE__;
@@ -233,6 +286,18 @@ describe('AiCopilotDrawer (offline tab)', () => {
     await user.type(screen.getByPlaceholderText(/lupo cyber/), 'lupo');
     await user.click(screen.getByRole('button', { name: /Esegui/ }));
     await waitFor(() => expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/non è disponibile/)));
+  });
+
+  it('TD-073 (5): a rejected async call is logged as failed and counted out of the total', async () => {
+    const api = mountApi();
+    (api as unknown as Record<string, unknown>).selectSculpture = vi.fn(() => Promise.reject(new Error('export busy')));
+    const onNotify = vi.fn();
+    const user = userEvent.setup();
+    render(<AiCopilotDrawer open onClose={() => {}} onNotify={onNotify} />);
+    await user.type(screen.getByPlaceholderText(/lupo cyber/), 'drago con bloom');
+    await user.click(screen.getByRole('button', { name: /Esegui/ }));
+    await waitFor(() => expect(onNotify).toHaveBeenCalledWith(expect.stringMatching(/2\/3 azioni eseguite/)));
+    expect(screen.getByText(/export busy/)).toBeInTheDocument();
   });
 
   it('closes via the header button', async () => {

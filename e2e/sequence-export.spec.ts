@@ -173,7 +173,16 @@ test.describe('scene sequence (TD-068)', () => {
     expect(hashes(zipFrames((await exportSequence(page, /PNG Seq/)).data))).toEqual(reference);
   });
 
-  test('the live preview is restored: same next frame as a tab that never exported', async ({ browser }) => {
+  // One test per kind of open scene: the three together took longer than the 300 s test timeout on a
+  // slow shared CI runner (TD-069), and a timeout there is not a restore bug.
+  const previewCases = [
+    ['trails and fluid sizes', NATIVE, 0],
+    ['spinning 3D objects', MODEL, 1],
+    ['a custom shader', SHADED, 1],
+  ] as const;
+  for (const [label, raw, open] of previewCases) {
+  test(`the live preview is restored: same next frame as a tab that never exported (${label})`, async ({ browser }) => {
+    test.setTimeout(420_000);
     const preview = async (raw: string, open: number, run: boolean, extraMs = 0) => {
       const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, locale: 'it-IT' });
       const page = await context.newPage();
@@ -216,14 +225,12 @@ test.describe('scene sequence (TD-068)', () => {
       await context.close();
       return sha(png);
     };
-    // Open scene: trails and fluid sizes, then spinning 3D objects, then a custom shader.
-    for (const [raw, open] of [[NATIVE, 0], [MODEL, 1], [SHADED, 1]] as const) {
-      const untouched = await preview(raw, open, false);
-      expect(await preview(raw, open, false), 'the reference itself is stable').toBe(untouched);
-      expect(await preview(raw, open, false, 160), 'the capture is sensitive to the preview state').not.toBe(untouched);
-      expect(await preview(raw, open, true)).toBe(untouched);
-    }
+    const untouched = await preview(raw, open, false);
+    expect(await preview(raw, open, false), 'the reference itself is stable').toBe(untouched);
+    expect(await preview(raw, open, false, 160), 'the capture is sensitive to the preview state').not.toBe(untouched);
+    expect(await preview(raw, open, true)).toBe(untouched);
   });
+  }
 
   test('playback: plays both scenes with the dissolve, ends on the open scene; an edit stops it', async ({ page }) => {
     await openStudio(page);

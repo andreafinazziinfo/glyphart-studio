@@ -8,7 +8,9 @@ interface InstantTabProps {
   setOfflinePrompt: (value: string) => void;
   offlineLogs: LogEntry[];
   clearOfflineLogs: () => void;
-  runOfflinePrompt: (prompt: string) => void;
+  /** Resolves when every planned action finished (exports run to completion). */
+  runOfflinePrompt: (prompt: string) => Promise<void> | void;
+  offlineBusy?: boolean;
 }
 
 /** Tab 1: offline instant prompt, quick chips and execution log. */
@@ -18,6 +20,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
   offlineLogs,
   clearOfflineLogs,
   runOfflinePrompt,
+  offlineBusy = false,
 }) => {
   const { t } = useI18n();
   return (
@@ -36,7 +39,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            runOfflinePrompt(offlinePrompt);
+            void runOfflinePrompt(offlinePrompt);
           }}
           className="space-y-2"
         >
@@ -46,7 +49,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                runOfflinePrompt(offlinePrompt);
+                void runOfflinePrompt(offlinePrompt);
               }
             }}
             rows={3}
@@ -58,7 +61,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
               type="button"
               onClick={() => {
                 setOfflinePrompt('reset');
-                runOfflinePrompt('reset');
+                void runOfflinePrompt('reset');
               }}
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-white/10 transition"
             >
@@ -67,7 +70,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
             </button>
             <button
               type="submit"
-              disabled={!offlinePrompt.trim()}
+              disabled={!offlinePrompt.trim() || offlineBusy}
               className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-sky-500 to-purple-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:brightness-110 disabled:opacity-40 transition"
             >
               <Play className="h-3.5 w-3.5" />
@@ -89,7 +92,7 @@ export const InstantTab: React.FC<InstantTabProps> = ({
               type="button"
               onClick={() => {
                 setOfflinePrompt(t(chip.prompt));
-                runOfflinePrompt(t(chip.prompt));
+                void runOfflinePrompt(t(chip.prompt));
               }}
               className="rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] text-slate-200 hover:border-sky-400/40 hover:bg-sky-500/15 hover:text-sky-100 transition"
             >

@@ -99,7 +99,7 @@ export const DEPTH_MAP_INPUT_LIMITS = Object.freeze({
    */
   maxBytes: 700 * 1024,
   /** Declared width / height. Read from the header before any decoding (decompression bombs). */
-  maxSide: 2048,
+  maxSide: DEPTH_LIMITS.maxMapSide,
   mimeType: 'image/png',
   /** Budget for the browser decoder, so a stuck decode cannot hold the one-at-a-time slot. */
   decodeTimeoutMs: 8_000,
@@ -184,8 +184,15 @@ const PNG_CHUNK_MAX_BYTES: ReadonlyMap<string, number> = new Map([
   ['tIME', 7],
   ['tEXt', 4096],
 ]);
-/** All chunks other than IHDR, PLTE, IDAT and IEND together. */
-const MAX_PNG_ANCILLARY_BYTES = 4096;
+/** Every byte on disk of the chunk header (length + type) and CRC, which the decoder pays for too. */
+const PNG_CHUNK_OVERHEAD_BYTES = 12;
+/** All chunks other than IHDR, PLTE, IDAT and IEND together, overhead included: one full `tEXt` fits. */
+const MAX_PNG_ANCILLARY_BYTES = 4096 + PNG_CHUNK_OVERHEAD_BYTES;
+/**
+ * Chunks of any kind after the header. Real writers use 8 KiB IDATs (~90 for the largest accepted file);
+ * 58,000 empty chunks fit the byte cap but would only cost parsing and decoder time.
+ */
+const MAX_PNG_CHUNKS = 1024;
 
 const invalidPng = (why: string) => depthError('DEPTH_INVALID_IMAGE', `Not a valid PNG: ${why}.`);
 
@@ -196,30 +203,47 @@ function readIhdr(bytes: Uint8Array, view: DataView, type: string, length: numbe
   if (!depths?.includes(bytes[body + 8]) || bytes[body + 10] !== 0 || bytes[body + 11] !== 0 || bytes[body + 12] > 1) {
     throw invalidPng('unsupported header');
   }
-  return { width: view.getUint32(body), height: view.getUint32(body + 4) };
+  return { width: view.getUint32(body), height: view.getUint32(body + 4), colorType: bytes[body + 9] };
+}
+
+/** Reason a chunk type is not in the allowlist. A second IHDR gets its own text, not the metadata one. */
+function notAccepted(type: string): Error {
+  if (type === 'IHDR') return invalidPng('more than one IHDR header');
+  // The type is echoed only when it is four letters.
+  const name = /^[A-Za-z]{4}$/.test(type) ? ` ${type}` : '';
+  return invalidPng(`chunk${name} not accepted, save it again without colour profile and metadata`);
+}
+
+/** Order and content rules of the chunks the decoder would otherwise be left to judge (PNG spec 11.2). */
+function checkStructure(type: string, length: number, seen: ReadonlySet<string>, previous: string, colorType: number): void {
+  if (type === 'IDAT') {
+    if (seen.has('IDAT') && previous !== 'IDAT') throw invalidPng('split image data');
+    if (colorType === 3 && !seen.has('PLTE')) throw invalidPng('indexed colour without palette');
+  } else if (type === 'PLTE') {
+    if (seen.has('PLTE') || seen.has('IDAT')) throw invalidPng('misplaced palette');
+    if (length === 0 || length % 3 !== 0) throw invalidPng('palette length is not a multiple of 3');
+  } else if (type === 'IEND') {
+    if (!seen.has('IDAT')) throw invalidPng('no image data');
+  } else if (type === 'tRNS' && (seen.has('tRNS') || seen.has('IDAT'))) {
+    throw invalidPng('misplaced transparency');
+  }
 }
 
 /** Rules for every chunk after the header; the returned function throws on the first violation. */
-function createChunkRules(): (type: string, length: number) => void {
+function createChunkRules(colorType: number): (type: string, length: number) => void {
   let ancillary = 0;
+  let count = 0;
   let previous = '';
   const seen = new Set<string>();
   return (type, length) => {
+    count += 1;
+    if (count > MAX_PNG_CHUNKS) throw invalidPng('too many chunks');
     const max = PNG_CHUNK_MAX_BYTES.get(type);
-    if (max === undefined) {
-      // A second IHDR ends up here too. The type is echoed only when it is four letters.
-      const name = /^[A-Za-z]{4}$/.test(type) ? ` ${type}` : '';
-      throw invalidPng(`chunk${name} not accepted, save it again without colour profile and metadata`);
-    }
+    if (max === undefined) throw notAccepted(type);
     if (length > max) throw invalidPng(`oversized ${type} chunk`);
-    if (type === 'IDAT') {
-      if (seen.has('IDAT') && previous !== 'IDAT') throw invalidPng('split image data');
-    } else if (type === 'PLTE') {
-      if (seen.has('PLTE') || seen.has('IDAT')) throw invalidPng('misplaced palette');
-    } else if (type === 'IEND') {
-      if (!seen.has('IDAT')) throw invalidPng('no image data');
-    } else {
-      ancillary += length;
+    checkStructure(type, length, seen, previous, colorType);
+    if (type !== 'IDAT' && type !== 'PLTE' && type !== 'IEND') {
+      ancillary += length + PNG_CHUNK_OVERHEAD_BYTES;
       if (ancillary > MAX_PNG_ANCILLARY_BYTES) throw invalidPng('too much metadata');
     }
     seen.add(type);
@@ -235,7 +259,7 @@ function createChunkRules(): (type: string, length: number) => void {
 function readPngHeader(bytes: Uint8Array): { width: number; height: number } {
   if (bytes.length < 8 || PNG_SIGNATURE.some((b, i) => bytes[i] !== b)) throw invalidPng('wrong signature');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const checkChunk = createChunkRules();
+  let checkChunk: ((type: string, length: number) => void) | null = null;
   let size: { width: number; height: number } | null = null;
   let offset = 8;
   while (offset + 12 <= bytes.length) {
@@ -244,14 +268,16 @@ function readPngHeader(bytes: Uint8Array): { width: number; height: number } {
     const body = offset + 8;
     const next = body + length + 4;
     if (next > bytes.length) throw invalidPng('truncated chunk');
-    if (size) {
+    if (size && checkChunk) {
       checkChunk(type, length);
       if (type === 'IEND') {
         if (next !== bytes.length) throw invalidPng('data after the end');
         return size;
       }
     } else {
-      size = readIhdr(bytes, view, type, length, body);
+      const header = readIhdr(bytes, view, type, length, body);
+      size = { width: header.width, height: header.height };
+      checkChunk = createChunkRules(header.colorType);
     }
     offset = next;
   }

@@ -6,11 +6,32 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — `@glyphart/player` and `glyphart render`: multi-scene v7, reveal in `vars`, smaller Vue wrapper (TD-068 (3), TD-066 (1) and (4))
+- **Multi-scene `.glyph` v7**: `parsePreset`, `glyphart-player encode|decode` and `glyphart render` now read the scene that was open when the project was saved (`activeScene`; the first scene when missing or out of range), exactly as stored. Before, `parsePreset` returned `{}` and the player showed its defaults without a word, and `glyphart render` failed with a generic error. The CLIs say on stderr that the other scenes, transitions and project variables are not applied and point to **Export scene as v5** (Project tab). Zero runtime dependencies: no import from `src/`.
+- **Text reveal from `vars` / `setVars`**: `kineticReveal`, `kineticRevealDuration`, `kineticRevealSeed` and `kineticRevealLoop` are valid runtime variables (attribute, object, JSON, `setVars`, Vue/React/Svelte `vars`). Changing the reveal restarts it with no WebGL re-init. A visitor who prefers reduced motion still sees the final text, with no first reveal frame drawn.
+- **Vue wrapper** `dist/vue.mjs`: 1.81 -> 1.65 kB gzip (budget 2 kB); same behaviour. Core `index.mjs` 17.19 kB gzip (budget 30).
+- Packages are not republished here (versions unchanged); the next `player-vX.Y.Z` release will carry this.
+
+### Added — Scene reorder, several linked fields per variable, gallery warning, sequence fixes (TD-068 items 4, 6, 7)
+- **Reorder scenes** (inspector *Project* tab): *Move up* / *Move down* buttons on every scene, or `Alt + Arrow Up / Down` on a scene; focus stays on the moved scene, a polite status message announces the new position. The open scene stays open, each scene keeps its own transition, nothing is written to the engine or to the undo history; any playing sequence stops (as for every scene edit).
+- **Several fields per variable**: a variable can be linked to any number of fields of its type in the open scene (add from a list, remove with the X next to each field); a field follows one variable (linking it elsewhere moves it). Same validation as the `.glyph` codec (field and type allowlist, binding limit). The handler `bindVariable` became `bindField` / `unbindField`.
+- **Gallery**: *Save to gallery* warns, when the project has several scenes, that only the open scene is saved (as v5). No format change.
+- **Sequence, 3D model**: if the built-in sculpture is changed from config while a sequence plays (API `setConfig`, undo) and the user has their own 3D model loaded, the sequence end now mounts it as outside a sequence; the model is protected only while the sculpture is the one the sequence started with.
+- **Sequence, GLSL Lab**: when the Lab holds code the engine refuses, the sequence draws the open scene with the last shader that compiled, like the preview, instead of without a shader.
+- `renderStep` and `createTimelineBakedStep` are byte-identical to `main`; golden frames unchanged. Only `beginSceneSequence` changed in the engine. Undo of a scene switch is unchanged (TD-068 item 5 stays pinned by its test). Manuals (IT/EN) updated.
+
+### Fixed — Copilot and depth-map hardening (TD-073 items 5, 6, 7 closed)
+- **Copilot (offline prompt and LLM tab)** now wait, one action at a time, for the API methods that return a Promise (`setDepthMap`, exports, captures). A rejected call is logged as failed and left out of the "N/M actions run" count; before, it logged "OK" and ended as an unhandled rejection. Synchronous actions still run in one tick (one undo step). The offline *Run* button is disabled while an export it started is running.
+- **Depth map from the panel** (`decodeImageFile`) is decoded with `createImageBitmap`, like the API path: a corrupt PNG is refused instead of becoming a blank map, and an image over 2048 px per side (or 16 MB) shows a new "too large" notice (it / en).
+- **PNG check of `setDepthMap`**: the 12 bytes of header and CRC of each chunk count in the 4 KiB metadata budget, at most 1024 chunks, a second `IHDR` has its own message, and a duplicate or late `tRNS`, a `PLTE` that is not a multiple of 3 bytes and indexed colour without `PLTE` are refused. `DepthSession.setDepthMap` documents that a bitmap already read must not be passed again.
+- No change to the engine, the relay, the API surface or the golden frames.
+
 ### Fixed — E2E and CI flakiness (TD-074 closed, TD-069, TD-059, TD-022)
 - **Paint Play button no longer transitions its opacity** (`transition-colors` instead of `transition-all`): axe measured the colour mid-fade after an import enabled the button (3 failures in 30 runs before, 0 in 30 after).
 - **`Escape` closes the AI Copilot drawer from the global shortcut handler**, like the Command Palette, so it no longer races the lazy chunk.
 - **Autosave no longer drops an edit** whose debounce expires before the recovery check finishes; it is written right after, never over a stored crash snapshot that is still offered.
 - **`ci.yml` jobs have `timeout-minutes`** (15-90); `templates-palette-copilot` pauses the render loop.
+
 
 ### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-031)
 - **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.

@@ -117,6 +117,33 @@ describe('AsciiWebGLEngine.beginSceneSequence', () => {
     expect(mount).toHaveBeenCalledWith('dna_helix');
   });
 
+  it('mounts a sculpture changed from config during the sequence (undo, API) instead of marking it as shown (TD-068 7a)', () => {
+    make({ builtInSculpture: 'wolf_lowpoly' });
+    const mount = vi.fn();
+    priv().threeRenderer = { hasExternalModel: () => true, setBuiltInSculpture: mount, syncSceneObjects: vi.fn(), dispose: vi.fn() };
+    engine.updateConfig(cfg({ builtInSculpture: 'wolf_lowpoly' }));
+    const seq = engine.beginSceneSequence();
+    seq.load(cfg({ builtInSculpture: 'dna_helix' }), []); // recorded as shown, never mounted over the model
+    mount.mockClear();
+    seq.end(cfg({ builtInSculpture: 'dna_helix' }), []); // the live config now asks for the sculpture the last scene had
+    expect(mount).toHaveBeenCalledWith('dna_helix');
+  });
+
+  it('the open scene whose shader is refused keeps drawing with the last good program (TD-068 7b)', () => {
+    make({ customShader: shader('c = vec4(1.0);') });
+    const refused = { ...shader(''), code: 'void mainImage(out vec4 c, in vec2 p){ while(true){} }' };
+    const seq = engine.beginSceneSequence();
+    seq.load(cfg({ customShader: refused }), [], true);
+    expect(priv().customShaderProg).toBeTruthy();
+    expect(priv().compiledCustomCode).toBe(LIVE);
+    engine.updateConfig(cfg({ customShader: refused })); // every frame states the scene again
+    expect(priv().customShaderProg).toBeTruthy();
+    seq.load(cfg({ customShader: refused }), [], false); // another scene with refused code still gets none
+    expect(priv().customShaderProg).toBeNull();
+    seq.end(cfg({ customShader: refused }), []);
+    expect(priv().compiledCustomCode).toBe(LIVE);
+  });
+
   it('a scene whose shader is refused does not inherit the one of the scene before it', () => {
     make();
     const seq = engine.beginSceneSequence();

@@ -370,11 +370,12 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 
 #### Progetti multi-scena e variabili (`Ispettore → Progetto`, formato `.glyph` v7)
 - **Scene**: «Aggiungi scena» crea una copia della scena aperta; ogni scena ha la sua configurazione, la sua timeline e i suoi oggetti 3D. Clicca una scena per aprirla: le modifiche di quella che lasci restano salvate nel progetto. Paint Pro e Node Graph sono condivisi da tutto il progetto.
+- **Riordinare le scene**: ogni scena ha i pulsanti freccia «Sposta su» / «Sposta giu», oppure premi `Alt + Freccia su` / `Alt + Freccia giu` mentre il focus è sul nome della scena. L'ordine nell'elenco è l'ordine della sequenza; la scena aperta resta aperta e ogni scena si porta dietro la propria transizione verso la successiva (quella dell'ultima scena non ha effetto). Il riordino non entra nella cronologia annulla/ripeti. Un messaggio vocale annuncia la nuova posizione.
 - **Transizioni**: per ogni scena scegli come si passa alla successiva (*Taglio netto* o *Dissolvenza* da 0 a 10 s); la striscia «Sequenza» mostra la durata totale e le dissolvenze. Durante una dissolvenza la scena in arrivo resta ferma sul suo primo fotogramma, poi parte.
 - **Riprodurre la sequenza**: «Riproduci la sequenza» mostra tutte le scene una dopo l'altra nell'anteprima, una volta sola. Qualsiasi modifica la ferma e l'anteprima torna alla scena aperta.
 - **Esportare la sequenza**: `Esporta` → `MP4 / GIF / ZIP / PNG` → casella «Intera sequenza», poi MP4, GIF, WebM con alfa (con «Sfondo trasparente») o ZIP di PNG. Il file ha le proporzioni della scena aperta. Limiti: 10 minuti e 18.000 fotogrammi in MP4, 9.000 in WebM, 1.800 in GIF e ZIP. Un modello 3D caricato da file compare in tutte le scene 3D. Gli slider del GLSL Lab mossi ma non scritti nel codice valgono solo per la scena aperta. ANSI, wallpaper e API esportano solo la scena aperta.
-- **Variabili di progetto**: numeri, colori o testi condivisi da tutte le scene (nome: lettere, cifre e `_`, max 32). In ogni scena puoi collegare una variabile a un campo (per esempio `bloom`, `colors.1`, `kineticText`): cambiando il valore cambia ogni scena collegata.
-- **Pubblicare una scena**: l'icona di download accanto a una scena salva solo quella scena come `.glyph` classico (v5, variabili già applicate), apribile da qualunque versione dello Studio e dalla CLI. Anche la **Galleria** salva solo la scena aperta: per conservare tutto il progetto usa «Salva .glyph».
+- **Variabili di progetto**: numeri, colori o testi condivisi da tutte le scene (nome: lettere, cifre e `_`, max 32). In ogni scena puoi collegare una variabile a **più campi** dello stesso tipo (per esempio `bloom` e `glow`): scegli «Aggiungi un campo...» sotto la variabile e usa la **X** accanto al campo per scollegarlo. Un campo segue una sola variabile: se lo colleghi a un'altra, passa a quella (la voce dell'elenco lo indica). Cambiando il valore cambiano tutti i campi collegati di ogni scena che li usa.
+- **Pubblicare una scena**: l'icona di download accanto a una scena salva solo quella scena come `.glyph` classico (v5, variabili già applicate), apribile da qualunque versione dello Studio e dalla CLI. Anche la **Galleria** salva solo la scena aperta (come `.glyph` v5): la finestra «Salva nella galleria» lo avvisa quando il progetto ha più scene. Per conservare tutto il progetto usa «Salva progetto .glyph».
 - **Formato**: finché il progetto ha una sola scena e nessuna variabile, «Salva .glyph» scrive il classico v5 di sempre. Con più scene o una variabile scrive `format: "glyphart-multiscene"`, `version: "7.0"`. Uno Studio precedente rifiuta questo file con «Formato non riconosciuto» senza toccare il progetto aperto: per condividerlo con chi ha una versione vecchia, esporta le scene una per una.
 
 ---
@@ -396,6 +397,7 @@ Tutte le 3 schede generano codice **pronto per la produzione senza dipendenze es
 | **`Space`** | 3D Studio | Play / Pausa animazione |
 | **`Cmd / Ctrl + Z`** | Studio / Paint | Annulla (Undo) |
 | **`Cmd / Ctrl + Shift + Z`** o **`Ctrl + Y`** | Studio / Paint | Ripeti (Redo) |
+| **`Alt + Freccia su / giu`** | Ispettore → Progetto, su una scena | Sposta la scena nella sequenza |
 | **`Trascina Canvas`** | 3D Studio | Orbita telecamera 3D a 360° (o muovi Gizmo 3D per asse se attivo) |
 | **`Doppio Clic Canvas`** | 3D Studio | Ripristina orbita telecamera 3D |
 | **`Doppio Clic Etichetta Slider`** | Right Inspector | Ripristina lo slider al valore di default |

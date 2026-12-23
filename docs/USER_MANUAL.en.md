@@ -337,11 +337,12 @@ All three generate dependency-free production code with full 5-layer support and
 
 #### Multi-scene projects and variables (`Inspector → Project`, `.glyph` v7)
 - **Scenes**: *Add scene* copies the open scene; each scene has its own configuration, timeline and 3D objects. Click a scene to open it: the edits of the one you leave stay in the project. Paint Pro and the Node Graph are shared by the whole project.
+- **Reorder scenes**: each scene has *Move up* / *Move down* arrow buttons, or press `Alt + Arrow Up` / `Alt + Arrow Down` while focus is on the scene name. The order of the list is the order of the sequence; the open scene stays open and each scene keeps its own transition to the next one (the last scene's has no effect). Reordering does not enter the undo/redo history. A screen-reader message announces the new position.
 - **Transitions**: per scene, choose how it goes to the next one (*Cut* or *Fade*, 0 to 10 s); the *Sequence* strip shows the total length and the fades. During a fade the incoming scene is held on its first frame, then it starts.
 - **Play the sequence**: *Play sequence* shows every scene one after another in the preview, once. Any edit stops it and the preview goes back to the open scene.
 - **Export the sequence**: *Export*, media tab, *Whole sequence* checkbox, then MP4, GIF, WebM alpha (with a transparent background) or PNG ZIP. The file has the aspect ratio of the open scene. Limits: 10 minutes and 18,000 frames for MP4, 9,000 for WebM, 1,800 for GIF and ZIP. A 3D model loaded from a file shows in every 3D scene. GLSL Lab sliders moved but not written into the code apply to the open scene only. ANSI, wallpapers and the API export only the open scene.
-- **Project variables**: numbers, colors or texts shared by every scene (name: letters, digits and `_`, max 32). In each scene you can bind a variable to a field (e.g. `bloom`, `colors.1`, `kineticText`): changing the value updates every bound scene.
-- **Publish one scene**: the download icon next to a scene saves only that scene as a classic `.glyph` (v5, variables applied), readable by any Studio version and the CLI. The **Gallery** also saves only the open scene: use *Save .glyph* to keep the whole project.
+- **Project variables**: numbers, colors or texts shared by every scene (name: letters, digits and `_`, max 32). In each scene you can link a variable to **several fields** of the same type (e.g. `bloom` and `glow`): choose *Add a field...* under the variable and use the **X** next to a field to unlink it. A field follows one variable: linking it to another variable moves it there (the list entry says so). Changing the value updates every linked field of every scene that uses them.
+- **Publish one scene**: the download icon next to a scene saves only that scene as a classic `.glyph` (v5, variables applied), readable by any Studio version and the CLI. The **Gallery** also saves only the open scene (as `.glyph` v5): the *Save to gallery* dialog warns you when the project has several scenes. Use *Save .glyph project* to keep the whole project.
 - **Format**: while the project has one scene and no variables, *Save .glyph* writes the usual v5. With more scenes or a variable it writes `format: "glyphart-multiscene"`, `version: "7.0"`. An older Studio refuses that file with "Unrecognised format" and leaves the open project untouched: to share with someone on an older version, export the scenes one by one.
 
 ---
@@ -363,6 +364,7 @@ All three generate dependency-free production code with full 5-layer support and
 | `Space` | 3D Studio | Play / pause |
 | `Cmd/Ctrl + Z` | Studio / Paint | Undo |
 | `Cmd/Ctrl + Shift + Z` or `Ctrl + Y` | Studio / Paint | Redo |
+| `Alt + Arrow Up / Down` | Inspector → Project, on a scene | Move the scene in the sequence |
 | Drag canvas | 3D Studio | Orbit camera (or move the gizmo) |
 | Double-click canvas | 3D Studio | Reset camera |
 | Double-click slider label | Inspector | Reset slider |

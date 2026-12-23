@@ -91,6 +91,11 @@ export interface GlyphPlayerVars {
   renderStyle?: GlyphRenderStyle;
   seamlessLoop?: boolean;
   edgeDetection?: boolean;
+  /** Text reveal of the `kinetic_text` scene (`'none'` = static text). Skipped under reduced motion. */
+  kineticReveal?: GlyphTextRevealId | 'none';
+  kineticRevealDuration?: number;
+  kineticRevealSeed?: number;
+  kineticRevealLoop?: boolean;
 }
 
 /** The `<glyph-player>` element as seen from TypeScript (what a React `ref` or `querySelector` gives you). */
@@ -1355,6 +1360,8 @@ function decodePresetText(input: string): unknown {
  * string, or an already-parsed object (a Studio config, a `.glyph` project with a `config` field, or
  * player options). The input is untrusted: only known keys with the right type survive; custom GLSL,
  * layers, 3D objects and everything else the standalone player cannot render are dropped.
+ * A multi-scene `.glyph` v7 (`glyphart-multiscene`) yields its active scene's config as saved (project
+ * variable bindings and the other scenes are not applied; publish a scene as v5 for a faithful copy).
  * Never throws: an unusable input gives `{}`.
  */
 export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
@@ -1366,6 +1373,12 @@ export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
   let src = data as Record<string, unknown>;
+  // Multi-scene `.glyph` v7 (ADR-027): the player shows one scene, the one that was open when saved.
+  if (src.format === 'glyphart-multiscene' && Array.isArray(src.scenes)) {
+    const at = Number.isInteger(src.activeScene) ? (src.activeScene as number) : 0;
+    const scene: unknown = src.scenes[at] ?? src.scenes[0];
+    src = scene && typeof scene === 'object' ? (scene as Record<string, unknown>) : {};
+  }
   if (src.config && typeof src.config === 'object' && !Array.isArray(src.config)) {
     src = src.config as Record<string, unknown>;
   }
@@ -1410,9 +1423,10 @@ export function parsePreset(input: unknown): Partial<GlyphPlayerOptions> {
 
 /** Hard cap on runtime variable strings (16 KB). */
 const VARS_MAX_CHARS = 16 * 1024;
-const VAR_BOOLEAN_KEYS = ['seamlessLoop', 'edgeDetection'] as const;
+const VAR_BOOLEAN_KEYS = ['seamlessLoop', 'edgeDetection', 'kineticRevealLoop'] as const;
+const VAR_REVEAL_NUMERIC_KEYS = ['kineticRevealDuration', 'kineticRevealSeed'] as const;
 const VAR_COLOR_STOP_KEYS = ['c0', 'c1', 'c2', 'c3'] as const;
-const VAR_NUMERIC_SET: ReadonlySet<string> = new Set(NUMERIC_PRESET_KEYS);
+const VAR_NUMERIC_SET: ReadonlySet<string> = new Set([...NUMERIC_PRESET_KEYS, ...VAR_REVEAL_NUMERIC_KEYS]);
 const VAR_BOOLEAN_SET: ReadonlySet<string> = new Set(VAR_BOOLEAN_KEYS);
 const VAR_COLOR_STOP_SET: ReadonlySet<string> = new Set(VAR_COLOR_STOP_KEYS);
 
@@ -1470,6 +1484,11 @@ function assignVarEntry(out: GlyphPlayerVars, key: string, value: unknown, fromS
     }
     return;
   }
+  if (key === 'kineticReveal') {
+    const id = typeof value === 'string' ? value.trim() : '';
+    if (id === 'none' || isTextRevealPresetId(id)) out.kineticReveal = id;
+    return;
+  }
   if (key === 'text' || key === 'kineticText') {
     if (typeof value === 'string') out[key] = value.slice(0, 200);
   }
@@ -1478,8 +1497,10 @@ function assignVarEntry(out: GlyphPlayerVars, key: string, value: unknown, fromS
 const ALLOWED_VAR_KEYS = [
   ...NUMERIC_PRESET_KEYS,
   ...VAR_BOOLEAN_KEYS,
+  ...VAR_REVEAL_NUMERIC_KEYS,
   ...VAR_COLOR_STOP_KEYS,
   'colors',
+  'kineticReveal',
   'scene',
   'renderStyle',
   'text',
@@ -1540,9 +1561,10 @@ export function varsToOptionsPatch(
   const p = patch as Record<string, unknown>;
   const c = clean as Record<string, unknown>;
 
-  for (const key of NUMERIC_PRESET_KEYS) {
+  for (const key of [...NUMERIC_PRESET_KEYS, ...VAR_REVEAL_NUMERIC_KEYS]) {
     if (c[key] !== undefined) p[key] = c[key];
   }
+  if (clean.kineticReveal !== undefined) patch.kineticReveal = clean.kineticReveal;
   for (const key of VAR_BOOLEAN_KEYS) {
     if (c[key] !== undefined) p[key] = c[key];
   }
@@ -1725,7 +1747,10 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
       const afterAttrVars: Partial<GlyphPlayerOptions> = { ...fromAttrs, ...attrVarsPatch };
       const midColors = afterAttrVars.colors ?? baseColors;
       const runtimePatch = varsToOptionsPatch(this.runtimeVars, midColors);
-      return { ...afterAttrVars, ...runtimePatch };
+      const merged = { ...afterAttrVars, ...runtimePatch };
+      // Reduced motion wins over a reveal set through `vars` too: the final text is shown.
+      if (this.reduceMotion()) merged.kineticReveal = 'none';
+      return merged;
     }
 
     connectedCallback(): void {
@@ -1790,8 +1815,11 @@ export function registerGlyphPlayerElement(tagName = 'glyph-player'): void {
         delete next.text;
       }
       this.runtimeVars = { ...next, ...parsed };
-      this.handle?.setVars(parsed);
-      if (this.reduceMotion()) this.applyMotionPreference();
+      if (this.reduceMotion()) {
+        // The final text is shown: a reveal set through vars must not draw even its first frame.
+        this.handle?.setVars({ ...parsed, kineticReveal: undefined });
+        this.applyMotionPreference();
+      } else this.handle?.setVars(parsed);
     }
 
     play(): void {

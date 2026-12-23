@@ -71,7 +71,8 @@ describe('parseDepthMapInput', () => {
       expect(Array.from(out.bytes)).toEqual(Array.from(bytes));
     }
     for (const [colorType, bitDepth] of [[0, 16], [2, 8], [3, 4], [4, 8], [6, 16]]) {
-      expect(parseDepthMapInput(b64({ colorType, bitDepth })).width).toBe(48);
+      const extra: PngSpec['extra'] = colorType === 3 ? [['PLTE', new Uint8Array(48)]] : [];
+      expect(parseDepthMapInput(b64({ colorType, bitDepth, extra })).width).toBe(48);
     }
   });
 
@@ -99,7 +100,8 @@ describe('parseDepthMapInput', () => {
     expect(() => parseDepthMapInput(b64({ skip: ['IHDR'], extra: ['gAMA', ['IHDR', ihdrBody(48, 27)]] }))).toThrow(/missing header/);
     expect(() => parseDepthMapInput(b64({ afterData: ['tEXt', 'IDAT'] }))).toThrow(/split image data/);
     expect(() => parseDepthMapInput(b64({ afterData: ['PLTE'] }))).toThrow(/misplaced palette/);
-    expect(() => parseDepthMapInput(b64({ extra: ['PLTE', 'PLTE'] }))).toThrow(/misplaced palette/);
+    const palette: [string, Uint8Array] = ['PLTE', new Uint8Array(3)];
+    expect(() => parseDepthMapInput(b64({ extra: [palette, palette] }))).toThrow(/misplaced palette/);
   });
 
   it('N3: only allowlisted chunks: compressed, animated, rotating or unknown ones are refused', () => {
@@ -127,6 +129,58 @@ describe('parseDepthMapInput', () => {
     expect(() => parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4096)], 'tEXt'] }))).toThrow(/too much metadata/);
     expect(() => parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4097)]] }))).toThrow(/oversized tEXt/);
     expect(() => parseDepthMapInput(b64({ extra: [['gAMA', new Uint8Array(5)]] }))).toThrow(/oversized gAMA/);
+  });
+
+  it('TD-073 (7): the second IHDR gets its own message, not the colour-profile one', () => {
+    for (const spec of [{ extra: [['IHDR', ihdrBody(48, 27)]] }, { afterData: [['IHDR', ihdrBody(48, 27)]] }] as PngSpec[]) {
+      expect(() => parseDepthMapInput(b64(spec))).toThrow(/more than one IHDR header/);
+      expect(() => parseDepthMapInput(b64(spec))).not.toThrow(/colour profile/);
+    }
+    expect(() => parseDepthMapInput(b64({ extra: ['iCCP'] }))).toThrow(/colour profile/);
+  });
+
+  it('TD-073 (7): the 12 bytes of header and CRC count, and so does the number of chunks', () => {
+    // 4096 bytes of payload fit exactly once; every extra chunk costs its 12 bytes even when empty.
+    expect(parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4096)]] })).width).toBe(48);
+    const empties = (n: number) => Array.from({ length: n }, () => ['tEXt', new Uint8Array(0)] as [string, Uint8Array]);
+    expect(parseDepthMapInput(b64({ extra: empties(342) })).width).toBe(48); // 342 * 12 = 4104 <= 4108
+    expect(() => parseDepthMapInput(b64({ extra: empties(343) }))).toThrow(/too much metadata/);
+    expect(() => parseDepthMapInput(b64({ extra: [['tEXt', new Uint8Array(4090)], ...empties(1)] }))).toThrow(/too much metadata/);
+    // Empty IDAT chunks are not metadata: they hit the chunk-count cap instead (58,000 of them fit the byte cap).
+    const base = pngBytes({ dataBytes: 0 });
+    const [head, idat, iend] = [base.subarray(0, 33), base.subarray(33, 45), base.subarray(45)]; // signature + IHDR | empty IDAT | IEND
+    const withIdats = (n: number) => {
+      const out = new Uint8Array(head.length + idat.length * n + iend.length);
+      out.set(head);
+      for (let i = 0; i < n; i++) out.set(idat, head.length + i * idat.length);
+      out.set(iend, head.length + idat.length * n);
+      return bytesToBase64(out);
+    };
+    expect(parseDepthMapInput(withIdats(1000)).width).toBe(48);
+    const flood = withIdats(1100);
+    expect(() => parseDepthMapInput(flood)).toThrow(/too many chunks/);
+  });
+
+  it('TD-073 (7): a duplicate or misplaced tRNS is refused', () => {
+    const trns = (n = 1): [string, Uint8Array] => ['tRNS', new Uint8Array(n)];
+    expect(parseDepthMapInput(b64({ extra: [trns()] })).width).toBe(48);
+    expect(() => parseDepthMapInput(b64({ extra: [trns(), trns()] }))).toThrow(/misplaced transparency/);
+    expect(() => parseDepthMapInput(b64({ afterData: [trns()] }))).toThrow(/misplaced transparency/);
+  });
+
+  it('TD-073 (7): the palette length must be a multiple of 3 and indexed colour needs a palette', () => {
+    for (const length of [1, 4, 767, 0]) {
+      expect(() => parseDepthMapInput(b64({ colorType: 3, bitDepth: 8, extra: [['PLTE', new Uint8Array(length)]] })), String(length)).toThrow(
+        /palette length is not a multiple of 3/
+      );
+    }
+    expect(parseDepthMapInput(b64({ colorType: 3, bitDepth: 8, extra: [['PLTE', new Uint8Array(768)]] })).width).toBe(48);
+    expect(() => parseDepthMapInput(b64({ colorType: 3, bitDepth: 8 }))).toThrow(/indexed colour without palette/);
+    expect(() => parseDepthMapInput(b64({ colorType: 3, bitDepth: 8, afterData: [['PLTE', new Uint8Array(3)]] }))).toThrow(
+      /indexed colour without palette/
+    );
+    // Other colour types do not need one.
+    expect(parseDepthMapInput(b64({ colorType: 2 })).width).toBe(48);
   });
 
   it('refuses a chunk length that points past the end', () => {

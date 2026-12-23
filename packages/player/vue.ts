@@ -85,36 +85,41 @@ export interface GlyphPlayerDirectiveOptions extends GlyphPlayerProps {
 const DEFAULT_LABEL = 'Animated ASCII artwork';
 const DEFAULT_STYLE: Record<string, string> = { display: 'block', width: '100%', height: '420px' };
 
+/** Props that map 1:1 to an option and to a kebab-case attribute (`cellSize` -> `cell-size`). */
+const SHARED_KEYS = [
+  'scene',
+  'renderStyle',
+  'cellSize',
+  'speed',
+  'intensity',
+  'bloom',
+  'trails',
+  'rgbSplit',
+  'glitch',
+  'seamlessLoop',
+  'loopDuration',
+  'autoPause',
+  'scrollReactive',
+  'hoverBoost',
+  'kineticText',
+  'kineticReveal',
+  'kineticRevealDuration',
+  'kineticRevealSeed',
+  'kineticRevealLoop',
+] as const;
+
 /** Maps typed Vue props to `<glyph-player>` HTML attributes; `undefined` values are skipped. */
 export function glyphPlayerAttributes(props: GlyphPlayerProps): Record<string, string> {
   const out: Record<string, string> = {};
-  const set = (name: string, value: string | number | boolean | undefined): void => {
-    if (value === undefined) return;
-    out[name] = String(value);
+  const set = (name: string, value: unknown): void => {
+    if (value !== undefined) out[name] = String(value);
   };
   const { preset, vars, colors } = props;
-  if (preset !== undefined) set('preset', typeof preset === 'string' ? preset : JSON.stringify(preset));
-  if (vars !== undefined) set('vars', typeof vars === 'string' ? vars : JSON.stringify(vars));
-  set('scene', props.scene);
-  set('render-style', props.renderStyle);
+  const json = (v: unknown): string => (typeof v === 'string' ? v : JSON.stringify(v));
+  if (preset !== undefined) set('preset', json(preset));
+  if (vars !== undefined) set('vars', json(vars));
   if (colors !== undefined) set('colors', typeof colors === 'string' ? colors : colors.join(','));
-  set('cell-size', props.cellSize);
-  set('speed', props.speed);
-  set('intensity', props.intensity);
-  set('bloom', props.bloom);
-  set('trails', props.trails);
-  set('rgb-split', props.rgbSplit);
-  set('glitch', props.glitch);
-  set('seamless-loop', props.seamlessLoop);
-  set('loop-duration', props.loopDuration);
-  set('auto-pause', props.autoPause);
-  set('scroll-reactive', props.scrollReactive);
-  set('hover-boost', props.hoverBoost);
-  set('kinetic-text', props.kineticText);
-  set('kinetic-reveal', props.kineticReveal);
-  set('kinetic-reveal-duration', props.kineticRevealDuration);
-  set('kinetic-reveal-seed', props.kineticRevealSeed);
-  set('kinetic-reveal-loop', props.kineticRevealLoop);
+  for (const key of SHARED_KEYS) set(key.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()), props[key]);
   if (props.ignoreReducedMotion) set('ignore-reduced-motion', '');
   return out;
 }
@@ -191,32 +196,7 @@ export const GlyphPlayer = defineComponent({
   },
 });
 
-const OPTION_KEYS = [
-  'scene',
-  'renderStyle',
-  'cellSize',
-  'speed',
-  'intensity',
-  'bloom',
-  'trails',
-  'rgbSplit',
-  'glitch',
-  'seamlessLoop',
-  'loopDuration',
-  'autoPause',
-  'scrollReactive',
-  'hoverBoost',
-  'kineticText',
-  'kineticReveal',
-  'kineticRevealDuration',
-  'kineticRevealSeed',
-  'kineticRevealLoop',
-  'scale',
-  'interactive',
-  'edgeDetection',
-  'ramp',
-  'fontStack',
-] as const;
+const OPTION_KEYS = [...SHARED_KEYS, 'scale', 'interactive', 'edgeDetection', 'ramp', 'fontStack'] as const;
 
 function toPlayerOptions(opts?: GlyphPlayerDirectiveOptions): Partial<GlyphPlayerOptions> {
   if (!opts) return {};
@@ -240,6 +220,17 @@ function toPlayerOptions(opts?: GlyphPlayerDirectiveOptions): Partial<GlyphPlaye
 
 const canvasHandles = new WeakMap<HTMLElement, GlyphPlayerHandle>();
 
+type Target = GlyphPlayerHandle | GlyphPlayerHTMLElement;
+
+/** Pushes directive options onto a canvas handle or a `<glyph-player>` (`update`: also resumes on `paused: false`). */
+function sync(t: Target, val: GlyphPlayerDirectiveOptions | undefined, update: boolean, skipOptions?: boolean): void {
+  const opts = skipOptions ? {} : toPlayerOptions(val);
+  if (Object.keys(opts).length > 0) t.setOptions?.(opts);
+  if (val?.vars !== undefined) t.setVars?.(parseVars(val.vars));
+  if (val?.paused === true) t.pause?.();
+  else if (update && val?.paused === false) t.play?.();
+}
+
 /** Vue 3 directive (`v-glyph-player`) supporting both `<canvas>` and `<glyph-player>` elements. */
 export const vGlyphPlayer: ObjectDirective<HTMLElement, GlyphPlayerDirectiveOptions | undefined> = {
   mounted(el, binding) {
@@ -247,36 +238,17 @@ export const vGlyphPlayer: ObjectDirective<HTMLElement, GlyphPlayerDirectiveOpti
     if (el.tagName === 'CANVAS') {
       const handle = mountGlyphPlayer(el as HTMLCanvasElement, toPlayerOptions(val));
       canvasHandles.set(el, handle);
-      if (val?.vars !== undefined) handle.setVars(parseVars(val.vars));
-      if (val?.paused) handle.pause();
+      sync(handle, val, false, true);
       return;
     }
     registerGlyphPlayerElement();
     if (typeof customElements !== 'undefined' && typeof customElements.upgrade === 'function') {
       customElements.upgrade(el);
     }
-    const target = el as GlyphPlayerHTMLElement;
-    const opts = toPlayerOptions(val);
-    if (Object.keys(opts).length > 0) target.setOptions?.(opts);
-    if (val?.vars !== undefined) target.setVars?.(parseVars(val.vars));
-    if (val?.paused === true) target.pause?.();
+    sync(el as GlyphPlayerHTMLElement, val, false);
   },
   updated(el, binding) {
-    const val = binding.value;
-    const opts = toPlayerOptions(val);
-    const handle = canvasHandles.get(el);
-    if (handle) {
-      if (Object.keys(opts).length > 0) handle.setOptions(opts);
-      if (val?.vars !== undefined) handle.setVars(parseVars(val.vars));
-      if (val?.paused === true) handle.pause();
-      else if (val?.paused === false) handle.play();
-      return;
-    }
-    const target = el as GlyphPlayerHTMLElement;
-    if (Object.keys(opts).length > 0) target.setOptions?.(opts);
-    if (val?.vars !== undefined) target.setVars?.(parseVars(val.vars));
-    if (val?.paused === true) target.pause?.();
-    else if (val?.paused === false) target.play?.();
+    sync(canvasHandles.get(el) ?? (el as GlyphPlayerHTMLElement), binding.value, true);
   },
   unmounted(el) {
     const handle = canvasHandles.get(el);

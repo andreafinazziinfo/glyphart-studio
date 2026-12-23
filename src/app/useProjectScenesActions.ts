@@ -18,6 +18,8 @@ export interface ProjectScenesHandlers {
   switchScene: (index: number) => void;
   addScene: () => void;
   deleteScene: (index: number) => void;
+  /** Moves scene `index` one place up (-1) or down (+1) in the sequence; the open scene stays open. */
+  moveScene: (index: number, direction: -1 | 1) => void;
   renameScene: (index: number, name: string) => void;
   setTransition: (index: number, transition: SceneTransition) => void;
   exportScene: (index: number) => void;
@@ -25,8 +27,14 @@ export interface ProjectScenesHandlers {
   addVariable: (name: string, type: ProjectVariableType) => boolean;
   setVariableValue: (name: string, value: unknown) => void;
   removeVariable: (name: string) => void;
-  /** Binds `field` of the open scene to variable `name` (`null` field: unbinds the variable). */
-  bindVariable: (name: string, field: string | null) => void;
+  /**
+   * Links `field` of the open scene to variable `name`. A variable can drive several fields; a field
+   * follows one variable, so a field linked to another variable moves to this one. False when the
+   * field does not exist, has another type than the variable or the binding limit is reached.
+   */
+  bindField: (name: string, field: string) => boolean;
+  /** Removes the link of `field` in the open scene. */
+  unbindField: (field: string) => void;
 }
 
 const DEFAULT_VALUES: Record<ProjectVariableType, ProjectVariableValue> = {
@@ -97,6 +105,18 @@ export function useProjectScenesActions(
           slice.actions.load(rest, index < activeIndex ? activeIndex - 1 : activeIndex, variables);
         }
       },
+      moveScene(index, direction) {
+        const scenes = commitLiveScene(runtime);
+        const target = index + direction;
+        if (index < 0 || index >= scenes.length || target < 0 || target >= scenes.length) return;
+        const { activeIndex, variables } = state();
+        const openId = scenes[activeIndex].id;
+        const next = [...scenes];
+        [next[index], next[target]] = [next[target], next[index]];
+        // Only the order changes: the live slices keep the open scene, so nothing is applied to the
+        // engine and nothing enters the undo history. Each scene keeps its own transition.
+        slice.actions.load(next, next.findIndex((sc) => sc.id === openId), variables);
+      },
       renameScene(index, name) {
         const clean = name.replace(/\s+/g, ' ').slice(0, MULTI_SCENE_LIMITS.MAX_SCENE_NAME_CHARS);
         slice.actions.renameScene(index, clean.trim().length > 0 ? clean : defaultSceneName(index));
@@ -128,19 +148,20 @@ export function useProjectScenesActions(
       removeVariable(name) {
         slice.actions.removeVariable(name);
       },
-      bindVariable(name, field) {
+      bindField(name, field) {
         const { scenes, activeIndex, variables } = state();
         const scene = scenes[activeIndex];
         const variable = variables.find((v) => v.name === name);
-        if (!scene || !variable) return;
-        if (field !== null && BINDABLE_FIELDS[field] !== variable.type) return;
-        for (const [f, v] of Object.entries(scene.bindings)) {
-          if (v === name) slice.actions.setBinding(activeIndex, f, null);
-        }
-        if (field) {
-          slice.actions.setBinding(activeIndex, field, name);
-          reapplyBindings();
-        }
+        if (!scene || !variable) return false;
+        if (!Object.prototype.hasOwnProperty.call(BINDABLE_FIELDS, field) || BINDABLE_FIELDS[field] !== variable.type) return false;
+        if (!(field in scene.bindings) && Object.keys(scene.bindings).length >= VARIABLE_LIMITS.MAX_BINDINGS) return false;
+        slice.actions.setBinding(activeIndex, field, name);
+        reapplyBindings();
+        return true;
+      },
+      unbindField(field) {
+        const { scenes, activeIndex } = state();
+        if (scenes[activeIndex] && field in scenes[activeIndex].bindings) slice.actions.setBinding(activeIndex, field, null);
       },
     };
   }, [runtime, compileAppliedShader, exportSceneGlyph]);
