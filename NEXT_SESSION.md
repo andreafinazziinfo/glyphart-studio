@@ -1,14 +1,14 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-22 (`main` dopo le PR #56-#86, debito cloud del Piano v10 chiuso) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-23 (`main` dopo le PR #56-#93, debito cloud del Piano v10 e piccoli debiti del ledger chiusi, documentazione rimisurata) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
-## Stato al 22 dicembre 2026
+## Stato al 23 dicembre 2026
 
-**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#86 del Piano v10; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
+**Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#93 del Piano v10 e dei piccoli debiti; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
 
-Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLint 0 warning, `check:docs` e `check:bundle` verdi; JS iniziale circa 625 kB (185 kB gzip). La CI e verde su tutte le PR unite, E2E e golden compresi. Soglie vitest ora righe 88 / statement 87 / funzioni 85 / branch 80.
+Misurato su `main` il 23 dic (`npm run check`): **153 file / circa 2.060 test**, ESLint 0 warning, `check:docs` e `check:bundle` verdi; JS iniziale 668,72 kB raw / 198,45 kB gzip su budget 725 / 201 (**margine gzip 1,27%**, TD-040); player `index.mjs` 17,21 kB su 30. La CI e verde su tutte le PR unite, E2E e golden compresi. Soglie vitest ora righe 88 / statement 87 / funzioni 85 / branch 80.
 
 **Piano v10: fatto dal cloud**
 - Qualita: **Q3** (TD-048, 4 eccezioni ESLint tolte), **Q4** + **Q5** (flake E2E, lock dell'export API TD-058/057), **Q6** (rilevazione errori: handler globali, ricarico su chunk obsoleto, avviso export pesante, report dei campi scartati; resta TD-049 voce f), **Q7** (App 16 -> 8 dipendenze, Gallery 22 -> 7, nessun file di `src` sopra 1.500 righe; ADR-022), **Q8** (soglie e `check:i18n` in CI), **Q9** (CSP senza `unsafe-inline`, Trusted Types applicati, ADR-021), **Q10** + **Q11** (guardie anti-drift, export modale lazy).
@@ -19,6 +19,8 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 
 - **F4** (#79, `.glyph` v7 multi-scena) e **F6** (#80, `npm run render` headless, workflow manuale) uniti con review Opus indipendente; ultimi numeri ADR-028 / TD-071.
 - **Dopo #80** (#82-#86): cataloghi stili MCP/CLI a 12 (TD-065 chiuso, ADR nessuno); follow-up F4 (TD-070 punti 1-5); export riproducibili con sessione isolata (#84, ADR-029, TD-071 chiuso, TD-072 residui); API 5.8.0 `captureCellGridJson` / `setDepthMap` / `getDepthStatus` + 2 strumenti MCP (#85, ADR-030, TD-073); riproduzione ed export dell'intera sequenza multi-scena (#86, ADR-031, TD-074 e un rilievo sul flake axe Paint). Per #84, #85 e #86 review indipendenti Opus con delta review, nessun blocco finale.
+
+- **23 dic** (#88-#93): player e CLI leggono la scena aperta di un `.glyph` v7 e il reveal si pilota da `vars` (TD-068 punto 3, TD-066 punti 1 e 4; Vue 1,65 kB); #89 rinforzo Copilot (aspetta le azioni async) e mappa di profondita dal pannello con `createImageBitmap` (TD-073 punti 5-7); #90 riordino scene da tastiera, piu campi per variabile, avviso nella galleria e due casi limite della sequenza (TD-068 punti 4, 6, 7); #91 flake E2E (TD-074 chiuso, Escape del Copilot, `timeout-minutes` in `ci.yml`, race dell'autosave da confermare in CI); #92 test `sequence-export:176` spezzato in tre (andava in timeout a 300 s sul runner, rosso anche su `main`); #93 manuali it/en, README, guide, pacchetti e `llms.txt` rimisurati (12 stili, 12 scene, sezione Wallpaper, v7, `npm run render`).
 
 **Cosa NON e chiuso**
 - **Q7**: il subscribe diretto del motore allo store (TD-001) e stato provato e **annullato** (rompeva 14 e poi 27 snapshot di import, guadagno minimo): decisione in ADR-008. `AsciiWebGLEngine.ts` e a 1.496 righe (margine 4): il prossimo codice li va in un modulo nuovo. `packages/player/index.ts` (1.669 righe) non e diviso.
@@ -41,7 +43,7 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 ## Lezioni
 
 - Agenti in parallelo: `PLAYWRIGHT_PORT` diverso per worktree; mai `pkill -f playwright`; ricostruire (`npm run build`) prima dell'E2E. La macchina ha 2 core: con 3 agenti in parallelo compaiono test instabili solo per il carico (rilancia da solo prima di indagare). Il limite delle 5 ore ferma gli agenti: riprendili con `SendMessage`, il lavoro e salvato.
-- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-026, TD-067**.
+- Numeri di ADR e TD: placeholder (`ADR-XXX`, `TD-XXX`) assegnati al merge dopo aver controllato `origin/main`; **cerca i segnaposto rimasti** (`grep -rn "XXX" --include=*.md`). Ultimi numeri usati: **ADR-031, TD-074** (i successivi sono i prossimi liberi; per LOCAL_ACTIONS la prossima lettera dopo AG).
 - Golden frame: fa fede la CI (TD-022); in locale `GOLDEN_LOCAL_TOLERANT=1`. Un refactor puro si prova confrontando le baseline `UPDATE_GOLDEN=1` di `origin/main` e del branch (`cmp`).
 - gitleaks in CI scansiona **tutti i branch remoti**: una stringa che sembra un segreto in un commit di un branch fa fallire anche le altre PR. Evita coppie `chiave=valore` letterali nelle fixture; se serve, allowlist per commit in `.gitleaks.toml`.
 - CodeQL segnala regex sull'HTML (`js/bad-tag-filter`): per leggere tag, scansione lineare con `indexOf`, non `replace` con regex.
@@ -51,10 +53,11 @@ Misurato su `main` il 20 dic (`npm run check`): **140 file / 1.773 test**, ESLin
 ## Prossimi passi: Piano v10 (`docs/audits/08-audit-finale-v9.md` sezione 8)
 
 1. **Owner**: A, poi B-D, H-J (+0,22 in 20-40 minuti da telefono).
-2. **Cloud, STANDARD** (tutto il debito cloud del Piano v10 e chiuso: #82 TD-065, #83 TD-070 punti 1-5, #84 TD-071, #85 API griglia/profondita, #86 sequenza): restano solo residui piccoli nel ledger (TD-068 voci 2-7, TD-070 punto 6 che richiede una tua decisione sul tetto di livelli di Paint, TD-072, TD-073, TD-074 flake axe).
+2. **Cloud, STANDARD** (tutto il debito cloud del Piano v10 e chiuso; i piccoli debiti del ledger anche, #88-#93): restano solo residui piccoli nel ledger (TD-068 voci 2-7, TD-070 punto 6 che richiede una tua decisione sul tetto di livelli di Paint, TD-072, TD-073, TD-074 flake axe).
 3. **Cloud, CRITICO**: nessuno aperto. Ultimi numeri ADR-031 / TD-074.
 4. Dopo la pubblicazione npm: **Q1** (release con SBOM) e **F8** (marketplace).
-5. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e chiuso: da fare nella prossima sessione con il via di Andrea.
+5. **Decisioni tue** prima di altro lavoro: tetto dei livelli per frame di Paint (TD-070 punto 6); undo dopo il cambio scena (TD-068 punto 5); reveal del testo che segue `speed` (TD-066 punto 2, in contrasto con ADR-023); ADR-015 (TD-049); politica sugli host (TD-046).
+6. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e i piccoli debiti sono chiusi: da fare con il via di Andrea.
 
 ## Prompt per la prossima chat cloud (copia e incolla)
 
