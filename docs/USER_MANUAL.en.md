@@ -149,11 +149,11 @@ Write Shadertoy-style shaders (`void mainImage(out vec4 fragColor, in vec2 fragC
 5. **Braille Matrix (`braille_dots`)**: `2×4` sub-cell Braille dots.
 6. **Edge Lines (`edge`)**: **edges only**. A Sobel filter on the scene luminance picks a directional glyph (`| - / \`) in cells that sit on an outline and leaves the others empty. Sensitivity is the edge-threshold slider (`edgeThreshold`, "Soglia Contorni" in the Italian UI); colour and the ANSI background follow the palette. It is an additional style and changes no existing file. 
 7. **Native GPU (`native`)**: clean full-resolution GPU output with no glyph grid. In a sized export (up to 4K) the scene targets go to full resolution ([ADR-017](./adr/ADR-017-stili-gpu-oltre-ascii-e-fbo-4k-su-richiesta.md)).
-8. **CRT / VHS (`crt_vhs`)**: CRT phosphor and VHS tape-tracking look.
-9. **Liquid Glass (`liquid_glass`)**: refractive liquid-glass look.
-10. **Contour Ink (`contour_ink`)**: ink contour lines.
-11. **Risograph (`risograph`)**: two-ink risograph print grain.
-12. **Stipple Dither (`stipple_dither`)**: stipple-dot dithering.
+8. **CRT / VHS (`crt_vhs`)**: RGB phosphor grid, barrel curvature and VHS tracking.
+9. **Liquid Glass (`liquid_glass`)**: lenticular refraction with chromatic dispersion and highlights.
+10. **Contour Ink (`contour_ink`)**: Sobel contours and ink level curves.
+11. **Risograph (`risograph`)**: duotone print with stochastic grain and mis-registration.
+12. **Stipple Dither (`stipple_dither`)**: organic blue-noise stippling and Bayer halftone.
 
 ### 5-layer compositor
 

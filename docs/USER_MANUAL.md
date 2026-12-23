@@ -162,11 +162,11 @@ Scrivi o incolla shader procedurali compatibili con **Shadertoy** (`void mainIma
 5. **Braille Matrix (`braille_dots`):** Matrice sub-cella `2×4` a punti Braille per dettagli ultra-fini.
 6. **Edge Lines (`edge`):** disegna **solo i bordi**: un filtro Sobel sulla luminanza della scena sceglie un glifo direzionale (`|`, `-`, `/`, `\`) nelle celle dove c'è un contorno e lascia vuote le altre. La sensibilità è lo slider *Soglia Contorni* (`edgeThreshold`); colore e sfondo ANSI seguono la palette. È uno stile in più: non cambia nessun file esistente. 
 7. **Native GPU (`native`):** uscita GPU pulita a piena risoluzione, senza griglia di glifi. Nell'export a risoluzione dimensionata (fino a 4K) i target della scena salgono alla risoluzione piena ([ADR-017](./adr/ADR-017-stili-gpu-oltre-ascii-e-fbo-4k-su-richiesta.md)).
-8. **CRT / VHS (`crt_vhs`):** fosfori CRT e tracking da nastro VHS.
-9. **Liquid Glass (`liquid_glass`):** aspetto a vetro liquido rifrattivo.
-10. **Contour Ink (`contour_ink`):** linee di contorno a inchiostro.
-11. **Risograph (`risograph`):** grana di stampa risografica a due inchiostri.
-12. **Stipple Dither (`stipple_dither`):** dithering a punti (puntinismo).
+8. **CRT / VHS (`crt_vhs`):** fosfori RGB a griglia, curvatura a barilotto e tracking VHS.
+9. **Liquid Glass (`liquid_glass`):** rifrazione lenticolare con dispersione cromatica e riflessi.
+10. **Contour Ink (`contour_ink`):** contorni Sobel e curve di livello a inchiostro.
+11. **Risograph (`risograph`):** stampa duotone a grana stocastica con fuori registro.
+12. **Stipple Dither (`stipple_dither`):** punteggiatura organica blue-noise e retino Bayer.
 
 ### N-Layer Compositor Stack 5× con Solo (`S`)
 Nella scheda **`Inspector → Scene`**, puoi sovrapporre fino a **5 livelli indipendenti** sopra la scena principale:
