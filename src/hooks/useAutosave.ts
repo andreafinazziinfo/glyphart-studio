@@ -46,6 +46,19 @@ export function useAutosave({
   const hydratedRef = useRef(false);
   const firstChangeSkippedRef = useRef(false);
   const restoreFailedRef = useRef(false);
+  /** An edit whose debounce elapsed before the recovery check finished: saved right after it (TD-069). */
+  const pendingSaveRef = useRef(false);
+
+  const persistNow = useCallback(() => {
+    if (restoreFailedRef.current) return;
+    const proj = buildProjectRef.current();
+    void saveAutosaveProject(proj).then((ok) => {
+      if (ok) setLastSavedAt(Date.now());
+      else log.warn('Autosave could not be persisted (IndexedDB and localStorage both failed)');
+    }).catch((err: unknown) => {
+      log.warn('Autosave failed', err);
+    });
+  }, []);
 
   useEffect(() => {
     buildProjectRef.current = buildProject;
@@ -60,14 +73,24 @@ export function useAutosave({
       if (entry && entry.project) {
         setRecoverableEntry(entry);
       }
+      // A debounce that fired before this point must not be lost, but a stored crash snapshot is never
+      // overwritten while it is still offered for recovery.
+      if (pendingSaveRef.current && !(entry && entry.project)) {
+        pendingSaveRef.current = false;
+        persistNow();
+      }
     }).catch((err: unknown) => {
       hydratedRef.current = true;
       log.warn('Autosave recovery check failed', err);
+      if (pendingSaveRef.current) {
+        pendingSaveRef.current = false;
+        persistNow();
+      }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [persistNow]);
 
   // Debounced autosave on changes (skip initial mount snapshot so we never overwrite a crash recovery entry)
   useEffect(() => {
@@ -76,18 +99,15 @@ export function useAutosave({
       return;
     }
     const timer = window.setTimeout(() => {
-      if (!hydratedRef.current || restoreFailedRef.current) return;
-      const proj = buildProjectRef.current();
-      void saveAutosaveProject(proj).then((ok) => {
-        if (ok) setLastSavedAt(Date.now());
-        else log.warn('Autosave could not be persisted (IndexedDB and localStorage both failed)');
-      }).catch((err: unknown) => {
-        log.warn('Autosave failed', err);
-      });
+      if (!hydratedRef.current) {
+        pendingSaveRef.current = true;
+        return;
+      }
+      persistNow();
     }, debounceMs);
 
     return () => window.clearTimeout(timer);
-  }, [changeKey, debounceMs]);
+  }, [changeKey, debounceMs, persistNow]);
 
   const dismissRecovery = useCallback(() => {
     restoreFailedRef.current = false;
