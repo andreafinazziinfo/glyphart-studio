@@ -29,6 +29,30 @@ function isPaletteEscape(
   );
 }
 
+/** Same as the palette, for the AI Copilot drawer (lazy chunk: its own Escape listener may not be attached yet). */
+function isCopilotEscape(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>,
+  stores: AppStores
+): boolean {
+  return (
+    e.key === 'Escape' &&
+    !e.metaKey &&
+    !e.ctrlKey &&
+    !e.altKey &&
+    stores.ui.store.getState().copilotOpen
+  );
+}
+
+/** Escape action for the overlays that load lazily (palette first, then the Copilot drawer), or null. */
+function resolveOverlayEscape(
+  e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>,
+  stores: AppStores
+): (() => void) | null {
+  if (isPaletteEscape(e, stores)) return () => stores.ui.actions.setCommandPaletteOpen(false);
+  if (isCopilotEscape(e, stores)) return () => stores.ui.actions.setCopilotOpen(false);
+  return null;
+}
+
 /**
  * Returns the action of a global shortcut, or null. Pure (reads the stores only through `stores`)
  * so the whole table is unit-testable without mounting `App`.
@@ -49,7 +73,9 @@ export function resolveShortcut(
 
   // Close the Command Palette on Escape immediately, even before its lazy chunk resolves or
   // Modal's passive useEffect attaches its capture-phase listener (Q4 / TD-059).
-  if (isPaletteEscape(e, stores)) return () => ui.setCommandPaletteOpen(false);
+  // Same for the AI Copilot drawer (TD-059): the E2E "main flows" Escape raced its lazy chunk.
+  const escapeAction = resolveOverlayEscape(e, stores);
+  if (escapeAction) return escapeAction;
 
   if (isTypingTarget(e.target as HTMLElement | null)) return null;
   // While the palette is open (including the moment its lazy chunk is still loading and its input

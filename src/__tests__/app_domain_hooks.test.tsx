@@ -356,6 +356,33 @@ describe('keyboard shortcuts', () => {
     expect(stores.ui.store.getState().commandPaletteOpen).toBe(true);
   });
 
+  it('Escape closes copilotOpen immediately, even from a focused input of the lazy drawer (TD-059)', () => {
+    const runtime = createTestRuntime();
+    const { stores } = runtime;
+    const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };
+    renderHook(() => useKeyboardShortcuts(stores, handlers));
+
+    const idleEsc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(idleEsc);
+    expect(idleEsc.defaultPrevented).toBe(false);
+
+    stores.ui.actions.setCopilotOpen(true);
+    const dialog = document.createElement('div');
+    dialog.setAttribute('role', 'dialog');
+    const input = document.createElement('textarea');
+    dialog.appendChild(input);
+    document.body.appendChild(dialog);
+    const esc = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    input.dispatchEvent(esc);
+    expect(esc.defaultPrevented).toBe(true);
+    expect(stores.ui.store.getState().copilotOpen).toBe(false);
+    dialog.remove();
+
+    stores.ui.actions.setCopilotOpen(true);
+    expect(resolveShortcut(key({ key: 'Escape', ctrlKey: true }), stores, handlers)).toBeNull();
+    expect(stores.ui.store.getState().copilotOpen).toBe(true);
+  });
+
   it('ignores typing targets and dialogs; prevents the browser default only for handled keys', () => {
     const runtime = createTestRuntime();
     const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };
