@@ -5,14 +5,16 @@ import { GALLERY_LIMITS } from '../../gallery/galleryStorage';
 
 /** The save / rename / delete / publish dialogs of the gallery (Piano v10 Q7: moved out of `GalleryModal`). */
 export function GalleryDialogHost({ gallery }: { gallery: GalleryController }) {
-  const { dialog, setDialog, t, busy, error, suggestedName, handleSave, handleRename, handleDelete, copyLink, onNotify } = gallery;
+  const { dialog, setDialog, t, busy, error, suggestedName, openSceneName, handleSave, handleRename, handleDelete, copyLink, onNotify } = gallery;
   return (
     <>
     {dialog?.kind === 'save' && (
       <NameDialog
         open
         title={t('gallery.saveToGallery')}
-        description={t('gallery.saveDesc')}
+        description={
+          openSceneName === null ? t('gallery.saveDesc') : `${t('gallery.saveDesc')} ${t('gallery.multiSceneWarning', { name: openSceneName })}`
+        }
         initialName={suggestedName()}
         submitLabel={t('gallery.save')}
         maxLength={GALLERY_LIMITS.MAX_NAME_CHARS}

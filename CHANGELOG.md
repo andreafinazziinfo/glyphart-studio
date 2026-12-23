@@ -6,6 +6,14 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Added — Scene reorder, several linked fields per variable, gallery warning, sequence fixes (TD-068 items 4, 6, 7)
+- **Reorder scenes** (inspector *Project* tab): *Move up* / *Move down* buttons on every scene, or `Alt + Arrow Up / Down` on a scene; focus stays on the moved scene, a polite status message announces the new position. The open scene stays open, each scene keeps its own transition, nothing is written to the engine or to the undo history; any playing sequence stops (as for every scene edit).
+- **Several fields per variable**: a variable can be linked to any number of fields of its type in the open scene (add from a list, remove with the X next to each field); a field follows one variable (linking it elsewhere moves it). Same validation as the `.glyph` codec (field and type allowlist, binding limit). The handler `bindVariable` became `bindField` / `unbindField`.
+- **Gallery**: *Save to gallery* warns, when the project has several scenes, that only the open scene is saved (as v5). No format change.
+- **Sequence, 3D model**: if the built-in sculpture is changed from config while a sequence plays (API `setConfig`, undo) and the user has their own 3D model loaded, the sequence end now mounts it as outside a sequence; the model is protected only while the sculpture is the one the sequence started with.
+- **Sequence, GLSL Lab**: when the Lab holds code the engine refuses, the sequence draws the open scene with the last shader that compiled, like the preview, instead of without a shader.
+- `renderStep` and `createTimelineBakedStep` are byte-identical to `main`; golden frames unchanged. Only `beginSceneSequence` changed in the engine. Undo of a scene switch is unchanged (TD-068 item 5 stays pinned by its test). Manuals (IT/EN) updated.
+
 ### Added — Playback and export of the scene sequence (TD-068 item 1, ADR-031)
 - **Play sequence** (inspector *Project* tab): every scene of a multi-scene project one after another in the preview, once, with its dissolves and a playhead on the strip. Any edit, opening the Export Center or a second click stops it; the preview goes back to the open scene exactly as it was.
 - **Whole sequence** in the Export Center (projects with more than one scene): one MP4, GIF, WebM alpha or PNG ZIP. Outside a dissolve every frame is pixel-identical to exporting that scene alone; a dissolve is a linear mix with the first frame of the incoming scene, which is held still until the dissolve ends. Two exports give identical frames. Limits: 10 minutes; 18,000 MP4, 9,000 WebM, 1,800 GIF / ZIP frames.

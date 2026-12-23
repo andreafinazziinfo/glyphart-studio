@@ -115,6 +115,42 @@ test.describe('multi-scene projects (.glyph v7)', () => {
     await expect(page.getByRole('list', { name: 'Elenco delle scene' })).toHaveCount(0);
   });
 
+  test('reorders scenes from the keyboard (Alt+Arrow and buttons), keeps the open scene and saves the new order', async ({ page }) => {
+    await openStudio(page);
+    await pauseRendering(page);
+    const res = await callApi<{ ok: boolean }>(page, 'loadGlyphProject', JSON.stringify(TWO_SCENES));
+    expect(res.ok).toBe(true);
+    await expectState(page, (s) => s.config.scene, 'sdf_torus');
+    await openProjectTab(page);
+    const list = page.getByRole('list', { name: 'Elenco delle scene' });
+    const order = () => list.getByRole('button', { name: /^Apri la scena/ }).evaluateAll((els) => els.map((e) => e.textContent));
+    await expect(page.getByRole('button', { name: 'Sposta su la scena Intro' })).toBeDisabled();
+
+    // Alt+ArrowDown on the scene button moves it, and the focus stays on it.
+    const intro = list.getByRole('button', { name: 'Apri la scena Intro' });
+    await intro.focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await expect.poll(order).toEqual(['Outro', 'Intro']);
+    await expect(list.getByRole('button', { name: 'Apri la scena Intro' })).toBeFocused();
+    await expect(list.getByRole('button', { name: 'Apri la scena Intro' })).toHaveAttribute('aria-current', 'true');
+    expect((await getState(page)).config.scene).toBe('sdf_torus'); // the open scene did not change
+    await expect(page.getByText('La scena Intro e ora la numero 2 di 2')).toBeAttached();
+
+    // The buttons do the same; the keyboard activates them with Enter (Space is the global play/pause shortcut).
+    await page.getByRole('button', { name: 'Sposta su la scena Intro' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(order).toEqual(['Intro', 'Outro']);
+    await page.getByRole('button', { name: 'Sposta giu la scena Intro' }).focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(order).toEqual(['Outro', 'Intro']);
+
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Control+s')]);
+    const saved = JSON.parse(await readDownload(dl));
+    expect(saved.scenes.map((sc: { name: string }) => sc.name)).toEqual(['Outro', 'Intro']);
+    expect(saved.activeScene).toBe(1);
+    await expect(page.getByText('Sequenza: 2 scene, 10.0 s')).toBeVisible();
+  });
+
   test('a newer v8 file is refused with a clear message', async ({ page }) => {
     await openStudio(page);
     await pauseRendering(page);

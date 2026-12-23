@@ -67,8 +67,10 @@ function matchesQuery(haystack: string, q: string): boolean {
  */
 export function useGalleryController({ open, onClose, getProject, captureFrame, onLoadProject, onApplyTemplate, onNotify, storage, communityFetch }: GalleryModalProps) {
   const { t, locale } = useI18n();
-  const { gallery, config: configSlice } = useAppStores();
+  const { gallery, config: configSlice, projectScenes } = useAppStores();
   const remixOf = useStore(gallery.store, (s) => s.remixOf);
+  // The gallery keeps a plain v5 project: for a multi-scene one that is the open scene only (TD-068 (6)).
+  const openSceneName = useStore(projectScenes.store, (s) => (s.scenes.length > 1 ? (s.scenes[s.activeIndex]?.name ?? '') : null));
   const headingId = useId();
   const searchId = useId();
   const service = useMemo<GalleryService>(() => createGalleryService(storage ?? createIndexedDbStorage()), [storage]);
@@ -239,6 +241,7 @@ export function useGalleryController({ open, onClose, getProject, captureFrame, 
     searchId,
     remixOf,
     suggestedName: () => suggestWorkName(remixOf),
+    openSceneName,
     openPublishCurrent: () => openDialog({ kind: 'publish', project: getProject(), name: suggestWorkName(remixOf) }),
     error,
     status,
