@@ -72,6 +72,9 @@ export function useProjectScenesActions(
       const { scenes, variables } = state();
       slice.actions.setActiveIndex(index);
       applySceneToStudio(runtime, scenes[index], variables, compileAppliedShader);
+      // A switch starts a fresh undo history: the config history is not scene-aware, so undoing across
+      // scenes would paste the previous scene's config over the new scene's keyframes (TD-068 5).
+      runtime.stores.config.actions.clearHistory();
     };
 
     return {

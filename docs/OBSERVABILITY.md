@@ -37,9 +37,9 @@ Un job GitHub Actions gira su un runner nel cloud di GitHub, non nella rete dell
 
 Il punto 3 e l'unica misura di raggiungibilita possibile dal cloud: una sonda a settimana dice che il sito risponde ora, non che sia stato su il 99,5% del mese. Per la percentuale serve un monitor esterno con controlli ogni pochi minuti (LOCAL_ACTIONS N). Il workflow [`.github/workflows/slo-report.yml`](../.github/workflows/slo-report.yml) e settimanale (lunedi), **non bloccante** (ogni passo ha `continue-on-error`), scrive solo nel *job summary* e non fa commit su `main`; si avvia anche a mano da Actions, *Run workflow*.
 
-## 2. Proposta: report errori lato client, a consenso (solo progetto)
+## 2. Report errori lato client a consenso (non si implementa)
 
-Stato: **bozza, non implementata**. Se approvata diventa ADR (numero da assegnare: **ADR da numerare quando accettato**, "Report errori lato client a consenso esplicito") e una PR di codice di tier STANDARD (CRITICO se tocca la CSP o l'unica uscita di rete).
+Stato: **Decisione 2026-12-27: non si implementa.** L'app e un sito statico senza backend e senza telemetria per scelta: non c'e un posto dove ricevere i report, e aggiungerne uno cambierebbe il modello di minaccia e la CSP `connect-src`. Restano gli unici meccanismi attuali: il ring buffer locale (`logger.ts`) e la lettura manuale con `getLogs()` da console (nessun pulsante «copia diagnostica» esiste oggi), con cui l'utente decide se e cosa condividere. Da riesaminare solo se un giorno esistesse un backend. Il resto di questa sezione e conservato come progetto di riferimento, **non** come lavoro in programma (nessun numero di ADR assegnato).
 
 ### Problema
 
@@ -91,8 +91,8 @@ Two-way door per le opzioni A e B (si rimuove un pulsante e una funzione, nessun
 
 ### Bozza ADR da numerare quando accettato (segnaposto)
 
-> **ADR da numerare quando accettato: Report errori lato client a consenso esplicito.** Stato: Proposto. Contesto: osservabilita assente per l'app statica (questo documento, sezione 1). Scelta: report locale a consenso, consegna A+B. Alternative scartate: telemetria automatica (viola la privacy e la CSP), SDK di terzi (dati fuori controllo), endpoint proprio (backend). Reversibilita: two-way door (A, B). Falsificazione: vedi sopra. Numero e file in `docs/adr/` da assegnare al momento dell'accettazione.
+> **Bozza non adottata (nessun numero di ADR).** Report errori lato client a consenso esplicito. Stato: non si implementa (decisione 2026-12-27). Contesto: osservabilita assente per l'app statica (questo documento, sezione 1). Scelta: report locale a consenso, consegna A+B. Alternative scartate: telemetria automatica (viola la privacy e la CSP), SDK di terzi (dati fuori controllo), endpoint proprio (backend). Reversibilita: two-way door (A, B). Falsificazione: vedi sopra. Numero e file in `docs/adr/` da assegnare al momento dell'accettazione.
 
 ## 3. Stato del pilastro 7
 
-Da **Aperto** a **Ok con riserva** per l'app: logging documentato con redazione e buffer, tre SLO dichiarati con una misura settimanale automatica per due e una sonda per il terzo, proposta di report a consenso. **Riserve**: nessun monitor continuo (azione owner, LOCAL_ACTIONS N), report a consenso non implementato (TD-049 f). I gestori globali, il ricarico per chunk obsoleto, l'avviso export, il report dell'import e il messaggio di rate limit sono implementati (Piano v10 Q6).
+Da **Aperto** a **Ok con riserva** per l'app: logging documentato con redazione e buffer, tre SLO dichiarati con una misura settimanale automatica per due e una sonda per il terzo, progetto (non adottato) di report a consenso. **Riserve**: nessun monitor continuo (azione owner, LOCAL_ACTIONS N), report a consenso non implementato per scelta, decisione 2026-12-27 (TD-049 f, chiuso). I gestori globali, il ricarico per chunk obsoleto, l'avviso export, il report dell'import e il messaggio di rate limit sono implementati (Piano v10 Q6).

@@ -18,6 +18,7 @@ import type { PaintFrame, PaintLayer } from './types';
 import type { PaintDocument } from './usePaintDocument';
 import { useFlash } from './usePaintSettings';
 import { t } from '../../i18n/i18n';
+import { PROJECT_LIMITS } from '../../utils/projectCodec';
 
 /** Layer stack actions on the active frame (add, duplicate, merge, delete, reorder, visibility, opacity, rename). */
 export function useLayerActions(doc: PaintDocument) {
@@ -28,7 +29,7 @@ export function useLayerActions(doc: PaintDocument) {
   const curFrame = frames[activeFrameIdx] as PaintFrame | undefined;
 
   const handleAddLayer = () => {
-    if (!curFrame) return;
+    if (!curFrame || curFrame.layers.length >= PROJECT_LIMITS.MAX_PAINT_LAYERS) return;
     pushUndoSnapshot(curFrame.layers);
     const newId = makeId('layer');
     const newLayer = createBlankLayer(newId, t('paint.layerN', { n: String(curFrame.layers.length + 1) }), gridCols, gridRows);
@@ -38,7 +39,7 @@ export function useLayerActions(doc: PaintDocument) {
   };
 
   const handleDuplicateLayer = () => {
-    if (!curFrame || !activeLayer) return;
+    if (!curFrame || !activeLayer || curFrame.layers.length >= PROJECT_LIMITS.MAX_PAINT_LAYERS) return;
     pushUndoSnapshot(curFrame.layers);
     const newId = makeId('layer');
     commitFrameLayers(insertLayerAbove(curFrame.layers, activeLayer.id, duplicateLayer(activeLayer, newId)));

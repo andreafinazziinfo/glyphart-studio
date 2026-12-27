@@ -765,6 +765,7 @@ export const en: Catalogue = {
   "paint.mergeDown": "Merge down",
   "paint.layers": "Layers",
   "paint.addLayer": "Add a new layer",
+  "paint.layerCap": "Layer limit reached ({max} per frame)",
   "paint.new": "New",
   "paint.needTwoFrames": "Add at least 2 frames to play",
   "paint.playAnimation": "Play animation",

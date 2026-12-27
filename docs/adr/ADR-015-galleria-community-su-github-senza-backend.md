@@ -1,6 +1,6 @@
 # ADR-015: Galleria della community su GitHub, senza backend
 
-**Stato**: Proposto (Piano v9 N2)
+**Stato**: Accettato (Piano v9 N2; implementato in `src/gallery/communityGallery.ts`; aggiornato 2026-12-27, restano le parti non verificabili da qui di TD-055)
 **Data**: 2026-12-13
 **Contesto**: Piano v9 N2 (`docs/audits/07-audit-finale-v8.md` §8): pubblicare un lavoro come link (`#preset`) o come `.glyph` in una galleria pubblica su GitHub e remixare i lavori altrui, **senza un backend nostro**, senza segreti nel client e senza gestire token GitHub nell'app. La galleria locale (ADR-013) resta com'e; il `.glyph` (ADR-005) non cambia.
 

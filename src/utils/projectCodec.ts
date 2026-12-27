@@ -61,6 +61,8 @@ export const PROJECT_LIMITS = {
   MAX_OBJECT_TEXT_CHARS: 500,
   MAX_SVG_CHARS: 512 * 1024,
   MAX_PAINT_FRAMES: 1000,
+  /** Layers kept per Paint frame on import (TD-070 6, owner decision 2026-12-27); the Paint UI stops at the same cap. */
+  MAX_PAINT_LAYERS: 256,
   MAX_PAINT_FPS: 120,
   MAX_GRAPH_NODES: 1000,
   MAX_GRAPH_EDGES: 2000,
@@ -284,9 +286,16 @@ function clampInt(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(value)));
 }
 
+/** Keeps the first MAX_PAINT_LAYERS layers of a frame record; anything else is returned untouched (same reference). */
+function capFrameLayers(frame: unknown): unknown {
+  if (!isRecord(frame) || !Array.isArray(frame.layers)) return frame;
+  if (frame.layers.length <= PROJECT_LIMITS.MAX_PAINT_LAYERS) return frame;
+  return { ...frame, layers: frame.layers.slice(0, PROJECT_LIMITS.MAX_PAINT_LAYERS) };
+}
+
 export function normalizePaintSnapshot(raw: unknown): PaintSnapshotWithDimensions | null {
   if (!isRecord(raw) || !Array.isArray(raw.frames)) return null;
-  const frames = raw.frames.slice(0, PROJECT_LIMITS.MAX_PAINT_FRAMES);
+  const frames = raw.frames.slice(0, PROJECT_LIMITS.MAX_PAINT_FRAMES).map(capFrameLayers) as PaintProjectSnapshot['frames'];
   const fps =
     typeof raw.fps === 'number' && Number.isFinite(raw.fps) && raw.fps > 0
       ? Math.min(raw.fps, PROJECT_LIMITS.MAX_PAINT_FPS)

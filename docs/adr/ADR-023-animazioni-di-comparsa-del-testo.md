@@ -35,6 +35,10 @@ Rivedere se un export dello stesso progetto in due momenti da fotogrammi diversi
 - **Costo**: **basso**. Nessuna modifica a `renderStep`, ai default o agli shader.
 - **Dati e formati**: i campi sono opzionali e additivi; un `.glyph` senza di essi non cambia, uno con essi si apre in una versione senza reveal come testo statico.
 
+## Decisione 2026-12-27 (orologio del reveal)
+
+Decisione dell'owner, delegata e confermata: l'orologio del reveal **resta quello reale**, sia nello Studio sia nel player. Non segue `speed` e non e legato al tempo di simulazione del motore; nello Studio non si ferma con la pausa del canvas, nel player si ferma con la pausa e con `autoPause`. Motivo: la durata scelta (secondi) deve valere per quanto vede l'utente, e legare il reveal a `speed` o al tempo di simulazione richiederebbe di toccare `renderStep` (punto caldo CRITICO). Nessuna modifica al codice. Chiude TD-066 (2).
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-008](./ADR-008-store-esterni-per-slice-dello-stato-di-app.md) · [ADR-016](./ADR-016-export-video-dall-api-e-segnale-di-pronto.md) · [Audit v9](../audits/08-audit-finale-v9.md) §8.2 F5

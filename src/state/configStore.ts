@@ -117,6 +117,11 @@ export function createConfigActions(store: Store<ConfigState>, now: () => number
         };
       });
     },
+    /** Starts a fresh history: drops both stacks, leaves the config untouched (scene switch, TD-068 5). */
+    clearHistory() {
+      resetMergeWindow();
+      store.setState({ historyPast: [], historyFuture: [] });
+    },
     /** Raw config setter, never recorded in history (per-frame sources: webcam mocap, MIDI). */
     setConfig: fieldSetter(store, 'config'),
     setPendingShaderCode: fieldSetter(store, 'pendingShaderCode'),
