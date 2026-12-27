@@ -28,6 +28,25 @@ function setup() {
 }
 
 describe('config slice (TD-001 step 2)', () => {
+  it('clearHistory empties both stacks and touches nothing else', () => {
+    const { actions, state, tick } = setup();
+    actions.update({ speed: 2 });
+    tick();
+    actions.update({ speed: 3 });
+    actions.undo();
+    expect(state().historyPast.length).toBeGreaterThan(0);
+    expect(state().historyFuture.length).toBeGreaterThan(0);
+    const before = state();
+    actions.clearHistory();
+    expect(state().historyPast).toEqual([]);
+    expect(state().historyFuture).toEqual([]);
+    expect(state().config).toBe(before.config);
+    expect(state().pendingShaderCode).toBe(before.pendingShaderCode);
+    actions.undo();
+    actions.redo();
+    expect(state().config).toBe(before.config);
+  });
+
   it('starts from DEFAULT_CONFIG with empty history, or from an initial #preset load', () => {
     const { state } = setup();
     expect(state()).toEqual({ config: DEFAULT_CONFIG, historyPast: [], historyFuture: [], pendingShaderCode: null });

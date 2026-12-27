@@ -6,6 +6,12 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — owner decisions of 2026-12-27 (TD-070 6, TD-068 5, TD-066 2, TD-049, TD-046)
+- **Paint layer cap (TD-070 6)**: a `.glyph` import keeps the first 256 layers of each Paint frame (`PROJECT_LIMITS.MAX_PAINT_LAYERS`, silent truncation like the 1,000-frame cap; input not mutated, non-object frames untouched). In Paint, *New* and *Duplicate* are disabled at 256 layers with a tooltip, so the editor cannot make a file the importer would truncate. i18n key `paint.layerCap`.
+- **Undo after a scene switch (TD-068 5)**: switching scene (or deleting the open one) starts a fresh undo/redo history (`configActions.clearHistory()` in `loadScene`), so undo can no longer paste another scene's config over the open scene's keyframes. Adding, moving or deleting a non-open scene keeps the history. Manuals (IT/EN) updated.
+- **Decisions recorded, no code**: the text-reveal clock stays the real clock in the player too (TD-066 2; ADR-023 and ADR-025, `packages/player/README.md`); the consent-based client error report is not built (TD-049; `docs/OBSERVABILITY.md` section 2; its wrong "ADR-015" references fixed, ADR-015 is the community gallery and is now marked Accepted); the CSP host list stays fixed (TD-046; `SECURITY.md` explains reaching a LAN LLM through a loopback port-forward).
+- Tests: `paint_layer_cap.test.ts` (255/256/257 layers, non-record frames, other props kept), Paint UI disabled button, `clearHistory` in `state_configStore.test.tsx`, rewritten `multi_scene_app.test.tsx` undo test.
+
 ### Changed — manuals refreshed (`docs/USER_MANUAL.md`, `docs/USER_MANUAL.en.md`)
 
 Both manuals now match the code: 12 render styles (adds `native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`; ADR-017), 12 GPU scenes, the Project tab of the Right Inspector, 7 Export Center tabs with a new Wallpaper section (ADR-019), the cell grid in the API/MCP (API 5.8.0) and `npm run render` (ADR-028). Docs only, no product code.

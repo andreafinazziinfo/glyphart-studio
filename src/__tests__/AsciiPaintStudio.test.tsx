@@ -210,3 +210,29 @@ describe('AsciiPaintStudio editing flows', () => {
     expect(snap().activeFrameIdx).toBe(stopped);
   });
 });
+
+describe('AsciiPaintStudio layer cap (TD-070 6)', () => {
+  const grid = Array.from({ length: 12 }, () => Array.from({ length: 20 }, () => ({ char: '', color: '', bg: '' })));
+  const frameWith = (n: number) => ({
+    id: 'f1',
+    layers: Array.from({ length: n }, (_, i) => ({ id: `l${i}`, name: `L${i}`, visible: true, opacity: 1, grid })),
+  });
+  const snapshot = (n: number) => ({ cols: 20, rows: 12, fps: 8, activeFrameIdx: 0, frames: [frameWith(n)] });
+
+  it('add and duplicate stay enabled below 256 layers and add works', () => {
+    const { snap } = mount(snapshot(255));
+    const add = screen.getByTitle('Aggiungi nuovo livello') as HTMLButtonElement;
+    expect(add.disabled).toBe(false);
+    fireEvent.click(add);
+    expect(snap().frames[0].layers).toHaveLength(256);
+  });
+
+  it('at 256 layers add and duplicate are disabled with a limit title, and clicking adds nothing', () => {
+    const { snap } = mount(snapshot(256));
+    const add = screen.getByTitle(/Limite di livelli raggiunto \(256 per frame\)/) as HTMLButtonElement;
+    expect(add.disabled).toBe(true);
+    expect((screen.getByTitle('Duplica livello attivo') as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(add);
+    expect(snap().frames[0].layers).toHaveLength(256);
+  });
+});

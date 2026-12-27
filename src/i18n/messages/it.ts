@@ -768,6 +768,7 @@ export const it = {
   "paint.mergeDown": "Unisci Sotto",
   "paint.layers": "Livelli",
   "paint.addLayer": "Aggiungi nuovo livello",
+  "paint.layerCap": "Limite di livelli raggiunto ({max} per frame)",
   "paint.new": "Nuovo",
   "paint.needTwoFrames": "Aggiungi almeno 2 frame per riprodurre",
   "paint.playAnimation": "Riproduci animazione",

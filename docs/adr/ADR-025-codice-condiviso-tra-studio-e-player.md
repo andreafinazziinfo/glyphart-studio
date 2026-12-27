@@ -33,6 +33,10 @@ Rivedere se il bundle del player supera 26 kB gzip (87% del budget), se il test 
 
 `git revert` della PR: i file tornano in `src/` e il player riprende a mostrare le 3 scene come `humanoid_3d` e il testo statico. Un preset con `scene: 'fire_embers'` o `kineticReveal` resta valido (campi ignorati / scena sconosciuta scartata da `parsePreset`). Costo: basso. Nessun formato di dati cambia.
 
+## Decisione 2026-12-27 (orologio del reveal nel player)
+
+Confermato il punto 3: l'orologio del reveal del player resta quello reale (secondi), non segue `speed` e si ferma con la pausa e con `autoPause`, come per lo Studio in ADR-023 (vedi la sua «Decisione 2026-12-27»). Nessuna modifica al codice; chiude TD-066 (2).
+
 ## Collegamenti
 
 - [Indice ADR](./README.md) · [ADR-020](./ADR-020-scene-elementi-naturali-gpu-glsl-es100.md) · [ADR-023](./ADR-023-animazioni-di-comparsa-del-testo.md) · [ADR-022](./ADR-022-divisione-dei-file-grandi-per-spostamento-puro.md)

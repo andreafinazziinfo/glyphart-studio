@@ -311,7 +311,7 @@ Per-builder steps (Webflow Embed, Wix Custom element, WordPress `wp_enqueue_scri
 
 ### `GlyphPlayerVars`
 
-Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `setVars()`: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale`, `loopDuration`, `colors` (4-stop array or comma string), `c0` / `c1` / `c2` / `c3` (single-stop hex overrides), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`, and the text reveal: `kineticReveal` (a preset id or `'none'`), `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`. Changing the reveal restarts it; a visitor who prefers reduced motion still sees the final text.
+Runtime variables accepted by `<glyph-player vars="...">`, `parseVars()`, and `setVars()`: `speed`, `intensity`, `bloom`, `trails`, `rgbSplit`, `glitch`, `cellSize`, `scale`, `loopDuration`, `colors` (4-stop array or comma string), `c0` / `c1` / `c2` / `c3` (single-stop hex overrides), `text` (alias for `kineticText`), `kineticText`, `scene`, `renderStyle`, `seamlessLoop`, `edgeDetection`, and the text reveal: `kineticReveal` (a preset id or `'none'`), `kineticRevealDuration`, `kineticRevealSeed`, `kineticRevealLoop`. Changing the reveal restarts it; a visitor who prefers reduced motion still sees the final text. The reveal runs on the real player clock: it does not follow `speed`, and it pauses with `pause()` and with `autoPause` (canvas offscreen).
 
 ### `GlyphPlayerHandle`
 

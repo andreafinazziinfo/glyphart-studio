@@ -426,26 +426,43 @@ describe('multi-scene projects in the Studio', () => {
     await waitFor(async () => expect(await loadAutosaveProject()).toBeNull());
   }, 15_000);
 
-  it('undo after a scene switch brings back the previous scene config on top of the new scene keyframes (TD-068 item 5, pinned)', async () => {
+  it('a scene switch starts a fresh undo history (TD-068 item 5, owner decision 2026-12-27)', async () => {
     await mount();
     await act(async () => {
       api().loadGlyphProject(JSON.stringify(V7));
     });
     await openProjectTab();
     expect(api().getState().config.scene).toBe('fluid_swirl'); // activeScene: 1 opens "Outro"
+    // History exists in the first scene, so a surviving stack would be observable after the switch.
+    await act(async () => {
+      api().setConfig({ speed: 2.5 });
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Intro' }));
     await waitFor(() => expect(api().getState().config.scene).toBe('sdf_torus'));
-    const keyframesOfIntro = api().getState().keyframes.map((k: { id: string }) => k.id);
-    expect(keyframesOfIntro).toEqual(['a1']);
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true });
-    });
-    // Documented behaviour: config history is not scene-aware, keyframes stay those of the open scene.
-    expect(api().getState().config.scene).toBe('fluid_swirl');
+    const introSpeed = api().getState().config.speed;
     expect(api().getState().keyframes.map((k: { id: string }) => k.id)).toEqual(['a1']);
-    await act(async () => {
-      fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, shiftKey: true });
-    });
+    const undo = () => act(async () => { fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true }); });
+    const redo = () => act(async () => { fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, shiftKey: true }); });
+    await undo();
     expect(api().getState().config.scene).toBe('sdf_torus');
+    expect(api().getState().config.kineticText).toBe('A');
+    expect(api().getState().keyframes.map((k: { id: string }) => k.id)).toEqual(['a1']);
+    await redo();
+    expect(api().getState().config.scene).toBe('sdf_torus');
+    // Edits made after the switch are undoable inside the new scene.
+    await act(async () => {
+      api().setConfig({ speed: 3.75 });
+    });
+    expect(api().getState().config.speed).toBe(3.75);
+    await undo();
+    expect(api().getState().config.speed).toBe(introSpeed);
+    expect(api().getState().config.scene).toBe('sdf_torus');
+    // Going back to the first scene does not bring the old history back.
+    fireEvent.click(screen.getByRole('button', { name: 'Apri la scena Outro' }));
+    await waitFor(() => expect(api().getState().config.scene).toBe('fluid_swirl'));
+    await undo();
+    expect(api().getState().config.scene).toBe('fluid_swirl');
+    await redo();
+    expect(api().getState().config.scene).toBe('fluid_swirl');
   });
 });

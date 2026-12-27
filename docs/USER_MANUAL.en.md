@@ -350,7 +350,7 @@ All three generate dependency-free production code with full 5-layer support and
 - **Remix attribution** (`remixOf`, optional): projects born from a gallery remix carry `{ source: "template" | "gallery" | "file", id, name }`. Files without it stay valid; older readers ignore it.
 
 #### Multi-scene projects and variables (`Inspector → Project`, `.glyph` v7)
-- **Scenes**: *Add scene* copies the open scene; each scene has its own configuration, timeline and 3D objects. Click a scene to open it: the edits of the one you leave stay in the project. Paint Pro and the Node Graph are shared by the whole project.
+- **Scenes**: *Add scene* copies the open scene; each scene has its own configuration, timeline and 3D objects. Click a scene to open it: the edits of the one you leave stay in the project. Paint Pro and the Node Graph are shared by the whole project. When you switch scene, the undo/redo history starts again from zero.
 - **Reorder scenes**: each scene has *Move up* / *Move down* arrow buttons, or press `Alt + Arrow Up` / `Alt + Arrow Down` while focus is on the scene name. The order of the list is the order of the sequence; the open scene stays open and each scene keeps its own transition to the next one (the last scene's has no effect). Reordering does not enter the undo/redo history. A screen-reader message announces the new position.
 - **Transitions**: per scene, choose how it goes to the next one (*Cut* or *Fade*, 0 to 10 s); the *Sequence* strip shows the total length and the fades. During a fade the incoming scene is held on its first frame, then it starts.
 - **Play the sequence**: *Play sequence* shows every scene one after another in the preview, once. Any edit stops it and the preview goes back to the open scene.

@@ -4,6 +4,7 @@ import type { PaintLayer } from './types';
 import type { LayerActions } from './usePaintActions';
 import type { PaintDocument } from './usePaintDocument';
 import { useI18n } from '../../i18n/i18n';
+import { PROJECT_LIMITS } from '../../utils/projectCodec';
 
 interface LayerRowProps {
   layer: PaintLayer;
@@ -198,8 +199,9 @@ function ActiveLayerFooter({ doc, layerActions }: { doc: PaintDocument; layerAct
         </button>
         <button
           type="button"
+          disabled={activeFrame.layers.length >= PROJECT_LIMITS.MAX_PAINT_LAYERS}
           onClick={handleDuplicateLayer}
-          className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-purple-200 flex items-center justify-center transition-colors"
+          className="py-1 rounded bg-white/[0.04] hover:bg-white/10 border border-white/10 text-purple-300 hover:text-purple-200 disabled:opacity-25 flex items-center justify-center transition-colors"
           title={t('paint.layerDuplicate')}
           aria-label={t('paint.layerDuplicate')}
         >
@@ -236,6 +238,7 @@ export function PaintLayersPanel({ doc, layerActions }: { doc: PaintDocument; la
   const { t } = useI18n();
   const { activeFrame, activeLayer, resolvedActiveLayerId, effectiveSoloId, setActiveLayerId } = doc;
   // Visual top-to-bottom order for the Layer Manager UI (highest index at top)
+  const layerCapReached = activeFrame.layers.length >= PROJECT_LIMITS.MAX_PAINT_LAYERS;
   const displayLayers = activeFrame.layers.map((layer, index) => ({ layer, index })).reverse();
   return (
     <aside aria-label={t('paint.panel')} className="w-56 lg:w-60 shrink-0 border-l border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col overflow-hidden">
@@ -252,9 +255,10 @@ export function PaintLayersPanel({ doc, layerActions }: { doc: PaintDocument; la
 
         <button
           type="button"
+          disabled={layerCapReached}
           onClick={layerActions.handleAddLayer}
-          className="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 font-mono text-[9.5px] text-sky-100 flex items-center gap-1 transition-colors"
-          title={t('paint.addLayer')}
+          className="px-1.5 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 font-mono text-[9.5px] text-sky-100 disabled:opacity-30 flex items-center gap-1 transition-colors"
+          title={layerCapReached ? t('paint.layerCap', { max: String(PROJECT_LIMITS.MAX_PAINT_LAYERS) }) : t('paint.addLayer')}
         >
           <Plus className="w-3 h-3" />
           <span>{t('paint.new')}</span>
