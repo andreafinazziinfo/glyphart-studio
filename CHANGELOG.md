@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — bundle plan PR 3 (TD-040)
+- **Lazy 3D scene builder**: `SceneBuilder3DPanel` is loaded with `lazy()` behind a `Suspense` placeholder (fixed minimum height, no text, no layout jump) only when a 3D scene is selected, shrinking the initial JS. No behavior change once loaded (characterization snapshot unchanged; the test now awaits the panel).
+
 ### Changed — owner decisions of 2026-12-27 (TD-070 6, TD-068 5, TD-066 2, TD-049, TD-046)
 - **Paint layer cap (TD-070 6)**: a `.glyph` import keeps the first 256 layers of each Paint frame (`PROJECT_LIMITS.MAX_PAINT_LAYERS`, silent truncation like the 1,000-frame cap; input not mutated, non-object frames untouched). In Paint, *New* and *Duplicate* are disabled at 256 layers with a tooltip, so the editor cannot make a file the importer would truncate. i18n key `paint.layerCap`.
 - **Undo after a scene switch (TD-068 5)**: switching scene (or deleting the open one) starts a fresh undo/redo history (`configActions.clearHistory()` in `loadScene`), so undo can no longer paste another scene's config over the open scene's keyframes. Adding, moving or deleting a non-open scene keeps the history. Manuals (IT/EN) updated.

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { SCENES } from '../data/presets';
 import {
@@ -11,7 +11,6 @@ import {
   WebcamVisionMode,
 } from '../types/studio';
 import type { AudioLevelStore } from '../state/audioStore';
-import { SceneBuilder3DPanel } from './SceneBuilder3DPanel';
 import { useI18n } from '../i18n/i18n';
 import { AudioPanel } from './left/AudioPanel';
 import { KineticTextPanel } from './left/KineticTextPanel';
@@ -19,6 +18,9 @@ import { DepthPanel, type DepthPanelProps } from './left/DepthPanel';
 import { MediaPanel } from './left/MediaPanel';
 import { MidiPanel } from './left/MidiPanel';
 import { SceneList } from './left/SceneList';
+
+// The 3D scene builder only shows for the 3D scenes: keep it out of the initial chunk (TD-040).
+const SceneBuilder3DPanel = lazy(() => import('./SceneBuilder3DPanel').then((m) => ({ default: m.SceneBuilder3DPanel })));
 
 export interface LeftSidebarProps {
   config: StudioConfig;
@@ -147,22 +149,32 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         {/* Contextual Panel: 3D Humanoid Pose & No-Code 3D Scene Builder Pro */}
         {(config.scene === 'humanoid_3d' || config.scene === 'model_3d') && (
           <div className="mt-2">
-            <SceneBuilder3DPanel
-              modelLabel={modelLabel}
-              onModelFile={onModelFile}
-              onResetModel={onResetModel}
-              animationClips={animationClips}
-              activeClipIndex={activeClipIndex}
-              onSelectClip={onSelectClip}
-              pose={config.pose}
-              onPoseChange={handlePoseChange}
-              sceneObjects={sceneObjects}
-              onSceneObjectsChange={onSceneObjectsChange}
-              pbrEnvironment={config.pbrEnvironment}
-              vrmLipSync={config.vrmLipSync}
-              onTogglePbr={(pbrEnvironment) => onChange({ pbrEnvironment })}
-              onToggleLipSync={(vrmLipSync) => onChange({ vrmLipSync })}
-            />
+            <Suspense
+              fallback={
+                <div
+                  aria-hidden="true"
+                  data-testid="scene-builder-fallback"
+                  className="min-h-[320px] rounded-lg border border-white/10 bg-white/[0.02] animate-pulse"
+                />
+              }
+            >
+              <SceneBuilder3DPanel
+                modelLabel={modelLabel}
+                onModelFile={onModelFile}
+                onResetModel={onResetModel}
+                animationClips={animationClips}
+                activeClipIndex={activeClipIndex}
+                onSelectClip={onSelectClip}
+                pose={config.pose}
+                onPoseChange={handlePoseChange}
+                sceneObjects={sceneObjects}
+                onSceneObjectsChange={onSceneObjectsChange}
+                pbrEnvironment={config.pbrEnvironment}
+                vrmLipSync={config.vrmLipSync}
+                onTogglePbr={(pbrEnvironment) => onChange({ pbrEnvironment })}
+                onToggleLipSync={(vrmLipSync) => onChange({ vrmLipSync })}
+              />
+            </Suspense>
           </div>
         )}
 
