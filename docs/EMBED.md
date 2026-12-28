@@ -21,7 +21,7 @@ How to put a GlyphArt Studio animation on a website: React / Next.js, Vue 3, Sve
 The Studio stores a project's look in the **`#preset=` link**: the configuration as base64 JSON in the URL fragment (never sent to a server).
 
 1. In the Studio, design the animation.
-2. Open the **Export Center** and press **Copy link** (the link looks like `https://.../#preset=eyJzY2VuZSI6...`). A `.glyph` project file (**Save .glyph**) works too. For a multi-scene project (v7) the player uses the scene that was open when you saved; to publish another scene, use **Export scene as v5** in the *Project* tab.
+2. Open the **Export Center** and press **Copy link** (the link looks like `https://.../#preset=eyJzY2VuZSI6...`). A `.glyph` project file (**Save .glyph**) works too. For a multi-scene project (v7) the player uses the scene that was open when you saved; to publish another scene, use the per-scene **Export scene … as .glyph** button in the *Project* tab.
 3. Give it to the player in whichever form suits you:
 
 **a) Paste the link into the `preset` attribute** (shortest; no tooling):

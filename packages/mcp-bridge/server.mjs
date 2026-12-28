@@ -364,7 +364,7 @@ const TOOLS = [
   {
     name: 'list_scenes',
     description:
-      'Returns all 9 GlyphArt Studio scenes, 5 render styles (ascii, halftone, pixel, atkinson, braille_dots), and curated 4-color palettes.',
+      'Returns all GlyphArt Studio scenes, all render styles, and curated 4-color palettes.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -829,7 +829,7 @@ const RESOURCES = [
   {
     uri: 'glyphart://catalog/scenes',
     name: 'GlyphArt Studio Scenes, Render Styles & Palettes',
-    description: 'Complete list of all 9 scenes, 5 render styles, 5 blend modes, and 6 built-in color palettes.',
+    description: 'Complete list of all scenes, render styles, blend modes, and built-in color palettes.',
     mimeType: 'application/json',
   },
   {

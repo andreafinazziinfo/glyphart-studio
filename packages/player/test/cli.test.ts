@@ -121,7 +121,32 @@ describe('glyphart-player CLI', () => {
     expect(r.out).toContain('scene="topo_waves"');
     expect(r.out).toContain('cell-size="12"');
     expect(r.err).toContain('multi-scene project (2 scenes)');
-    expect(r.err).toContain('Export scene as v5');
+    expect(r.err).toContain('Export scene … as .glyph');
     expect((await cli(['decode', f])).out).toContain('"topo_waves"');
+  });
+
+  it('warns on stderr for GPU-only render styles without changing output or exit code', async () => {
+    const fs = (await dynamicImport('node:fs')) as { writeFileSync(p: string, d: string): void };
+    const write = (name: string, data: unknown): string => {
+      const f = file.replace('project.glyph', name);
+      fs.writeFileSync(f, JSON.stringify(data));
+      return f;
+    };
+    const v5 = write('gpu-style.glyph', { format: 'glyphart-project', version: '5.0', config: { scene: 'ribbons', renderStyle: 'crt_vhs' } });
+    const r = await cli(['encode', v5]);
+    expect(r.code).toBe(0);
+    expect(r.out).toContain('scene="ribbons"');
+    expect(r.err).toContain('render style "crt_vhs" is GPU-only');
+    const ok = write('cpu-style.glyph', { format: 'glyphart-project', version: '5.0', config: { scene: 'ribbons', renderStyle: 'halftone' } });
+    expect((await cli(['encode', ok])).err).not.toContain('GPU-only');
+    const v7 = write('gpu-multi.glyph', {
+      format: 'glyphart-multiscene',
+      version: '7.0',
+      activeScene: 0,
+      scenes: [{ id: 'a', name: 'A', config: { scene: 'ribbons', renderStyle: 'edge' } }],
+    });
+    const m = await cli(['encode', v7]);
+    expect(m.code).toBe(0);
+    expect(m.err).toContain('render style "edge" is GPU-only');
   });
 });
