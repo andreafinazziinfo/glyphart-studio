@@ -157,6 +157,18 @@ test.describe('Keyboard only: template gallery', () => {
   });
 });
 
+test.describe('Keyboard only: Space on a focused button', () => {
+  test('Space activates the focused header button and does not toggle global play/pause', async ({ page }) => {
+    await startKeyboardSession(page);
+    const trigger = page.locator('#hdr-templates');
+    await tabTo(page, trigger);
+    const playingBefore = (await getState(page)).config.playing;
+    await page.keyboard.press('Space');
+    await expect(page.getByRole('dialog', { name: /Galleria Template/ })).toBeVisible();
+    expect((await getState(page)).config.playing).toBe(playingBefore);
+  });
+});
+
 test.describe('Keyboard only: Node Graph', () => {
   test('add an LFO node, change a slider with arrow keys, toggle a switch with Space', async ({ page }) => {
     await startKeyboardSession(page);
