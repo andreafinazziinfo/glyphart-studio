@@ -1,11 +1,24 @@
+import { Suspense, lazy } from 'react';
 import { useAppStores } from '../state/appStores';
 import { useStore } from '../state/createStore';
 import type { AudioState } from '../state/audioStore';
 import type { ConfigState } from '../state/configStore';
 import type { PresetState } from '../state/presetStore';
 import type { SavedPreset, TimelineTrackId } from '../types/studio';
-import { MultiTrackTimeline } from './MultiTrackTimeline';
 import { PanelErrorBoundary } from './ui/PanelErrorBoundary';
+
+// Timeline is lazy-loaded to keep it out of the initial JS (bundle budget, TD-040).
+const MultiTrackTimeline = lazy(() =>
+  import('./MultiTrackTimeline').then((m) => ({ default: m.MultiTrackTimeline }))
+);
+
+/**
+ * Placeholder while the timeline chunk loads. Same box as the collapsed dock (`h-12` + `border-t`, which is the
+ * timeline's initial state), so there is no layout shift when the real dock mounts.
+ */
+function TimelineDockFallback() {
+  return <div aria-hidden="true" className="relative shrink-0 border-t border-white/10 bg-[#05060a]/95 h-12" />;
+}
 
 const selectConfig = (s: ConfigState) => s.config;
 const selectSavedPresets = (s: PresetState) => s.savedPresets;
@@ -34,29 +47,31 @@ export function StudioTimelineDock({ onSeek, onAddKeyframe, onLoadPreset }: Stud
 
   return (
     <PanelErrorBoundary name="Timeline" resetKey={keyframes}>
-      <MultiTrackTimeline
-        config={config}
-        orbit={orbitReadout}
-        keyframes={keyframes}
-        duration={duration}
-        currentTime={time}
-        playingTimeline={playing}
-        onDurationChange={timeline.setDuration}
-        onSeek={onSeek}
-        onTogglePlay={timeline.togglePlaying}
-        onAddKeyframe={onAddKeyframe}
-        onDeleteKeyframe={timeline.deleteKeyframe}
-        onMoveKeyframe={timeline.moveKeyframe}
-        onDuplicateKeyframe={timeline.duplicateKeyframe}
-        audioSpectrum={audioSpectrum}
-        onUpdateKeyframeEasing={timeline.setKeyframeEasing}
-        onUpdateKeyframeTracks={timeline.setKeyframeTracks}
-        onUpdateKeyframeBezier={timeline.setKeyframeBezier}
-        presets={savedPresets}
-        onSavePreset={(name) => stores.presets.actions.save(name, config)}
-        onLoadPreset={onLoadPreset}
-        onDeletePreset={stores.presets.actions.remove}
-      />
+      <Suspense fallback={<TimelineDockFallback />}>
+        <MultiTrackTimeline
+          config={config}
+          orbit={orbitReadout}
+          keyframes={keyframes}
+          duration={duration}
+          currentTime={time}
+          playingTimeline={playing}
+          onDurationChange={timeline.setDuration}
+          onSeek={onSeek}
+          onTogglePlay={timeline.togglePlaying}
+          onAddKeyframe={onAddKeyframe}
+          onDeleteKeyframe={timeline.deleteKeyframe}
+          onMoveKeyframe={timeline.moveKeyframe}
+          onDuplicateKeyframe={timeline.duplicateKeyframe}
+          audioSpectrum={audioSpectrum}
+          onUpdateKeyframeEasing={timeline.setKeyframeEasing}
+          onUpdateKeyframeTracks={timeline.setKeyframeTracks}
+          onUpdateKeyframeBezier={timeline.setKeyframeBezier}
+          presets={savedPresets}
+          onSavePreset={(name) => stores.presets.actions.save(name, config)}
+          onLoadPreset={onLoadPreset}
+          onDeletePreset={stores.presets.actions.remove}
+        />
+      </Suspense>
     </PanelErrorBoundary>
   );
 }

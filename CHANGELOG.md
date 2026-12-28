@@ -6,6 +6,10 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — timeline dock lazy-loaded (TD-040, bundle plan PR 2)
+- `MultiTrackTimeline` is now loaded with `lazy()` + `Suspense` in `StudioTimelineDock`. The fallback is an empty `aria-hidden` box with the collapsed dock's classes (`h-12`, `border-t`), measured 48 px in the DOM, same as the real dock, so there is no layout shift. No new text, no i18n change.
+- Initial JS: 668.23 kB raw / 199.24 kB gzip -> 638.70 kB raw / 191.68 kB gzip (-7.56 kB gzip); entry `index-*.js` 413.00 -> 383.47 kB raw. The timeline (30.06 kB raw) is a separate chunk loaded right after the first render.
+
 ### Changed — owner decisions of 2026-12-27 (TD-070 6, TD-068 5, TD-066 2, TD-049, TD-046)
 - **Paint layer cap (TD-070 6)**: a `.glyph` import keeps the first 256 layers of each Paint frame (`PROJECT_LIMITS.MAX_PAINT_LAYERS`, silent truncation like the 1,000-frame cap; input not mutated, non-object frames untouched). In Paint, *New* and *Duplicate* are disabled at 256 layers with a tooltip, so the editor cannot make a file the importer would truncate. i18n key `paint.layerCap`.
 - **Undo after a scene switch (TD-068 5)**: switching scene (or deleting the open one) starts a fresh undo/redo history (`configActions.clearHistory()` in `loadScene`), so undo can no longer paste another scene's config over the open scene's keyframes. Adding, moving or deleting a non-open scene keeps the history. Manuals (IT/EN) updated.
