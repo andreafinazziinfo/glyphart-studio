@@ -8,7 +8,7 @@ Livello 4 di maturita del framework (`FRAMEWORK_MATURITY`, criterio "SLO definit
 |---|-----------|------------------|--------|----------|------------------|
 | 1 | **Pages raggiungibile** | Risposta HTTP 200 di `https://andreafinazziinfo.github.io/glyphart-studio/` con `index.html` che referenzia `./assets/` | >= 99,5% dei controlli | 30 giorni | ~3 h 36 min di indisponibilita al mese |
 | 2 | **CI verde su `main`** | Run del workflow `CI` su push a `main` conclusi con `success` / run conclusi (`success` + `failure`) | >= 95% | 30 giorni | 1 run rosso ogni 20 |
-| 3 | **Budget bundle rispettato** | `npm run check:bundle` su ogni merge: JS iniziale <= 725 kB raw e <= 201 kB gzip, entry < 460 kB, CSS <= 136 kB (valori in `BUDGETS`, Piano v9 M6), un solo decoder Draco, chunk 3D/media non nel carico iniziale (`scripts/check-bundle-budget.mjs`) | 100% dei merge su `main`; margine >= 5% sul budget | ogni merge | 0: un superamento blocca la PR |
+| 3 | **Budget bundle rispettato** | `npm run check:bundle` su ogni merge: JS iniziale <= 632 kB raw e <= 192 kB gzip, entry < 400 kB, CSS <= 136 kB (valori in `BUDGETS`, tarati il 2026-12-28 su misurato +5%), un solo decoder Draco, chunk 3D/media non nel carico iniziale (`scripts/check-bundle-budget.mjs`) | 100% dei merge su `main`; margine >= 5% sul budget | ogni merge | 0: un superamento blocca la PR |
 
 Perche questi tre: (1) e l'unico servizio che gli utenti vedono; (2) una CI rossa su `main` blocca fix e release e fu la causa dei tre fallimenti del 2026-12-06; (3) il carico iniziale e la regressione piu probabile di un'app con molte dipendenze lazy (TD-012, TD-040).
 
@@ -34,7 +34,7 @@ Percentuale = `verdi / totale`. I run `cancelled` e `skipped` non contano. Un ru
 
 ### SLO 3: bundle
 
-`npm run check` (gia in CI nel job `Quality & Build`) esegue `check:bundle`; la CI rossa e la violazione. La misura per il trend sta nell'audit (JS iniziale, margine) e nel ledger (TD-040). Quando il margine scende sotto il 5% (misura del 2026-12-23 con `npm run build` + `npm run check:bundle`, in kB da 1000 byte: JS iniziale **668,72 kB raw su 725 (margine 7,8%, ok)** e **198,45 kB gzip su 201 (margine 1,3%, quindi **sotto il 5% richiesto**)**; CSS iniziale 134,76 kB su 136 (margine 0,9%, **anch'esso sotto il 5%**); entry 413,22 kB su 460 (margine 10,2%)) si apre o si aggiorna la voce di debito prima di aggiungere codice all'entry.
+`npm run check` (gia in CI nel job `Quality & Build`) esegue `check:bundle`; la CI rossa e la violazione. La misura per il trend sta nell'audit (JS iniziale, margine) e nel ledger (TD-040). Quando il margine scende sotto il 5% (misura del 2026-12-28 dopo #100-#102 con `npm run build` + `npm run check:bundle`, in kB da 1000 byte: JS iniziale **600,76 kB raw su 632 (margine 5,0%, ok)** e **182,34 kB gzip su 192 (margine 5,0%, ok)**; entry 380,32 kB su 400 (margine 4,9%); CSS iniziale 134,80 kB su 136 (margine 0,9%, **ancora sotto il 5%**, TD-040)) si apre o si aggiorna la voce di debito prima di aggiungere codice all'entry.
 
 ## Misura automatica settimanale
 
@@ -54,6 +54,7 @@ Il workflow non e bloccante (ogni passo ha `continue-on-error`), non fa commit e
 |------|-------------|--------------------|--------------|------|
 | 2026-12-08 | non misurato (monitor da attivare) | **90,3%** (28 su 31 run; i 3 rossi sono del 2026-12-06, primo giorno della repo; dal 2026-12-07 tutti verdi) | rispettato, ma margine 0,6% < 5% (TD-040) | Prima misura (`gh api`, sola lettura). SLO 2 sotto target per i run iniziali: esce dalla finestra il 2027-01-05 se non ci sono nuovi rossi. SLO 3 sotto il margine: azione M6 del Piano v9 |
 | 2026-12-23 | non rilevato | non rilevato | rispettato: JS 668,72 kB raw (margine 7,8%) e 198,45 kB gzip (**margine 1,3% < 5%**); CSS 134,76 kB (**margine 0,9% < 5%**) | Solo SLO 3, misurato in locale su `main` c634646 (revisione dei documenti). Il margine gzip e del CSS restano sotto il 5%: i budget dopo M6 (725 / 201 / 136 kB) sono stati tarati su 689,3 / 191,3 / 129,4 kB, poi il carico iniziale e salito (cause non analizzate qui) |
+| 2026-12-28 | non rilevato | non rilevato | rispettato: JS 600,76 kB raw (margine 5,0%) e 182,34 kB gzip (**margine 5,0%**, ok); CSS 134,80 kB (**margine 0,9% < 5%**) | Solo SLO 3, misurato in locale su `main` dopo #100-#102 (piano `docs/audits/09-piano-bundle.md`); budget abbassati a 632 / 192 / entry 400 kB. Resta sotto il 5% solo il CSS (TD-040). |
 
 ## Cosa si fa quando uno SLO e violato
 

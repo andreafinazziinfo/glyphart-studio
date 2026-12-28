@@ -6,6 +6,9 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — bundle budgets after the lazy-load work (TD-040)
+- `scripts/check-bundle-budget.mjs`: budgets lowered to measured +5% (initial JS 632 kB raw / 192 kB gzip, entry 400 kB; CSS unchanged at 136 kB). Measured on `main` after #100-#102: 600.76 kB raw / 182.34 kB gzip, entry 380.32 kB. `docs/SLO.md` and the TD-040 ledger row updated (only the CSS margin is still under 5%).
+
 ### Changed — timeline dock lazy-loaded (TD-040, bundle plan PR 2)
 - `MultiTrackTimeline` is now loaded with `lazy()` + `Suspense` in `StudioTimelineDock`. The fallback is an empty `aria-hidden` box with the collapsed dock's classes (`h-12`, `border-t`), measured 48 px in the DOM, same as the real dock, so there is no layout shift. No new text, no i18n change.
 - Initial JS: 668.23 kB raw / 199.24 kB gzip -> 638.70 kB raw / 191.68 kB gzip (-7.56 kB gzip); entry `index-*.js` 413.00 -> 383.47 kB raw. The timeline (30.06 kB raw) is a separate chunk loaded right after the first render.
