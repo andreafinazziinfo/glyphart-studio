@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useState } from "react";
-import { Sparkles } from "lucide-react";
-import { SCENES } from "../data/presets";
+import React, { Suspense, lazy, useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { SCENES } from '../data/presets';
 import {
   AudioTelemetry,
   HumanoidPoseState,
@@ -9,22 +9,18 @@ import {
   SceneObject3D,
   StudioConfig,
   WebcamVisionMode,
-} from "../types/studio";
-import type { AudioLevelStore } from "../state/audioStore";
-import { useI18n } from "../i18n/i18n";
-import { AudioPanel } from "./left/AudioPanel";
-import { KineticTextPanel } from "./left/KineticTextPanel";
-import { DepthPanel, type DepthPanelProps } from "./left/DepthPanel";
-import { MediaPanel } from "./left/MediaPanel";
-import { MidiPanel } from "./left/MidiPanel";
-import { SceneList } from "./left/SceneList";
+} from '../types/studio';
+import type { AudioLevelStore } from '../state/audioStore';
+import { useI18n } from '../i18n/i18n';
+import { AudioPanel } from './left/AudioPanel';
+import { KineticTextPanel } from './left/KineticTextPanel';
+import { DepthPanel, type DepthPanelProps } from './left/DepthPanel';
+import { MediaPanel } from './left/MediaPanel';
+import { MidiPanel } from './left/MidiPanel';
+import { SceneList } from './left/SceneList';
 
-// The 3D scene builder only shows for the 3D scenes: keep it out of the initial chunk.
-const SceneBuilder3DPanel = lazy(() =>
-  import("./SceneBuilder3DPanel").then((m) => ({
-    default: m.SceneBuilder3DPanel,
-  })),
-);
+// The 3D scene builder only shows for the 3D scenes: keep it out of the initial chunk (TD-040).
+const SceneBuilder3DPanel = lazy(() => import('./SceneBuilder3DPanel').then((m) => ({ default: m.SceneBuilder3DPanel })));
 
 export interface LeftSidebarProps {
   config: StudioConfig;
@@ -32,7 +28,7 @@ export interface LeftSidebarProps {
   /** Show the text reveal controls (Piano v10 F5) in the kinetic text panel; the Studio workspace sets it. */
   showTextReveal?: boolean;
   /** Depth parallax controls (Piano v10 F7) under the media panel; the Studio workspace passes them. */
-  depth?: Omit<DepthPanelProps, "config" | "onChange">;
+  depth?: Omit<DepthPanelProps, 'config' | 'onChange'>;
   onMediaFile: (file: File) => void;
   onToggleWebcam: () => void;
   webcamActive: boolean;
@@ -54,7 +50,7 @@ export interface LeftSidebarProps {
   onSelectClip: (idx: number) => void;
   sceneObjects: SceneObject3D[];
   onSceneObjectsChange: (objs: SceneObject3D[]) => void;
-  audioMode: "off" | "mic" | "file";
+  audioMode: 'off' | 'mic' | 'file';
   audioLabel: string | null;
   /** Static level (tests, standalone use). Ignored when `audioLevelStore` is given. */
   audioLevel?: number;
@@ -87,7 +83,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onMediaFile,
   onToggleWebcam,
   webcamActive,
-  webcamVisionMode = "off",
+  webcamVisionMode = 'off',
   onChangeWebcamVisionMode,
   onRecalibrateWebcamBg,
   webcamSensitivity = 0.45,
@@ -127,23 +123,19 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
   onRemoveMidiMapping,
 }) => {
   const { t } = useI18n();
-  const [selectedMidiTarget, setSelectedMidiTarget] =
-    useState<MidiTargetParam>("bloom");
+  const [selectedMidiTarget, setSelectedMidiTarget] = useState<MidiTargetParam>('bloom');
 
   const handlePoseChange = (patch: Partial<HumanoidPoseState>) => {
     onChange({ pose: { ...config.pose, ...patch } });
   };
 
   return (
-    <aside
-      aria-label={t("left.sourceRegion")}
-      className="w-68 shrink-0 border-r border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden"
-    >
+    <aside aria-label={t('left.sourceRegion')} className="w-68 shrink-0 border-r border-white/10 bg-[#05060a]/95 backdrop-blur-xl flex flex-col h-full overflow-hidden">
       <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkles className="w-3.5 h-3.5 text-sky-400" />
           <span className="font-mono text-[11px] uppercase tracking-widest text-white/80">
-            {t("left.sources")}
+            {t('left.sources')}
           </span>
         </div>
         <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/5 text-sky-300/80 border border-white/10">
@@ -152,13 +144,10 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
       </div>
 
       <div className="flex-1 overflow-y-auto studio-scroll p-3 space-y-2">
-        <SceneList
-          activeScene={config.scene}
-          onSelectScene={(id) => onChange({ scene: id })}
-        />
+        <SceneList activeScene={config.scene} onSelectScene={(id) => onChange({ scene: id })} />
 
         {/* Contextual Panel: 3D Humanoid Pose & No-Code 3D Scene Builder Pro */}
-        {(config.scene === "humanoid_3d" || config.scene === "model_3d") && (
+        {(config.scene === 'humanoid_3d' || config.scene === 'model_3d') && (
           <div className="mt-2">
             <Suspense
               fallback={
@@ -190,7 +179,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         )}
 
         {/* Contextual Panel: Kinetic Typography */}
-        {config.scene === "kinetic_text" && (
+        {config.scene === 'kinetic_text' && (
           <KineticTextPanel
             value={config.kineticText}
             onChange={(kineticText) => onChange({ kineticText })}
@@ -199,7 +188,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
         )}
 
         {/* Contextual Panel: Media Upload + Webcam Vision (Silhouette / 3D MoCap) + Video Scrub */}
-        {(config.scene === "media_upload" || webcamActive) && (
+        {(config.scene === 'media_upload' || webcamActive) && (
           <MediaPanel
             onMediaFile={onMediaFile}
             onToggleWebcam={onToggleWebcam}
@@ -217,9 +206,7 @@ export const LeftSidebar: React.FC<LeftSidebarProps> = ({
           />
         )}
 
-        {config.scene === "media_upload" && depth && (
-          <DepthPanel config={config} onChange={onChange} {...depth} />
-        )}
+        {config.scene === 'media_upload' && depth && <DepthPanel config={config} onChange={onChange} {...depth} />}
 
         {/* v5.0 Audio-Reactive FFT 2048 + Auto-BPM + Transport */}
         <AudioPanel
