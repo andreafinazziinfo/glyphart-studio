@@ -6,6 +6,8 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Changed — bundle: lucide icons follow their chunks
+- Removed the `vendor-icons` group from `codeSplitting` in `vite.config.ts`, so icons used only by lazy chunks no longer sit in the initial load. Initial JS 668.23 -> 652.19 kB raw, 199.24 -> 194.69 kB gzip; entry 413.00 -> 431.75 kB (budget 460). Lazy-only chunks (three, mediabunny, gif, ExportModal) stay out of the initial load. Config only, no code change.
 ### Changed — bundle plan PR 3 (TD-040)
 - **Lazy 3D scene builder**: `SceneBuilder3DPanel` is loaded with `lazy()` behind a `Suspense` placeholder (fixed minimum height, no text, no layout jump) only when a 3D scene is selected, shrinking the initial JS. No behavior change once loaded (characterization snapshot unchanged; the test now awaits the panel).
 
