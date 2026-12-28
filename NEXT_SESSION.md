@@ -1,6 +1,6 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-28 (`main` dopo le PR #56-#97 e le due PR Dependabot #95-#96; debito cloud, piccoli debiti e quattro decisioni chiusi) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-28 (`main` dopo le PR #56-#105 e le due PR Dependabot #95-#96; debito cloud, piccoli debiti, quattro decisioni e piano bundle chiusi) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
@@ -57,9 +57,10 @@ Misurato su `main` il 23 dic (`npm run check`): **153 file / circa 2.060 test**,
 3. **Cloud, CRITICO**: nessuno aperto. Ultimi numeri ADR-031 / TD-074.
 4. Dopo la pubblicazione npm: **Q1** (release con SBOM) e **F8** (marketplace).
 5. **Decisioni prese il 27 dicembre (#97), non piu aperte**: tetto di 256 livelli per frame di Paint (TD-070); cronologia annulla/ripeti azzerata al cambio scena (TD-068 punto 5); reveal del testo nel player sul tempo reale, non segue `speed` (TD-066 punto 2, ADR-023 e ADR-025); nessun report errori remoto e host CSP fissi, ADR-015 corretto (TD-049, TD-046).
-6. **Piccoli residui noti non ancora fatti**: testo vecchio "9 scene, 5 stili" nella descrizione della risorsa `glyphart://catalog/scenes` (`packages/mcp-bridge/server.mjs`, superficie pubblica: PR dedicata); messaggi CLI "Export scene as v5"; la scorciatoia globale Spazio fa `preventDefault` anche sui pulsanti con il focus (da aprire come TD); `glyphart-player encode` non avvisa dei 7 stili solo GPU.
-7. **Piano sul bundle** (margine gzip 1,27%, sotto la soglia SLO 3 del 5%): vedi `docs/audits/09-piano-bundle.md` se presente, altrimenti e il prossimo lavoro cloud.
-8. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e i piccoli debiti sono chiusi: da fare con il via di Andrea.
+6. **Fatti il 28 dicembre**: testi pubblici corretti e avviso stili solo GPU in `encode` (#105); Spazio non blocca piu pulsanti e controlli con il focus (#104).
+7. **Bundle chiuso (#100-#103)**: JS iniziale 600,76 kB raw / 182,34 kB gzip, budget 632 / 192 / entry 400 (margine 5,0%); resta aperto solo il CSS (134,80 su 136, TD-040). Timeline e pannello 3D si caricano in lazy subito dopo il primo render: controlla su un PC reale che non ci siano ritardi visibili. Piano in `docs/audits/09-piano-bundle.md`.
+8. **Flake da indagare**: `autosave-and-mobile:45` e rifallito il 28 dicembre (TD-069, ipotesi nel ledger).
+9. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e i piccoli debiti sono chiusi: da fare con il via di Andrea.
 
 ## Prompt per la prossima chat cloud (copia e incolla)
 
