@@ -38,7 +38,7 @@ describe('cli-render: multi-scene v7', () => {
     expect(n.warnings).toHaveLength(1);
     expect(n.warnings[0]).toContain('Multi-scene project (2 scenes)');
     expect(n.warnings[0]).toContain('"Second[31m"');
-    expect(n.warnings[0]).toContain('Export scene as v5');
+    expect(n.warnings[0]).toContain('Export scene … as .glyph');
     // eslint-disable-next-line no-control-regex
     expect(n.warnings[0]).not.toMatch(/[\u0000-\u001f]/);
   });
