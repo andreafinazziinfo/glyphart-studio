@@ -18,9 +18,9 @@ import { pathToFileURL } from 'node:url';
  * lazy chunks, and the `@supports (color-mix)` fallbacks left the CSS: entry 435.3 kB, initial JS 689.3 kB / 191.3 kB gzip,
  * initial CSS 129.4 kB. */
 export const BUDGETS = {
-  entryKb: 460,
-  initialJsKb: 725,
-  initialJsGzipKb: 201,
+  entryKb: 400,
+  initialJsKb: 632,
+  initialJsGzipKb: 192,
   cssKb: 136,
   dracoWasmMax: 1,
   dracoWrapperMax: 1,
