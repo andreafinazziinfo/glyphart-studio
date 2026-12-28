@@ -1,10 +1,10 @@
 # Handover — Prossima Sessione
 
-**Ultima sessione**: 2026-12-23 (`main` dopo le PR #56-#93, debito cloud del Piano v10 e piccoli debiti del ledger chiusi, documentazione rimisurata) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
+**Ultima sessione**: 2026-12-28 (`main` dopo le PR #56-#97 e le due PR Dependabot #95-#96; debito cloud, piccoli debiti e quattro decisioni chiusi) · **Da sovrascrivere** a fine di ogni sessione (non e un log).
 
 ---
 
-## Stato al 23 dicembre 2026
+## Stato al 28 dicembre 2026
 
 **Ultimo audit: v9, 8,42/10** (`docs/audits/08-audit-finale-v9.md`, 14 dic). Dopo l'audit sono entrate su `main` le PR #56-#93 del Piano v10 e dei piccoli debiti; **non e stato rifatto un audit**, quindi il voto non e aggiornato. Ne serve uno quando chiudi un blocco grande (suggerito dopo Q12 e F3-F6).
 
@@ -34,7 +34,7 @@ Misurato su `main` il 23 dic (`npm run check`): **153 file / circa 2.060 test**,
 ## Cosa resta solo a te (`LOCAL_ACTIONS.md`, lettere A-Z e AA-AG)
 
 - **A** (urgente) organizzazione npm `glyphart`; poi **B, C, D, F, G** token, environment, bootstrap, Trusted Publisher, prima release (+0,13).
-- **H, I, J** ruleset `.github/rulesets/main.json`, check richiesti, auto-delete e pulizia dei branch gia uniti (+0,09). I branch esistenti al 20 dic sono 59 (main compresa): l'elenco della sezione J copre solo quelli del 14 dic: per i nuovi c'e un comando generico dal PC nella stessa sezione.
+- **H, I, J** ruleset `.github/rulesets/main.json`, check richiesti, auto-delete e pulizia dei branch gia uniti (+0,09). Il 28 dic i branch remoti sono 85 (main compresa), tutti gia uniti tranne `debug/paint-undo-ci`: la sezione J ha ora un comando unico da PC (il cloud non puo cancellarli, 403).
 - **K** repository `glyphart-gallery`; **L** revisione umana del relay (+ passo L4 nuovo: header CSP reale con un proxy davanti a Pages, facoltativo); **N** monitor Pages + drill di ripristino (livello 4).
 - **O** NVDA/TalkBack, **P, Q** GPU reale e taratura stimatore, **R** webcam/mic/MIDI, **S** lingua, **T** golden in Docker, **U, V, M** embed, export via MCP, relay con Claude Desktop.
 - **Z** (nuova): scene naturali, misura >= 30 fps in 1080p su GPU integrata e, se vuoi, i golden di CI per le scene 9-11.
@@ -53,11 +53,13 @@ Misurato su `main` il 23 dic (`npm run check`): **153 file / circa 2.060 test**,
 ## Prossimi passi: Piano v10 (`docs/audits/08-audit-finale-v9.md` sezione 8)
 
 1. **Owner**: A, poi B-D, H-J (+0,22 in 20-40 minuti da telefono).
-2. **Cloud, STANDARD** (tutto il debito cloud del Piano v10 e chiuso; i piccoli debiti del ledger anche, #88-#93): restano solo residui piccoli nel ledger (TD-068 voci 2-7, TD-070 punto 6 che richiede una tua decisione sul tetto di livelli di Paint, TD-072, TD-073, TD-074 flake axe).
+2. **Cloud, STANDARD** (tutto il debito cloud del Piano v10 e chiuso; i piccoli debiti del ledger anche, #88-#93): restano solo residui piccoli nel ledger (TD-068 voci 1b e 2, TD-066 voci 3 e 5, TD-072, TD-073).
 3. **Cloud, CRITICO**: nessuno aperto. Ultimi numeri ADR-031 / TD-074.
 4. Dopo la pubblicazione npm: **Q1** (release con SBOM) e **F8** (marketplace).
-5. **Decisioni tue** prima di altro lavoro: tetto dei livelli per frame di Paint (TD-070 punto 6); undo dopo il cambio scena (TD-068 punto 5); reveal del testo che segue `speed` (TD-066 punto 2, in contrasto con ADR-023); ADR-015 (TD-049); politica sugli host (TD-046).
-6. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e i piccoli debiti sono chiusi: da fare con il via di Andrea.
+5. **Decisioni prese il 27 dicembre (#97), non piu aperte**: tetto di 256 livelli per frame di Paint (TD-070); cronologia annulla/ripeti azzerata al cambio scena (TD-068 punto 5); reveal del testo nel player sul tempo reale, non segue `speed` (TD-066 punto 2, ADR-023 e ADR-025); nessun report errori remoto e host CSP fissi, ADR-015 corretto (TD-049, TD-046).
+6. **Piccoli residui noti non ancora fatti**: testo vecchio "9 scene, 5 stili" nella descrizione della risorsa `glyphart://catalog/scenes` (`packages/mcp-bridge/server.mjs`, superficie pubblica: PR dedicata); messaggi CLI "Export scene as v5"; la scorciatoia globale Spazio fa `preventDefault` anche sui pulsanti con il focus (da aprire come TD); `glyphart-player encode` non avvisa dei 7 stili solo GPU.
+7. **Piano sul bundle** (margine gzip 1,27%, sotto la soglia SLO 3 del 5%): vedi `docs/audits/09-piano-bundle.md` se presente, altrimenti e il prossimo lavoro cloud.
+8. **Rifare l'audit** (stesso metodo del v9, 12 settori, stessi pesi) ora che il blocco cloud e i piccoli debiti sono chiusi: da fare con il via di Andrea.
 
 ## Prompt per la prossima chat cloud (copia e incolla)
 
