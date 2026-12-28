@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LeftSidebar } from '../components/LeftSidebar';
 import { createStore } from '../state/createStore';
@@ -51,6 +51,9 @@ function setup(over: Partial<Props> = {}) {
 
 const dom = () => serializeDom(document.body);
 
+/** The 3D scene builder is lazy-loaded: wait until its Suspense fallback is gone before snapshotting. */
+const panelLoaded = () => waitFor(() => expect(document.querySelector('[data-testid="scene-builder-fallback"]')).toBeNull());
+
 const telemetry = (over: Partial<AudioTelemetry> = {}): AudioTelemetry => ({
   bass: 0.4,
   mid: 0.3,
@@ -82,7 +85,7 @@ const OBJECTS: SceneObject3D[] = [
 afterEach(cleanup);
 
 describe('LeftSidebar characterization: DOM per state', () => {
-  it('scene list: default, and each contextual scene', () => {
+  it('scene list: default, and each contextual scene', async () => {
     setup();
     expect(dom()).toMatchSnapshot('ribbons');
     cleanup();
@@ -90,9 +93,11 @@ describe('LeftSidebar characterization: DOM per state', () => {
     expect(dom()).toMatchSnapshot('kinetic_text');
     cleanup();
     setup({ config: makeConfig({ scene: 'humanoid_3d' }), animationClips: ['Idle', 'Run'], activeClipIndex: 1 });
+    await panelLoaded();
     expect(dom()).toMatchSnapshot('humanoid_3d');
     cleanup();
     setup({ config: makeConfig({ scene: 'model_3d' }), sceneObjects: OBJECTS, modelLabel: 'robot.glb' });
+    await panelLoaded();
     expect(dom()).toMatchSnapshot('model_3d');
   });
 
