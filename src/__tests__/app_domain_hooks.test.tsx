@@ -410,6 +410,46 @@ describe('keyboard shortcuts', () => {
     input.remove();
     dialog.remove();
   });
+  it('Space on a focused control neither plays/pauses nor calls preventDefault; body and canvas still do', () => {
+    const runtime = createTestRuntime();
+    const handlers = { save: vi.fn(), undo: vi.fn(), redo: vi.fn(), updateConfig: runtime.updateConfig };
+    renderHook(() => useKeyboardShortcuts(runtime.stores, handlers));
+    const space = (target: Element) => {
+      const ev = new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true });
+      target.dispatchEvent(ev);
+      return ev;
+    };
+    const make = (html: string) => {
+      const host = document.createElement('div');
+      host.innerHTML = html;
+      document.body.appendChild(host);
+      return host;
+    };
+    const host = make(
+      '<button id="b"><span id="in">x</span></button><a id="a" href="#x">l</a>' +
+        '<div id="sw" role="switch" tabindex="0"></div><div id="tb" role="tab"></div><summary id="su">s</summary>' +
+        '<canvas id="cv"></canvas>'
+    );
+    const playing = runtime.latestConfig().playing;
+    for (const id of ['b', 'in', 'a', 'sw', 'tb', 'su']) {
+      const ev = space(host.querySelector(`#${id}`)!);
+      expect(ev.defaultPrevented, id).toBe(false);
+      expect(runtime.latestConfig().playing, id).toBe(playing);
+    }
+    // Text input: unchanged (already ignored by the typing-target guard).
+    const input = document.createElement('input');
+    host.appendChild(input);
+    expect(space(input).defaultPrevented).toBe(false);
+    expect(runtime.latestConfig().playing).toBe(playing);
+    // Canvas and body: global shortcut fires and prevents the page scroll.
+    const onCanvas = space(host.querySelector('#cv')!);
+    expect(onCanvas.defaultPrevented).toBe(true);
+    expect(runtime.latestConfig().playing).toBe(!playing);
+    const onBody = space(document.body);
+    expect(onBody.defaultPrevented).toBe(true);
+    expect(runtime.latestConfig().playing).toBe(playing);
+    host.remove();
+  });
 });
 
 describe('useShaderActions', () => {

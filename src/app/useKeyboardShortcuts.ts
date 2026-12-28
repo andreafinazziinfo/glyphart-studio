@@ -15,6 +15,27 @@ function isTypingTarget(target: HTMLElement | null): boolean {
   return Boolean(target?.closest('[role="dialog"], [role="menu"]'));
 }
 
+const INTERACTIVE_SELECTOR = [
+  'button',
+  'a[href]',
+  'input',
+  'select',
+  'textarea',
+  'summary',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="button"]',
+  '[role="switch"]',
+  '[role="checkbox"]',
+  '[role="menuitem"]',
+  '[role="tab"]',
+  '[role="option"]',
+].join(',');
+
+/** True when the target is a native or ARIA control that Space activates itself (WCAG 2.1.1). */
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
+}
+
 /** True when plain Escape is pressed while the Command Palette is open (even while its lazy chunk or Modal effect is still pending). */
 function isPaletteEscape(
   e: Pick<KeyboardEvent, 'key' | 'metaKey' | 'ctrlKey' | 'altKey'>,
@@ -94,7 +115,7 @@ export function resolveShortcut(
 
 /** Single-key shortcuts (no modifier): panels, workspaces 1-4, Space = play/pause in Studio. */
 function resolveSingleKey(
-  e: Pick<KeyboardEvent, 'key' | 'code'>,
+  e: Pick<KeyboardEvent, 'key' | 'code' | 'target'>,
   stores: AppStores,
   handlers: KeyboardShortcutHandlers,
   workspaceMode: string
@@ -114,6 +135,8 @@ function resolveSingleKey(
     return () => ui.switchWorkspace(ws);
   }
   if (e.code === 'Space' && workspaceMode === 'studio') {
+    // Space must keep activating the focused control (button, switch, link...): no global play/pause.
+    if (isInteractiveTarget(e.target)) return null;
     return () =>
       handlers.updateConfig({ playing: !stores.config.store.getState().config.playing }, false);
   }

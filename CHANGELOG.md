@@ -6,6 +6,8 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ## [Unreleased]
 
+### Fixed — Space shortcut no longer blocks focused controls (WCAG 2.1.1)
+- `src/app/useKeyboardShortcuts.ts`: the global Space play/pause shortcut (and its `preventDefault`) is skipped when the event target is an interactive control (`button`, `a[href]`, `input`, `select`, `textarea`, `summary`, `contenteditable`, `role` button/switch/checkbox/menuitem/tab/option), so Space activates the focused control as the browser intends. Behavior on `body`, canvas and other targets is unchanged. Unit tests in `app_domain_hooks.test.tsx`, e2e case in `e2e/a11y/keyboard.spec.ts`.
 ### Fixed — stale public texts and a missing CLI warning
 - `packages/mcp-bridge/server.mjs`: the `list_scenes` tool and `glyphart://catalog/scenes` descriptions no longer hard-code "9 scenes, 5 render styles" (the catalog has 12 and 12); they now say "all scenes, all render styles" so they cannot go stale.
 - The multi-scene (v7) stderr notes of `glyphart render` (`cli-render.mjs`) and `npx @glyphart/player encode` pointed to a non-existent "Export scene as v5" button; they now name the real Studio button, "Export scene … as .glyph" (also `docs/EMBED.md` and the tests).
