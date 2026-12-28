@@ -21,6 +21,7 @@ Questa cartella conserva lo **storico cronologico completo** di tutti gli audit 
 | **06** | **[`06-audit-confirm-v7.md`](./06-audit-confirm-v7.md)** | **Dopo PR #1–#11 (2026-12-07)** | Audit di conferma basato su comandi eseguiti, 12 settori pesati: **6,9 / 10** (precedente reale 5,8; stima 7,7 non confermata), Engineering Gate, maturity, top 10 gap |
 | **07** | **[`07-audit-finale-v8.md`](./07-audit-finale-v8.md)** | **Dopo PR #12–#34 (2026-12-08)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **7,75 / 10** (v7 6,90; iniziale 5,84), Engineering Gate, maturity (livello 3), DoD delle ultime PR, posizione competitiva, **Piano v9** (miglioramenti M1-M10 e nuove implementazioni N1-N5) |
 | **08** | **[`08-audit-finale-v9.md`](./08-audit-finale-v9.md)** | **Dopo PR #36–#54 (2026-12-14)** | Audit finale con evidenza eseguita, stessi 12 settori e pesi: **8,42 / 10** (v8 7,75), mappa del Piano v9, maturita (livello 3), rischi residui, lettere owner A-Y, **Piano v10** (Q1-Q12 qualita, F1-F8 prodotto) |
+| **09** | **[`09-piano-bundle.md`](./09-piano-bundle.md)** | **Piano bundle (2026-12-28)** | Misura del JS iniziale (668,23 kB raw / 199,24 kB gzip, margine gzip 0,88%), primi 15 contributori, 3 interventi STANDARD misurati (A+B+C: 182,25 kB gzip, margine 9,3%) e valutazione "alzare il budget" (TD-040) |
 
 ---
 
