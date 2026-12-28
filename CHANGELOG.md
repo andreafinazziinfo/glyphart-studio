@@ -8,6 +8,10 @@ The npm packages (`@glyphart/player`, `@glyphart/mcp-bridge`) are tagged separat
 
 ### Fixed — Space shortcut no longer blocks focused controls (WCAG 2.1.1)
 - `src/app/useKeyboardShortcuts.ts`: the global Space play/pause shortcut (and its `preventDefault`) is skipped when the event target is an interactive control (`button`, `a[href]`, `input`, `select`, `textarea`, `summary`, `contenteditable`, `role` button/switch/checkbox/menuitem/tab/option), so Space activates the focused control as the browser intends. Behavior on `body`, canvas and other targets is unchanged. Unit tests in `app_domain_hooks.test.tsx`, e2e case in `e2e/a11y/keyboard.spec.ts`.
+### Fixed — stale public texts and a missing CLI warning
+- `packages/mcp-bridge/server.mjs`: the `list_scenes` tool and `glyphart://catalog/scenes` descriptions no longer hard-code "9 scenes, 5 render styles" (the catalog has 12 and 12); they now say "all scenes, all render styles" so they cannot go stale.
+- The multi-scene (v7) stderr notes of `glyphart render` (`cli-render.mjs`) and `npx @glyphart/player encode` pointed to a non-existent "Export scene as v5" button; they now name the real Studio button, "Export scene … as .glyph" (also `docs/EMBED.md` and the tests).
+- `npx @glyphart/player encode|decode` now prints a `note:` on stderr when the file (v5 or v7 active scene) uses one of the 7 GPU-only render styles (`native`, `crt_vhs`, `liquid_glass`, `contour_ink`, `risograph`, `stipple_dither`, `edge`), which the player falls back to `ascii`. Output and exit code are unchanged. Test added in `packages/player/test/cli.test.ts`.
 
 ### Changed — bundle budgets after the lazy-load work (TD-040)
 - `scripts/check-bundle-budget.mjs`: budgets lowered to measured +5% (initial JS 632 kB raw / 192 kB gzip, entry 400 kB; CSS unchanged at 136 kB). Measured on `main` after #100-#102: 600.76 kB raw / 182.34 kB gzip, entry 380.32 kB. `docs/SLO.md` and the TD-040 ledger row updated (only the CSS margin is still under 5%).

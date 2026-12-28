@@ -116,6 +116,9 @@ export function render(options, format, compact) {
   return `<glyph-player\n${lines.join('\n')}\n  style="display:block;width:100%;height:420px"\n></glyph-player>`;
 }
 
+/** Render styles the player implements (STYLE_INDEX in index.ts); the other Studio styles are GPU-only. */
+const PLAYER_STYLES = new Set(['ascii', 'halftone', 'pixel', 'atkinson', 'braille_dots']);
+
 /** Warnings about things the standalone player cannot render. */
 export function unsupportedNotes(raw, options, keepsAll) {
   const notes = [];
@@ -133,7 +136,7 @@ export function unsupportedNotes(raw, options, keepsAll) {
   if (data && data.format === 'glyphart-multiscene' && Array.isArray(data.scenes)) {
     const at = Number.isInteger(data.activeScene) ? data.activeScene : 0;
     notes.push(
-      `multi-scene project (${data.scenes.length} scenes): only the scene that was open (${at + 1}) is used, as saved; project variables are not applied. For a faithful copy use "Export scene as v5" in the Studio Project tab`
+      `multi-scene project (${data.scenes.length} scenes): only the scene that was open (${at + 1}) is used, as saved; project variables are not applied. For a faithful copy use the per-scene "Export scene … as .glyph" button in the Studio Project tab`
     );
     data = data.scenes[at] ?? data.scenes[0];
   }
@@ -141,6 +144,9 @@ export function unsupportedNotes(raw, options, keepsAll) {
   if (cfg && typeof cfg === 'object') {
     if (cfg.customShader?.enabled || cfg.customShader?.code) notes.push('custom GLSL shader dropped (the player runs its built-in scenes only)');
     if (Array.isArray(cfg.layers) && cfg.layers.length > 1) notes.push('extra layers dropped');
+    if (typeof cfg.renderStyle === 'string' && cfg.renderStyle && !PLAYER_STYLES.has(cfg.renderStyle)) {
+      notes.push(`render style "${cfg.renderStyle}" is GPU-only in the Studio: the player falls back to ascii`);
+    }
     if (cfg.scene === 'model_3d') notes.push('scene model_3d renders as humanoid_3d in the player');
     if (cfg.scene === 'media_upload') notes.push('scene media_upload renders as ribbons in the player');
     if (Array.isArray(cfg.sceneObjects) && cfg.sceneObjects.length) notes.push('3D objects dropped');

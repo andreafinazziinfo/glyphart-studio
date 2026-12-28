@@ -203,7 +203,7 @@ export function normalizeGlyphProject(rawJson, fallbackName = 'GlyphArt Project'
     multiSceneNote =
       `Multi-scene project (${scenes.length} scenes): rendering only the scene that was open` +
       `${sceneName ? ` ("${sceneName}")` : ''}, as saved; transitions and project variables are not applied. ` +
-      'For a faithful copy use "Export scene as v5" in the Studio Project tab.';
+      'For a faithful copy use the per-scene "Export scene … as .glyph" button in the Studio Project tab.';
     parsed = {
       format: 'glyphart-project',
       version: typeof parsed.version === 'string' ? parsed.version : '7.0',
