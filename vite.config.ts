@@ -183,11 +183,6 @@ export default defineConfig(({ mode }) => {
                       priority: 40,
                     },
                     {
-                      name: 'vendor-icons',
-                      test: /[\\/]node_modules[\\/]lucide-react[\\/]/,
-                      priority: 35,
-                    },
-                    {
                       name: 'vendor-flow',
                       test: /[\\/]node_modules[\\/](@xyflow[\\/]react|@xyflow[\\/]system)[\\/]/,
                       priority: 30,
